@@ -5,6 +5,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+## [0.1.0a1] - 2026-12-04
+
 ### Añadido
 
 - Comando `devkit` con `status`, `apply`, `pull`, `check`, `test` y
@@ -19,4 +21,5 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 - El hook `commit-msg` y el `AGENTS.md` generados llevan la marca de
   `devkit`; los de la versión anterior se reconocen y se actualizan.
 
-[Sin publicar]: https://github.com/abitech-dev/abitech-devkit-cli/commits/main
+[Sin publicar]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.1.0a1...HEAD
+[0.1.0a1]: https://github.com/abitech-dev/abitech-devkit-cli/releases/tag/v0.1.0a1
