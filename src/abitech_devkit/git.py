@@ -3,6 +3,8 @@
 import subprocess
 from pathlib import Path
 
+from abitech_devkit.fs import disco, escribir_texto
+
 # Identifica el hook que instala el motor; uno sin la marca es del proyecto.
 MARCA_DEL_HOOK = "# Instalado por devkit (devkit apply)."
 MARCAS_ANTERIORES = ("# Instalado por abitech-devkit-config (sync.py restaurar).",)
@@ -39,12 +41,10 @@ def excluir_de_git(proyecto: Path, patrones: list[str]) -> list[str]:
     if salida.returncode != 0:
         return []
     exclusion = (proyecto / salida.stdout.strip()).resolve()
-    exclusion.parent.mkdir(parents=True, exist_ok=True)
-    actuales = exclusion.read_text(encoding="utf-8").splitlines() if exclusion.exists() else []
-    nuevas = [f"/{r}" for r in patrones if f"/{r}" not in actuales]
+    previo = disco().leer(exclusion) if disco().existe(exclusion) else b""
+    nuevas = [f"/{r}" for r in patrones if f"/{r}" not in previo.decode("utf-8").splitlines()]
     if nuevas:
-        with exclusion.open("a", encoding="utf-8", newline="\n") as archivo:
-            archivo.write("\n".join(nuevas) + "\n")
+        disco().escribir(exclusion, previo + ("\n".join(nuevas) + "\n").encode("utf-8"))
     return nuevas
 
 
@@ -70,15 +70,14 @@ def instalar_commit_msg(proyecto: Path, verificador: Path) -> str:
     hook = (proyecto / git_en(proyecto, "rev-parse", "--git-path", "hooks/commit-msg").stdout.strip()).resolve()
     script = ruta_en_wsl(verificador) if es_de_wsl(proyecto) else verificador.as_posix()
     texto = f'#!/bin/sh\n{MARCA_DEL_HOOK}\nexec python "{script}" --archivo "$1"\n'
-    if hook.exists():
-        actual = hook.read_text(encoding="utf-8", errors="ignore")
+    if disco().existe(hook):
+        actual = disco().leer(hook).decode("utf-8", errors="ignore").replace("\r\n", "\n")
         if not any(marca in actual for marca in (MARCA_DEL_HOOK, *MARCAS_ANTERIORES)):
             return "omitido: el proyecto ya tiene commit-msg"
         if actual == texto:
             return "al día"
-    hook.parent.mkdir(parents=True, exist_ok=True)
-    hook.write_text(texto, encoding="utf-8", newline="\n")
+    escribir_texto(hook, texto)
     if es_de_wsl(proyecto):
         distro, ruta = partes_de_wsl(hook)
-        subprocess.run(["wsl.exe", "-d", distro, "chmod", "+x", ruta], capture_output=True)
+        disco().ejecutar(["wsl.exe", "-d", distro, "chmod", "+x", ruta])
     return "instalado"

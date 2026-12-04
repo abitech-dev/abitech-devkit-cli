@@ -80,6 +80,7 @@ devkit --central ~/dev/devkit-config status
 | Command | Purpose |
 | --- | --- |
 | `devkit status [target]` | differences between the central repository and each target |
+| `devkit plan [target]` | what `apply` would create, change or delete, without writing |
 | `devkit apply [target]` | copies the saved version to the target |
 | `devkit pull [target]` | brings what was edited in the target back to the repository |
 | `devkit check [project]` | validator and context cost of each project |
@@ -87,8 +88,8 @@ devkit --central ~/dev/devkit-config status
 | `devkit doctor` | versions and paths the engine needs |
 
 The target is `global`, a project or `todo` (all), the default. Each verb also
-accepts its Spanish alias: `estado`, `restaurar`, `guardar`, `validar` and
-`probar`.
+accepts its Spanish alias: `estado`, `planificar`, `restaurar`, `guardar`,
+`validar` and `probar`.
 
 What changes from one machine to another goes in
 `~/.config/devkit/machine.toml`, or under `$XDG_CONFIG_HOME`, and never in the

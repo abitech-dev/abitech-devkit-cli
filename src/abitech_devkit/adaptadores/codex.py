@@ -13,9 +13,13 @@ from pathlib import Path
 from abitech_devkit import config
 from abitech_devkit.biblioteca import de_la_pieza, indice, piezas_de
 from abitech_devkit.config import escribir_json, expandir, leer_json
-from abitech_devkit.fs import IGNORADOS, contenido
+from abitech_devkit.fs import IGNORADOS, contenido, disco, leer_texto
 from abitech_devkit.git import excluir_de_git
 
+NOMBRE = "codex"
+API_VERSION = 1
+# Las reglas por ruta llegan como índice en `AGENTS.md`.
+CAPACIDADES = frozenset({"indice_de_reglas", "skills"})
 MARCA = "<!-- Generado por devkit desde la configuración central; no se edita aquí. -->"
 MARCAS_ANTERIORES = ("<!-- Generado por sync.py desde abitech-devkit-config; no se edita aquí. -->",)
 MANIFIESTO = ".devkit-instalado.json"
@@ -33,7 +37,7 @@ def home_agentes() -> Path:
 
 
 def leer(archivo: Path) -> str:
-    return archivo.read_text(encoding="utf-8").replace("\r\n", "\n")
+    return leer_texto(archivo)
 
 
 def partir(texto: str) -> tuple[list[str], str]:
@@ -58,9 +62,7 @@ def documento(cuerpos: list[str], reglas: dict[str, Path]) -> str:
 
 
 def de_la_carpeta(carpeta: Path) -> list[Path]:
-    if not carpeta.is_dir():
-        return []
-    return sorted(a for a in carpeta.rglob("*") if a.is_file() and not IGNORADOS & set(a.parts))
+    return sorted(a for a in disco().debajo(carpeta) if disco().es_archivo(a) and not IGNORADOS & set(a.parts))
 
 
 def plan_global(configuracion: dict) -> dict[Path, Path | str]:
@@ -100,7 +102,7 @@ def plan_proyecto(configuracion: dict, etiqueta: str) -> dict[Path, Path | str]:
         plan[destino / ".agents" / "skills" / archivo.relative_to(skills)] = archivo
     plan.update({destino / relativa: archivo for relativa, archivo in reglas.items()})
     claude_md = guardado / "CLAUDE.md"
-    plan[destino / "AGENTS.md"] = documento([leer(claude_md)] if claude_md.exists() else [], reglas)
+    plan[destino / "AGENTS.md"] = documento([leer(claude_md)] if disco().existe(claude_md) else [], reglas)
     return plan
 
 
@@ -119,19 +121,19 @@ def deseado(origen: Path | str) -> bytes:
 
 def es_ajeno(destino: Path, instalados: set[str]) -> bool:
     """Un `AGENTS.md` que no generó el motor es del equipo."""
-    return (destino.name == "AGENTS.md" and destino.exists() and destino.as_posix() not in instalados
+    return (destino.name == "AGENTS.md" and disco().existe(destino) and destino.as_posix() not in instalados
             and not any(marca in leer(destino) for marca in (MARCA, *MARCAS_ANTERIORES)))
 
 
 def borrar(archivo: Path, tope: Path) -> int:
     """Borra el archivo y las carpetas que quedan vacías, sin pasar de `tope`."""
-    if not archivo.exists():
+    if not disco().existe(archivo):
         return 0
-    archivo.unlink()
+    disco().borrar(archivo)
     for carpeta in archivo.parents:
-        if carpeta == tope or tope not in carpeta.parents or any(carpeta.iterdir()):
+        if carpeta == tope or tope not in carpeta.parents or disco().hijos(carpeta):
             break
-        carpeta.rmdir()
+        disco().quitar_carpeta(carpeta)
     return 1
 
 
@@ -139,8 +141,8 @@ def comparar(plan: dict[Path, Path | str], registro: Path) -> list[str]:
     instalados = set(leer_json(registro).get("archivos", []))
     lineas = [f"desactualizado: {destino}" for destino, origen in sorted(plan.items())
               if not es_ajeno(destino, instalados)
-              and (not destino.exists() or contenido(destino) != deseado(origen))]
-    sobrantes = sorted(s for s in instalados - {d.as_posix() for d in plan} if Path(s).exists())
+              and (not disco().existe(destino) or contenido(destino) != deseado(origen))]
+    sobrantes = sorted(s for s in instalados - {d.as_posix() for d in plan} if disco().existe(Path(s)))
     return lineas + [f"sobra: {s}" for s in sobrantes]
 
 
@@ -151,9 +153,8 @@ def aplicar(plan: dict[Path, Path | str], registro: Path, tope: Path) -> tuple[i
         if es_ajeno(destino, instalados):
             omitidos.append(destino.name)
             continue
-        if not destino.exists() or contenido(destino) != deseado(origen):
-            destino.parent.mkdir(parents=True, exist_ok=True)
-            destino.write_bytes(deseado(origen))
+        if not disco().existe(destino) or contenido(destino) != deseado(origen):
+            disco().escribir(destino, deseado(origen))
             cambios += 1
         escritos.append(destino.as_posix())
     cambios += sum(borrar(Path(s), tope) for s in instalados - set(escritos))
@@ -172,7 +173,7 @@ def ubicacion(configuracion: dict, etiqueta: str) -> tuple[Path, Path]:
 def ejecutar(accion: str, etiqueta: str, configuracion: dict) -> bool:
     """Devuelve True si `estado` halló diferencias; `guardar` no aplica."""
     registro, tope = ubicacion(configuracion, etiqueta)
-    if not tope.exists():
+    if not disco().existe(tope):
         print(f"{etiqueta} (codex): el destino {tope} no existe; se omite.")
         return False
     plan = plan_global(configuracion) if etiqueta == "global" else plan_proyecto(configuracion, etiqueta)
@@ -196,7 +197,7 @@ def ejecutar(accion: str, etiqueta: str, configuracion: dict) -> bool:
 def retirar(etiqueta: str, configuracion: dict) -> None:
     """Quita lo que generó el motor cuando el destino deja de usar Codex."""
     registro, tope = ubicacion(configuracion, etiqueta)
-    if not registro.exists():
+    if not disco().existe(registro):
         return
     quitados = sum(borrar(Path(s), tope) for s in leer_json(registro).get("archivos", []))
     borrar(registro, tope)

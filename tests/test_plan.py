@@ -1,0 +1,172 @@
+import io
+import subprocess
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+from unittest import mock
+
+from abitech_devkit import adaptadores, config, fs, plan
+from abitech_devkit.adaptadores import codex
+
+
+def escribir(ruta: Path, texto: str = "x") -> None:
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    ruta.write_text(texto, encoding="utf-8")
+
+
+def fotografia(*carpetas: Path) -> dict[Path, bytes]:
+    return {a: a.read_bytes() for c in carpetas for a in c.rglob("*") if a.is_file()}
+
+
+class DiscoSimuladoTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.raiz = Path(tempfile.mkdtemp())
+        escribir(self.raiz / "a.txt", "real")
+
+    def test_lee_lo_que_escribio_sin_tocar_el_disco(self) -> None:
+        with fs.simulado() as disco:
+            fs.disco().escribir(self.raiz / "a.txt", b"nuevo")
+            fs.disco().escribir(self.raiz / "sub/b.txt", b"b")
+            leido = fs.disco().leer(self.raiz / "a.txt")
+            listado = fs.archivos(self.raiz, ["sub"])
+
+        self.assertEqual((b"nuevo", {"sub/b.txt"}), (leido, listado))
+        self.assertEqual("real", (self.raiz / "a.txt").read_text(encoding="utf-8"))
+        self.assertFalse((self.raiz / "sub").exists())
+        self.assertEqual([("cambiar", self.raiz / "a.txt"), ("crear", self.raiz / "sub/b.txt")], disco.cambios())
+
+    def test_lo_borrado_deja_de_existir_solo_en_la_simulacion(self) -> None:
+        with fs.simulado() as disco:
+            fs.disco().borrar(self.raiz / "a.txt")
+            existe = fs.disco().existe(self.raiz / "a.txt")
+
+        self.assertEqual((False, [("borrar", self.raiz / "a.txt")]), (existe, disco.cambios()))
+        self.assertTrue((self.raiz / "a.txt").exists())
+
+    def test_escribir_lo_mismo_o_cambiar_solo_el_fin_de_linea_no_es_cambio(self) -> None:
+        (self.raiz / "crlf.txt").write_bytes(b"uno\r\ndos\r\n")
+        with fs.simulado() as disco:
+            fs.disco().escribir(self.raiz / "a.txt", b"real")
+            fs.disco().escribir(self.raiz / "crlf.txt", b"uno\ndos\n")
+            fs.disco().escribir(self.raiz / "temporal.txt", b"t")
+            fs.disco().borrar(self.raiz / "temporal.txt")
+
+        self.assertEqual([], disco.cambios())
+
+
+class Central(unittest.TestCase):
+    """Un central, un proyecto con git y un home en carpetas temporales."""
+
+    def setUp(self) -> None:
+        self.raiz = Path(tempfile.mkdtemp()).resolve()
+        self.central, self.proyecto, self.home = self.raiz / "central", self.raiz / "proyecto", self.raiz / "home"
+        escribir(self.central / "global/rules/core/00.md", "# Conducta\n")
+        escribir(self.central / "global/hooks/check_comments.py", "print()\n")
+        config.escribir_json(self.central / "agents/claude/settings.json", {
+            "enabledPlugins": {"diseno@mercado": True},
+            "hooks": {"PostToolUse": [{"hooks": [{"type": "command", "command": "python",
+                                                  "args": ["{CLAUDE_HOME}/hooks/check_comments.py"]}]}]}})
+        escribir(self.central / "global/hooks/check_commit_message.py", "print()\n")
+        escribir(self.central / "library/tech/backend/laravel.md", '---\npaths:\n  - "**/*.php"\n---\n\n# L\n')
+        escribir(self.central / "projects/demo/CLAUDE.md", "# Demo\n")
+        config.escribir_json(self.central / "projects/demo/.claude/settings.json", {"permissions": {}})
+        self.proyecto.mkdir()
+        (self.home / ".claude").mkdir(parents=True)
+        subprocess.run(["git", "init", "-q"], cwd=self.proyecto, check=True)
+        for parche in (mock.patch.object(config, "RAIZ", self.central),
+                       mock.patch.object(config, "GLOBAL", self.central / "global"),
+                       mock.patch.object(config, "BIBLIOTECA", self.central / "library"),
+                       mock.patch.object(config, "PERFILES", self.central / "profiles"),
+                       mock.patch.object(config, "AGENTES", self.central / "agents"),
+                       mock.patch.object(codex, "home_codex", lambda: self.home / ".codex"),
+                       mock.patch.object(codex, "home_agentes", lambda: self.home / ".agents")):
+            parche.start()
+        self.addCleanup(mock.patch.stopall)
+
+    def configuracion(self, **proyecto) -> dict:
+        return {"global": {"destino": str(self.home / ".claude"), "rutas": ["rules/core", "hooks"]},
+                "projects": {"demo": {"destino": str(self.proyecto), "modo": "compartido", "mas": ["laravel"],
+                                      **proyecto}}}
+
+    def calcular(self, configuracion: dict, etiqueta: str = "demo") -> list[tuple[str, Path]]:
+        with redirect_stdout(io.StringIO()):
+            return plan.calcular(configuracion, etiqueta)
+
+    def restaurar(self, configuracion: dict, etiqueta: str = "demo") -> None:
+        with redirect_stdout(io.StringIO()):
+            plan.restaurar(configuracion, etiqueta)
+
+
+class PlanTest(Central):
+    def test_calcular_no_escribe_en_el_proyecto_ni_en_el_central(self) -> None:
+        antes = fotografia(self.proyecto, self.central)
+
+        self.calcular(self.configuracion())
+
+        self.assertEqual(antes, fotografia(self.proyecto, self.central))
+
+    def test_el_plan_anuncia_lo_que_restaurar_cambia(self) -> None:
+        for modo in ("compartido", "privado"):
+            with self.subTest(modo=modo):
+                configuracion = self.configuracion(modo=modo, agentes=["claude", "codex"])
+                previsto = {ruta for _, ruta in self.calcular(configuracion)}
+                antes = fotografia(self.proyecto, self.central)
+                self.restaurar(configuracion)
+                despues = fotografia(self.proyecto, self.central)
+
+                cambiados = {r for r in antes.keys() | despues.keys() if antes.get(r) != despues.get(r)}
+                self.assertEqual(cambiados, previsto)
+
+    def test_el_plan_del_compartido_lleva_los_hooks_de_la_base(self) -> None:
+        cambios = dict((ruta, operacion) for operacion, ruta in self.calcular(self.configuracion()))
+
+        self.assertEqual("crear", cambios[self.proyecto / ".claude/settings.json"])
+        self.assertEqual("crear", cambios[self.proyecto / ".claude/hooks/check_comments.py"])
+        self.assertEqual("cambiar", cambios[self.central / "projects/demo/.claude/settings.json"])
+
+    def test_tras_restaurar_el_plan_queda_vacio(self) -> None:
+        for modo in ("compartido", "privado"):
+            with self.subTest(modo=modo):
+                configuracion = self.configuracion(modo=modo, agentes=["claude", "codex"])
+                self.restaurar(configuracion)
+
+                self.assertEqual([], self.calcular(configuracion))
+
+    def test_el_plan_del_global_tras_restaurar_queda_vacio(self) -> None:
+        configuracion = self.configuracion()
+        self.assertTrue(self.calcular(configuracion, "global"))
+
+        self.restaurar(configuracion, "global")
+
+        self.assertEqual([], self.calcular(configuracion, "global"))
+
+
+class CapacidadesTest(unittest.TestCase):
+    def test_cada_adaptador_declara_su_contrato(self) -> None:
+        for nombre in adaptadores.CONOCIDOS:
+            with self.subTest(adaptador=nombre):
+                modulo = adaptadores.modulo(nombre)
+
+                self.assertEqual(nombre, modulo.NOMBRE)
+                self.assertEqual(adaptadores.API_VERSION, modulo.API_VERSION)
+                self.assertTrue(set(modulo.CAPACIDADES) <= adaptadores.CAPACIDADES)
+
+    def test_avisa_lo_que_un_agente_no_admite(self) -> None:
+        configuracion = {"global": {"rutas": ["rules/core", "hooks", "agents", "skills/x"], "agentes": ["codex"]},
+                         "projects": {}}
+
+        avisos = adaptadores.avisos(configuracion, "global")
+
+        self.assertEqual(["codex no carga reglas por ruta; las recibe como índice",
+                          "codex no admite hooks; no recibe: hooks",
+                          "codex no admite subagentes; no recibe: agents"], avisos)
+
+    def test_claude_lo_admite_todo(self) -> None:
+        configuracion = {"global": {"rutas": ["rules/core", "hooks", "agents"]}, "projects": {}}
+
+        self.assertEqual([], adaptadores.avisos(configuracion, "global"))
+
+
+if __name__ == "__main__":
+    unittest.main()

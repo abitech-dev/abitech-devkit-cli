@@ -5,6 +5,13 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Añadido
+
+- `devkit plan` muestra qué archivos crearía, cambiaría o borraría `apply`
+  en cada destino, sin escribir nada.
+- Contrato de adaptador con `NOMBRE`, `API_VERSION` y `CAPACIDADES`; el plan
+  y `apply` avisan lo que un agente no carga, como los hooks en Codex.
+
 ## [0.1.0a2] - 2026-12-04
 
 ### Cambiado

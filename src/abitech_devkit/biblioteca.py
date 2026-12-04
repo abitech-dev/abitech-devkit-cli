@@ -10,7 +10,7 @@ from pathlib import Path
 
 from abitech_devkit import config
 from abitech_devkit.config import escribir_json, leer_json
-from abitech_devkit.fs import IGNORADOS, contenido
+from abitech_devkit.fs import IGNORADOS, contenido, disco
 
 CARPETAS = ("tech", "practices", "skills")
 
@@ -20,7 +20,7 @@ def leer_perfil(nombre: str, cadena: tuple[str, ...] = ()) -> dict:
     if nombre in cadena:
         raise ValueError(f"ciclo entre perfiles: {' → '.join((*cadena, nombre))}")
     ruta = config.PERFILES / f"{nombre}.json"
-    if not ruta.exists():
+    if not disco().existe(ruta):
         raise ValueError(f"el perfil «{nombre}» no existe en profiles/")
     perfil = leer_json(ruta)
     reunido = {"reglas": set(), "skills": set(), "practicas": set()}
@@ -41,8 +41,8 @@ def indice() -> dict[str, Path]:
     mapa: dict[str, Path] = {}
     for carpeta in CARPETAS:
         raiz = config.BIBLIOTECA / carpeta
-        for archivo in sorted(raiz.rglob("*")) if raiz.is_dir() else []:
-            if not archivo.is_file() or IGNORADOS & set(archivo.parts) or archivo.name.endswith(".cases.json"):
+        for archivo in sorted(disco().debajo(raiz)):
+            if not disco().es_archivo(archivo) or IGNORADOS & set(archivo.parts) or archivo.name.endswith(".cases.json"):
                 continue
             relativa = archivo.name if carpeta == "tech" else archivo.relative_to(raiz).as_posix()
             clave = f"{carpeta}/{relativa}"

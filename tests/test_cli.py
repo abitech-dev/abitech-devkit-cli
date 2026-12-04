@@ -68,6 +68,28 @@ class EjecucionTest(unittest.TestCase):
         self.assertEqual(0, codigo)
         validar.assert_not_called()
 
+    def test_plan_lista_lo_que_crearia_sin_escribir(self) -> None:
+        home = Path(tempfile.mkdtemp())
+        (self.central / "global/rules/core").mkdir(parents=True)
+        (self.central / "global/rules/core/00.md").write_text("regla", encoding="utf-8")
+        (self.central / "devkit.json").write_text(json.dumps({
+            "global": {"destino": str(home), "rutas": ["rules/core"]}, "projects": {}}), encoding="utf-8")
+        salida = io.StringIO()
+
+        with redirect_stdout(salida):
+            codigo = cli.main(["--central", str(self.central), "plan"])
+
+        self.assertEqual((1, "global: 1 cambios\n  crear: rules/core/00.md\n"), (codigo, salida.getvalue()))
+        self.assertEqual([], list(home.iterdir()))
+
+    def test_plan_sin_cambios_termina_en_cero(self) -> None:
+        salida = io.StringIO()
+
+        with redirect_stdout(salida):
+            codigo = cli.main(["--central", str(self.central), "planificar"])
+
+        self.assertEqual((0, "global: sin cambios\n"), (codigo, salida.getvalue()))
+
     def test_doctor_dice_donde_esta_el_central(self) -> None:
         salida = io.StringIO()
 
