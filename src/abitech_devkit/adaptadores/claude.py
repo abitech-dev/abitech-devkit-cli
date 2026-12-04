@@ -325,9 +325,8 @@ def sincronizar_biblioteca(configuracion: dict, etiqueta: str, proyecto: Path, a
     for relativa in cambios["solo en la biblioteca"] + cambios["distintos"]:
         disco().copiar(en_destino[relativa], claude / relativa)
     total = sum(len(lista) for lista in cambios.values())
-    for vacia in sorted((d for r in piezas for d in disco().debajo(claude / r)), reverse=True):
-        if disco().es_carpeta(vacia) and not disco().hijos(vacia):
-            disco().quitar_carpeta(vacia)
+    for relativa in piezas:
+        disco().quitar_vacias(claude / relativa)
     for relativa in de_la_biblioteca(configuracion, proyecto):
         if not elegida(relativa.removeprefix(".claude/")):
             retirado = proyecto / relativa
