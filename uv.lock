@@ -1,0 +1,29 @@
+version = 1
+revision = 3
+requires-python = ">=3.11"
+
+[manifest]
+members = [
+    "abitechdev-devkit",
+    "abitechdev-devkit-vscode",
+]
+
+[[package]]
+name = "abitechdev-devkit"
+version = "0.1.0a1"
+source = { editable = "." }
+
+[package.dev-dependencies]
+dev = [
+    { name = "abitechdev-devkit-vscode" },
+]
+
+[package.metadata]
+
+[package.metadata.requires-dev]
+dev = [{ name = "abitechdev-devkit-vscode", editable = "packages/vscode" }]
+
+[[package]]
+name = "abitechdev-devkit-vscode"
+version = "0.1.0a1"
+source = { editable = "packages/vscode" }
