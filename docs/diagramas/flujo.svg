@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 96 960 328" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="flujo-title flujo-desc" id="flujo-root">
+        <title id="flujo-title">Cómo sincroniza devkit la configuración de los agentes</title>
+        <desc id="flujo-desc">devkit copia del repositorio central a la carpeta global de cada agente y a cada proyecto, trae de vuelta lo editado allí y toma de machine.toml las rutas de la máquina.</desc>
+        <defs>
+      <style>#flujo-root { font-family: 'Inter', system-ui, sans-serif; color: #141b24; }
+      #flujo-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#flujo-root .diagram-container { overflow-x: visible; }
+}</style>
+          <marker id="flujo-flujo-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#515963"/></marker>
+          <marker id="flujo-flujo-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1c6ccc"/></marker>
+        </defs>
+        <rect x="0" y="96" width="960" height="328" fill="#f9fafc"/>
+        <line x1="240" y1="200" x2="340" y2="200" stroke="#1c6ccc" stroke-width="1.4" marker-end="url(#flujo-flujo-arrow-accent)"/>
+        <line x1="340" y1="232" x2="240" y2="232" stroke="#515963" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#flujo-flujo-arrow)"/>
+        <line x1="580" y1="152" x2="680" y2="152" stroke="#1c6ccc" stroke-width="1.4" marker-end="url(#flujo-flujo-arrow-accent)"/>
+        <line x1="680" y1="176" x2="580" y2="176" stroke="#515963" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#flujo-flujo-arrow)"/>
+        <line x1="580" y1="264" x2="680" y2="264" stroke="#1c6ccc" stroke-width="1.4" marker-end="url(#flujo-flujo-arrow-accent)"/>
+        <line x1="680" y1="288" x2="580" y2="288" stroke="#515963" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#flujo-flujo-arrow)"/>
+        <line x1="460" y1="344" x2="460" y2="296" stroke="#515963" stroke-width="1.2" marker-end="url(#flujo-flujo-arrow)"/>
+        <rect x="40" y="168" width="200" height="96" rx="6" fill="#f9fafc"/>
+        <rect x="40" y="168" width="200" height="96" rx="6" fill="#ffffff" stroke="#141b24" stroke-width="1"/>
+        <text x="140.0" y="214.0" fill="#141b24" font-size="16" font-family="'Inter', system-ui, sans-serif" text-anchor="middle" font-weight="600">Repositorio central</text>
+        <text x="140.0" y="232.0" fill="#515963" font-size="12" font-family="'JetBrains Mono', ui-monospace, monospace" text-anchor="middle">reglas, skills, hooks</text>
+        <rect x="340" y="136" width="240" height="160" rx="6" fill="#f9fafc"/>
+        <rect x="340" y="136" width="240" height="160" rx="6" fill="#1c6ccc" stroke="#1c6ccc" stroke-width="1.4" fill-opacity="0.08"/>
+        <text x="460.0" y="214.0" fill="#141b24" font-size="16" font-family="'Inter', system-ui, sans-serif" text-anchor="middle" font-weight="600">devkit</text>
+        <text x="460.0" y="232.0" fill="#515963" font-size="12" font-family="'JetBrains Mono', ui-monospace, monospace" text-anchor="middle">abitechdev-devkit</text>
+        <rect x="680" y="120" width="240" height="80" rx="6" fill="#f9fafc"/>
+        <rect x="680" y="120" width="240" height="80" rx="6" fill="#ffffff" stroke="#141b24" stroke-width="1"/>
+        <text x="800.0" y="158.0" fill="#141b24" font-size="16" font-family="'Inter', system-ui, sans-serif" text-anchor="middle" font-weight="600">Carpeta global</text>
+        <text x="800.0" y="176.0" fill="#515963" font-size="12" font-family="'JetBrains Mono', ui-monospace, monospace" text-anchor="middle">~/.claude · ~/.codex</text>
+        <rect x="680" y="232" width="240" height="80" rx="6" fill="#f9fafc"/>
+        <rect x="680" y="232" width="240" height="80" rx="6" fill="#ffffff" stroke="#141b24" stroke-width="1"/>
+        <text x="800.0" y="270.0" fill="#141b24" font-size="16" font-family="'Inter', system-ui, sans-serif" text-anchor="middle" font-weight="600">Proyectos</text>
+        <text x="800.0" y="288.0" fill="#515963" font-size="12" font-family="'JetBrains Mono', ui-monospace, monospace" text-anchor="middle">.claude/ · AGENTS.md</text>
+        <rect x="360" y="344" width="200" height="64" rx="6" fill="#f9fafc"/>
+        <rect x="360" y="344" width="200" height="64" rx="6" fill="#141b24" stroke="#141b24" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>
+        <text x="460.0" y="374.0" fill="#141b24" font-size="16" font-family="'Inter', system-ui, sans-serif" text-anchor="middle" font-weight="600">machine.toml</text>
+        <text x="460.0" y="392.0" fill="#515963" font-size="12" font-family="'JetBrains Mono', ui-monospace, monospace" text-anchor="middle">rutas de la máquina</text>
+        <rect x="40" y="320" width="240" height="68" rx="6" fill="#f9fafc" stroke="#141b24" stroke-width="0.8" stroke-opacity="0.12"/>
+        <line x1="56" y1="344" x2="88" y2="344" stroke="#1c6ccc" stroke-width="1.4" marker-end="url(#flujo-flujo-arrow-accent)"/>
+        <text x="100" y="348" fill="#515963" font-size="11" font-family="'Inter', system-ui, sans-serif">apply copia al destino</text>
+        <line x1="56" y1="368" x2="88" y2="368" stroke="#515963" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#flujo-flujo-arrow)"/>
+        <text x="100" y="372" fill="#515963" font-size="11" font-family="'Inter', system-ui, sans-serif">pull trae lo editado</text>
+      </svg>

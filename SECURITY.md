@@ -1,0 +1,17 @@
+# Seguridad
+
+## Versiones con soporte
+
+| Versión | Soporte |
+| --- | --- |
+| 0.1.x | sí, con el mejor esfuerzo |
+
+## Reportar una vulnerabilidad
+
+Repórtela por la pestaña *Security* del repositorio, con *Report a
+vulnerability*, y no en un issue público. Indique la versión, los pasos
+para reproducirla y el impacto.
+
+Se acusa recibo en 5 días hábiles y se informa el plan de corrección en
+15. La corrección se publica con su aviso de seguridad y el crédito a
+quien la reportó, si lo desea.
