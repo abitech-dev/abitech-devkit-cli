@@ -59,7 +59,7 @@ installed separately.
 With the `code` CLI on the PATH:
 
 ```bash
-uv tool install "git+https://github.com/abitech-dev/abitech-devkit-cli@v0.1.0a2#subdirectory=packages/vscode"
+uv tool install "git+https://github.com/abitech-dev/abitech-devkit-cli@v0.2.0a1#subdirectory=packages/vscode"
 devkit-vscode
 ```
 
