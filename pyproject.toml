@@ -1,6 +1,6 @@
 [project]
 name = "abitechdev-devkit"
-version = "0.2.0a1"
+version = "0.2.0a2"
 description = "Sincroniza reglas, skills y hooks de agentes de IA entre una configuración central y cada proyecto"
 readme = "README.md"
 requires-python = ">=3.11"
