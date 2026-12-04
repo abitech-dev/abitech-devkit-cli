@@ -100,10 +100,10 @@ class RutasDeLaMaquinaTest(unittest.TestCase):
         self.assertEqual("D:/suelto", configuracion["projects"]["suelto"]["destino"])
         self.assertEqual(["//nuevo"], configuracion["global"]["espejos"])
 
-    def test_sin_destino_en_ninguna_parte_el_proyecto_se_omite(self) -> None:
+    def test_sin_destino_el_proyecto_queda_para_validar_y_se_marca(self) -> None:
         configuracion, _ = self.cargar({})
 
-        self.assertNotIn("suelto", configuracion["projects"])
+        self.assertIn("suelto", configuracion["projects"])
         self.assertEqual(["suelto"], configuracion["sin_destino"])
 
     def test_un_destino_de_un_proyecto_inexistente_se_avisa(self) -> None:

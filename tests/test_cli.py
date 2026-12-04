@@ -55,6 +55,19 @@ class EjecucionTest(unittest.TestCase):
 
         self.assertIn("no tiene destino en esta máquina", str(error.exception))
 
+    def test_probar_un_proyecto_sin_destino_lo_explica(self) -> None:
+        with self.assertRaises(SystemExit) as error:
+            cli.main(["--central", str(self.central), "probar", "suelto"])
+
+        self.assertIn("no tiene destino en esta máquina", str(error.exception))
+
+    def test_validar_todo_omite_los_proyectos_sin_destino(self) -> None:
+        with mock.patch.object(cli.claude, "validar", return_value=False) as validar:
+            codigo = cli.main(["--central", str(self.central), "check"])
+
+        self.assertEqual(0, codigo)
+        validar.assert_not_called()
+
     def test_doctor_dice_donde_esta_el_central(self) -> None:
         salida = io.StringIO()
 

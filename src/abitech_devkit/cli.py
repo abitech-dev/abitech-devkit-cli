@@ -49,10 +49,11 @@ def verbo_canonico(nombre: str) -> str:
 
 
 def objetivos(configuracion: dict, nombre: str) -> list[str]:
-    todos = ["global", *configuracion["projects"]]
+    sin_destino = configuracion.get("sin_destino", [])
+    todos = ["global", *[p for p in configuracion["projects"] if p not in sin_destino]]
     elegidos = [t for t in todos if nombre in ("todo", t)]
     if not elegidos:
-        if nombre in configuracion.get("sin_destino", []):
+        if nombre in sin_destino:
             sys.exit(f"{nombre} no tiene destino en esta máquina: añádalo en {maquina.ruta()} bajo [destinos].")
         sys.exit(f"Destino desconocido: {nombre}. Opciones: todo, " + ", ".join(todos))
     return elegidos
@@ -122,8 +123,9 @@ def main(argv: list[str] | None = None) -> int:
     config.fijar_raiz(maquina.ubicar_central(datos_de_maquina, Path.cwd(), argumentos.central))
     configuracion = config.cargar(datos_de_maquina)
     if verbo == "test":
-        if argumentos.objetivo not in configuracion["projects"]:
-            sys.exit(f"test pide un proyecto: {', '.join(configuracion['projects'])}")
+        if argumentos.objetivo in ("todo", "global"):
+            sys.exit("test pide un proyecto.")
+        objetivos(configuracion, argumentos.objetivo)
         return 1 if claude.probar(configuracion, argumentos.objetivo, argumentos.opciones) else 0
     if verbo == "check":
         proyectos = [t for t in objetivos(configuracion, argumentos.objetivo) if t != "global"]

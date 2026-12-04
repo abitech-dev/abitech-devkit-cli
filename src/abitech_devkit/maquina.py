@@ -49,7 +49,11 @@ def ubicar_central(maquina: dict, desde: Path, indicada: str | None = None) -> P
 
 
 def aplicar(configuracion: dict, maquina: dict) -> list[str]:
-    """Pisa las rutas de `devkit.json` con las de esta máquina y devuelve los proyectos sin destino."""
+    """Pisa las rutas de `devkit.json` con las de esta máquina.
+
+    Devuelve los proyectos sin destino, que siguen en la configuración para
+    validarla pero no se sincronizan.
+    """
     destinos = maquina.get("destinos", {})
     if "global" in destinos:
         configuracion["global"]["destino"] = destinos["global"]
@@ -61,7 +65,4 @@ def aplicar(configuracion: dict, maquina: dict) -> list[str]:
     desconocidos = sorted(set(destinos) - set(configuracion["projects"]) - {"global"})
     if desconocidos:
         print(f"{ruta()}: destinos de proyectos que no existen: {', '.join(desconocidos)}")
-    sin_destino = sorted(e for e, p in configuracion["projects"].items() if "destino" not in p)
-    for etiqueta in sin_destino:
-        del configuracion["projects"][etiqueta]
-    return sin_destino
+    return sorted(e for e, p in configuracion["projects"].items() if "destino" not in p)

@@ -5,6 +5,12 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Cambiado
+
+- Un proyecto sin destino en la máquina sigue en la configuración, para que
+  la validación de un repositorio central lo revise; los verbos que
+  sincronizan lo omiten.
+
 ### Corregido
 
 - `devkit-vscode --help` muestra la ayuda en lugar de instalar los perfiles,
