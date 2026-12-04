@@ -81,7 +81,7 @@ devkit --central ~/dev/devkit-config status
 | --- | --- |
 | `devkit status [target]` | differences between the central repository and each target |
 | `devkit plan [target]` | what `apply` would create, change or delete, without writing |
-| `devkit apply [target]` | copies the saved version to the target |
+| `devkit apply [target]` | shows the plan and, once confirmed or with `--si`, copies the saved version |
 | `devkit pull [target]` | brings what was edited in the target back to the repository |
 | `devkit check [project]` | validator and context cost of each project |
 | `devkit test <project>` | behavior cases for the rules |

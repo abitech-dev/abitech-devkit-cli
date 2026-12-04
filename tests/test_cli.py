@@ -68,12 +68,69 @@ class EjecucionTest(unittest.TestCase):
         self.assertEqual(0, codigo)
         validar.assert_not_called()
 
-    def test_plan_lista_lo_que_crearia_sin_escribir(self) -> None:
+    def con_una_regla(self) -> Path:
+        """Un global vacío al que `apply` le crearía una regla."""
         home = Path(tempfile.mkdtemp())
         (self.central / "global/rules/core").mkdir(parents=True)
         (self.central / "global/rules/core/00.md").write_text("regla", encoding="utf-8")
         (self.central / "devkit.json").write_text(json.dumps({
             "global": {"destino": str(home), "rutas": ["rules/core"]}, "projects": {}}), encoding="utf-8")
+        return home
+
+    def aplicar(self, *opciones: str, terminal: bool = False, respuesta: str = "") -> tuple[int, str]:
+        salida = io.StringIO()
+        with redirect_stdout(salida), mock.patch.object(cli.sys.stdin, "isatty", return_value=terminal), \
+                mock.patch("builtins.input", return_value=respuesta):
+            codigo = cli.main(["--central", str(self.central), "apply", *opciones])
+        return codigo, salida.getvalue()
+
+    def test_apply_sin_terminal_ni_si_muestra_el_plan_y_no_escribe(self) -> None:
+        home = self.con_una_regla()
+
+        codigo, salida = self.aplicar()
+
+        self.assertEqual(1, codigo)
+        self.assertIn("crear: rules/core/00.md", salida)
+        self.assertIn("--si", salida)
+        self.assertEqual([], list(home.iterdir()))
+
+    def test_apply_con_si_aplica_sin_preguntar(self) -> None:
+        home = self.con_una_regla()
+
+        codigo, salida = self.aplicar("--si")
+
+        self.assertEqual(0, codigo)
+        self.assertIn("crear: rules/core/00.md", salida)
+        self.assertEqual("regla", (home / "rules/core/00.md").read_text(encoding="utf-8"))
+
+    def test_apply_en_terminal_aplica_solo_si_se_confirma(self) -> None:
+        home = self.con_una_regla()
+
+        self.assertEqual(1, self.aplicar(terminal=True, respuesta="n")[0])
+        self.assertFalse((home / "rules").exists())
+        self.assertEqual(0, self.aplicar(terminal=True, respuesta="s")[0])
+        self.assertTrue((home / "rules/core/00.md").exists())
+
+    def test_apply_sin_respuesta_no_escribe(self) -> None:
+        # En Windows el dispositivo nulo dice ser una terminal y no responde.
+        home = self.con_una_regla()
+        salida = io.StringIO()
+
+        with redirect_stdout(salida), mock.patch.object(cli.sys.stdin, "isatty", return_value=True), \
+                mock.patch("builtins.input", side_effect=EOFError):
+            codigo = cli.main(["--central", str(self.central), "apply"])
+
+        self.assertEqual(1, codigo)
+        self.assertIn("--si", salida.getvalue())
+        self.assertEqual([], list(home.iterdir()))
+
+    def test_apply_sin_cambios_no_pide_confirmacion(self) -> None:
+        codigo, salida = self.aplicar(terminal=True, respuesta="n")
+
+        self.assertEqual((0, "global: sin cambios\n"), (codigo, salida))
+
+    def test_plan_lista_lo_que_crearia_sin_escribir(self) -> None:
+        home = self.con_una_regla()
         salida = io.StringIO()
 
         with redirect_stdout(salida):

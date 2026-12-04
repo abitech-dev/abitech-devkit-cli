@@ -82,7 +82,7 @@ devkit --central ~/dev/devkit-config status
 | --- | --- |
 | `devkit status [destino]` | diferencias entre el repositorio central y cada destino |
 | `devkit plan [destino]` | lo que `apply` crearía, cambiaría o borraría, sin escribir |
-| `devkit apply [destino]` | copia al destino la versión guardada |
+| `devkit apply [destino]` | muestra el plan y, confirmado o con `--si`, copia la versión guardada |
 | `devkit pull [destino]` | trae al repositorio lo editado en el destino |
 | `devkit check [proyecto]` | validador y costo de contexto de cada proyecto |
 | `devkit test <proyecto>` | casos de comportamiento de las reglas |
