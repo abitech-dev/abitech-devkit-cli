@@ -3,6 +3,7 @@
     devkit-vscode
 """
 
+import argparse
 import json
 import os
 import shutil
@@ -88,7 +89,12 @@ def instalar_perfil(configuracion: dict, perfil: str | None) -> bool:
     return not faltan
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    argparse.ArgumentParser(
+        prog="devkit-vscode",
+        description="Crea los perfiles de VS Code de perfiles.json, instala sus extensiones "
+                    "y escribe sus ajustes y atajos.",
+    ).parse_args(argv)
     configuracion = json.loads(CATALOGO.read_text(encoding="utf-8"))
     resultados = [instalar_perfil(configuracion, p) for p in (None, *configuracion["perfiles"])]
     return 0 if all(resultados) else 1

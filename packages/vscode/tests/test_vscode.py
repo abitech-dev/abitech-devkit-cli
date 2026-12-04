@@ -1,5 +1,8 @@
+import contextlib
+import io
 import json
 import unittest
+from unittest import mock
 
 from abitech_devkit_vscode import instalar
 
@@ -52,6 +55,27 @@ class CatalogoTest(unittest.TestCase):
         configuracion = json.loads(instalar.CATALOGO.read_text(encoding="utf-8"))
         asignados = [s for p in configuracion["perfiles"].values() for s in p["stacks"]]
         self.assertEqual(len(asignados), len(set(asignados)))
+
+
+class AyudaTest(unittest.TestCase):
+    def test_ayuda_no_instala_nada(self) -> None:
+        with mock.patch.object(instalar, "instalar_perfil") as instalar_perfil, \
+                contextlib.redirect_stdout(io.StringIO()) as salida:
+            with self.assertRaises(SystemExit) as fin:
+                instalar.main(["--help"])
+
+        self.assertEqual(0, fin.exception.code)
+        instalar_perfil.assert_not_called()
+        self.assertIn("perfiles.json", salida.getvalue())
+
+    def test_argumento_desconocido_no_instala_nada(self) -> None:
+        with mock.patch.object(instalar, "instalar_perfil") as instalar_perfil, \
+                contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as fin:
+                instalar.main(["--perfil-inventado"])
+
+        self.assertEqual(2, fin.exception.code)
+        instalar_perfil.assert_not_called()
 
 
 if __name__ == "__main__":

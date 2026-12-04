@@ -5,6 +5,11 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Corregido
+
+- `devkit-vscode --help` muestra la ayuda en lugar de instalar los perfiles,
+  y un argumento desconocido termina con error sin tocar nada.
+
 ## [0.1.0a1] - 2026-12-04
 
 ### Añadido
