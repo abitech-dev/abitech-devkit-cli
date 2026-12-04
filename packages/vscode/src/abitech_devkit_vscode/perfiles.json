@@ -1,0 +1,244 @@
+{
+  "base": {
+    "extensiones": [
+      "anthropic.claude-code",
+      "ms-vscode-remote.remote-wsl",
+      "editorconfig.editorconfig",
+      "usernamehw.errorlens",
+      "eliverlara.andromeda",
+      "vscode-icons-team.vscode-icons",
+      "cweijan.vscode-mysql-client2",
+      "bruno-api-client.bruno",
+      "hediet.vscode-drawio",
+      "tomoki1207.pdf",
+      "grapecity.gc-excelviewer"
+    ],
+    "ajustes": {
+      "workbench.colorTheme": "Andromeda Colorizer",
+      "workbench.iconTheme": "vscode-icons",
+      "workbench.startupEditor": "none",
+      "workbench.secondarySideBar.defaultVisibility": "hidden",
+      "workbench.list.smoothScrolling": false,
+      "editor.fontFamily": "'JetBrains Mono', Consolas, 'Courier New', monospace",
+      "editor.fontLigatures": true,
+      "editor.fontSize": 13,
+      "editor.minimap.enabled": false,
+      "editor.formatOnSave": true,
+      "editor.linkedEditing": true,
+      "editor.smoothScrolling": false,
+      "editor.cursorSmoothCaretAnimation": "off",
+      "files.autoSave": "afterDelay",
+      "files.watcherExclude": {
+        "**/node_modules/**": true,
+        "**/vendor/**": true,
+        "**/.venv/**": true,
+        "**/venv/**": true,
+        "**/dist/**": true,
+        "**/storage/**": true,
+        "**/obj/**": true
+      },
+      "search.exclude": {
+        "**/vendor": true,
+        "**/.venv": true,
+        "**/venv": true,
+        "**/dist": true,
+        "**/storage": true,
+        "**/obj": true
+      },
+      "git.autofetch": true,
+      "git.autofetchPeriod": 900,
+      "git.confirmSync": false,
+      "git.ignoreRebaseWarning": true,
+      "git.ignoreMissingGitWarning": true,
+      "terminal.integrated.defaultProfile.windows": "PowerShell",
+      "terminal.integrated.initialHint": false,
+      "terminal.integrated.smoothScrolling": false,
+      "chat.disableAIFeatures": true,
+      "accessibility.signalOptions.volume": 0,
+      "claudeCode.preferredLocation": "panel",
+      "claudeCode.hideOnboarding": true,
+      "claudeCode.allowDangerouslySkipPermissions": true,
+      "database-client.autoSync": true,
+      "prettier.requireConfig": true
+    },
+    "atajos": [
+      {
+        "key": "ctrl+7",
+        "command": "editor.action.addCommentLine",
+        "when": "editorTextFocus && !editorReadonly"
+      },
+      {
+        "key": "ctrl+k ctrl+c",
+        "command": "-editor.action.addCommentLine",
+        "when": "editorTextFocus && !editorReadonly"
+      },
+      {
+        "key": "shift+alt+s",
+        "command": "editor.action.formatSelection",
+        "when": "editorHasDocumentSelectionFormattingProvider && editorTextFocus && !editorReadonly"
+      },
+      {
+        "key": "ctrl+k ctrl+f",
+        "command": "-editor.action.formatSelection",
+        "when": "editorHasDocumentSelectionFormattingProvider && editorTextFocus && !editorReadonly"
+      },
+      {
+        "key": "shift+alt+d",
+        "command": "editor.action.formatDocument",
+        "when": "editorHasDocumentFormattingProvider && editorTextFocus && !editorReadonly && !inCompositeEditor"
+      },
+      {
+        "key": "shift+alt+f",
+        "command": "-editor.action.formatDocument",
+        "when": "editorHasDocumentFormattingProvider && editorTextFocus && !editorReadonly && !inCompositeEditor"
+      },
+      {
+        "key": "shift+enter",
+        "command": "workbench.action.terminal.sendSequence",
+        "args": {
+          "text": "\u001b\r"
+        },
+        "when": "terminalFocus"
+      }
+    ]
+  },
+  "perfiles": {
+    "Laravel": {
+      "stacks": [
+        "laravel-inertia-vue",
+        "laravel-package"
+      ],
+      "extensiones": [
+        "bmewburn.vscode-intelephense-client",
+        "laravel.vscode-laravel",
+        "open-southeners.laravel-pint",
+        "vue.volar",
+        "bradlc.vscode-tailwindcss",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode"
+      ],
+      "ajustes": {
+        "laravel-pint.enable": true,
+        "vue.inlayHints.missingProps": true,
+        "[php]": {
+          "editor.defaultFormatter": "open-southeners.laravel-pint"
+        },
+        "[vue]": {
+          "editor.defaultFormatter": "esbenp.prettier-vscode"
+        },
+        "[javascript]": {
+          "editor.defaultFormatter": "esbenp.prettier-vscode"
+        },
+        "[typescript]": {
+          "editor.defaultFormatter": "esbenp.prettier-vscode"
+        },
+        "[css]": {
+          "editor.defaultFormatter": "esbenp.prettier-vscode"
+        }
+      }
+    },
+    "Python": {
+      "stacks": [
+        "django-api",
+        "django-package",
+        "python-cli"
+      ],
+      "extensiones": [
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "ms-python.debugpy",
+        "ms-python.vscode-python-envs",
+        "charliermarsh.ruff",
+        "batisteo.vscode-django",
+        "ms-azuretools.vscode-containers",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "bradlc.vscode-tailwindcss",
+        "vitest.explorer"
+      ],
+      "ajustes": {
+        "[python]": {
+          "editor.defaultFormatter": "charliermarsh.ruff"
+        },
+        "[javascript]": {
+          "editor.defaultFormatter": "esbenp.prettier-vscode"
+        },
+        "[typescript]": {
+          "editor.defaultFormatter": "esbenp.prettier-vscode"
+        },
+        "[typescriptreact]": {
+          "editor.defaultFormatter": "esbenp.prettier-vscode"
+        },
+        "[css]": {
+          "editor.defaultFormatter": "esbenp.prettier-vscode"
+        }
+      }
+    },
+    ".NET": {
+      "stacks": [
+        "aspnet-api"
+      ],
+      "extensiones": [
+        "ms-dotnettools.csdevkit",
+        "ms-dotnettools.csharp",
+        "ms-dotnettools.vscode-dotnet-runtime",
+        "ms-azuretools.vscode-containers",
+        "angular.ng-template",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode"
+      ],
+      "ajustes": {
+        "[csharp]": {
+          "editor.defaultFormatter": "ms-dotnettools.csharp"
+        },
+        "[typescript]": {
+          "editor.defaultFormatter": "esbenp.prettier-vscode"
+        },
+        "[html]": {
+          "editor.defaultFormatter": "esbenp.prettier-vscode"
+        },
+        "[scss]": {
+          "editor.defaultFormatter": "esbenp.prettier-vscode"
+        }
+      }
+    },
+    "Frontend": {
+      "stacks": [
+        "react-spa",
+        "angular-spa",
+        "astro-site",
+        "typescript-cli",
+        "typescript-package"
+      ],
+      "extensiones": [
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "bradlc.vscode-tailwindcss",
+        "vitest.explorer",
+        "astro-build.astro-vscode",
+        "vue.volar",
+        "angular.ng-template"
+      ],
+      "ajustes": {
+        "[astro]": {
+          "editor.defaultFormatter": "astro-build.astro-vscode"
+        },
+        "[vue]": {
+          "editor.defaultFormatter": "esbenp.prettier-vscode"
+        },
+        "[javascript]": {
+          "editor.defaultFormatter": "esbenp.prettier-vscode"
+        },
+        "[typescript]": {
+          "editor.defaultFormatter": "esbenp.prettier-vscode"
+        },
+        "[typescriptreact]": {
+          "editor.defaultFormatter": "esbenp.prettier-vscode"
+        },
+        "[css]": {
+          "editor.defaultFormatter": "esbenp.prettier-vscode"
+        }
+      }
+    }
+  }
+}

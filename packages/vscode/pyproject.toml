@@ -1,0 +1,23 @@
+[project]
+name = "abitechdev-devkit-vscode"
+version = "0.1.0a1"
+description = "Instala perfiles de VS Code por stack con sus extensiones, ajustes y atajos"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "ABItech" }]
+dependencies = []
+
+[project.scripts]
+devkit-vscode = "abitech_devkit_vscode.instalar:main"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/abitech_devkit_vscode"]
+
+[tool.hatch.build.targets.sdist]
+only-include = ["src", "tests", "README.md", "LICENSE"]

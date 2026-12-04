@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cómo instala devkit-vscode los perfiles</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: #f9fafc; color: #141b24; padding: 3rem 1rem; }
+    .frame { max-width: 1200px; width: 100%; min-width: 0; margin: 0 auto; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <div class="diagram-container">
+      <svg viewBox="0 112 960 176" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="flujo-title flujo-desc">
+        <title id="flujo-title">Cómo instala devkit-vscode los perfiles</title>
+        <desc id="flujo-desc">devkit-vscode lee perfiles.json y, con la CLI code, crea cada perfil de VS Code con sus extensiones, ajustes y atajos.</desc>
+        <defs>
+          <marker id="flujo-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#515963"/></marker>
+          <marker id="flujo-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1c6ccc"/></marker>
+        </defs>
+        <rect x="0" y="112" width="960" height="176" fill="#f9fafc"/>
+        <line x1="220" y1="200" x2="280" y2="200" stroke="#1c6ccc" stroke-width="1.4" marker-end="url(#flujo-arrow-accent)"/>
+        <line x1="480" y1="200" x2="540" y2="200" stroke="#515963" stroke-width="1.2" marker-end="url(#flujo-arrow)"/>
+        <line x1="700" y1="200" x2="760" y2="200" stroke="#515963" stroke-width="1.2" marker-end="url(#flujo-arrow)"/>
+        <rect x="40" y="152" width="180" height="96" rx="6" fill="#f9fafc"/>
+        <rect x="40" y="152" width="180" height="96" rx="6" fill="#ffffff" stroke="#141b24" stroke-width="1"/>
+        <text x="130.0" y="198.0" fill="#141b24" font-size="16" font-family="'Inter', system-ui, sans-serif" text-anchor="middle" font-weight="600">perfiles.json</text>
+        <text x="130.0" y="216.0" fill="#515963" font-size="12" font-family="'JetBrains Mono', ui-monospace, monospace" text-anchor="middle">fuente de los perfiles</text>
+        <rect x="280" y="136" width="200" height="128" rx="6" fill="#f9fafc"/>
+        <rect x="280" y="136" width="200" height="128" rx="6" fill="rgba(28,108,204,0.08)" stroke="#1c6ccc" stroke-width="1.4"/>
+        <text x="380.0" y="198.0" fill="#141b24" font-size="16" font-family="'Inter', system-ui, sans-serif" text-anchor="middle" font-weight="600">devkit-vscode</text>
+        <text x="380.0" y="216.0" fill="#515963" font-size="12" font-family="'JetBrains Mono', ui-monospace, monospace" text-anchor="middle">abitechdev-devkit-vscode</text>
+        <rect x="540" y="152" width="160" height="96" rx="6" fill="#f9fafc"/>
+        <rect x="540" y="152" width="160" height="96" rx="6" fill="rgba(20,27,36,0.03)" stroke="rgba(20,27,36,0.30)" stroke-width="1"/>
+        <text x="620.0" y="198.0" fill="#141b24" font-size="16" font-family="'Inter', system-ui, sans-serif" text-anchor="middle" font-weight="600">CLI code</text>
+        <text x="620.0" y="216.0" fill="#515963" font-size="12" font-family="'JetBrains Mono', ui-monospace, monospace" text-anchor="middle">VS Code</text>
+        <rect x="760" y="152" width="160" height="96" rx="6" fill="#f9fafc"/>
+        <rect x="760" y="152" width="160" height="96" rx="6" fill="#ffffff" stroke="#141b24" stroke-width="1"/>
+        <text x="840.0" y="198.0" fill="#141b24" font-size="16" font-family="'Inter', system-ui, sans-serif" text-anchor="middle" font-weight="600">Perfiles</text>
+        <text x="840.0" y="216.0" fill="#515963" font-size="12" font-family="'JetBrains Mono', ui-monospace, monospace" text-anchor="middle">extensiones y ajustes</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
