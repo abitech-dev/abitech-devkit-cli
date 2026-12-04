@@ -1,19 +1,178 @@
-"""Archivos administrados: listado, comparación y espejo."""
+"""El disco del motor y el listado, la comparación y el espejo de lo administrado.
 
+Todo lo que el motor lee o escribe en un destino pasa por `disco()`. Dentro de
+`simulado()` las escrituras quedan en memoria y las lecturas las ven, así que
+correr `restaurar` ahí da el plan sin tocar nada.
+"""
+
+import os
 import shutil
+import subprocess
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 IGNORADOS = {"__pycache__", ".DS_Store", "Thumbs.db"}
 
 
+class Disco:
+    """El sistema de archivos real."""
+
+    def existe(self, ruta: Path) -> bool:
+        return ruta.exists()
+
+    def es_archivo(self, ruta: Path) -> bool:
+        return ruta.is_file()
+
+    def es_carpeta(self, ruta: Path) -> bool:
+        return ruta.is_dir()
+
+    def leer(self, ruta: Path) -> bytes:
+        return ruta.read_bytes()
+
+    def escribir(self, ruta: Path, datos: bytes) -> None:
+        ruta.parent.mkdir(parents=True, exist_ok=True)
+        ruta.write_bytes(datos)
+
+    def copiar(self, origen: Path, destino: Path) -> None:
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(origen, destino)
+
+    def borrar(self, ruta: Path) -> None:
+        ruta.unlink()
+
+    def debajo(self, carpeta: Path) -> list[Path]:
+        """Archivos y carpetas bajo `carpeta`, a cualquier profundidad."""
+        return list(carpeta.rglob("*")) if carpeta.is_dir() else []
+
+    def hijos(self, carpeta: Path) -> list[Path]:
+        return list(carpeta.iterdir()) if carpeta.is_dir() else []
+
+    def quitar_carpeta(self, carpeta: Path) -> None:
+        carpeta.rmdir()
+
+    def quitar_arbol(self, carpeta: Path) -> None:
+        shutil.rmtree(carpeta)
+
+    def ejecutar(self, comando: list[str]) -> None:
+        subprocess.run(comando, capture_output=True)
+
+
+class DiscoSimulado(Disco):
+    """Lee del disco real con las escrituras propias encima; no escribe nada.
+
+    Las carpetas no se quitan, porque solo cuentan los archivos.
+    """
+
+    def __init__(self) -> None:
+        self.escrituras: dict[Path, bytes | None] = {}
+        self.comandos: list[list[str]] = []
+
+    @staticmethod
+    def clave(ruta: Path) -> Path:
+        return Path(os.path.abspath(ruta))
+
+    def creados_bajo(self, carpeta: Path) -> list[Path]:
+        carpeta = self.clave(carpeta)
+        return [r for r, datos in self.escrituras.items() if datos is not None and carpeta in r.parents]
+
+    def es_archivo(self, ruta: Path) -> bool:
+        clave = self.clave(ruta)
+        return self.escrituras[clave] is not None if clave in self.escrituras else ruta.is_file()
+
+    def es_carpeta(self, ruta: Path) -> bool:
+        return not self.es_archivo(ruta) and (ruta.is_dir() or bool(self.creados_bajo(ruta)))
+
+    def existe(self, ruta: Path) -> bool:
+        return self.es_archivo(ruta) or self.es_carpeta(ruta)
+
+    def leer(self, ruta: Path) -> bytes:
+        clave = self.clave(ruta)
+        if clave not in self.escrituras:
+            return ruta.read_bytes()
+        if self.escrituras[clave] is None:
+            raise FileNotFoundError(ruta)
+        return self.escrituras[clave]
+
+    def escribir(self, ruta: Path, datos: bytes) -> None:
+        self.escrituras[self.clave(ruta)] = datos
+
+    def copiar(self, origen: Path, destino: Path) -> None:
+        self.escribir(destino, self.leer(origen))
+
+    def borrar(self, ruta: Path) -> None:
+        if not self.es_archivo(ruta):
+            raise FileNotFoundError(ruta)
+        self.escrituras[self.clave(ruta)] = None
+
+    def debajo(self, carpeta: Path) -> list[Path]:
+        base = self.clave(carpeta)
+        reales = [base / r.relative_to(carpeta) for r in super().debajo(carpeta)]
+        creados = self.creados_bajo(carpeta)
+        carpetas = {p for r in creados for p in r.parents if base in p.parents}
+        vistos = {r for r in reales if self.escrituras.get(r, b"") is not None} | set(creados) | carpetas
+        return [carpeta / r.relative_to(base) for r in sorted(vistos)]
+
+    def hijos(self, carpeta: Path) -> list[Path]:
+        return sorted({carpeta / r.relative_to(carpeta).parts[0] for r in self.debajo(carpeta)})
+
+    def quitar_carpeta(self, carpeta: Path) -> None:
+        pass
+
+    def quitar_arbol(self, carpeta: Path) -> None:
+        pass
+
+    def ejecutar(self, comando: list[str]) -> None:
+        self.comandos.append(comando)
+
+    def cambios(self) -> list[tuple[str, Path]]:
+        """Crear, cambiar o borrar por archivo, sin contar el fin de línea."""
+        lista = []
+        for ruta, datos in sorted(self.escrituras.items()):
+            if datos is None:
+                operacion = "borrar" if ruta.is_file() else None
+            elif not ruta.is_file():
+                operacion = "crear"
+            else:
+                operacion = "cambiar" if contenido(ruta) != datos.replace(b"\r\n", b"\n") else None
+            if operacion:
+                lista.append((operacion, ruta))
+        return lista
+
+
+_actual: Disco = Disco()
+
+
+def disco() -> Disco:
+    return _actual
+
+
+@contextmanager
+def simulado() -> Iterator[DiscoSimulado]:
+    global _actual
+    anterior, _actual = _actual, DiscoSimulado()
+    try:
+        yield _actual
+    finally:
+        _actual = anterior
+
+
+def leer_texto(ruta: Path) -> str:
+    return disco().leer(ruta).decode("utf-8").replace("\r\n", "\n")
+
+
+def escribir_texto(ruta: Path, texto: str) -> None:
+    disco().escribir(ruta, texto.encode("utf-8"))
+
+
 def archivos(base: Path, rutas: list[str], fuera: set[str] = frozenset()) -> set[str]:
     """Rutas relativas de los archivos administrados bajo `base`."""
-    encontrados = set()
+    actual, encontrados = disco(), set()
     for ruta in rutas:
         objetivo = base / ruta
-        candidatos = [objetivo] if objetivo.is_file() else (objetivo.rglob("*") if objetivo.is_dir() else [])
+        candidatos = [objetivo] if actual.es_archivo(objetivo) else actual.debajo(objetivo)
         for archivo in candidatos:
-            if archivo.is_file() and not IGNORADOS & set(archivo.parts):
+            if actual.es_archivo(archivo) and not IGNORADOS & set(archivo.parts):
                 relativa = archivo.relative_to(base).as_posix()
                 if relativa not in fuera:
                     encontrados.add(relativa)
@@ -22,7 +181,7 @@ def archivos(base: Path, rutas: list[str], fuera: set[str] = frozenset()) -> set
 
 def contenido(archivo: Path) -> bytes:
     """Los bytes del archivo con fin de línea LF, como los guarda git."""
-    return archivo.read_bytes().replace(b"\r\n", b"\n")
+    return disco().leer(archivo).replace(b"\r\n", b"\n")
 
 
 def mismo_contenido(uno: Path, otro: Path) -> bool:
@@ -38,18 +197,21 @@ def diferencias(origen: Path, destino: Path, rutas: list[str], fuera: set[str] =
             "distintos": distintos}
 
 
+def quitar_vacias(carpeta: Path) -> None:
+    """Quita las carpetas vacías bajo `carpeta`, de la más honda a la más alta."""
+    actual = disco()
+    for vacia in sorted(actual.debajo(carpeta), reverse=True):
+        if actual.es_carpeta(vacia) and not actual.hijos(vacia):
+            actual.quitar_carpeta(vacia)
+
+
 def espejar(origen: Path, destino: Path, rutas: list[str], fuera: set[str] = frozenset()) -> int:
     """Deja `destino` igual a `origen` dentro de las rutas administradas."""
-    cambios = diferencias(origen, destino, rutas, fuera)
+    actual, cambios = disco(), diferencias(origen, destino, rutas, fuera)
     for relativa in cambios["solo en el destino"]:
-        (destino / relativa).unlink()
+        actual.borrar(destino / relativa)
     for relativa in cambios["solo en el origen"] + cambios["distintos"]:
-        (destino / relativa).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(origen / relativa, destino / relativa)
+        actual.copiar(origen / relativa, destino / relativa)
     for ruta in rutas:
-        carpeta = destino / ruta
-        if carpeta.is_dir():
-            for vacia in sorted(carpeta.rglob("*"), reverse=True):
-                if vacia.is_dir() and not any(vacia.iterdir()):
-                    vacia.rmdir()
+        quitar_vacias(destino / ruta)
     return sum(len(v) for v in cambios.values())

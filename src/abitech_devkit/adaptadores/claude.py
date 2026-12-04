@@ -8,7 +8,6 @@ Modos de proyecto (`devkit.json`):
 """
 
 import json
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -18,9 +17,13 @@ from abitech_devkit import config
 from abitech_devkit.biblioteca import (casos_de_la_biblioteca, de_la_pieza, escribir_bloqueo, eleccion, huella, indice,
                                piezas_de, revisar, ruta_del_bloqueo)
 from abitech_devkit.config import escribir_json, expandir, leer_json
-from abitech_devkit.fs import IGNORADOS, archivos, diferencias, espejar, mismo_contenido
+from abitech_devkit.fs import (IGNORADOS, archivos, diferencias, disco, escribir_texto, espejar, leer_texto,
+                               mismo_contenido)
 from abitech_devkit.git import es_de_wsl, excluir_de_git, ignorados, partes_de_wsl, ruta_en_wsl, versionados
 
+NOMBRE = "claude"
+API_VERSION = 1
+CAPACIDADES = frozenset({"reglas_por_ruta", "skills", "hooks", "subagentes"})
 # Carpeta de la biblioteca → su lugar en `.claude/` del proyecto.
 DESTINOS_DE_LA_BIBLIOTECA = {"tech": "rules/tech", "practices": "rules/practices", "skills": "skills"}
 RUTAS_DE_PROYECTO = ["CLAUDE.md", ".claude"]
@@ -117,11 +120,10 @@ def copiar_base(configuracion: dict, proyecto: Path) -> int:
         if ruta == "hooks":
             for script in archivos(config.GLOBAL, ["hooks"]):
                 copia = proyecto / ".claude" / script
-                if not copia.exists() or not mismo_contenido(config.GLOBAL / script, copia):
-                    copia.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copy2(config.GLOBAL / script, copia)
+                if not disco().existe(copia) or not mismo_contenido(config.GLOBAL / script, copia):
+                    disco().copiar(config.GLOBAL / script, copia)
                     cambios += 1
-        elif (origen_de(ruta) / ruta).exists():
+        elif disco().existe(origen_de(ruta) / ruta):
             cambios += espejar(origen_de(ruta), proyecto / ".claude", [ruta], de_la_biblioteca_en_claude)
     base = json.loads(json.dumps(leer_json(base_propia() / "settings.json"))
                       .replace(f"{MARCA_HOME}/hooks/", "${CLAUDE_PROJECT_DIR}/.claude/hooks/"))
@@ -173,7 +175,7 @@ def escribir_puntero_local(proyecto: Path, etiqueta: str, repositorio: Path) -> 
         FIN_DEL_PUNTERO,
     ])
     ruta = proyecto / PUNTERO_LOCAL
-    actual = ruta.read_text(encoding="utf-8") if ruta.exists() else ""
+    actual = leer_texto(ruta) if disco().existe(ruta) else ""
     if INICIO_DEL_PUNTERO in actual and FIN_DEL_PUNTERO in actual:
         antes, resto = actual.split(INICIO_DEL_PUNTERO, 1)
         nuevo = antes + bloque + resto.split(FIN_DEL_PUNTERO, 1)[1]
@@ -181,7 +183,7 @@ def escribir_puntero_local(proyecto: Path, etiqueta: str, repositorio: Path) -> 
         nuevo = (actual.rstrip("\n") + "\n\n" if actual.strip() else "") + bloque + "\n"
     if nuevo == actual:
         return False
-    ruta.write_text(nuevo, encoding="utf-8", newline="\n")
+    escribir_texto(ruta, nuevo)
     return True
 
 
@@ -213,10 +215,10 @@ def sin_hooks_de_la_base(hooks: dict) -> dict:
 def quitar_carpetas_vacias(carpeta: Path, tope: Path) -> None:
     """Sube desde `carpeta` borrando las que quedaron sin archivos administrados."""
     while carpeta != tope and tope in carpeta.parents:
-        restos = [r for r in carpeta.iterdir() if r.name not in IGNORADOS]
+        restos = [r for r in disco().hijos(carpeta) if r.name not in IGNORADOS]
         if restos:
             return
-        shutil.rmtree(carpeta)
+        disco().quitar_arbol(carpeta)
         carpeta = carpeta.parent
 
 
@@ -225,8 +227,8 @@ def quitar_base(configuracion: dict, proyecto: Path) -> int:
     cambios = 0
     for relativa in base_para_proyecto(configuracion):
         copia = proyecto / relativa
-        if copia.exists():
-            copia.unlink()
+        if disco().existe(copia):
+            disco().borrar(copia)
             cambios += 1
             quitar_carpetas_vacias(copia.parent, proyecto / ".claude")
     for nombre, claves in (("settings.json", ("hooks", *AJUSTES_DE_LA_BASE)),
@@ -242,7 +244,7 @@ def quitar_base(configuracion: dict, proyecto: Path) -> int:
             else:
                 ajustes.pop(clave, None)
         if json.dumps(ajustes, sort_keys=True) != antes:
-            escribir_json(ruta, ajustes) if ajustes else ruta.unlink()
+            escribir_json(ruta, ajustes) if ajustes else disco().borrar(ruta)
             cambios += 1
     return cambios
 
@@ -256,14 +258,13 @@ def escribir_eleccion(configuracion: dict, etiqueta: str, proyecto: Path) -> Non
     ruta = proyecto / ELECCION
     practicas = eleccion(configuracion, etiqueta)["practicas"]
     if not practicas:
-        if ruta.exists():
-            ruta.unlink()
+        if disco().existe(ruta):
+            disco().borrar(ruta)
         return
     lineas = ["# Elección del proyecto", "",
               "Generado desde la configuración central de la organización; no se edita aquí.", "",
               f"- Prácticas: {', '.join(practicas)}", ""]
-    ruta.parent.mkdir(parents=True, exist_ok=True)
-    ruta.write_text("\n".join(lineas), encoding="utf-8", newline="\n")
+    escribir_texto(ruta, "\n".join(lineas))
 
 
 def de_la_biblioteca(configuracion: dict, proyecto: Path) -> set[str]:
@@ -315,27 +316,25 @@ def sincronizar_biblioteca(configuracion: dict, etiqueta: str, proyecto: Path, a
         nuevos = cambios["solo en el proyecto"] + [r for r in cambios["distintos"] if r not in antiguas]
         for relativa in nuevos:
             destino = en_destino.get(relativa) or ruta_nueva_en_la_biblioteca(relativa)
-            destino.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(claude / relativa, destino)
+            disco().copiar(claude / relativa, destino)
         mensajes = [f"biblioteca: {len(nuevos)} archivos guardados"] if nuevos else []
         return mensajes + [f"ATENCIÓN: {r} difiere de la biblioteca sin haberla adoptado; no se guarda"
                            for r in antiguas]
     for relativa in cambios["solo en el proyecto"]:
-        (claude / relativa).unlink()
+        disco().borrar(claude / relativa)
     for relativa in cambios["solo en la biblioteca"] + cambios["distintos"]:
-        (claude / relativa).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(en_destino[relativa], claude / relativa)
+        disco().copiar(en_destino[relativa], claude / relativa)
     total = sum(len(lista) for lista in cambios.values())
-    for vacia in sorted((d for r in piezas if (claude / r).is_dir() for d in (claude / r).rglob("*")), reverse=True):
-        if vacia.is_dir() and not any(vacia.iterdir()):
-            vacia.rmdir()
+    for vacia in sorted((d for r in piezas for d in disco().debajo(claude / r)), reverse=True):
+        if disco().es_carpeta(vacia) and not disco().hijos(vacia):
+            disco().quitar_carpeta(vacia)
     for relativa in de_la_biblioteca(configuracion, proyecto):
         if not elegida(relativa.removeprefix(".claude/")):
             retirado = proyecto / relativa
-            retirado.unlink()
+            disco().borrar(retirado)
             total += 1
-            if not any(retirado.parent.iterdir()):
-                retirado.parent.rmdir()
+            if not disco().hijos(retirado.parent):
+                disco().quitar_carpeta(retirado.parent)
     return [f"biblioteca copiada ({total} cambios)"] if total else []
 
 
@@ -357,7 +356,7 @@ def sincronizar_espejos(accion: str, configuracion: dict) -> bool:
     """Otros `~/.claude` de la máquina, como el de WSL; solo reciben la base."""
     grupos, quedan = por_origen(configuracion["global"]["rutas"]), False
     for espejo in (expandir(ruta) for ruta in configuracion["global"].get("espejos", [])):
-        if not espejo.exists():
+        if not disco().existe(espejo):
             print(f"global en {espejo.as_posix()}: no existe; se omite.")
         elif accion == "estado":
             lineas = [f"{tipo.replace('origen', 'repositorio')}: {r}" for origen, rutas in grupos.items()
@@ -390,7 +389,7 @@ def ejecutar_en_destino(accion: str, etiqueta: str, configuracion: dict) -> bool
         entrada = configuracion["projects"][etiqueta]
         destino, guardado = expandir(entrada["destino"]), config.carpeta_del_proyecto(configuracion, etiqueta)
         grupos = {guardado: RUTAS_DE_PROYECTO}
-    if not destino.exists():
+    if not disco().existe(destino):
         print(f"{etiqueta}: el destino {destino} no existe; se omite.")
         return False
     if etiqueta != "global":
@@ -437,19 +436,17 @@ def ejecutar_en_destino(accion: str, etiqueta: str, configuracion: dict) -> bool
             extra.append(f"base copiada ({copiar_base(configuracion, destino)} cambios)")
             # Los hooks y plugins de la base viven también en la versión guardada.
             ajustes = destino / ".claude" / "settings.json"
-            if ajustes.exists():
-                (guardado / ".claude").mkdir(parents=True, exist_ok=True)
-                shutil.copy2(ajustes, guardado / ".claude" / "settings.json")
+            if disco().existe(ajustes):
+                disco().copiar(ajustes, guardado / ".claude" / "settings.json")
             excluir_de_git(destino, [PUNTERO_LOCAL])
         else:
             quitadas = quitar_base(configuracion, destino)
             # La versión guardada sigue a los ajustes que quedan sin la base.
             ajustes, guardados = destino / ".claude" / "settings.json", guardado / ".claude" / "settings.json"
-            if ajustes.exists():
-                guardados.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(ajustes, guardados)
-            elif guardados.exists():
-                guardados.unlink()
+            if disco().existe(ajustes):
+                disco().copiar(ajustes, guardados)
+            elif disco().existe(guardados):
+                disco().borrar(guardados)
             nuevas = excluir_de_git(destino, EXCLUIDAS_DE_GIT)
             extra += [f"copias de la base quitadas: {quitadas}"] if quitadas else []
             extra += [f"excluido de git: {', '.join(nuevas)}"] if nuevas else []

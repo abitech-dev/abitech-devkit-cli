@@ -14,12 +14,13 @@ import subprocess
 import sys
 from pathlib import Path
 
-from abitech_devkit import __version__, adaptadores, config, git, maquina
+from abitech_devkit import __version__, adaptadores, config, maquina, plan
 from abitech_devkit.adaptadores import claude
 
 # Verbo en inglés, alias en español y acción que entienden los adaptadores.
 VERBOS = {
     "status": ("estado", "diferencias entre el repositorio y cada destino"),
+    "plan": ("planificar", "lo que apply crearía, cambiaría o borraría, sin escribir"),
     "pull": ("guardar", "trae lo editado en el destino al repositorio"),
     "apply": ("restaurar", "copia la versión guardada al destino"),
     "check": ("validar", "validador y costo de contexto de cada proyecto"),
@@ -59,27 +60,33 @@ def objetivos(configuracion: dict, nombre: str) -> list[str]:
     return elegidos
 
 
-def instalar_hook_de_commits(configuracion: dict, etiqueta: str) -> None:
-    """La norma de commits la revisa git, sea cual sea el agente."""
-    destino = config.expandir(configuracion["projects"][etiqueta]["destino"])
-    if destino.exists():
-        estado = git.instalar_commit_msg(destino, config.GLOBAL / "hooks" / "check_commit_message.py")
-        if estado != "al día":
-            print(f"{etiqueta}: hook commit-msg {estado}")
+def imprimir_avisos(configuracion: dict, etiqueta: str) -> None:
+    for aviso in adaptadores.avisos(configuracion, etiqueta):
+        print(f"  aviso: {aviso}")
+
+
+def planificar(nombre: str, configuracion: dict) -> int:
+    """Muestra el plan de cada destino; devuelve 1 si alguno tiene cambios."""
+    hay_cambios = False
+    for etiqueta in objetivos(configuracion, nombre):
+        cambios, destino = plan.calcular(configuracion, etiqueta), plan.destino_de(configuracion, etiqueta)
+        print(f"{etiqueta}: {f'{len(cambios)} cambios' if cambios else 'sin cambios'}")
+        for operacion, ruta in cambios:
+            print(f"  {operacion}: {plan.mostrada(ruta, destino)}")
+        imprimir_avisos(configuracion, etiqueta)
+        hay_cambios = hay_cambios or bool(cambios)
+    return 1 if hay_cambios else 0
 
 
 def sincronizar(verbo: str, nombre: str, configuracion: dict) -> int:
+    if verbo == "apply":
+        for etiqueta in objetivos(configuracion, nombre):
+            plan.restaurar(configuracion, etiqueta)
+            imprimir_avisos(configuracion, etiqueta)
+        return 0
     accion = VERBOS[verbo][0]
     quedan = [adaptadores.modulo(agente).ejecutar(accion, etiqueta, configuracion)
               for etiqueta in objetivos(configuracion, nombre) for agente in adaptadores.activos(configuracion, etiqueta)]
-    if verbo == "apply":
-        for etiqueta in objetivos(configuracion, nombre):
-            for agente in adaptadores.inactivos(configuracion, etiqueta):
-                retirar = getattr(adaptadores.modulo(agente), "retirar", None)
-                if retirar:
-                    retirar(etiqueta, configuracion)
-            if etiqueta != "global":
-                instalar_hook_de_commits(configuracion, etiqueta)
     return 1 if any(quedan) else 0
 
 
@@ -130,4 +137,6 @@ def main(argv: list[str] | None = None) -> int:
     if verbo == "check":
         proyectos = [t for t in objetivos(configuracion, argumentos.objetivo) if t != "global"]
         return 1 if any([claude.validar(configuracion, p) for p in proyectos]) else 0
+    if verbo == "plan":
+        return planificar(argumentos.objetivo, configuracion)
     return sincronizar(verbo, argumentos.objetivo, configuracion)

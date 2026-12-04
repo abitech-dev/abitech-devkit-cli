@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 
 from abitech_devkit import maquina as maquina_local
+from abitech_devkit.fs import disco, escribir_texto, leer_texto
 
 RAIZ = CONFIGURACION = GLOBAL = BIBLIOTECA = PERFILES = AGENTES = Path()
 CLAVES_DE_PROYECTO = {"destino", "modo", "extends", "practicas", "mas", "menos", "muestras", "agentes"}
@@ -62,9 +63,8 @@ def expandir(ruta: str) -> Path:
 
 
 def leer_json(ruta: Path) -> dict:
-    return json.loads(ruta.read_text(encoding="utf-8")) if ruta.exists() else {}
+    return json.loads(leer_texto(ruta)) if disco().existe(ruta) else {}
 
 
 def escribir_json(ruta: Path, datos: dict) -> None:
-    ruta.parent.mkdir(parents=True, exist_ok=True)
-    ruta.write_text(json.dumps(datos, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    escribir_texto(ruta, json.dumps(datos, indent=2, ensure_ascii=False) + "\n")

@@ -81,6 +81,7 @@ devkit --central ~/dev/devkit-config status
 | Comando | Para qué |
 | --- | --- |
 | `devkit status [destino]` | diferencias entre el repositorio central y cada destino |
+| `devkit plan [destino]` | lo que `apply` crearía, cambiaría o borraría, sin escribir |
 | `devkit apply [destino]` | copia al destino la versión guardada |
 | `devkit pull [destino]` | trae al repositorio lo editado en el destino |
 | `devkit check [proyecto]` | validador y costo de contexto de cada proyecto |
@@ -88,8 +89,8 @@ devkit --central ~/dev/devkit-config status
 | `devkit doctor` | versiones y rutas que necesita el motor |
 
 El destino es `global`, un proyecto o `todo`, el valor por defecto. Cada verbo
-admite su alias en español: `estado`, `restaurar`, `guardar`, `validar` y
-`probar`.
+admite su alias en español: `estado`, `planificar`, `restaurar`, `guardar`,
+`validar` y `probar`.
 
 Lo que cambia de una máquina a otra va en `~/.config/devkit/machine.toml`,
 o bajo `$XDG_CONFIG_HOME`, y nunca en el repositorio de configuración:

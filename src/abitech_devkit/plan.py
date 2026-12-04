@@ -1,0 +1,50 @@
+"""Qué cambia `restaurar` en un destino, y `restaurar` mismo.
+
+Los adaptadores leen y escriben por `fs.disco()`. El plan corre el mismo
+`restaurar` sobre el disco simulado, así que anuncia lo que hará sin tocar nada.
+"""
+
+import io
+from contextlib import redirect_stdout
+from pathlib import Path
+
+from abitech_devkit import adaptadores, config, fs, git
+
+
+def instalar_hook_de_commits(configuracion: dict, etiqueta: str) -> None:
+    """La norma de commits la revisa git, sea cual sea el agente."""
+    destino = config.expandir(configuracion["projects"][etiqueta]["destino"])
+    if fs.disco().existe(destino):
+        estado = git.instalar_commit_msg(destino, config.GLOBAL / "hooks" / "check_commit_message.py")
+        if estado != "al día":
+            print(f"{etiqueta}: hook commit-msg {estado}")
+
+
+def restaurar(configuracion: dict, etiqueta: str) -> None:
+    """Escribe en el destino lo de cada agente activo y retira lo de los inactivos."""
+    for agente in adaptadores.activos(configuracion, etiqueta):
+        adaptadores.modulo(agente).ejecutar("restaurar", etiqueta, configuracion)
+    for agente in adaptadores.inactivos(configuracion, etiqueta):
+        retirar = getattr(adaptadores.modulo(agente), "retirar", None)
+        if retirar:
+            retirar(etiqueta, configuracion)
+    if etiqueta != "global":
+        instalar_hook_de_commits(configuracion, etiqueta)
+
+
+def calcular(configuracion: dict, etiqueta: str) -> list[tuple[str, Path]]:
+    """Cada archivo que `restaurar` crearía, cambiaría o borraría."""
+    # Lo que narran los adaptadores describe escrituras que aquí no ocurren.
+    with fs.simulado() as disco, redirect_stdout(io.StringIO()):
+        restaurar(configuracion, etiqueta)
+    return disco.cambios()
+
+
+def destino_de(configuracion: dict, etiqueta: str) -> Path:
+    entrada = configuracion["global"] if etiqueta == "global" else configuracion["projects"][etiqueta]
+    return config.expandir(entrada["destino"])
+
+
+def mostrada(ruta: Path, destino: Path) -> str:
+    """La ruta relativa al destino si está dentro; si no, completa."""
+    return ruta.relative_to(destino).as_posix() if destino in ruta.parents else ruta.as_posix()
