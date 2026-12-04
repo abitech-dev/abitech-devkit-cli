@@ -1,0 +1,422 @@
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from abitech_devkit import biblioteca, config  # noqa: E402
+from abitech_devkit import adaptadores  # noqa: E402
+from abitech_devkit.adaptadores import claude  # noqa: E402
+
+
+def escribir(ruta: Path, texto: str = "x") -> None:
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    ruta.write_text(texto, encoding="utf-8")
+
+
+class CopiarBaseTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.raiz = Path(tempfile.mkdtemp())
+        self.global_ = self.raiz / "global"
+        self.biblioteca = self.raiz / "library"
+        self.proyecto = self.raiz / "proyecto"
+        escribir(self.global_ / "rules/tech/testing.md")
+        escribir(self.biblioteca / "tech/backend/laravel.md")
+        escribir(self.proyecto / ".claude/rules/tech/laravel.md")
+        self.configuracion = {"global": {"destino": str(self.raiz / "home"), "rutas": ["rules/tech"]}}
+
+    def test_conserva_las_reglas_del_stack_del_proyecto(self) -> None:
+        with mock.patch.object(config, "GLOBAL", self.global_), mock.patch.object(config, "BIBLIOTECA", self.biblioteca):
+            claude.copiar_base(self.configuracion, self.proyecto)
+
+        self.assertTrue((self.proyecto / ".claude/rules/tech/laravel.md").exists())
+        self.assertTrue((self.proyecto / ".claude/rules/tech/testing.md").exists())
+
+    def test_quita_la_copia_de_una_regla_global_retirada(self) -> None:
+        escribir(self.proyecto / ".claude/rules/tech/retirada.md")
+        with mock.patch.object(config, "GLOBAL", self.global_), mock.patch.object(config, "BIBLIOTECA", self.biblioteca):
+            claude.copiar_base(self.configuracion, self.proyecto)
+
+        self.assertFalse((self.proyecto / ".claude/rules/tech/retirada.md").exists())
+
+
+class StackCompartidoTest(CopiarBaseTest):
+    def setUp(self) -> None:
+        super().setUp()
+        escribir(self.proyecto / ".claude/rules/tech/testing.md")
+        self.configuracion["projects"] = {"demo": {"mas": ["laravel"]}}
+
+    def test_la_copia_de_la_base_no_cuenta_como_biblioteca(self) -> None:
+        with mock.patch.object(config, "GLOBAL", self.global_), mock.patch.object(config, "BIBLIOTECA", self.biblioteca):
+            pendientes = claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "estado")
+
+        self.assertEqual([], pendientes)
+
+
+class PluginsDeLaBaseTest(unittest.TestCase):
+    def setUp(self) -> None:
+        raiz = Path(tempfile.mkdtemp())
+        self.global_, self.proyecto = raiz / "global", raiz / "proyecto"
+        self.plugins = {"enabledPlugins": {"frontend-design@claude-code-plugins": True},
+                        "extraKnownMarketplaces": {"claude-code-plugins": {"source": {"source": "github"}}}}
+        self.ajustes = raiz / "agents/claude/settings.json"
+        config.escribir_json(self.ajustes, self.plugins)
+        parche = mock.patch.object(config, "AGENTES", raiz / "agents")
+        parche.start()
+        self.addCleanup(parche.stop)
+        (self.proyecto / ".claude").mkdir(parents=True)
+        self.configuracion = {"global": {"destino": str(raiz / "home"), "rutas": []}}
+
+    def ajustes_del_proyecto(self) -> dict:
+        return config.leer_json(self.proyecto / ".claude/settings.json")
+
+    def test_el_proyecto_compartido_recibe_los_plugins_de_la_base(self) -> None:
+        with mock.patch.object(config, "GLOBAL", self.global_), mock.patch.object(config, "BIBLIOTECA", self.global_ / "library"):
+            claude.copiar_base(self.configuracion, self.proyecto)
+
+        self.assertEqual(self.plugins, {k: self.ajustes_del_proyecto()[k] for k in self.plugins})
+
+    def test_un_plugin_personal_no_llega_al_proyecto_compartido(self) -> None:
+        personal = {"enabledPlugins": {"diagramas@diagramas": True},
+                    "extraKnownMarketplaces": {"diagramas": {"source": {"source": "github"}}}}
+        config.escribir_json(self.ajustes,
+                             {clave: {**self.plugins[clave], **personal[clave]} for clave in self.plugins})
+        self.configuracion["global"]["plugins_personales"] = ["diagramas@diagramas"]
+        with mock.patch.object(config, "GLOBAL", self.global_), mock.patch.object(config, "BIBLIOTECA", self.global_ / "library"):
+            claude.copiar_base(self.configuracion, self.proyecto)
+
+        self.assertEqual(self.plugins, {k: self.ajustes_del_proyecto()[k] for k in self.plugins})
+
+    def test_el_proyecto_privado_los_deja_a_la_base_global(self) -> None:
+        config.escribir_json(self.proyecto / ".claude/settings.json", {"permissions": {}, **self.plugins})
+        with mock.patch.object(config, "GLOBAL", self.global_):
+            claude.quitar_base(self.configuracion, self.proyecto)
+
+        self.assertEqual({"permissions": {}}, self.ajustes_del_proyecto())
+
+
+class HooksDelProyectoPrivadoTest(unittest.TestCase):
+    def test_quita_los_hooks_de_la_base_y_conserva_los_propios(self) -> None:
+        raiz = Path(tempfile.mkdtemp())
+        global_, proyecto = raiz / "global", raiz / "proyecto"
+        escribir(global_ / "hooks/check_comments.py")
+
+        def hook(script: str) -> dict:
+            return {"type": "command", "command": "python",
+                    "args": [f"${{CLAUDE_PROJECT_DIR}}/.claude/hooks/{script}"]}
+
+        config.escribir_json(proyecto / ".claude/settings.json", {"hooks": {"PostToolUse": [
+            {"matcher": "Edit|Write", "hooks": [hook("check_comments.py"), hook("remind_api_contract.py")]},
+        ], "PreToolUse": [{"matcher": "Bash", "hooks": [hook("check_comments.py")]}]}})
+        configuracion = {"global": {"destino": str(raiz / "home"), "rutas": []}}
+        with mock.patch.object(config, "GLOBAL", global_):
+            claude.quitar_base(configuracion, proyecto)
+
+        self.assertEqual({"PostToolUse": [{"matcher": "Edit|Write", "hooks": [hook("remind_api_contract.py")]}]},
+                         config.leer_json(proyecto / ".claude/settings.json")["hooks"])
+
+
+class RestaurarCompartidoTest(unittest.TestCase):
+    def test_tras_restaurar_no_quedan_diferencias(self) -> None:
+        raiz = Path(tempfile.mkdtemp())
+        central, proyecto = raiz / "central", raiz / "proyecto"
+        config.escribir_json(central / "agents/claude/settings.json", {"enabledPlugins": {"diseno@mercado": True}})
+        escribir(central / "projects/demo/CLAUDE.md")
+        config.escribir_json(central / "projects/demo/.claude/settings.json", {"permissions": {}})
+        proyecto.mkdir()
+        configuracion = {"global": {"destino": str(raiz / "home"), "rutas": []},
+                         "projects": {"demo": {"destino": str(proyecto), "modo": "compartido"}}}
+        with mock.patch.object(config, "RAIZ", central), mock.patch.object(config, "GLOBAL", central / "global"), \
+                mock.patch.object(config, "BIBLIOTECA", central / "library"), \
+                mock.patch.object(config, "AGENTES", central / "agents"):
+            claude.ejecutar("restaurar", "demo", configuracion)
+            quedan = claude.ejecutar("estado", "demo", configuracion)
+
+        self.assertFalse(quedan)
+
+    def test_estado_avisa_de_la_copia_desfasada_de_la_base(self) -> None:
+        raiz = Path(tempfile.mkdtemp())
+        central, proyecto = raiz / "central", raiz / "proyecto"
+        escribir(central / "global/rules/core/06.md", "vieja")
+        escribir(central / "projects/demo/CLAUDE.md")
+        proyecto.mkdir()
+        configuracion = {"global": {"destino": str(raiz / "home"), "rutas": ["rules/core"]},
+                         "projects": {"demo": {"destino": str(proyecto), "modo": "compartido"}}}
+        with mock.patch.object(config, "RAIZ", central), mock.patch.object(config, "GLOBAL", central / "global"), \
+                mock.patch.object(config, "BIBLIOTECA", central / "library"), \
+                mock.patch.object(config, "AGENTES", central / "agents"):
+            claude.ejecutar("restaurar", "demo", configuracion)
+            escribir(central / "global/rules/core/06.md", "nueva")
+            quedan = claude.ejecutar("estado", "demo", configuracion)
+
+        self.assertTrue(quedan)
+
+
+class BasePropiaDeClaudeTest(unittest.TestCase):
+    """Los subagentes y ajustes de Claude viven en agents/claude/, no en global/."""
+
+    def test_restaurar_global_junta_global_y_agents_claude(self) -> None:
+        raiz = Path(tempfile.mkdtemp())
+        central, home = raiz / "central", raiz / "home"
+        home.mkdir()
+        escribir(central / "global/rules/core/01.md", "regla")
+        escribir(central / "agents/claude/agents/auditor.md", "subagente")
+        config.escribir_json(central / "agents/claude/settings.json", {"permissions": {"deny": ["Read(x)"]}})
+        configuracion = {"global": {"destino": str(home), "rutas": ["rules/core", "agents"],
+                                    "claves_de_ajustes": ["permissions"]}}
+        with mock.patch.object(config, "GLOBAL", central / "global"), \
+                mock.patch.object(config, "AGENTES", central / "agents"):
+            claude.ejecutar("restaurar", "global", configuracion)
+            quedan = claude.ejecutar("estado", "global", configuracion)
+
+        self.assertEqual("regla", (home / "rules/core/01.md").read_text(encoding="utf-8"))
+        self.assertEqual("subagente", (home / "agents/auditor.md").read_text(encoding="utf-8"))
+        self.assertEqual({"deny": ["Read(x)"]}, config.leer_json(home / "settings.json")["permissions"])
+        self.assertFalse(quedan)
+
+
+class EspejoGlobalTest(unittest.TestCase):
+    """Otro `~/.claude` de la máquina, como el de WSL, recibe la misma base."""
+
+    def setUp(self) -> None:
+        raiz = Path(tempfile.mkdtemp())
+        self.central, self.home, self.espejo = raiz / "central", raiz / "home", raiz / "espejo"
+        self.home.mkdir()
+        self.espejo.mkdir()
+        escribir(self.central / "global/rules/core/01.md", "regla")
+        config.escribir_json(self.central / "agents/claude/settings.json",
+                             {"hooks": {"Stop": [{"command": f"python {claude.MARCA_HOME}/hooks/a.py"}]}})
+        self.configuracion = {"global": {"destino": str(self.home), "rutas": ["rules/core"],
+                                         "claves_de_ajustes": ["hooks"], "espejos": [str(self.espejo)]}}
+        for parche in (mock.patch.object(config, "GLOBAL", self.central / "global"),
+                       mock.patch.object(config, "AGENTES", self.central / "agents")):
+            parche.start()
+        self.addCleanup(mock.patch.stopall)
+
+    def test_restaurar_global_llega_al_espejo_con_sus_rutas(self) -> None:
+        claude.ejecutar("restaurar", "global", self.configuracion)
+
+        self.assertEqual("regla", (self.espejo / "rules/core/01.md").read_text(encoding="utf-8"))
+        comando = config.leer_json(self.espejo / "settings.json")["hooks"]["Stop"][0]["command"]
+        self.assertEqual(f"python {self.espejo.as_posix()}/hooks/a.py", comando)
+        self.assertFalse(claude.ejecutar("estado", "global", self.configuracion))
+
+    def test_estado_avisa_del_espejo_desfasado(self) -> None:
+        claude.ejecutar("restaurar", "global", self.configuracion)
+        escribir(self.espejo / "rules/core/01.md", "vieja")
+
+        self.assertTrue(claude.ejecutar("estado", "global", self.configuracion))
+
+    def test_guardar_no_trae_nada_del_espejo(self) -> None:
+        claude.ejecutar("restaurar", "global", self.configuracion)
+        escribir(self.espejo / "rules/core/01.md", "editada en el espejo")
+
+        claude.ejecutar("guardar", "global", self.configuracion)
+
+        self.assertEqual("regla", (self.central / "global/rules/core/01.md").read_text(encoding="utf-8"))
+
+    def test_en_wsl_los_hooks_usan_la_ruta_de_linux(self) -> None:
+        self.assertEqual("/home/persona/.claude",
+                         claude.ruta_para_hooks(Path("//wsl.localhost/Ubuntu/home/persona/.claude")))
+
+
+class AgentesActivosTest(unittest.TestCase):
+    def test_sin_declarar_solo_claude(self) -> None:
+        configuracion = {"global": {}, "projects": {"demo": {}}}
+        self.assertEqual(["claude"], adaptadores.activos(configuracion, "demo"))
+        self.assertEqual(["claude"], adaptadores.activos(configuracion, "global"))
+
+    def test_el_proyecto_hereda_los_de_global_y_puede_cambiarlos(self) -> None:
+        configuracion = {"global": {"agentes": ["claude", "codex"]},
+                         "projects": {"heredado": {}, "propio": {"agentes": ["claude"]}}}
+        self.assertEqual(["claude", "codex"], adaptadores.activos(configuracion, "heredado"))
+        self.assertEqual(["claude"], adaptadores.activos(configuracion, "propio"))
+
+    def test_los_agentes_apagados_se_retiran(self) -> None:
+        configuracion = {"global": {}, "projects": {"demo": {}}}
+        self.assertEqual(["codex"], adaptadores.inactivos(configuracion, "demo"))
+
+
+class BibliotecaPorFamiliasTest(unittest.TestCase):
+    """La biblioteca se ordena por familias; el proyecto recibe la regla plana."""
+
+    def setUp(self) -> None:
+        raiz = Path(tempfile.mkdtemp())
+        self.biblioteca, self.proyecto = raiz / "library", raiz / "proyecto"
+        escribir(self.biblioteca / "tech/backend/laravel.md", "laravel")
+        escribir(self.biblioteca / "practices/branching/trunk-based.md", "trunk")
+        escribir(self.biblioteca / "practices/release/tag.cases.json", "[]")
+        escribir(self.biblioteca / "skills/creating-laravel-endpoints/SKILL.md", "skill")
+        self.proyecto.mkdir()
+        self.configuracion = {"global": {"destino": str(raiz / "home"), "rutas": []},
+                              "projects": {"demo": {"mas": ["laravel"]}}}
+        for parche in (mock.patch.object(config, "GLOBAL", raiz / "global"),
+                       mock.patch.object(config, "RAIZ", raiz),
+                       mock.patch.object(config, "BIBLIOTECA", self.biblioteca)):
+            parche.start()
+        self.addCleanup(mock.patch.stopall)
+
+    def test_el_indice_da_la_ruta_plana_del_proyecto(self) -> None:
+        self.assertEqual({"tech/laravel.md": self.biblioteca / "tech/backend/laravel.md",
+                          "practices/branching/trunk-based.md":
+                              self.biblioteca / "practices/branching/trunk-based.md",
+                          "skills/creating-laravel-endpoints/SKILL.md":
+                              self.biblioteca / "skills/creating-laravel-endpoints/SKILL.md"},
+                         biblioteca.indice())
+
+    def test_restaurar_copia_la_regla_de_su_familia_al_proyecto(self) -> None:
+        claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "restaurar")
+
+        self.assertEqual("laravel", (self.proyecto / ".claude/rules/tech/laravel.md").read_text(encoding="utf-8"))
+        self.assertEqual([], claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "estado"))
+
+    def test_el_fin_de_linea_no_cuenta_como_diferencia(self) -> None:
+        (self.biblioteca / "tech/backend/laravel.md").write_bytes(b"uno\r\ndos\r\n")
+        escribir(self.proyecto / ".claude/rules/tech/laravel.md")
+        (self.proyecto / ".claude/rules/tech/laravel.md").write_bytes(b"uno\ndos\n")
+
+        self.assertEqual([], claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "estado"))
+
+    def test_la_huella_no_depende_del_fin_de_linea(self) -> None:
+        crlf, lf = self.proyecto / "crlf.md", self.proyecto / "lf.md"
+        crlf.write_bytes(b"uno\r\ndos\r\n")
+        lf.write_bytes(b"uno\ndos\n")
+
+        self.assertEqual(biblioteca.huella([crlf]), biblioteca.huella([lf]))
+
+    def test_el_json_se_escribe_con_lf(self) -> None:
+        ruta = self.proyecto / "devkit.lock.json"
+
+        config.escribir_json(ruta, {"biblioteca": {"tech/laravel.md": "x"}})
+
+        self.assertNotIn(b"\r", ruta.read_bytes())
+
+    def test_dos_reglas_con_el_mismo_nombre_son_un_error(self) -> None:
+        escribir(self.biblioteca / "tech/frontend/laravel.md")
+
+        with self.assertRaisesRegex(ValueError, "tech/laravel.md"):
+            biblioteca.indice()
+
+    def test_guardar_lleva_el_cambio_a_su_familia(self) -> None:
+        claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "restaurar")
+        biblioteca.escribir_bloqueo(self.configuracion, "demo")
+        escribir(self.proyecto / ".claude/rules/tech/laravel.md", "editada")
+
+        claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "guardar")
+
+        self.assertEqual("editada", (self.biblioteca / "tech/backend/laravel.md").read_text(encoding="utf-8"))
+
+    def test_una_regla_nueva_queda_sin_familia_hasta_ubicarla(self) -> None:
+        escribir(self.proyecto / ".claude/rules/tech/octane.md", "nueva")
+        self.configuracion["projects"]["demo"]["mas"].append("octane")
+
+        claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "guardar")
+
+        self.assertTrue((self.biblioteca / "tech/backend/laravel.md").exists())
+        self.assertEqual("nueva", (self.biblioteca / "tech/octane.md").read_text(encoding="utf-8"))
+        self.assertIn("biblioteca: tech/octane.md no tiene familia", biblioteca.revisar(self.configuracion))
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+class PunteroLocalTest(unittest.TestCase):
+    """El puntero nombra el comando `devkit`; la ruta del central la sabe la máquina."""
+
+    def setUp(self) -> None:
+        self.proyecto = Path(tempfile.mkdtemp())
+
+    def test_el_puntero_dice_donde_se_guarda_la_configuracion(self) -> None:
+        claude.escribir_puntero_local(self.proyecto, "demo", config.RAIZ)
+
+        texto = (self.proyecto / "CLAUDE.local.md").read_text(encoding="utf-8")
+        self.assertIn("devkit pull demo", texto)
+        self.assertNotIn("sync.py", texto)
+
+    def test_nombra_el_repositorio_de_la_organizacion_que_lo_guarda(self) -> None:
+        organizacion = Path(tempfile.mkdtemp()) / "acme-devkit-config"
+
+        claude.escribir_puntero_local(self.proyecto, "demo", organizacion)
+
+        texto = (self.proyecto / "CLAUDE.local.md").read_text(encoding="utf-8")
+        self.assertIn(f"se guardan en `{organizacion.as_posix()}`", texto)
+        self.assertIn("\ndevkit pull demo", texto)
+
+    def test_en_wsl_lee_por_mnt_y_corre_el_python_de_windows(self) -> None:
+        organizacion = Path("C:/dev/acme-devkit-config")
+
+        with mock.patch.object(claude, "es_de_wsl", return_value=True):
+            claude.escribir_puntero_local(self.proyecto, "demo", organizacion)
+
+        texto = (self.proyecto / "CLAUDE.local.md").read_text(encoding="utf-8")
+        self.assertIn("se guardan en `/mnt/c/dev/acme-devkit-config`", texto)
+        self.assertIn("devkit.exe pull demo", texto)
+        self.assertNotIn("\ndevkit pull", texto)
+
+    def test_conserva_las_notas_de_la_persona_y_no_se_repite(self) -> None:
+        escribir(self.proyecto / "CLAUDE.local.md", "Mis notas.\n")
+
+        self.assertTrue(claude.escribir_puntero_local(self.proyecto, "demo", config.RAIZ))
+        self.assertFalse(claude.escribir_puntero_local(self.proyecto, "demo", config.RAIZ))
+
+        texto = (self.proyecto / "CLAUDE.local.md").read_text(encoding="utf-8")
+        self.assertIn("Mis notas.", texto)
+        self.assertEqual(1, texto.count(claude.INICIO_DEL_PUNTERO))
+
+
+class SkillRetiradaTest(BibliotecaPorFamiliasTest):
+    def test_restaurar_no_deja_la_carpeta_vacia_de_una_skill_retirada(self) -> None:
+        self.configuracion["projects"]["demo"]["mas"] = ["laravel", "creating-laravel-endpoints"]
+        claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "restaurar")
+        self.configuracion["projects"]["demo"]["mas"] = ["laravel"]
+
+        claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "restaurar")
+
+        self.assertFalse((self.proyecto / ".claude/skills/creating-laravel-endpoints").exists())
+
+
+class QuitarBaseTest(unittest.TestCase):
+    def test_el_proyecto_privado_no_conserva_carpetas_vacias_de_la_base(self) -> None:
+        raiz = Path(tempfile.mkdtemp())
+        global_, proyecto = raiz / "global", raiz / "proyecto"
+        for relativa in ("rules/core/00.md", "skills/probar/SKILL.md", "skills/probar/scripts/revisar.py"):
+            escribir(global_ / relativa)
+            escribir(proyecto / ".claude" / relativa)
+        escribir(proyecto / ".claude/skills/probar/scripts/__pycache__/revisar.pyc")
+        escribir(proyecto / ".claude/rules/project/domain.md")
+        configuracion = {"global": {"destino": str(raiz / "home"), "rutas": ["rules/core", "skills/probar"]}}
+
+        with mock.patch.object(config, "GLOBAL", global_), mock.patch.object(config, "AGENTES", raiz / "agents"):
+            claude.quitar_base(configuracion, proyecto)
+
+        self.assertFalse((proyecto / ".claude/rules/core").exists())
+        self.assertFalse((proyecto / ".claude/skills").exists())
+        self.assertTrue((proyecto / ".claude/rules/project/domain.md").exists())
+
+
+class GuardarSinAdoptarTest(BibliotecaPorFamiliasTest):
+    def test_una_copia_antigua_del_proyecto_no_pisa_la_biblioteca(self) -> None:
+        escribir(self.proyecto / ".claude/rules/tech/laravel.md", "copia antigua")
+
+        mensajes = claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "guardar")
+
+        self.assertEqual("laravel", (self.biblioteca / "tech/backend/laravel.md").read_text(encoding="utf-8"))
+        self.assertTrue(any("rules/tech/laravel.md" in m and "no se guarda" in m for m in mensajes))
+
+
+class PasoAPrivadoTest(unittest.TestCase):
+    def test_tras_pasar_a_privado_no_quedan_diferencias(self) -> None:
+        raiz = Path(tempfile.mkdtemp())
+        central, proyecto = raiz / "central", raiz / "proyecto"
+        config.escribir_json(central / "agents/claude/settings.json", {"enabledPlugins": {"diseno@mercado": True}})
+        escribir(central / "projects/demo/CLAUDE.md")
+        proyecto.mkdir()
+        configuracion = {"global": {"destino": str(raiz / "home"), "rutas": []},
+                         "projects": {"demo": {"destino": str(proyecto), "modo": "compartido"}}}
+        with mock.patch.object(config, "RAIZ", central), mock.patch.object(config, "GLOBAL", central / "global"),                 mock.patch.object(config, "BIBLIOTECA", central / "library"),                 mock.patch.object(config, "AGENTES", central / "agents"):
+            claude.ejecutar("restaurar", "demo", configuracion)
+            configuracion["projects"]["demo"]["modo"] = "privado"
+            claude.ejecutar("restaurar", "demo", configuracion)
+            quedan = claude.ejecutar("estado", "demo", configuracion)
+
+        self.assertFalse(quedan)

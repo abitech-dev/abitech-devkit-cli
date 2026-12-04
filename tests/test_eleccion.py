@@ -1,0 +1,217 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from abitech_devkit import biblioteca, config  # noqa: E402
+from abitech_devkit.adaptadores import claude  # noqa: E402
+
+
+def escribir(ruta: Path, texto: str = "x") -> None:
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    ruta.write_text(texto, encoding="utf-8")
+
+
+class Biblioteca(unittest.TestCase):
+    """Una biblioteca, unos perfiles y un proyecto en carpetas temporales."""
+
+    def setUp(self) -> None:
+        self.raiz = Path(tempfile.mkdtemp())
+        self.biblioteca = self.raiz / "library"
+        self.perfiles = self.raiz / "profiles"
+        self.proyecto = self.raiz / "proyecto"
+        for regla in ("laravel", "inertia", "vue", "blade", "octane", "skeleton", "ux-ui"):
+            escribir(self.biblioteca / f"tech/backend/{regla}.md", regla)
+        escribir(self.biblioteca / "practices/branching/trunk-based.md", "trunk")
+        escribir(self.biblioteca / "practices/branching/environment-branches.md", "ramas")
+        escribir(self.biblioteca / "skills/creating-laravel-endpoints/SKILL.md")
+        config.escribir_json(self.perfiles / "laravel-base.json", {"reglas": ["laravel"]})
+        config.escribir_json(self.perfiles / "laravel-inertia-vue.json", {
+            "extends": ["laravel-base"], "reglas": ["inertia", "vue", "blade"],
+            "skills": ["creating-laravel-endpoints"]})
+        self.proyecto.mkdir()
+        self.parches = [mock.patch.object(config, "BIBLIOTECA", self.biblioteca),
+                        mock.patch.object(config, "PERFILES", self.perfiles),
+                        mock.patch.object(config, "GLOBAL", self.raiz / "global"),
+                        mock.patch.object(config, "RAIZ", self.raiz)]
+        for parche in self.parches:
+            parche.start()
+        self.addCleanup(mock.patch.stopall)
+
+    def configuracion(self, **proyecto) -> dict:
+        return {"global": {"destino": str(self.raiz / "home"), "rutas": []},
+                "projects": {"demo": {"destino": str(self.proyecto), "modo": "privado", **proyecto}}}
+
+
+class ResolverEleccionTest(Biblioteca):
+    def test_extends_hereda_y_aplica_mas_y_menos(self) -> None:
+        configuracion = self.configuracion(extends=["laravel-inertia-vue"], mas=["octane"], menos=["blade"])
+
+        eleccion = biblioteca.eleccion(configuracion, "demo")
+
+        self.assertEqual(["inertia", "laravel", "octane", "vue"], eleccion["reglas"])
+        self.assertEqual(["creating-laravel-endpoints"], eleccion["skills"])
+
+    def test_un_ciclo_entre_perfiles_es_un_error(self) -> None:
+        config.escribir_json(self.perfiles / "a.json", {"extends": ["b"]})
+        config.escribir_json(self.perfiles / "b.json", {"extends": ["a"]})
+
+        with self.assertRaisesRegex(ValueError, "ciclo"):
+            biblioteca.eleccion(self.configuracion(extends=["a"]), "demo")
+
+    def test_sin_perfil_lleva_solo_lo_de_mas(self) -> None:
+        configuracion = self.configuracion(mas=["laravel", "vue", "creating-laravel-endpoints"])
+
+        self.assertEqual(["tech/laravel.md", "tech/vue.md", "skills/creating-laravel-endpoints"],
+                         biblioteca.piezas_de(configuracion, "demo"))
+
+    def test_el_formato_stack_ya_no_se_acepta(self) -> None:
+        errores = biblioteca.revisar(self.configuracion(stack={"reglas": ["laravel"]}))
+
+        self.assertIn("demo: clave desconocida «stack»", errores)
+
+    def test_las_practicas_se_copian_al_proyecto(self) -> None:
+        configuracion = self.configuracion(extends=["laravel-base"], practicas=["branching/trunk-based"])
+
+        claude.sincronizar_biblioteca(configuracion, "demo", self.proyecto, "restaurar")
+
+        self.assertEqual("trunk", (self.proyecto / ".claude/rules/practices/branching/trunk-based.md")
+                         .read_text(encoding="utf-8"))
+
+    def test_una_practica_que_ya_no_se_elige_se_quita(self) -> None:
+        escribir(self.proyecto / ".claude/rules/practices/branching/environment-branches.md")
+        configuracion = self.configuracion(extends=["laravel-base"], practicas=["branching/trunk-based"])
+
+        claude.sincronizar_biblioteca(configuracion, "demo", self.proyecto, "restaurar")
+
+        self.assertFalse((self.proyecto / ".claude/rules/practices/branching/environment-branches.md").exists())
+
+
+class RevisarConfiguracionTest(Biblioteca):
+    def test_un_nombre_que_no_existe_en_la_biblioteca_es_error(self) -> None:
+        errores = biblioteca.revisar(self.configuracion(extends=["laravel-base"], mas=["angular"]))
+
+        self.assertIn("demo: «angular» no es una regla ni una skill de la biblioteca", errores)
+
+    def test_una_clave_desconocida_es_error(self) -> None:
+        errores = biblioteca.revisar(self.configuracion(extends=["laravel-base"], perfil="react"))
+
+        self.assertIn("demo: clave desconocida «perfil»", errores)
+
+    def test_falta_una_regla_que_otra_requiere(self) -> None:
+        config.escribir_json(self.biblioteca / "catalog.json", {"tech/ux-ui": {"requiere": ["tech/skeleton"]}})
+
+        errores = biblioteca.revisar(self.configuracion(extends=["laravel-base"], mas=["ux-ui"]))
+
+        self.assertIn("demo: tech/ux-ui requiere tech/skeleton", errores)
+
+    def test_dos_practicas_que_chocan(self) -> None:
+        config.escribir_json(self.biblioteca / "catalog.json", {"practices/branching/trunk-based": {
+            "choca_con": ["practices/branching/environment-branches"]}})
+        configuracion = self.configuracion(
+            extends=["laravel-base"], practicas=["branching/trunk-based", "branching/environment-branches"])
+
+        errores = biblioteca.revisar(configuracion)
+
+        self.assertIn("demo: practices/branching/trunk-based choca con "
+                      "practices/branching/environment-branches", errores)
+
+    def test_un_proyecto_correcto_no_da_errores(self) -> None:
+        self.assertEqual([], biblioteca.revisar(self.configuracion(extends=["laravel-inertia-vue"])))
+
+    def test_un_perfil_no_nombra_piezas_que_no_existen(self) -> None:
+        config.escribir_json(self.perfiles / "roto.json", {"reglas": ["laravel", "angular"], "skills": ["nada"]})
+
+        errores = biblioteca.revisar(self.configuracion(extends=["laravel-base"]))
+
+        self.assertIn("perfil roto: «angular» no es una regla de la biblioteca", errores)
+        self.assertIn("perfil roto: «nada» no es una skill de la biblioteca", errores)
+
+    def test_el_catalogo_no_nombra_piezas_que_no_existen(self) -> None:
+        config.escribir_json(self.biblioteca / "catalog.json", {
+            "practices/branching/trunk-based": {"choca_con": ["practices/branching/git-flow"]},
+            "tech/react": {}})
+
+        errores = biblioteca.revisar(self.configuracion(extends=["laravel-base"]))
+
+        self.assertIn("catálogo: practices/branching/git-flow no existe", errores)
+        self.assertIn("catálogo: tech/react no existe", errores)
+
+
+class CasosDeLaBibliotecaTest(Biblioteca):
+    def test_junta_solo_los_casos_de_lo_que_eligio(self) -> None:
+        config.escribir_json(self.biblioteca / "practices/branching/trunk-based.cases.json",
+                           [{"regla": "practices/branching/trunk-based", "nombre": "sin staging"}])
+        config.escribir_json(self.biblioteca / "tech/backend/vue.cases.json",
+                           [{"regla": "tech/vue", "nombre": "composition api"}])
+
+        casos = biblioteca.casos_de_la_biblioteca(self.configuracion(mas=["laravel"], practicas=["branching/trunk-based"]),
+                                            "demo")
+
+        self.assertEqual(["sin staging"], [c["nombre"] for c in casos])
+
+
+class EleccionVisibleYBloqueoTest(Biblioteca):
+    def restaurar(self, configuracion: dict) -> None:
+        escribir(self.raiz / "projects/demo/CLAUDE.md")
+        claude.ejecutar("restaurar", "demo", configuracion)
+
+    def test_genera_la_eleccion_para_la_ia(self) -> None:
+        configuracion = self.configuracion(extends=["laravel-inertia-vue"], practicas=["branching/trunk-based"])
+
+        self.restaurar(configuracion)
+
+        texto = (self.proyecto / ".claude/rules/project/choices.md").read_text(encoding="utf-8")
+        self.assertIn("branching/trunk-based", texto)
+        self.assertNotIn("laravel-inertia-vue", texto)
+
+    def test_la_eleccion_no_nombra_lo_que_no_viaja_con_el_proyecto(self) -> None:
+        self.restaurar(self.configuracion(practicas=["branching/trunk-based"]))
+
+        texto = (self.proyecto / ".claude/rules/project/choices.md").read_text(encoding="utf-8")
+        for ajeno in ("sync.py", "devkit.json", "abitech-devkit-config"):
+            self.assertNotIn(ajeno, texto)
+
+    def test_un_perfil_sin_practicas_no_genera_eleccion(self) -> None:
+        escribir(self.proyecto / ".claude/rules/project/choices.md", "vieja")
+
+        self.restaurar(self.configuracion(extends=["laravel-inertia-vue"]))
+
+        self.assertFalse((self.proyecto / ".claude/rules/project/choices.md").exists())
+
+    def test_la_eleccion_no_repite_las_reglas_que_ya_cargan(self) -> None:
+        self.restaurar(self.configuracion(mas=["laravel"], practicas=["branching/trunk-based"]))
+
+        texto = (self.proyecto / ".claude/rules/project/choices.md").read_text(encoding="utf-8")
+        self.assertIn("branching/trunk-based", texto)
+        self.assertNotIn("laravel", texto)
+        self.assertNotIn("Perfiles", texto)
+
+    def test_sin_practicas_no_genera_eleccion(self) -> None:
+        self.restaurar(self.configuracion(mas=["laravel"]))
+
+        self.assertFalse((self.proyecto / ".claude/rules/project/choices.md").exists())
+
+    def test_la_eleccion_generada_no_vuelve_al_repositorio(self) -> None:
+        configuracion = self.configuracion(extends=["laravel-base"])
+        self.restaurar(configuracion)
+
+        claude.ejecutar("guardar", "demo", configuracion)
+
+        self.assertFalse((self.raiz / "projects/demo/.claude/rules/project/choices.md").exists())
+
+    def test_estado_avisa_que_la_biblioteca_cambio_desde_que_se_adopto(self) -> None:
+        configuracion = self.configuracion(extends=["laravel-base"])
+        self.restaurar(configuracion)
+        bloqueo = json.loads((self.raiz / "projects/demo/devkit.lock.json").read_text(encoding="utf-8"))
+        self.assertIn("tech/laravel.md", bloqueo["biblioteca"])
+        escribir(self.biblioteca / "tech/backend/laravel.md", "versión nueva")
+
+        avisos = claude.sincronizar_biblioteca(configuracion, "demo", self.proyecto, "estado")
+
+        self.assertIn("biblioteca más nueva que lo adoptado: rules/tech/laravel.md", avisos)
+
+
+if __name__ == "__main__":
+    unittest.main()

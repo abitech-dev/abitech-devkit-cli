@@ -1,0 +1,158 @@
+"""La biblioteca, los perfiles y la elección de cada proyecto, sin agente.
+
+Cada pieza tiene una clave neutra (`tech/django.md`, `practices/release/tag.md`,
+`skills/<nombre>/SKILL.md`); cada adaptador decide su ruta en el destino.
+"""
+
+import hashlib
+import json
+from pathlib import Path
+
+from abitech_devkit import config
+from abitech_devkit.config import escribir_json, leer_json
+from abitech_devkit.fs import IGNORADOS, contenido
+
+CARPETAS = ("tech", "practices", "skills")
+
+
+def leer_perfil(nombre: str, cadena: tuple[str, ...] = ()) -> dict:
+    """Reglas, skills y prácticas de un perfil, con lo que hereda por `extends`."""
+    if nombre in cadena:
+        raise ValueError(f"ciclo entre perfiles: {' → '.join((*cadena, nombre))}")
+    ruta = config.PERFILES / f"{nombre}.json"
+    if not ruta.exists():
+        raise ValueError(f"el perfil «{nombre}» no existe en profiles/")
+    perfil = leer_json(ruta)
+    reunido = {"reglas": set(), "skills": set(), "practicas": set()}
+    for padre in perfil.get("extends", []):
+        for clave, valores in leer_perfil(padre, (*cadena, nombre)).items():
+            reunido[clave] |= set(valores)
+    for clave in reunido:
+        reunido[clave] |= set(perfil.get(clave, []))
+    return reunido
+
+
+def indice() -> dict[str, Path]:
+    """Cada archivo de la biblioteca con su clave neutra (`tech/django.md`).
+
+    La familia (`tech/backend/`) ordena la biblioteca; la clave es plana, así
+    que dos reglas con el mismo nombre chocan.
+    """
+    mapa: dict[str, Path] = {}
+    for carpeta in CARPETAS:
+        raiz = config.BIBLIOTECA / carpeta
+        for archivo in sorted(raiz.rglob("*")) if raiz.is_dir() else []:
+            if not archivo.is_file() or IGNORADOS & set(archivo.parts) or archivo.name.endswith(".cases.json"):
+                continue
+            relativa = archivo.name if carpeta == "tech" else archivo.relative_to(raiz).as_posix()
+            clave = f"{carpeta}/{relativa}"
+            if clave in mapa:
+                raise ValueError(f"dos archivos de la biblioteca van a {clave}: {mapa[clave]} y {archivo}")
+            mapa[clave] = archivo
+    return mapa
+
+
+def de_la_pieza(mapa: dict[str, Path], piezas: list[str]) -> dict[str, Path]:
+    """Lo del índice que pertenece a esas piezas (una regla o una skill entera)."""
+    return {r: a for r, a in mapa.items() if any(r == p or r.startswith(f"{p}/") for p in piezas)}
+
+
+def es_regla(nombre: str) -> bool:
+    return f"tech/{nombre}.md" in indice()
+
+
+def es_skill(nombre: str) -> bool:
+    return any(r.startswith(f"skills/{nombre}/") for r in indice())
+
+
+def eleccion(configuracion: dict, etiqueta: str) -> dict:
+    """Lo que lleva el proyecto: sus perfiles (`extends`) + `mas` − `menos`."""
+    entrada = configuracion["projects"][etiqueta]
+    reunido = {"reglas": set(), "skills": set(),
+               "practicas": set(entrada.get("practicas", []))}
+    for perfil in entrada.get("extends", []):
+        for clave, valores in leer_perfil(perfil).items():
+            reunido[clave] |= valores
+    for nombre in entrada.get("mas", []):
+        reunido["skills" if es_skill(nombre) and not es_regla(nombre) else "reglas"].add(nombre)
+    for nombre in entrada.get("menos", []):
+        reunido["reglas"].discard(nombre)
+        reunido["skills"].discard(nombre)
+    return {clave: sorted(valores) for clave, valores in reunido.items()}
+
+
+def piezas_de(configuracion: dict, etiqueta: str) -> list[str]:
+    """Claves de la biblioteca que lleva el proyecto."""
+    elegido = eleccion(configuracion, etiqueta)
+    return ([f"tech/{nombre}.md" for nombre in elegido["reglas"]]
+            + [f"practices/{nombre}.md" for nombre in elegido["practicas"]]
+            + [f"skills/{nombre}" for nombre in elegido["skills"]])
+
+
+def revisar(configuracion: dict) -> list[str]:
+    """Errores de la configuración: claves, nombres, perfiles y el catálogo."""
+    catalogo, mapa = leer_json(config.BIBLIOTECA / "catalog.json"), indice()
+    errores = []
+    for etiqueta, entrada in configuracion["projects"].items():
+        errores += [f"{etiqueta}: clave desconocida «{c}»" for c in sorted(set(entrada) - config.CLAVES_DE_PROYECTO)]
+        try:
+            elegido = eleccion(configuracion, etiqueta)
+        except ValueError as error:
+            errores.append(f"{etiqueta}: {error}")
+            continue
+        for nombre in entrada.get("mas", []) + entrada.get("menos", []):
+            if not es_regla(nombre) and not es_skill(nombre):
+                errores.append(f"{etiqueta}: «{nombre}» no es una regla ni una skill de la biblioteca")
+        ids = {r.removesuffix(".md") for r in piezas_de(configuracion, etiqueta)}
+        for practica in elegido["practicas"]:
+            if f"practices/{practica}.md" not in mapa:
+                errores.append(f"{etiqueta}: la práctica «{practica}» no existe en la biblioteca")
+        for identificador in sorted(ids):
+            datos = catalogo.get(identificador, {})
+            errores += [f"{etiqueta}: {identificador} requiere {r}" for r in datos.get("requiere", []) if r not in ids]
+            errores += [f"{etiqueta}: {identificador} choca con {c}" for c in datos.get("choca_con", []) if c in ids]
+    for identificador, datos in sorted(catalogo.items()):
+        if identificador == "$schema":
+            continue
+        for pieza in sorted({identificador, *datos.get("requiere", []), *datos.get("choca_con", [])}):
+            if f"{pieza}.md" not in mapa:
+                errores.append(f"catálogo: {pieza} no existe")
+    for suelta in sorted((config.BIBLIOTECA / "tech").glob("*.md")):
+        errores.append(f"biblioteca: tech/{suelta.name} no tiene familia")
+    for perfil in sorted(config.PERFILES.glob("*.json")):
+        datos = leer_json(perfil)
+        errores += [f"perfil {perfil.stem}: clave desconocida «{c}»" for c in sorted(set(datos) - config.CLAVES_DE_PERFIL)]
+        errores += [f"perfil {perfil.stem}: «{r}» no es una regla de la biblioteca"
+                    for r in datos.get("reglas", []) if f"tech/{r}.md" not in mapa]
+        errores += [f"perfil {perfil.stem}: «{s}» no es una skill de la biblioteca"
+                    for s in datos.get("skills", []) if not any(k.startswith(f"skills/{s}/") for k in mapa)]
+    return errores
+
+
+def huella(archivos_de_la_pieza: list[Path]) -> str:
+    """Hash del contenido; una skill suma sus archivos en orden."""
+    digesto = hashlib.sha256()
+    for archivo in sorted(archivos_de_la_pieza):
+        digesto.update(contenido(archivo))
+    return digesto.hexdigest()
+
+
+def ruta_del_bloqueo(configuracion: dict, etiqueta: str) -> Path:
+    return config.carpeta_del_proyecto(configuracion, etiqueta) / "devkit.lock.json"
+
+
+def escribir_bloqueo(configuracion: dict, etiqueta: str) -> None:
+    """Huella de cada pieza de la biblioteca que el proyecto adoptó."""
+    mapa = indice()
+    adoptado = {pieza: huella(list(suyos.values())) for pieza in piezas_de(configuracion, etiqueta)
+                if (suyos := de_la_pieza(mapa, [pieza]))}
+    escribir_json(ruta_del_bloqueo(configuracion, etiqueta), {"biblioteca": adoptado})
+
+
+def casos_de_la_biblioteca(configuracion: dict, etiqueta: str) -> list[dict]:
+    """Casos de comportamiento de las reglas elegidas; viven junto a cada una."""
+    mapa, casos = indice(), []
+    for pieza in piezas_de(configuracion, etiqueta):
+        if pieza in mapa and (archivo := mapa[pieza].with_suffix(".cases.json")).exists():
+            casos += json.loads(archivo.read_text(encoding="utf-8"))
+    return casos
