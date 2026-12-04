@@ -24,23 +24,23 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      # La primera versión con fecha es la que se publica.
+      # La primera versión con fecha es la que se publica, si aún no tiene etiqueta.
       - name: Leer la versión
         id: version
         run: |
-          version=$(grep -m1 -oP '^## \[\K\d+\.\d+\.\d+((a|b|rc)\d+)?(?=\] - \d{4}-\d{2}-\d{2})' CHANGELOG.md)
+          version=$(grep -m1 -oP '^## \[\K\d+\.\d+\.\d+((a|b|rc)\d+)?(?=\] - \d{4}-\d{2}-\d{2})' CHANGELOG.md || true)
           echo "numero=$version" >> "$GITHUB_OUTPUT"
-          if git tag -l "v$version" | grep -q .; then
-            echo "publicada=true" >> "$GITHUB_OUTPUT"
+          if [ -n "$version" ] && ! git tag -l "v$version" | grep -q .; then
+            echo "publicar=true" >> "$GITHUB_OUTPUT"
           fi
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        if: steps.version.outputs.publicada != 'true'
+        if: steps.version.outputs.publicar == 'true'
         with:
           python-version: "3.13"
 
       - name: Comprobar que las distribuciones llevan esa versión
-        if: steps.version.outputs.publicada != 'true'
+        if: steps.version.outputs.publicar == 'true'
         env:
           VERSION: ${{ steps.version.outputs.numero }}
         run: |
@@ -55,7 +55,7 @@ jobs:
           EOF
 
       - name: Construir y revisar
-        if: steps.version.outputs.publicada != 'true'
+        if: steps.version.outputs.publicar == 'true'
         run: |
           python -m pip install --quiet build twine
           python -m build --outdir dist .
@@ -63,7 +63,7 @@ jobs:
           twine check --strict dist/*
 
       - name: Crear la etiqueta y el release
-        if: steps.version.outputs.publicada != 'true'
+        if: steps.version.outputs.publicar == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.numero }}
