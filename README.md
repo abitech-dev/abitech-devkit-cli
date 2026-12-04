@@ -116,6 +116,10 @@ proyecto sin destino en la máquina se omite.
 | --- | --- | --- |
 | 3.11 a 3.14 | Linux, Windows y macOS | Claude Code y Codex |
 
+Otro agente se suma con un paquete que registre su adaptador en el grupo de
+*entry points* `devkit.adaptadores`. El motor rechaza un adaptador de otra
+versión del contrato con un mensaje que nombra el paquete.
+
 ## Documentación
 
 | Quiero… | Documento |

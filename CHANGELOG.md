@@ -5,6 +5,18 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Añadido
+
+- Los adaptadores se descubren por *entry points* del grupo
+  `devkit.adaptadores`. El motor rechaza uno de otra `API_VERSION`, sin el
+  contrato completo o con capacidades desconocidas, y dos paquetes que
+  registran el mismo agente.
+
+### Cambiado
+
+- `devkit plan` no recorre las carpetas para quitar las vacías, algo que la
+  simulación no hace; tarda lo mismo que `status`.
+
 ## [0.2.0a1] - 2026-12-04
 
 ### Añadido

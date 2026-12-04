@@ -1,6 +1,7 @@
 """Un módulo por agente de IA; cada uno escribe la misma fuente a su manera.
 
-Cada adaptador declara este contrato.
+Un adaptador es un módulo que un paquete registra en el grupo de *entry
+points* `devkit.adaptadores`, con el nombre del agente. Declara este contrato.
 
     NOMBRE        el del agente en `devkit.json`.
     API_VERSION   la versión del contrato que cumple.
@@ -11,16 +12,17 @@ Cada adaptador declara este contrato.
     retirar(etiqueta, configuracion)
                   opcional; quita lo suyo cuando el destino deja el agente.
 
-Los agentes de cada destino se declaran con `agentes` en `devkit.json`: el
+El motor rechaza un adaptador de otra `API_VERSION` o que no cumple el
+contrato. Los agentes de cada destino se declaran con `agentes` en `devkit.json`: el
 proyecto hereda los de `global` y puede cambiarlos.
 """
 
-import importlib
+from importlib.metadata import EntryPoint, entry_points
 from types import ModuleType
 
+GRUPO = "devkit.adaptadores"
 API_VERSION = 1
 POR_DEFECTO = ["claude"]
-CONOCIDOS = ["claude", "codex"]
 CAPACIDADES = frozenset({"reglas_por_ruta", "indice_de_reglas", "skills", "hooks", "subagentes"})
 # La primera carpeta de una ruta de la base y la capacidad que pide.
 PIEZAS = {"rules": "reglas_por_ruta", "skills": "skills", "hooks": "hooks", "agents": "subagentes"}
@@ -35,8 +37,8 @@ def activos(configuracion: dict, etiqueta: str) -> list[str]:
 
 
 def inactivos(configuracion: dict, etiqueta: str) -> list[str]:
-    """Los agentes conocidos que el destino no usa; lo suyo se retira al restaurar."""
-    return [a for a in CONOCIDOS if a not in activos(configuracion, etiqueta)]
+    """Los agentes instalados que el destino no usa; lo suyo se retira al restaurar."""
+    return [a for a in instalados() if a not in activos(configuracion, etiqueta)]
 
 
 def avisos(configuracion: dict, etiqueta: str) -> list[str]:
@@ -56,8 +58,46 @@ def avisos(configuracion: dict, etiqueta: str) -> list[str]:
     return lineas
 
 
+def paquete(punto: EntryPoint) -> str:
+    dist = getattr(punto, "dist", None)
+    return dist.name if dist else punto.value
+
+
+def registrados() -> dict[str, EntryPoint]:
+    """Cada adaptador instalado con su *entry point*; un nombre repetido es error."""
+    puntos: dict[str, EntryPoint] = {}
+    for punto in entry_points(group=GRUPO):
+        if punto.name in puntos:
+            raise SystemExit(f"Dos paquetes registran el adaptador {punto.name} "
+                             f"({paquete(puntos[punto.name])} y {paquete(punto)}); desinstale uno.")
+        puntos[punto.name] = punto
+    return puntos
+
+
+def instalados() -> list[str]:
+    return sorted(registrados())
+
+
+def validar_contrato(nombre: str, cargado: ModuleType, origen: str) -> None:
+    for atributo in ("NOMBRE", "API_VERSION", "CAPACIDADES", "ejecutar"):
+        if not hasattr(cargado, atributo):
+            raise SystemExit(f"El adaptador {nombre} no declara {atributo} (paquete {origen}).")
+    if cargado.NOMBRE != nombre:
+        raise SystemExit(f"El adaptador {nombre} se registra con NOMBRE «{cargado.NOMBRE}» (paquete {origen}).")
+    if cargado.API_VERSION != API_VERSION:
+        raise SystemExit(f"El adaptador {nombre} cumple la versión {cargado.API_VERSION} del contrato y este "
+                         f"devkit admite la {API_VERSION}; instale una versión de {origen} o de devkit que coincida.")
+    desconocidas = sorted(set(cargado.CAPACIDADES) - CAPACIDADES)
+    if desconocidas:
+        raise SystemExit(f"El adaptador {nombre} declara capacidades desconocidas: {', '.join(desconocidas)} "
+                         f"(paquete {origen}).")
+
+
 def modulo(nombre: str) -> ModuleType:
-    try:
-        return importlib.import_module(f"abitech_devkit.adaptadores.{nombre}")
-    except ModuleNotFoundError:
-        raise SystemExit(f"Agente desconocido en devkit.json: {nombre}") from None
+    """El adaptador instalado con ese nombre, tras revisar su contrato."""
+    puntos = registrados()
+    if nombre not in puntos:
+        raise SystemExit(f"Agente sin adaptador en devkit.json: {nombre}; instalados: {', '.join(sorted(puntos))}.")
+    cargado = puntos[nombre].load()
+    validar_contrato(nombre, cargado, paquete(puntos[nombre]))
+    return cargado
