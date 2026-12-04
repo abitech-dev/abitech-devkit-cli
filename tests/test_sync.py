@@ -178,7 +178,7 @@ class EspejoGlobalTest(unittest.TestCase):
     """Otro `~/.claude` de la máquina, como el de WSL, recibe la misma base."""
 
     def setUp(self) -> None:
-        raiz = Path(tempfile.mkdtemp())
+        raiz = Path(tempfile.mkdtemp()).resolve()
         self.central, self.home, self.espejo = raiz / "central", raiz / "home", raiz / "espejo"
         self.home.mkdir()
         self.espejo.mkdir()
