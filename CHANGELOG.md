@@ -1,0 +1,22 @@
+# Changelog
+
+Los cambios de cada versión, según [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
+y [Semantic Versioning](https://semver.org/lang/es/).
+
+## [Sin publicar]
+
+### Añadido
+
+- Comando `devkit` con `status`, `apply`, `pull`, `check`, `test` y
+  `doctor`, y alias en español.
+- `machine.toml` con el repositorio central, las organizaciones, los
+  destinos y los espejos de la máquina.
+- Distribución `abitechdev-devkit-vscode` con el comando `devkit-vscode`.
+
+### Cambiado
+
+- `CLAUDE.local.md` nombra el comando `devkit` en lugar de `sync.py`.
+- El hook `commit-msg` y el `AGENTS.md` generados llevan la marca de
+  `devkit`; los de la versión anterior se reconocen y se actualizan.
+
+[Sin publicar]: https://github.com/abitech-dev/abitech-devkit-cli/commits/main
