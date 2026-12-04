@@ -59,7 +59,7 @@ class Central(unittest.TestCase):
     """Un central, un proyecto con git y un home en carpetas temporales."""
 
     def setUp(self) -> None:
-        self.raiz = Path(tempfile.mkdtemp())
+        self.raiz = Path(tempfile.mkdtemp()).resolve()
         self.central, self.proyecto, self.home = self.raiz / "central", self.raiz / "proyecto", self.raiz / "home"
         escribir(self.central / "global/rules/core/00.md", "# Conducta\n")
         escribir(self.central / "global/hooks/check_comments.py", "print()\n")
