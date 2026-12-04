@@ -170,8 +170,8 @@ def escribir_puntero_local(proyecto: Path, etiqueta: str, repositorio: Path) -> 
         f"{devkit} pull {etiqueta}",
         "```",
         "",
-        f"`{devkit} apply {etiqueta}` trae la versión guardada",
-        "y pisa lo editado sin guardar.",
+        f"`{devkit} plan {etiqueta}` muestra qué cambiaría la versión guardada y",
+        f"`{devkit} apply {etiqueta} --si` la trae, pisando lo editado sin guardar.",
         FIN_DEL_PUNTERO,
     ])
     ruta = proyecto / PUNTERO_LOCAL

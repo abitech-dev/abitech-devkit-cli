@@ -41,6 +41,8 @@ def construir_parser() -> argparse.ArgumentParser:
             sub.add_argument("opciones", nargs=argparse.REMAINDER, help="se pasan al probador")
         else:
             sub.add_argument("objetivo", nargs="?", default="todo", help="global, un proyecto o todo")
+        if verbo == "apply":
+            sub.add_argument("--si", action="store_true", help="aplica el plan sin preguntar")
     verbos.add_parser("doctor", help="versiones y rutas que necesita el motor")
     return parser
 
@@ -65,25 +67,57 @@ def imprimir_avisos(configuracion: dict, etiqueta: str) -> None:
         print(f"  aviso: {aviso}")
 
 
-def planificar(nombre: str, configuracion: dict) -> int:
-    """Muestra el plan de cada destino; devuelve 1 si alguno tiene cambios."""
-    hay_cambios = False
+def mostrar_planes(nombre: str, configuracion: dict) -> list[str]:
+    """Imprime el plan de cada destino y devuelve los que tienen cambios."""
+    con_cambios = []
     for etiqueta in objetivos(configuracion, nombre):
         cambios, destino = plan.calcular(configuracion, etiqueta), plan.destino_de(configuracion, etiqueta)
         print(f"{etiqueta}: {f'{len(cambios)} cambios' if cambios else 'sin cambios'}")
         for operacion, ruta in cambios:
             print(f"  {operacion}: {plan.mostrada(ruta, destino)}")
         imprimir_avisos(configuracion, etiqueta)
-        hay_cambios = hay_cambios or bool(cambios)
-    return 1 if hay_cambios else 0
+        if cambios:
+            con_cambios.append(etiqueta)
+    return con_cambios
+
+
+def planificar(nombre: str, configuracion: dict) -> int:
+    return 1 if mostrar_planes(nombre, configuracion) else 0
+
+
+def confirmar(sin_preguntar: bool) -> bool:
+    """Una sesión sin terminal no puede responder; aplica solo con `--si`."""
+    sin_terminal = "Nada escrito. Fuera de una terminal, apply pide --si para aplicar este plan."
+    if sin_preguntar:
+        return True
+    if not sys.stdin.isatty():
+        print(sin_terminal)
+        return False
+    try:
+        respuesta = input("¿Aplicar estos cambios? [s/N] ")
+    except EOFError:
+        # En Windows el dispositivo nulo dice ser una terminal y no responde.
+        print(f"\n{sin_terminal}")
+        return False
+    if respuesta.strip().lower() in ("s", "si", "sí"):
+        return True
+    print("Nada escrito.")
+    return False
+
+
+def aplicar(nombre: str, configuracion: dict, sin_preguntar: bool) -> int:
+    """Muestra el plan y lo aplica tras confirmarlo; sin cambios no pregunta."""
+    con_cambios = mostrar_planes(nombre, configuracion)
+    if not con_cambios:
+        return 0
+    if not confirmar(sin_preguntar):
+        return 1
+    for etiqueta in con_cambios:
+        plan.restaurar(configuracion, etiqueta)
+    return 0
 
 
 def sincronizar(verbo: str, nombre: str, configuracion: dict) -> int:
-    if verbo == "apply":
-        for etiqueta in objetivos(configuracion, nombre):
-            plan.restaurar(configuracion, etiqueta)
-            imprimir_avisos(configuracion, etiqueta)
-        return 0
     accion = VERBOS[verbo][0]
     quedan = [adaptadores.modulo(agente).ejecutar(accion, etiqueta, configuracion)
               for etiqueta in objetivos(configuracion, nombre) for agente in adaptadores.activos(configuracion, etiqueta)]
@@ -139,4 +173,6 @@ def main(argv: list[str] | None = None) -> int:
         return 1 if any([claude.validar(configuracion, p) for p in proyectos]) else 0
     if verbo == "plan":
         return planificar(argumentos.objetivo, configuracion)
+    if verbo == "apply":
+        return aplicar(argumentos.objetivo, configuracion, argumentos.si)
     return sincronizar(verbo, argumentos.objetivo, configuracion)

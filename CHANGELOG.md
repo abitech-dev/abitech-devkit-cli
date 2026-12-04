@@ -5,6 +5,14 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Cambiado
+
+- `devkit apply` muestra el plan antes de escribir y pide confirmación si
+  hay cambios. Sin terminal, como en una sesión de IA, solo aplica con
+  `--si`. Sin cambios no pregunta ni escribe.
+- El bloque de `CLAUDE.local.md` nombra `devkit plan` y `devkit apply --si`;
+  el primer `apply` tras actualizar lo reescribe en cada proyecto.
+
 ## [0.2.0a2] - 2026-12-04
 
 ### Añadido

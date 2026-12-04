@@ -331,6 +331,8 @@ class PunteroLocalTest(unittest.TestCase):
 
         texto = (self.proyecto / "CLAUDE.local.md").read_text(encoding="utf-8")
         self.assertIn("devkit pull demo", texto)
+        self.assertIn("devkit plan demo", texto)
+        self.assertIn("devkit apply demo --si", texto)
         self.assertNotIn("sync.py", texto)
 
     def test_nombra_el_repositorio_de_la_organizacion_que_lo_guarda(self) -> None:
