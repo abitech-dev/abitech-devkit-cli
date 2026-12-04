@@ -58,7 +58,7 @@ en la máquina. Forma parte de DevKit CLI y se instala aparte.
 Con la CLI `code` en el PATH:
 
 ```bash
-uv tool install "git+https://github.com/abitech-dev/abitech-devkit-cli@v0.1.0a1#subdirectory=packages/vscode"
+uv tool install "git+https://github.com/abitech-dev/abitech-devkit-cli@v0.1.0a2#subdirectory=packages/vscode"
 devkit-vscode
 ```
 

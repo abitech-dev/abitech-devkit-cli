@@ -5,6 +5,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+## [0.1.0a2] - 2026-12-04
+
 ### Cambiado
 
 - Un proyecto sin destino en la máquina sigue en la configuración, para que
@@ -32,5 +34,6 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 - El hook `commit-msg` y el `AGENTS.md` generados llevan la marca de
   `devkit`; los de la versión anterior se reconocen y se actualizan.
 
-[Sin publicar]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.1.0a1...HEAD
+[Sin publicar]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.1.0a2...HEAD
+[0.1.0a2]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.1.0a1...v0.1.0a2
 [0.1.0a1]: https://github.com/abitech-dev/abitech-devkit-cli/releases/tag/v0.1.0a1
