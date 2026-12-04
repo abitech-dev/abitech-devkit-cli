@@ -54,6 +54,12 @@ class Disco:
     def quitar_arbol(self, carpeta: Path) -> None:
         shutil.rmtree(carpeta)
 
+    def quitar_vacias(self, carpeta: Path) -> None:
+        """Quita las carpetas vacías bajo `carpeta`, de la más honda a la más alta."""
+        for vacia in sorted(self.debajo(carpeta), reverse=True):
+            if vacia.is_dir() and not any(vacia.iterdir()):
+                vacia.rmdir()
+
     def ejecutar(self, comando: list[str]) -> None:
         subprocess.run(comando, capture_output=True)
 
@@ -114,12 +120,19 @@ class DiscoSimulado(Disco):
         return [carpeta / r.relative_to(base) for r in sorted(vistos)]
 
     def hijos(self, carpeta: Path) -> list[Path]:
-        return sorted({carpeta / r.relative_to(carpeta).parts[0] for r in self.debajo(carpeta)})
+        base = self.clave(carpeta)
+        reales = {base / r.name for r in super().hijos(carpeta)}
+        vistos = {r for r in reales if self.escrituras.get(r, b"") is not None}
+        vistos |= {base / r.relative_to(base).parts[0] for r in self.creados_bajo(carpeta)}
+        return [carpeta / r.name for r in sorted(vistos)]
 
     def quitar_carpeta(self, carpeta: Path) -> None:
         pass
 
     def quitar_arbol(self, carpeta: Path) -> None:
+        pass
+
+    def quitar_vacias(self, carpeta: Path) -> None:
         pass
 
     def ejecutar(self, comando: list[str]) -> None:
@@ -197,14 +210,6 @@ def diferencias(origen: Path, destino: Path, rutas: list[str], fuera: set[str] =
             "distintos": distintos}
 
 
-def quitar_vacias(carpeta: Path) -> None:
-    """Quita las carpetas vacías bajo `carpeta`, de la más honda a la más alta."""
-    actual = disco()
-    for vacia in sorted(actual.debajo(carpeta), reverse=True):
-        if actual.es_carpeta(vacia) and not actual.hijos(vacia):
-            actual.quitar_carpeta(vacia)
-
-
 def espejar(origen: Path, destino: Path, rutas: list[str], fuera: set[str] = frozenset()) -> int:
     """Deja `destino` igual a `origen` dentro de las rutas administradas."""
     actual, cambios = disco(), diferencias(origen, destino, rutas, fuera)
@@ -213,5 +218,5 @@ def espejar(origen: Path, destino: Path, rutas: list[str], fuera: set[str] = fro
     for relativa in cambios["solo en el origen"] + cambios["distintos"]:
         actual.copiar(origen / relativa, destino / relativa)
     for ruta in rutas:
-        quitar_vacias(destino / ruta)
+        actual.quitar_vacias(destino / ruta)
     return sum(len(v) for v in cambios.values())

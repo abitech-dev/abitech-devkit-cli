@@ -29,6 +29,10 @@ Changelog = "https://github.com/abitech-dev/abitech-devkit-cli/blob/main/CHANGEL
 [project.scripts]
 devkit = "abitech_devkit.cli:main"
 
+[project.entry-points."devkit.adaptadores"]
+claude = "abitech_devkit.adaptadores.claude"
+codex = "abitech_devkit.adaptadores.codex"
+
 [build-system]
 requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"

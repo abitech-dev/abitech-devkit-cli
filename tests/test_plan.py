@@ -144,7 +144,7 @@ class PlanTest(Central):
 
 class CapacidadesTest(unittest.TestCase):
     def test_cada_adaptador_declara_su_contrato(self) -> None:
-        for nombre in adaptadores.CONOCIDOS:
+        for nombre in adaptadores.instalados():
             with self.subTest(adaptador=nombre):
                 modulo = adaptadores.modulo(nombre)
 

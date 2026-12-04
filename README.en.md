@@ -116,6 +116,10 @@ project without a target on the machine is skipped.
 | --- | --- | --- |
 | 3.11 to 3.14 | Linux, Windows and macOS | Claude Code and Codex |
 
+Another agent is added with a package that registers its adapter in the
+`devkit.adaptadores` entry point group. The engine rejects an adapter for
+another contract version with a message that names the package.
+
 ## Documentation
 
 | I want to… | Document (Spanish) |
