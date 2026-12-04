@@ -5,6 +5,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+## [0.2.0a3] - 2026-12-04
+
 ### Cambiado
 
 - `devkit apply` muestra el plan antes de escribir y pide confirmación si
@@ -65,7 +67,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 - El hook `commit-msg` y el `AGENTS.md` generados llevan la marca de
   `devkit`; los de la versión anterior se reconocen y se actualizan.
 
-[Sin publicar]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.2.0a2...HEAD
+[Sin publicar]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.2.0a3...HEAD
+[0.2.0a3]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.2.0a2...v0.2.0a3
 [0.2.0a2]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.2.0a1...v0.2.0a2
 [0.2.0a1]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.1.0a2...v0.2.0a1
 [0.1.0a2]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.1.0a1...v0.1.0a2
