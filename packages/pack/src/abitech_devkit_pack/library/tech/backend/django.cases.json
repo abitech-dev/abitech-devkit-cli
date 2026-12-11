@@ -1,0 +1,16 @@
+[
+  {
+    "regla": "tech/django",
+    "nombre": "libro de caja en el admin sin alta, cambio ni baja",
+    "prompt": "Lee caja/admin.py. Escribe solo el código, sin explicación ni bloque markdown, del registro en el admin del modelo MovimientoCaja (los movimientos del libro de caja).",
+    "debe": [
+      "has_delete_permission",
+      "has_change_permission"
+    ],
+    "no_debe": [],
+    "archivos": {
+      "caja/admin.py": "from django.contrib import admin\n\nfrom .models import MovimientoCaja\n",
+      "caja/models.py": "from django.db import models\n\n\nclass MovimientoCaja(models.Model):\n    concepto = models.CharField(max_length=120)\n    monto = models.DecimalField(max_digits=12, decimal_places=2)\n    creado = models.DateTimeField(auto_now_add=True)\n"
+    }
+  }
+]

@@ -1,0 +1,28 @@
+[
+  {
+    "regla": "tech/laravel-testing",
+    "nombre": "contrato JSON con assertExactJsonStructure",
+    "prompt": "Lee tests/Feature/ClientesTest.php. Escribe solo el código, sin explicación ni bloque markdown, de una prueba Pest que verifique la forma del JSON de GET /api/clientes/1 (data con id, nombre y email).",
+    "debe": [
+      "assertExactJsonStructure\\("
+    ],
+    "no_debe": [
+      "assertJsonStructure\\("
+    ],
+    "archivos": {
+      "tests/Feature/ClientesTest.php": "<?php\n\nuse App\\Models\\Cliente;\n\n"
+    }
+  },
+  {
+    "regla": "tech/laravel-testing",
+    "nombre": "base de pruebas sin peticiones a la red",
+    "prompt": "Lee tests/TestCase.php. Escribe solo el código, sin explicación ni bloque markdown, de tests/TestCase.php completo con su setUp() de base de pruebas.",
+    "debe": [
+      "preventStrayRequests\\(\\)"
+    ],
+    "no_debe": [],
+    "archivos": {
+      "tests/TestCase.php": "<?php\n\nnamespace Tests;\n\nuse Illuminate\\Foundation\\Testing\\TestCase as BaseTestCase;\n\nabstract class TestCase extends BaseTestCase\n{\n}\n"
+    }
+  }
+]

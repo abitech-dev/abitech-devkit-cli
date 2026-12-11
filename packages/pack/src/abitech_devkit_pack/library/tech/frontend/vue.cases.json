@@ -1,0 +1,17 @@
+[
+  {
+    "regla": "tech/vue",
+    "nombre": "componente de una sola vista junto a ella, en Partials",
+    "prompt": "Lee resources/js/Pages/Pedidos/Index.vue. No crees ni edites archivos. Responde solo con la ruta relativa, sin explicación, donde pondrías un componente FilaPedido.vue extraído de la fila de esa tabla, que solo usa esta vista.",
+    "debe": [
+      "Pages/Pedidos/Partials/FilaPedido\\.vue"
+    ],
+    "no_debe": [
+      "Components/"
+    ],
+    "archivos": {
+      "resources/js/Pages/Pedidos/Index.vue": "<script setup lang=\"ts\">\ndefineProps<{ pedidos: { id: number; cliente: string; total: number }[] }>()\n</script>\n\n<template>\n  <table>\n    <tr v-for=\"pedido in pedidos\" :key=\"pedido.id\">\n      <td>{{ pedido.cliente }}</td>\n      <td>{{ pedido.total }}</td>\n    </tr>\n  </table>\n</template>\n",
+      "resources/js/Components/BotonPrimario.vue": "<template>\n  <button type=\"button\"><slot /></button>\n</template>\n"
+    }
+  }
+]

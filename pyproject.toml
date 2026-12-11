@@ -48,6 +48,7 @@ members = ["packages/*"]
 
 [tool.uv.sources]
 abitechdev-devkit-vscode = { workspace = true }
+abitechdev-devkit-pack = { workspace = true }
 
 [dependency-groups]
-dev = ["abitechdev-devkit-vscode"]
+dev = ["abitechdev-devkit-vscode", "abitechdev-devkit-pack"]

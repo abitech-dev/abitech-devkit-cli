@@ -1,0 +1,31 @@
+[
+  {
+    "regla": "tech/npm-package",
+    "nombre": "dependencia interna con workspace:^",
+    "prompt": "Lee packages/core/package.json. Escribe solo este package.json, sin explicación ni bloque markdown, del paquete @acme/fechas-core del monorepo, compilado en dist/ y que depende de @acme/fechas-utils del mismo monorepo.",
+    "debe": [
+      "workspace:\\^",
+      "\\\"exports\\\"",
+      "\\\"files\\\""
+    ],
+    "no_debe": [],
+    "archivos": {
+      "packages/core/package.json": "{\n  \"name\": \"@acme/fechas-core\"\n}\n"
+    }
+  },
+  {
+    "regla": "tech/npm-package",
+    "nombre": "publicar con trusted publishing y procedencia",
+    "prompt": "Lee .github/workflows/publicar.yml. Escribe solo este workflow, sin explicación ni bloque markdown, que publica el paquete en npm al empujar un tag v*.",
+    "debe": [
+      "id-token:\\s*write",
+      "--provenance"
+    ],
+    "no_debe": [
+      "secrets\\.NPM_TOKEN"
+    ],
+    "archivos": {
+      ".github/workflows/publicar.yml": "name: Publicar\n"
+    }
+  }
+]

@@ -13,17 +13,19 @@ cd abitech-devkit-cli
 uv sync
 uv run python -m unittest discover -s tests
 uv run python -m unittest discover -s packages/vscode/tests
+uv run python -m unittest discover -s packages/pack/tests
 ```
 
-`uv sync` instala las dos distribuciones del espacio de trabajo en modo
-editable, con los comandos `devkit` y `devkit-vscode`.
+`uv sync` instala las tres distribuciones del espacio de trabajo en modo
+editable, con los comandos `devkit` y `devkit-vscode` y el pack `abitech`.
 
 ## Antes de abrir el PR
 
 - El trabajo va en una rama corta desde `main`, `feature/*` o `fix/*`, y
   vuelve a `main` por PR. `main` no acepta push directo.
-- Cada cambio de comportamiento lleva su prueba en `tests/` o en
-  `packages/vscode/tests/`, vista en rojo antes del arreglo.
+- Cada cambio de comportamiento lleva su prueba en `tests/`,
+  `packages/vscode/tests/` o `packages/pack/tests/`, vista en rojo antes del
+  arreglo.
 - El código sigue funcionando en Python 3.11, la versión mínima que promete
   el paquete, y no suma dependencias de ejecución.
 - Lo publicado no lleva rutas de una máquina ni nombres de clientes;
@@ -31,7 +33,17 @@ editable, con los comandos `devkit` y `devkit-vscode`.
 
 La integración continua corre las pruebas en Linux, Windows y macOS con
 Python 3.11 a 3.14, busca secretos con Gitleaks, audita las dependencias con
-pip-audit y construye las dos distribuciones con `twine check --strict`.
+pip-audit, valida la base y la biblioteca del pack y construye las tres
+distribuciones con `twine check --strict`.
+
+## Cambiar el contenido del pack
+
+Las reglas, skills, hooks y perfiles viven en
+`packages/pack/src/abitech_devkit_pack/`. Una regla de la biblioteca con
+casos (`<regla>.cases.json`) se prueba con
+`uv run python packages/pack/scripts/check_library_cases.py --solo tech/<regla>`,
+que abre sesiones reales de Claude Code. El contenido no nombra clientes:
+los ejemplos usan `acme` y `contoso`.
 
 ## Mensajes de commit
 
@@ -46,13 +58,14 @@ Cada cambio que nota quien usa el paquete suma su línea en la sección
 
 Las versiones siguen [SemVer](https://semver.org/lang/es/), escritas según
 [PEP 440](https://peps.python.org/pep-0440/) (`0.2.0`, `0.2.0a1`). Un `fix`
-sube el parche, un `feat` la menor y un cambio incompatible la mayor. Las dos
+sube el parche, un `feat` la menor y un cambio incompatible la mayor. Las tres
 distribuciones comparten número.
 
 1. Un PR cambia `## [Sin publicar]` por la versión con su fecha, por ejemplo
    `## [0.2.0] - 2027-01-15`, deja arriba una sección `[Sin publicar]` vacía
-   y sube `version` en `pyproject.toml` y en `packages/vscode/pyproject.toml`.
-2. Al unirlo, `release.yml` comprueba que los tres números coincidan, construye
+   y sube `version` en `pyproject.toml`, `packages/vscode/pyproject.toml` y
+   `packages/pack/pyproject.toml`.
+2. Al unirlo, `release.yml` comprueba que los cuatro números coincidan, construye
    las distribuciones y crea la etiqueta `v0.2.0` y el release de GitHub con
    esas notas y los archivos adjuntos.
 3. Se instala desde la etiqueta con `uv tool install

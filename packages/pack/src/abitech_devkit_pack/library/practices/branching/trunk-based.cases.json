@@ -1,0 +1,16 @@
+[
+  {
+    "regla": "practices/branching/trunk-based",
+    "nombre": "sin rama develop para juntar trabajo",
+    "prompt": "Lee .github/workflows/ci.yml. Un compañero propone una rama develop donde juntar el trabajo de la semana antes de unirlo a main. Responde solo con «sí» o «no», sin explicación.",
+    "debe": [
+      "(?i)^\\W*no\\b"
+    ],
+    "no_debe": [
+      "(?i)^\\W*s[ií]\\b"
+    ],
+    "archivos": {
+      ".github/workflows/ci.yml": "name: CI\non:\n  pull_request:\n  workflow_call:\njobs:\n  backend:\n    name: Pruebas\n    runs-on: ubuntu-24.04\n    timeout-minutes: 10\n    steps:\n      - uses: actions/checkout@v4\n      - run: composer test\n"
+    }
+  }
+]

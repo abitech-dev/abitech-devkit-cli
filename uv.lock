@@ -5,6 +5,7 @@ requires-python = ">=3.11"
 [manifest]
 members = [
     "abitechdev-devkit",
+    "abitechdev-devkit-pack",
     "abitechdev-devkit-vscode",
 ]
 
@@ -15,13 +16,22 @@ source = { editable = "." }
 
 [package.dev-dependencies]
 dev = [
+    { name = "abitechdev-devkit-pack" },
     { name = "abitechdev-devkit-vscode" },
 ]
 
 [package.metadata]
 
 [package.metadata.requires-dev]
-dev = [{ name = "abitechdev-devkit-vscode", editable = "packages/vscode" }]
+dev = [
+    { name = "abitechdev-devkit-pack", editable = "packages/pack" },
+    { name = "abitechdev-devkit-vscode", editable = "packages/vscode" },
+]
+
+[[package]]
+name = "abitechdev-devkit-pack"
+version = "0.2.0a7"
+source = { editable = "packages/pack" }
 
 [[package]]
 name = "abitechdev-devkit-vscode"

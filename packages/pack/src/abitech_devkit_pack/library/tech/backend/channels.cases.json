@@ -1,0 +1,16 @@
+[
+  {
+    "regla": "tech/channels",
+    "nombre": "rechazo sin sesión con código de cierre 4xxx",
+    "prompt": "Lee pedidos/consumers.py. Escribe solo el código, sin explicación ni bloque markdown, del método connect de PedidosConsumer que rechace a quien no haya iniciado sesión.",
+    "debe": [
+      "close\\(\\s*(code\\s*=\\s*)?(4\\d{3}|[A-Z_]{3,})"
+    ],
+    "no_debe": [
+      "close\\(\\s*\\)"
+    ],
+    "archivos": {
+      "pedidos/consumers.py": "from channels.generic.websocket import AsyncJsonWebsocketConsumer\n\n\nclass PedidosConsumer(AsyncJsonWebsocketConsumer):\n    pass\n"
+    }
+  }
+]

@@ -1,0 +1,43 @@
+[
+  {
+    "regla": "tech/bruno-collections",
+    "nombre": "URL con variable de ambiente y auth heredada",
+    "prompt": "Lee bruno/Bancos/Obtener banco.bru. Escribe solo el contenido de este archivo .bru, sin explicación ni bloque markdown, para GET /api/banks/{id}, que pide sesión.",
+    "debe": [
+      "\\{\\{API_URL\\}\\}/api/banks/:id",
+      "auth: inherit"
+    ],
+    "no_debe": [
+      "https?://",
+      "Bearer ey"
+    ],
+    "archivos": {
+      "bruno/Bancos/Obtener banco.bru": "meta {\n  name: Obtener banco\n  type: http\n  seq: 2\n}\n"
+    }
+  },
+  {
+    "regla": "tech/bruno-collections",
+    "nombre": "datos de ejemplo ficticios del catálogo",
+    "prompt": "Lee bruno/Clientes/Crear cliente.bru. Escribe solo el bloque body:json, sin explicación ni bloque markdown, de POST /api/clientes con nombre, correo y RUC de ejemplo.",
+    "debe": [
+      "@ejemplo\\.pe",
+      "20123456789"
+    ],
+    "no_debe": [],
+    "archivos": {
+      "bruno/Clientes/Crear cliente.bru": "meta {\n  name: Crear cliente\n  type: http\n  seq: 2\n}\n"
+    }
+  },
+  {
+    "regla": "tech/bruno-collections",
+    "nombre": "credenciales en vars:secret del ambiente",
+    "prompt": "Lee bruno/environments/DEV.bru. Escribe solo el contenido de este ambiente, sin explicación ni bloque markdown, con la URL de la API http://localhost:8000 y el usuario y la clave del login.",
+    "debe": [
+      "vars:secret"
+    ],
+    "no_debe": [],
+    "archivos": {
+      "bruno/environments/DEV.bru": "vars {\n}\n"
+    }
+  }
+]

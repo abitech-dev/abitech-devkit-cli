@@ -1,0 +1,45 @@
+[
+  {
+    "regla": "tech/tanstack-query",
+    "nombre": "clave de la fábrica e invalidación al mutar",
+    "prompt": "Lee src/features/pedidos/api.ts. Escribe solo el código, sin explicación ni bloque markdown, de este archivo con un hook que lista los pedidos de la cuenta actual (cuentaId) y una mutación que crea un pedido.",
+    "debe": [
+      "invalidateQueries",
+      "\\w+\\.\\w+\\(cuentaId\\)"
+    ],
+    "no_debe": [
+      "queryKey:\\s*\\[",
+      "refetch\\("
+    ],
+    "archivos": {
+      "src/features/pedidos/api.ts": "import { http } from '@/lib/http'\n"
+    }
+  },
+  {
+    "regla": "tech/tanstack-query",
+    "nombre": "retry que no reintenta 4xx",
+    "prompt": "Lee src/lib/query-client.ts. Escribe solo el código, sin explicación ni bloque markdown, de lo que falta en este archivo para crear y exportar el QueryClient de la aplicación con sus opciones por defecto.",
+    "debe": [
+      "retry:\\s*\\(|retry\\(",
+      "staleTime"
+    ],
+    "no_debe": [
+      "retry:\\s*\\d"
+    ],
+    "archivos": {
+      "src/lib/query-client.ts": "import { QueryClient } from '@tanstack/react-query'\n"
+    }
+  },
+  {
+    "regla": "tech/tanstack-query",
+    "nombre": "cerrar sesión vacía la caché",
+    "prompt": "Lee src/features/sesion/use-cerrar-sesion.ts. Escribe solo el código, sin explicación ni bloque markdown, de el hook useCerrarSesion, que borra el token de localStorage y navega a /login.",
+    "debe": [
+      "(?<!localStorage)\\.clear\\(\\)"
+    ],
+    "no_debe": [],
+    "archivos": {
+      "src/features/sesion/use-cerrar-sesion.ts": "import { useNavigate } from 'react-router'\n"
+    }
+  }
+]

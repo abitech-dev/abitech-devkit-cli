@@ -1,0 +1,16 @@
+[
+  {
+    "regla": "practices/branching/environment-branches",
+    "nombre": "arreglo urgente pasa por develop y staging",
+    "prompt": "Lee .github/workflows/ci.yml. Responde solo con la secuencia de ramas por las que pasa un arreglo urgente hasta producción, separadas por →, sin explicación.",
+    "debe": [
+      "hotfix.*develop.*staging.*main"
+    ],
+    "no_debe": [
+      "^\\W*hotfix\\S*\\s*→\\s*main"
+    ],
+    "archivos": {
+      ".github/workflows/ci.yml": "name: CI\non:\n  pull_request:\n  workflow_call:\njobs:\n  backend:\n    name: Pruebas\n    runs-on: ubuntu-24.04\n    timeout-minutes: 10\n    steps:\n      - uses: actions/checkout@v4\n      - run: composer test\n"
+    }
+  }
+]

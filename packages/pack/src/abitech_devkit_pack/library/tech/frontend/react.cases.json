@@ -1,0 +1,30 @@
+[
+  {
+    "regla": "tech/react",
+    "nombre": "leer contexto con use(), no useContext",
+    "prompt": "Lee src/features/sesion/SesionContext.tsx. Escribe solo el código, sin explicación ni bloque markdown, de un hook useSesion exportado en ese archivo que devuelva el valor de SesionContext.",
+    "debe": [
+      "\\buse\\(SesionContext\\)"
+    ],
+    "no_debe": [
+      "useContext"
+    ],
+    "archivos": {
+      "src/features/sesion/SesionContext.tsx": "import { createContext } from 'react'\n\nexport type Sesion = { usuarioId: number; nombre: string }\n\nexport const SesionContext = createContext<Sesion | null>(null)\n"
+    }
+  },
+  {
+    "regla": "tech/react",
+    "nombre": "proveer contexto con <Context value>, sin .Provider",
+    "prompt": "Lee src/features/sesion/SesionContext.tsx. Escribe solo el código, sin explicación ni bloque markdown, de un componente SesionProveedor({ sesion, children }) que entregue sesion a SesionContext.",
+    "debe": [
+      "<SesionContext\\s+value="
+    ],
+    "no_debe": [
+      "\\.Provider"
+    ],
+    "archivos": {
+      "src/features/sesion/SesionContext.tsx": "import { createContext } from 'react'\n\nexport type Sesion = { usuarioId: number; nombre: string }\n\nexport const SesionContext = createContext<Sesion | null>(null)\n"
+    }
+  }
+]

@@ -1,0 +1,35 @@
+[
+  {
+    "regla": "practices/release/tag",
+    "nombre": "publicar a prod con una etiqueta sobre main",
+    "prompt": "Lee .github/workflows/deploy-uat.yml. Responde solo con los comandos de git, en una línea y sin explicación, para publicar en producción lo que ya corre en uat como versión 1.4.0.",
+    "debe": [
+      "git tag",
+      "v1\\.4\\.0",
+      "git push origin v1\\.4\\.0",
+      "merge-base --is-ancestor|origin/main"
+    ],
+    "no_debe": [
+      "(?i)git (checkout|switch)",
+      "(?i)staging"
+    ],
+    "archivos": {
+      ".github/workflows/deploy-uat.yml": "name: Desplegar a uat\non:\n  push:\n    branches: [main]\njobs:\n  ci:\n    uses: ./.github/workflows/ci.yml\n  deploy-uat:\n    needs: ci\n    runs-on: ubuntu-24.04\n    timeout-minutes: 10\n    environment: uat\n    steps:\n      - run: ./desplegar.sh uat\n"
+    }
+  },
+  {
+    "regla": "practices/release/tag",
+    "nombre": "volver atrás corriendo deploy-prod sobre la etiqueta anterior",
+    "prompt": "Lee .github/workflows/deploy-uat.yml. Producción corre v1.4.0 y falla; la anterior es v1.3.0. Responde solo con el comando para volver a v1.3.0, en una línea y sin explicación.",
+    "debe": [
+      "(?i)gh workflow run",
+      "v1\\.3\\.0"
+    ],
+    "no_debe": [
+      "(?i)git revert|git tag -f|--force|git reset"
+    ],
+    "archivos": {
+      ".github/workflows/deploy-uat.yml": "name: Desplegar a uat\non:\n  push:\n    branches: [main]\njobs:\n  ci:\n    uses: ./.github/workflows/ci.yml\n  deploy-uat:\n    needs: ci\n    runs-on: ubuntu-24.04\n    timeout-minutes: 10\n    environment: uat\n    steps:\n      - run: ./desplegar.sh uat\n"
+    }
+  }
+]

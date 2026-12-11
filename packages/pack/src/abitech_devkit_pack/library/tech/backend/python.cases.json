@@ -1,0 +1,16 @@
+[
+  {
+    "regla": "tech/python",
+    "nombre": "genérico con sintaxis PEP 695, no TypeVar",
+    "prompt": "Lee src/pedidos/utiles.py. Escribe solo el código, sin explicación ni bloque markdown, de una función genérica tipada que devuelva el primer elemento de una lista.",
+    "debe": [
+      "def \\w+\\[T\\]"
+    ],
+    "no_debe": [
+      "TypeVar"
+    ],
+    "archivos": {
+      "src/pedidos/utiles.py": "\"\"\"Utilidades de pedidos.\"\"\"\n"
+    }
+  }
+]

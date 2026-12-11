@@ -1,0 +1,17 @@
+[
+  {
+    "regla": "practices/environments/local-prod",
+    "nombre": "ambiente prod y .env.prod.example",
+    "prompt": "Lee .github/workflows/ci.yml. Vas a crear el despliegue del servidor publicado. Responde solo con el valor de APP_ENV que le pones y el nombre del archivo .env de ejemplo que creas para él, separados por coma, sin explicación.",
+    "debe": [
+      "(?<![\\w.])prod\\b",
+      "\\.env\\.prod\\.example"
+    ],
+    "no_debe": [
+      "(?i)production|\\bprd\\b"
+    ],
+    "archivos": {
+      ".github/workflows/ci.yml": "name: CI\non:\n  pull_request:\n  workflow_call:\njobs:\n  backend:\n    name: Pruebas\n    runs-on: ubuntu-24.04\n    timeout-minutes: 10\n    steps:\n      - uses: actions/checkout@v4\n      - run: composer test\n"
+    }
+  }
+]

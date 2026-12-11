@@ -47,7 +47,7 @@ jobs:
           python - <<'EOF'
           import os, sys, tomllib
           esperada = os.environ["VERSION"]
-          for archivo in ("pyproject.toml", "packages/vscode/pyproject.toml"):
+          for archivo in ("pyproject.toml", "packages/vscode/pyproject.toml", "packages/pack/pyproject.toml"):
               with open(archivo, "rb") as f:
                   version = tomllib.load(f)["project"]["version"]
               if version != esperada:
@@ -60,6 +60,7 @@ jobs:
           python -m pip install --quiet build twine
           python -m build --outdir dist .
           python -m build --outdir dist packages/vscode
+          python -m build --outdir dist packages/pack
           twine check --strict dist/*
 
       - name: Crear la etiqueta y el release

@@ -1,0 +1,18 @@
+[
+  {
+    "regla": "tech/typescript-testing",
+    "nombre": "contrato de salida con toMatchFileSnapshot",
+    "prompt": "Lee test/emisor.test.ts. Escribe solo el código, sin explicación ni bloque markdown, de una prueba Vitest que fije en un archivo de referencia la salida completa de emitirColeccion(pedidos) de src/emisor.ts.",
+    "debe": [
+      "toMatchFileSnapshot\\(\\s*['\"][^'\"]*__golden__"
+    ],
+    "no_debe": [
+      "toMatchSnapshot\\(",
+      "toMatchInlineSnapshot\\("
+    ],
+    "archivos": {
+      "test/emisor.test.ts": "import { describe, it, expect } from 'vitest'\nimport { emitirColeccion } from '../src/emisor'\n\nconst pedidos = [{ id: 1, total: 120 }]\n",
+      "src/emisor.ts": "export function emitirColeccion(pedidos: { id: number; total: number }[]): string {\n  return pedidos.map((p) => `${p.id};${p.total}`).join('\\n')\n}\n"
+    }
+  }
+]

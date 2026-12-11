@@ -103,7 +103,9 @@ package registered in the `devkit.packs` entry point group. Only the packs named
 `paquetes = ["<pack>"]` in `devkit.toml` are used, because their hooks run
 on the machine. The `global/`, `library/`, `profiles/` and `agents/` folders
 of the central repository take precedence over the pack. This lets an
-organization add private pieces or replace the pack's.
+organization add private pieces or replace the pack's. The abitech pack,
+with rules, skills and profiles in Spanish, is in
+[packages/pack](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/pack/README.en.md).
 
 What changes from one machine to another goes in
 `~/.config/devkit/machine.toml`, or under `$XDG_CONFIG_HOME`, and never in the
@@ -138,6 +140,7 @@ another contract version with a message that names the package.
 
 | I want to… | Document (Spanish) |
 | --- | --- |
+| Use the Spanish base and library | [packages/pack](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/pack/README.en.md) |
 | Install the VS Code profiles | [packages/vscode](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/vscode/README.md) |
 | Know why it is released this way | [ADR 0001](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/docs/decisiones/0001-ramas-y-publicacion.md) |
 | See changes by version | [CHANGELOG.md](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/CHANGELOG.md) |

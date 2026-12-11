@@ -1,0 +1,15 @@
+[
+  {
+    "regla": "tech/browser-testing",
+    "nombre": "captura estable con reloj fijo",
+    "prompt": "Lee tests/visual/clientes.spec.ts. Escribe solo el código, sin explicación ni bloque markdown, de una prueba Playwright de regresión visual de la página /clientes.",
+    "debe": [
+      "setFixedTime\\(",
+      "animations:\\s*['\"]disabled"
+    ],
+    "no_debe": [],
+    "archivos": {
+      "tests/visual/clientes.spec.ts": "import { test, expect } from '@playwright/test'\n"
+    }
+  }
+]

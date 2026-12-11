@@ -1,0 +1,16 @@
+[
+  {
+    "regla": "practices/branching/git-flow",
+    "nombre": "uat corre la rama release",
+    "prompt": "Lee .github/workflows/ci.yml. Responde solo con el patrón de la rama que se despliega en el ambiente uat, sin explicación.",
+    "debe": [
+      "release/"
+    ],
+    "no_debe": [
+      "(?i)\\bdevelop\\b|staging"
+    ],
+    "archivos": {
+      ".github/workflows/ci.yml": "name: CI\non:\n  pull_request:\n  workflow_call:\njobs:\n  backend:\n    name: Pruebas\n    runs-on: ubuntu-24.04\n    timeout-minutes: 10\n    steps:\n      - uses: actions/checkout@v4\n      - run: composer test\n"
+    }
+  }
+]

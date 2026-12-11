@@ -1,0 +1,34 @@
+[
+  {
+    "regla": "tech/analytics",
+    "nombre": "medir un clic con el atributo del proveedor",
+    "prompt": "Lee src/components/BotonCv.astro. Escribe solo el código, sin explicación ni bloque markdown, de el botón que descarga /cv.pdf y mide cuántas veces se descarga.",
+    "debe": [
+      "data-umami-event|plausible-event-name"
+    ],
+    "no_debe": [
+      "gtag\\(",
+      "onclick",
+      "addEventListener"
+    ],
+    "archivos": {
+      "src/components/BotonCv.astro": "---\n---\n"
+    }
+  },
+  {
+    "regla": "tech/analytics",
+    "nombre": "script de analítica diferido y condicionado al entorno",
+    "prompt": "Lee src/layouts/Base.astro. Escribe solo el código, sin explicación ni bloque markdown, de lo que hay que agregar al <head> de este layout para añadir analítica web al sitio.",
+    "debe": [
+      "\\bdefer\\b",
+      "import\\.meta\\.env"
+    ],
+    "no_debe": [
+      "googletagmanager",
+      "gtag\\("
+    ],
+    "archivos": {
+      "src/layouts/Base.astro": "---\n---\n<html lang=\"es\">\n  <head></head>\n  <body><slot /></body>\n</html>\n"
+    }
+  }
+]

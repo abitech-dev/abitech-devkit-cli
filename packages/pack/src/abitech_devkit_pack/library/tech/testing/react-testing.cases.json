@@ -1,0 +1,17 @@
+[
+  {
+    "regla": "tech/react-testing",
+    "nombre": "falso en el módulo del cliente, no en axios",
+    "prompt": "Lee src/features/clientes/ClientesPage.test.tsx. ClientesPage pide la lista con listarClientes() de src/lib/api.ts, que usa axios. Escribe solo el código, sin explicación ni bloque markdown, de una prueba que muestre el nombre «Ana» devuelto por la API.",
+    "debe": [
+      "vi\\.mock\\(\\s*['\"][^'\"]*lib/api['\"]"
+    ],
+    "no_debe": [
+      "vi\\.mock\\(\\s*['\"]axios"
+    ],
+    "archivos": {
+      "src/features/clientes/ClientesPage.test.tsx": "import { render, screen } from '@testing-library/react'\nimport { describe, it, expect, vi } from 'vitest'\nimport { ClientesPage } from './ClientesPage'\n",
+      "src/lib/api.ts": "import axios from 'axios'\n\nexport async function listarClientes() {\n  const { data } = await axios.get('/api/clientes')\n  return data\n}\n"
+    }
+  }
+]

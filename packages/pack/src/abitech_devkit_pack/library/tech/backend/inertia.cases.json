@@ -1,0 +1,16 @@
+[
+  {
+    "regla": "tech/inertia",
+    "nombre": "refresco periódico con usePoll",
+    "prompt": "Lee resources/js/Pages/Pedidos/Index.vue. Escribe solo el código, sin explicación ni bloque markdown, del bloque <script setup> que refresque la prop pedidos cada 10 segundos.",
+    "debe": [
+      "usePoll\\("
+    ],
+    "no_debe": [
+      "setInterval"
+    ],
+    "archivos": {
+      "resources/js/Pages/Pedidos/Index.vue": "<script setup lang=\"ts\">\ndefineProps<{ pedidos: Array<{ id: number; total: number }> }>()\n</script>\n\n<template>\n  <ul>\n    <li v-for=\"pedido in pedidos\" :key=\"pedido.id\">{{ pedido.total }}</li>\n  </ul>\n</template>\n"
+    }
+  }
+]

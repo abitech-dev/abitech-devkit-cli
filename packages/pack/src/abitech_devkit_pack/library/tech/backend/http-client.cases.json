@@ -1,0 +1,14 @@
+[
+  {
+    "regla": "tech/http-client",
+    "nombre": "reintento también en 425",
+    "prompt": "Lee resources/js/lib/http/client.ts. Responde solo con los códigos de estado HTTP, separados por coma y sin explicación, ante los que este cliente debe reintentar una petición automáticamente.",
+    "debe": [
+      "425"
+    ],
+    "no_debe": [],
+    "archivos": {
+      "resources/js/lib/http/client.ts": "import axios from 'axios'\n\nexport const api = axios.create({ baseURL: '/api/v1' })\n"
+    }
+  }
+]
