@@ -8,7 +8,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from abitech_devkit import config
+from abitech_devkit import config, esquema
 from abitech_devkit.config import escribir_json, escribir_toml, leer_json, leer_toml
 from abitech_devkit.fs import IGNORADOS, contenido, disco
 
@@ -92,11 +92,15 @@ def piezas_de(configuracion: dict, etiqueta: str) -> list[str]:
 
 
 def revisar(configuracion: dict) -> list[str]:
-    """Errores de la configuración: claves, nombres, perfiles y el catálogo."""
+    """Errores de la configuración: esquemas, nombres, perfiles y el catálogo."""
     catalogo, mapa = leer_json(config.BIBLIOTECA / "catalog.json"), indice()
-    errores = []
+    de_la_organizacion = {c: v for c, v in configuracion.items() if c in ("global", "organizaciones")}
+    errores = esquema.validar(de_la_organizacion, esquema.cargar("devkit"), config.CONFIGURACION)
+    errores += esquema.validar(catalogo, esquema.cargar("catalogo"), "catálogo")
+    errores += revisar_bloqueos(configuracion)
+    de_un_proyecto = esquema.cargar("devkit")["properties"]["proyectos"]["additionalProperties"]
     for etiqueta, entrada in configuracion["projects"].items():
-        errores += [f"{etiqueta}: clave desconocida «{c}»" for c in sorted(set(entrada) - config.CLAVES_DE_PROYECTO)]
+        errores += esquema.validar(entrada, de_un_proyecto, etiqueta)
         try:
             elegido = eleccion(configuracion, etiqueta)
         except ValueError as error:
@@ -123,11 +127,30 @@ def revisar(configuracion: dict) -> list[str]:
         errores.append(f"biblioteca: tech/{suelta.name} no tiene familia")
     for perfil in sorted(config.PERFILES.glob("*.json")):
         datos = leer_json(perfil)
-        errores += [f"perfil {perfil.stem}: clave desconocida «{c}»" for c in sorted(set(datos) - config.CLAVES_DE_PERFIL)]
+        errores += esquema.validar(datos, esquema.cargar("perfil"), f"perfil {perfil.stem}")
         errores += [f"perfil {perfil.stem}: «{r}» no es una regla de la biblioteca"
                     for r in datos.get("reglas", []) if f"tech/{r}.md" not in mapa]
         errores += [f"perfil {perfil.stem}: «{s}» no es una skill de la biblioteca"
                     for s in datos.get("skills", []) if not any(k.startswith(f"skills/{s}/") for k in mapa)]
+    return errores
+
+
+def errores_del_proyecto(configuracion: dict, etiqueta: str) -> list[str]:
+    """Los errores de `revisar` de un proyecto, sin su nombre delante."""
+    propios = []
+    for error in revisar(configuracion):
+        for prefijo in (f"{etiqueta}: ", f"{etiqueta}."):
+            if error.startswith(prefijo):
+                propios.append(error.removeprefix(prefijo))
+    return propios
+
+
+def revisar_bloqueos(configuracion: dict) -> list[str]:
+    """Cada `devkit.lock` contra su esquema; el formato anterior no se revisa."""
+    rutas = {ruta_del_bloqueo(configuracion, etiqueta) for etiqueta in configuracion["projects"]}
+    errores = []
+    for ruta in sorted(r for r in rutas if r.name == BLOQUEO and disco().existe(r)):
+        errores += esquema.validar(leer_toml(ruta), esquema.cargar("devkit-lock"), str(ruta))
     return errores
 
 

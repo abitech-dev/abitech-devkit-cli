@@ -95,7 +95,9 @@ admite su alias en español: `estado`, `planificar`, `restaurar`, `guardar`,
 
 Cada repositorio de configuración, el central y cada organización, declara
 sus proyectos en `devkit.toml` y guarda en `devkit.lock` la huella de cada
-pieza que adoptaron.
+pieza que adoptaron. `devkit check` valida los dos, los perfiles y el
+catálogo con los JSON Schema de
+[`src/abitech_devkit/esquemas/`](src/abitech_devkit/esquemas/).
 
 Lo que cambia de una máquina a otra va en `~/.config/devkit/machine.toml`,
 o bajo `$XDG_CONFIG_HOME`, y nunca en el repositorio de configuración:

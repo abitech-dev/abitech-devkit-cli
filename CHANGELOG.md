@@ -5,6 +5,12 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Añadido
+
+- JSON Schema 2020-12 de `devkit.toml`, `devkit.lock`, perfiles y catálogo,
+  dentro del paquete. `devkit check` los aplica con un validador sin
+  dependencias y señala la ruta de cada dato que falla.
+
 ## [0.2.0a4] - 2026-12-11
 
 ### Añadido

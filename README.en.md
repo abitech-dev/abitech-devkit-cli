@@ -94,7 +94,9 @@ accepts its Spanish alias: `estado`, `planificar`, `restaurar`, `guardar`,
 
 Each configuration repository, the central one and each organization,
 declares its projects in `devkit.toml` and keeps in `devkit.lock` the hash of
-each piece they adopted.
+each piece they adopted. `devkit check` validates both, the profiles and the
+catalog with the JSON Schemas in
+[`src/abitech_devkit/esquemas/`](src/abitech_devkit/esquemas/).
 
 What changes from one machine to another goes in
 `~/.config/devkit/machine.toml`, or under `$XDG_CONFIG_HOME`, and never in the
