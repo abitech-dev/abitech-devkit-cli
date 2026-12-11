@@ -55,6 +55,16 @@
         }
       }
     },
+    "paquetes": {
+      "description": "Packs de contenido que se usan, en orden de prioridad; solo cuenta el del repositorio central.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$",
+        "description": "Un pack instalado, por su nombre en el grupo devkit.packs"
+      },
+      "uniqueItems": true
+    },
     "organizaciones": {
       "description": "Repositorios de organización con sus proyectos; ruta relativa a este repositorio.",
       "type": "object",

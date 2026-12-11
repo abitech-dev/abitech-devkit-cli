@@ -5,6 +5,14 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Añadido
+
+- Packs de contenido en el grupo de *entry points* `devkit.packs`, con
+  `api_version`. `paquetes` en `devkit.toml` dice cuáles se usan. Las
+  carpetas del central van por encima del pack, por ruta de la base y por
+  pieza de la biblioteca y de los perfiles. Una regla nueva de un proyecto
+  se guarda en el central.
+
 ## [0.2.0a6] - 2026-12-11
 
 ### Cambiado

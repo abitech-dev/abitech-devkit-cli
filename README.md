@@ -99,6 +99,13 @@ pieza que adoptaron. `devkit check` valida los dos, los perfiles y el
 catálogo con los JSON Schema de
 [`src/abitech_devkit/esquemas/`](src/abitech_devkit/esquemas/).
 
+La base, la biblioteca y los perfiles pueden venir de un pack, que es un
+paquete registrado en el grupo de *entry points* `devkit.packs`. Solo se usan
+los que nombra `paquetes = ["<pack>"]` en `devkit.toml`, porque sus hooks
+corren en la máquina. Las carpetas `global/`, `library/`, `profiles/` y
+`agents/` del repositorio central van por encima del pack. Así una
+organización suma piezas privadas o reemplaza las del pack.
+
 Lo que cambia de una máquina a otra va en `~/.config/devkit/machine.toml`,
 o bajo `$XDG_CONFIG_HOME`, y nunca en el repositorio de configuración:
 
