@@ -5,6 +5,12 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Cambiado
+
+- El adaptador `codex` traduce el modelo neutro (`modelo.py`: `Regla`,
+  `Skill` y `Modelo`) en lugar de leer la biblioteca y los proyectos por su
+  cuenta. Genera los mismos archivos.
+
 ## [0.2.0a5] - 2026-12-11
 
 ### Añadido
