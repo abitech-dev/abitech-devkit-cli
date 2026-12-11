@@ -1,6 +1,6 @@
 [project]
 name = "abitechdev-devkit-vscode"
-version = "0.2.0a6"
+version = "0.2.0a7"
 description = "Instala perfiles de VS Code por stack con sus extensiones, ajustes y atajos"
 readme = "README.md"
 requires-python = ">=3.11"
