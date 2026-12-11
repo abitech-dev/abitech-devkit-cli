@@ -10,11 +10,10 @@ no se toca.
 import os
 from pathlib import Path
 
-from abitech_devkit import config
-from abitech_devkit.biblioteca import de_la_pieza, indice, piezas_de
 from abitech_devkit.config import escribir_json, expandir, leer_json
-from abitech_devkit.fs import IGNORADOS, contenido, disco, leer_texto
+from abitech_devkit.fs import contenido, disco, leer_texto
 from abitech_devkit.git import excluir_de_git
+from abitech_devkit.modelo import Modelo, Regla, de_la_base, del_proyecto
 
 NOMBRE = "codex"
 API_VERSION = 1
@@ -40,69 +39,51 @@ def leer(archivo: Path) -> str:
     return leer_texto(archivo)
 
 
-def partir(texto: str) -> tuple[list[str], str]:
-    """Los `paths` del frontmatter y el cuerpo sin él."""
-    if not texto.startswith("---\n"):
-        return [], texto
-    _, cabecera, cuerpo = texto.split("---\n", 2)
-    rutas = [l.strip()[2:].strip().strip("\"'") for l in cabecera.splitlines() if l.strip().startswith("- ")]
-    return rutas, cuerpo.lstrip("\n")
-
-
-def documento(cuerpos: list[str], reglas: dict[str, Path]) -> str:
+def documento(cuerpos: list[str], indexadas: dict[str, Regla]) -> str:
     partes = [MARCA, *[c.strip() for c in cuerpos if c.strip()]]
-    if reglas:
+    if indexadas:
         lineas = []
-        for mostrada, archivo in sorted(reglas.items()):
-            rutas = partir(leer(archivo))[0]
-            cuando = ", ".join(f"`{r}`" for r in rutas) or "cualquier tarea"
+        for mostrada, regla in sorted(indexadas.items()):
+            cuando = ", ".join(f"`{r}`" for r in regla.rutas) or "cualquier tarea"
             lineas.append(f"- {cuando} → `{mostrada}`")
         partes.append(f"## Reglas por tipo de archivo\n\n{AVISO_DEL_INDICE}\n\n" + "\n".join(lineas))
     return "\n\n".join(partes) + "\n"
 
 
-def de_la_carpeta(carpeta: Path) -> list[Path]:
-    return sorted(a for a in disco().debajo(carpeta) if disco().es_archivo(a) and not IGNORADOS & set(a.parts))
+def archivos_de_skills(modelo: Modelo, carpeta: Path) -> dict[Path, Path]:
+    return {carpeta / skill.nombre / relativa: origen
+            for skill in modelo.skills for relativa, origen in skill.archivos.items()}
 
 
 def plan_global(configuracion: dict) -> dict[Path, Path | str]:
-    """Cada archivo de `~/.codex` y `~/.agents` con su origen o su texto."""
-    agentes, siempre, reglas, plan = home_agentes(), [], {}, {}
-    for ruta in configuracion["global"]["rutas"]:
-        for archivo in de_la_carpeta(config.GLOBAL / ruta):
-            relativa = archivo.relative_to(config.GLOBAL)
-            if ruta.startswith("skills/"):
-                plan[agentes / relativa] = archivo
-            elif ruta.startswith("rules/") and archivo.suffix == ".md":
-                if partir(leer(archivo))[0]:
-                    reglas[(agentes / relativa).as_posix()] = archivo
-                    plan[agentes / relativa] = archivo
-                else:
-                    siempre.append(partir(leer(archivo))[1])
-    plan[home_codex() / "AGENTS.md"] = documento(siempre, reglas)
+    """Cada archivo de `~/.codex` y `~/.agents` con su origen o su texto.
+
+    Las reglas sin `paths` van dentro de `AGENTS.md`; las demás, al índice.
+    """
+    agentes, modelo = home_agentes(), de_la_base(configuracion)
+    plan, indexadas, siempre = archivos_de_skills(modelo, agentes / "skills"), {}, []
+    for regla in modelo.reglas:
+        if regla.rutas:
+            destino = agentes / "rules" / regla.clave
+            indexadas[destino.as_posix()] = regla
+            plan[destino] = regla.origen
+        else:
+            siempre.append(regla.cuerpo)
+    plan[home_codex() / "AGENTS.md"] = documento(siempre, indexadas)
     return plan
 
 
 def plan_proyecto(configuracion: dict, etiqueta: str) -> dict[Path, Path | str]:
-    """Cada archivo de `AGENTS.md` y `.agents/` del proyecto con su origen o su texto."""
+    """Cada archivo de `AGENTS.md` y `.agents/` del proyecto con su origen o su texto.
+
+    Todas sus reglas van al índice; `AGENTS.md` lleva su `CLAUDE.md`.
+    """
     destino = expandir(configuracion["projects"][etiqueta]["destino"])
-    guardado = config.carpeta_del_proyecto(configuracion, etiqueta)
-    reglas, plan = {}, {}
-    for clave, archivo in de_la_pieza(indice(), piezas_de(configuracion, etiqueta)).items():
-        if clave.startswith("skills/"):
-            plan[destino / ".agents" / clave] = archivo
-        else:
-            reglas[f".agents/rules/{clave}"] = archivo
-    propias = guardado / ".claude" / "rules"
-    for archivo in de_la_carpeta(propias):
-        if archivo.suffix == ".md":
-            reglas[f".agents/rules/{archivo.relative_to(propias).as_posix()}"] = archivo
-    skills = guardado / ".claude" / "skills"
-    for archivo in de_la_carpeta(skills):
-        plan[destino / ".agents" / "skills" / archivo.relative_to(skills)] = archivo
-    plan.update({destino / relativa: archivo for relativa, archivo in reglas.items()})
-    claude_md = guardado / "CLAUDE.md"
-    plan[destino / "AGENTS.md"] = documento([leer(claude_md)] if disco().existe(claude_md) else [], reglas)
+    modelo = del_proyecto(configuracion, etiqueta)
+    indexadas = {f".agents/rules/{regla.clave}": regla for regla in modelo.reglas}
+    plan = archivos_de_skills(modelo, destino / ".agents" / "skills")
+    plan.update({destino / mostrada: regla.origen for mostrada, regla in indexadas.items()})
+    plan[destino / "AGENTS.md"] = documento([modelo.instrucciones], indexadas)
     return plan
 
 
