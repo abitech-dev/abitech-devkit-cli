@@ -30,7 +30,8 @@ def expandir(texto: str) -> Path:
 
 
 def es_central(carpeta: Path) -> bool:
-    return (carpeta / "devkit.json").is_file() and (carpeta / "global").is_dir()
+    configuracion = (carpeta / "devkit.toml").is_file() or (carpeta / "devkit.json").is_file()
+    return configuracion and (carpeta / "global").is_dir()
 
 
 def ubicar_central(maquina: dict, desde: Path, indicada: str | None = None) -> Path:
@@ -39,7 +40,7 @@ def ubicar_central(maquina: dict, desde: Path, indicada: str | None = None) -> P
         if candidata:
             carpeta = expandir(candidata)
             if not es_central(carpeta):
-                raise SystemExit(f"{carpeta} no es un repositorio central: le faltan devkit.json o global/.")
+                raise SystemExit(f"{carpeta} no es un repositorio central: le faltan devkit.toml o global/.")
             return carpeta
     for carpeta in (desde.resolve(), *desde.resolve().parents):
         if es_central(carpeta):
@@ -49,7 +50,7 @@ def ubicar_central(maquina: dict, desde: Path, indicada: str | None = None) -> P
 
 
 def aplicar(configuracion: dict, maquina: dict) -> list[str]:
-    """Pisa las rutas de `devkit.json` con las de esta máquina.
+    """Pisa las rutas de `devkit.toml` con las de esta máquina.
 
     Devuelve los proyectos sin destino, que siguen en la configuración para
     validarla pero no se sincronizan.

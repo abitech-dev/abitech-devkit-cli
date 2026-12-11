@@ -2,7 +2,7 @@ import io
 import json
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
@@ -28,7 +28,7 @@ class OrganizacionesTest(unittest.TestCase):
 
     def cargar(self) -> dict:
         escribir_json(self.archivo, self.datos)
-        with mock.patch.object(config, "RAIZ", self.central), mock.patch.object(config, "CONFIGURACION", self.archivo):
+        with mock.patch.object(config, "RAIZ", self.central), redirect_stderr(io.StringIO()):
             return config.cargar()
 
     def test_suma_los_proyectos_de_cada_organizacion(self) -> None:

@@ -3,7 +3,7 @@
 Un adaptador es un módulo que un paquete registra en el grupo de *entry
 points* `devkit.adaptadores`, con el nombre del agente. Declara este contrato.
 
-    NOMBRE        el del agente en `devkit.json`.
+    NOMBRE        el del agente en `devkit.toml`.
     API_VERSION   la versión del contrato que cumple.
     CAPACIDADES   lo que el agente sabe cargar, de `CAPACIDADES`.
     ejecutar(accion, etiqueta, configuracion) -> bool
@@ -13,7 +13,7 @@ points* `devkit.adaptadores`, con el nombre del agente. Declara este contrato.
                   opcional; quita lo suyo cuando el destino deja el agente.
 
 El motor rechaza un adaptador de otra `API_VERSION` o que no cumple el
-contrato. Los agentes de cada destino se declaran con `agentes` en `devkit.json`: el
+contrato. Los agentes de cada destino se declaran con `agentes` en `devkit.toml`: el
 proyecto hereda los de `global` y puede cambiarlos.
 """
 
@@ -97,7 +97,7 @@ def modulo(nombre: str) -> ModuleType:
     """El adaptador instalado con ese nombre, tras revisar su contrato."""
     puntos = registrados()
     if nombre not in puntos:
-        raise SystemExit(f"Agente sin adaptador en devkit.json: {nombre}; instalados: {', '.join(sorted(puntos))}.")
+        raise SystemExit(f"Agente sin adaptador en devkit.toml: {nombre}; instalados: {', '.join(sorted(puntos))}.")
     cargado = puntos[nombre].load()
     validar_contrato(nombre, cargado, paquete(puntos[nombre]))
     return cargado

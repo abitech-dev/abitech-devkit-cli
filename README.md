@@ -86,11 +86,16 @@ devkit --central ~/dev/devkit-config status
 | `devkit pull [destino]` | trae al repositorio lo editado en el destino |
 | `devkit check [proyecto]` | validador y costo de contexto de cada proyecto |
 | `devkit test <proyecto>` | casos de comportamiento de las reglas |
+| `devkit migrate` | pasa `devkit.json` y los `devkit.lock.json` a `devkit.toml` y `devkit.lock` |
 | `devkit doctor` | versiones y rutas que necesita el motor |
 
 El destino es `global`, un proyecto o `todo`, el valor por defecto. Cada verbo
 admite su alias en español: `estado`, `planificar`, `restaurar`, `guardar`,
-`validar` y `probar`.
+`validar`, `probar` y `migrar`.
+
+Cada repositorio de configuración, el central y cada organización, declara
+sus proyectos en `devkit.toml` y guarda en `devkit.lock` la huella de cada
+pieza que adoptaron.
 
 Lo que cambia de una máquina a otra va en `~/.config/devkit/machine.toml`,
 o bajo `$XDG_CONFIG_HOME`, y nunca en el repositorio de configuración:

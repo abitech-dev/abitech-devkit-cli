@@ -1,6 +1,6 @@
 """Adaptador de Claude Code: `~/.claude`, `CLAUDE.md` y `.claude/` de cada proyecto.
 
-Modos de proyecto (`devkit.json`):
+Modos de proyecto (`devkit.toml`):
     privado     fuera del git del proyecto (`.git/info/exclude`); la base
                 global actúa desde `~/.claude`.
     compartido  versionado en el git del proyecto para el equipo, con copia
@@ -14,8 +14,8 @@ import tempfile
 from pathlib import Path
 
 from abitech_devkit import config
-from abitech_devkit.biblioteca import (casos_de_la_biblioteca, de_la_pieza, escribir_bloqueo, eleccion, huella, indice,
-                               piezas_de, revisar, ruta_del_bloqueo)
+from abitech_devkit.biblioteca import (adoptado, casos_de_la_biblioteca, de_la_pieza, escribir_bloqueo, eleccion,
+                                       huella, indice, piezas_de, revisar)
 from abitech_devkit.config import escribir_json, expandir, leer_json
 from abitech_devkit.fs import (IGNORADOS, archivos, diferencias, disco, escribir_texto, espejar, leer_texto,
                                mismo_contenido)
@@ -294,22 +294,22 @@ def sincronizar_biblioteca(configuracion: dict, etiqueta: str, proyecto: Path, a
     if accion == "estado":
         sobrantes = sorted(r.removeprefix(".claude/") for r in de_la_biblioteca(configuracion, proyecto)
                            if not elegida(r.removeprefix(".claude/")))
-        adoptado = leer_json(ruta_del_bloqueo(configuracion, etiqueta)).get("biblioteca", {})
+        adoptadas = adoptado(configuracion, etiqueta)
         lineas = []
         for tipo, lista in cambios.items():
             for relativa in lista:
                 pieza = next((p for r, p in piezas.items() if relativa == r or relativa.startswith(f"{r}/")), relativa)
-                if tipo == "distintos" and pieza in adoptado:
+                if tipo == "distintos" and pieza in adoptadas:
                     actual = huella(list(de_la_pieza(elegidos, [pieza]).values()))
-                    tipo = "biblioteca más nueva que lo adoptado" if actual != adoptado[pieza] else "editada en el proyecto"
+                    tipo = "biblioteca más nueva que lo adoptado" if actual != adoptadas[pieza] else "editada en el proyecto"
                 lineas.append(f"{tipo}: {relativa}")
         return lineas + [f"no elegido por el proyecto: {r}" for r in sobrantes]
     if accion == "guardar":
         # Lo que falta en el proyecto sigue en la biblioteca, que es de todos.
-        adoptado = leer_json(ruta_del_bloqueo(configuracion, etiqueta)).get("biblioteca", {})
+        adoptadas = adoptado(configuracion, etiqueta)
 
         def adoptada(relativa: str) -> bool:
-            return any(p in adoptado for r, p in piezas.items() if relativa == r or relativa.startswith(f"{r}/"))
+            return any(p in adoptadas for r, p in piezas.items() if relativa == r or relativa.startswith(f"{r}/"))
 
         # Sin adopción previa, lo distinto es una copia antigua y no una edición.
         antiguas = [r for r in cambios["distintos"] if not adoptada(r)]

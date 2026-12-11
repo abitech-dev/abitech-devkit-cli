@@ -3,7 +3,7 @@ import json
 import os
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
@@ -88,8 +88,8 @@ class RutasDeLaMaquinaTest(unittest.TestCase):
 
     def cargar(self, datos_de_maquina: dict) -> tuple[dict, str]:
         salida = io.StringIO()
-        with mock.patch.object(config, "RAIZ", self.central), \
-                mock.patch.object(config, "CONFIGURACION", self.central / "devkit.json"), redirect_stdout(salida):
+        with mock.patch.object(config, "RAIZ", self.central), redirect_stdout(salida), \
+                redirect_stderr(io.StringIO()):
             return config.cargar(datos_de_maquina), salida.getvalue()
 
     def test_la_maquina_pisa_destinos_y_espejos(self) -> None:
