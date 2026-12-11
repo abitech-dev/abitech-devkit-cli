@@ -5,6 +5,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+## [0.2.0a8] - 2026-12-11
+
 ### Añadido
 
 - Distribución `abitechdev-devkit-pack` (CC BY 4.0), registrada como pack
@@ -118,7 +120,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 - El hook `commit-msg` y el `AGENTS.md` generados llevan la marca de
   `devkit`; los de la versión anterior se reconocen y se actualizan.
 
-[Sin publicar]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.2.0a7...HEAD
+[Sin publicar]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.2.0a8...HEAD
+[0.2.0a8]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.2.0a7...v0.2.0a8
 [0.2.0a7]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.2.0a6...v0.2.0a7
 [0.2.0a6]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.2.0a5...v0.2.0a6
 [0.2.0a5]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.2.0a4...v0.2.0a5
