@@ -70,8 +70,9 @@ def de_la_base(configuracion: dict) -> Modelo:
     """Las reglas y skills de `global` que lista `rutas`."""
     reglas, skills = [], {}
     for ruta in configuracion["global"]["rutas"]:
-        for archivo in de_la_carpeta(config.GLOBAL / ruta):
-            relativa = archivo.relative_to(config.GLOBAL).as_posix()
+        capa = config.ubicar("global", ruta)
+        for archivo in de_la_carpeta(capa / ruta):
+            relativa = archivo.relative_to(capa).as_posix()
             if relativa.startswith("skills/"):
                 skills[relativa.removeprefix("skills/")] = archivo
             elif relativa.startswith("rules/") and archivo.suffix == ".md":

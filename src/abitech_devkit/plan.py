@@ -15,7 +15,8 @@ def instalar_hook_de_commits(configuracion: dict, etiqueta: str) -> None:
     """La norma de commits la revisa git, sea cual sea el agente."""
     destino = config.expandir(configuracion["projects"][etiqueta]["destino"])
     if fs.disco().existe(destino):
-        estado = git.instalar_commit_msg(destino, config.GLOBAL / "hooks" / "check_commit_message.py")
+        hook = "hooks/check_commit_message.py"
+        estado = git.instalar_commit_msg(destino, config.ubicar("global", hook) / hook)
         if estado != "al día":
             print(f"{etiqueta}: hook commit-msg {estado}")
 

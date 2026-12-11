@@ -21,7 +21,7 @@ def leer_perfil(nombre: str, cadena: tuple[str, ...] = ()) -> dict:
     """Reglas, skills y prácticas de un perfil, con lo que hereda por `extends`."""
     if nombre in cadena:
         raise ValueError(f"ciclo entre perfiles: {' → '.join((*cadena, nombre))}")
-    ruta = config.PERFILES / f"{nombre}.json"
+    ruta = config.ubicar("profiles", f"{nombre}.json") / f"{nombre}.json"
     if not disco().existe(ruta):
         raise ValueError(f"el perfil «{nombre}» no existe en profiles/")
     perfil = leer_json(ruta)
@@ -38,11 +38,19 @@ def indice() -> dict[str, Path]:
     """Cada archivo de la biblioteca con su clave neutra (`tech/django.md`).
 
     La familia (`tech/backend/`) ordena la biblioteca; la clave es plana, así
-    que dos reglas con el mismo nombre chocan.
+    que dos reglas con el mismo nombre en una capa chocan. Entre capas, la
+    del central pisa la del pack.
     """
     mapa: dict[str, Path] = {}
+    for capa in reversed(config.capas("library")):
+        mapa |= indice_de(capa)
+    return mapa
+
+
+def indice_de(biblioteca: Path) -> dict[str, Path]:
+    mapa: dict[str, Path] = {}
     for carpeta in CARPETAS:
-        raiz = config.BIBLIOTECA / carpeta
+        raiz = biblioteca / carpeta
         for archivo in sorted(disco().debajo(raiz)):
             if not disco().es_archivo(archivo) or IGNORADOS & set(archivo.parts) or archivo.name.endswith(".cases.json"):
                 continue
@@ -52,6 +60,22 @@ def indice() -> dict[str, Path]:
                 raise ValueError(f"dos archivos de la biblioteca van a {clave}: {mapa[clave]} y {archivo}")
             mapa[clave] = archivo
     return mapa
+
+
+def catalogo() -> dict:
+    """El catálogo de cada capa; una entrada del central pisa la del pack."""
+    reunido: dict = {}
+    for capa in reversed(config.capas("library")):
+        reunido |= leer_json(capa / "catalog.json")
+    return reunido
+
+
+def perfiles() -> dict[str, Path]:
+    """Cada perfil por su nombre, de la primera capa que lo tiene."""
+    reunidos: dict[str, Path] = {}
+    for capa in reversed(config.capas("profiles")):
+        reunidos |= {perfil.stem: perfil for perfil in sorted(capa.glob("*.json"))}
+    return dict(sorted(reunidos.items()))
 
 
 def de_la_pieza(mapa: dict[str, Path], piezas: list[str]) -> dict[str, Path]:
@@ -93,10 +117,10 @@ def piezas_de(configuracion: dict, etiqueta: str) -> list[str]:
 
 def revisar(configuracion: dict) -> list[str]:
     """Errores de la configuración: esquemas, nombres, perfiles y el catálogo."""
-    catalogo, mapa = leer_json(config.BIBLIOTECA / "catalog.json"), indice()
-    de_la_organizacion = {c: v for c, v in configuracion.items() if c in ("global", "organizaciones")}
+    reunido, mapa = catalogo(), indice()
+    de_la_organizacion = {c: v for c, v in configuracion.items() if c in ("global", "organizaciones", "paquetes")}
     errores = esquema.validar(de_la_organizacion, esquema.cargar("devkit"), config.CONFIGURACION)
-    errores += esquema.validar(catalogo, esquema.cargar("catalogo"), "catálogo")
+    errores += esquema.validar(reunido, esquema.cargar("catalogo"), "catálogo")
     errores += revisar_bloqueos(configuracion)
     de_un_proyecto = esquema.cargar("devkit")["properties"]["proyectos"]["additionalProperties"]
     for etiqueta, entrada in configuracion["projects"].items():
@@ -114,23 +138,24 @@ def revisar(configuracion: dict) -> list[str]:
             if f"practices/{practica}.md" not in mapa:
                 errores.append(f"{etiqueta}: la práctica «{practica}» no existe en la biblioteca")
         for identificador in sorted(ids):
-            datos = catalogo.get(identificador, {})
+            datos = reunido.get(identificador, {})
             errores += [f"{etiqueta}: {identificador} requiere {r}" for r in datos.get("requiere", []) if r not in ids]
             errores += [f"{etiqueta}: {identificador} choca con {c}" for c in datos.get("choca_con", []) if c in ids]
-    for identificador, datos in sorted(catalogo.items()):
+    for identificador, datos in sorted(reunido.items()):
         if identificador == "$schema":
             continue
         for pieza in sorted({identificador, *datos.get("requiere", []), *datos.get("choca_con", [])}):
             if f"{pieza}.md" not in mapa:
                 errores.append(f"catálogo: {pieza} no existe")
-    for suelta in sorted((config.BIBLIOTECA / "tech").glob("*.md")):
-        errores.append(f"biblioteca: tech/{suelta.name} no tiene familia")
-    for perfil in sorted(config.PERFILES.glob("*.json")):
+    for capa in config.capas("library"):
+        for suelta in sorted((capa / "tech").glob("*.md")):
+            errores.append(f"biblioteca: tech/{suelta.name} no tiene familia")
+    for nombre, perfil in perfiles().items():
         datos = leer_json(perfil)
-        errores += esquema.validar(datos, esquema.cargar("perfil"), f"perfil {perfil.stem}")
-        errores += [f"perfil {perfil.stem}: «{r}» no es una regla de la biblioteca"
+        errores += esquema.validar(datos, esquema.cargar("perfil"), f"perfil {nombre}")
+        errores += [f"perfil {nombre}: «{r}» no es una regla de la biblioteca"
                     for r in datos.get("reglas", []) if f"tech/{r}.md" not in mapa]
-        errores += [f"perfil {perfil.stem}: «{s}» no es una skill de la biblioteca"
+        errores += [f"perfil {nombre}: «{s}» no es una skill de la biblioteca"
                     for s in datos.get("skills", []) if not any(k.startswith(f"skills/{s}/") for k in mapa)]
     return errores
 

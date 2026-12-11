@@ -1,7 +1,9 @@
-"""Rutas del repositorio central y lectura de `devkit.toml`.
+"""Rutas del repositorio central y de los packs, y lectura de `devkit.toml`.
 
 El motor no vive dentro del repositorio central: la CLI lo ubica y llama a
-`fijar_raiz()` antes de leer nada.
+`fijar_raiz()` antes de leer nada. Cada carpeta de contenido (`global`,
+`library`, `profiles`, `agents`) se busca primero en el central y luego en
+los packs de `paquetes`, en su orden.
 """
 
 import json
@@ -12,9 +14,11 @@ import tomllib
 from pathlib import Path
 
 from abitech_devkit import maquina as maquina_local
+from abitech_devkit import paquetes
 from abitech_devkit.fs import disco, escribir_texto, leer_texto
 
 RAIZ = GLOBAL = BIBLIOTECA = PERFILES = AGENTES = Path()
+PAQUETES: list[Path] = []
 # Lo que pesan las reglas al tocar una muestra; pasarlo es error (core/08).
 TOPE_DE_TOKENS = 20_000
 CONFIGURACION, CONFIGURACION_ANTERIOR = "devkit.toml", "devkit.json"
@@ -24,8 +28,8 @@ ANCHO_DE_LISTA = 60
 
 
 def fijar_raiz(raiz: Path) -> None:
-    global RAIZ, GLOBAL, BIBLIOTECA, PERFILES, AGENTES
-    RAIZ = raiz.resolve()
+    global RAIZ, GLOBAL, BIBLIOTECA, PERFILES, AGENTES, PAQUETES
+    RAIZ, PAQUETES = raiz.resolve(), []
     GLOBAL = RAIZ / "global"
     BIBLIOTECA = RAIZ / "library"
     PERFILES = RAIZ / "profiles"
@@ -34,6 +38,18 @@ def fijar_raiz(raiz: Path) -> None:
 
 
 fijar_raiz(Path.cwd())
+
+
+def capas(carpeta: str) -> list[Path]:
+    """La carpeta de contenido del central y la de cada pack, de mayor a menor prioridad."""
+    propia = {"global": GLOBAL, "library": BIBLIOTECA, "profiles": PERFILES, "agents": AGENTES}[carpeta]
+    return [propia, *(paquete / carpeta for paquete in PAQUETES)]
+
+
+def ubicar(carpeta: str, relativa: str) -> Path:
+    """La primera capa que tiene `relativa`; si ninguna, la del central."""
+    todas = capas(carpeta)
+    return next((capa for capa in todas if disco().existe(capa / relativa)), todas[0])
 
 
 def es_migrado(repositorio: Path) -> bool:
@@ -59,9 +75,11 @@ def leer_repositorio(repositorio: Path) -> dict | None:
 def cargar(maquina: dict | None = None) -> dict:
     """La configuración con los proyectos de cada organización y las rutas de esta máquina."""
     maquina = maquina or {}
+    global PAQUETES
     configuracion = leer_repositorio(RAIZ)
     if configuracion is None:
         raise SystemExit(f"{RAIZ} no tiene {CONFIGURACION}.")
+    PAQUETES = paquetes.raices(configuracion.get("paquetes", []))
     carpetas = {etiqueta: RAIZ / "projects" / etiqueta for etiqueta in configuracion["projects"]}
     for nombre, raiz in organizaciones(configuracion, maquina).items():
         datos = leer_repositorio(raiz)

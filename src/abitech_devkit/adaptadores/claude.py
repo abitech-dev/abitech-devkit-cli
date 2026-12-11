@@ -38,6 +38,7 @@ MARCA_HOME = "{CLAUDE_HOME}"
 PUNTERO_LOCAL = "CLAUDE.local.md"
 INICIO_DEL_PUNTERO, FIN_DEL_PUNTERO = "<!-- devkit:inicio -->", "<!-- devkit:fin -->"
 # Lo propio de Claude Code vive en agents/claude/; el resto de la base, en global/.
+# Cada ruta sale entera de una capa: la del central o la del primer pack que la tiene.
 PROPIAS_DE_CLAUDE = ("agents", "settings.json")
 
 
@@ -55,12 +56,11 @@ def ruta_nueva_en_la_biblioteca(relativa: str) -> Path:
     raise ValueError(f"{relativa} no es una ruta de la biblioteca")
 
 
-def base_propia() -> Path:
-    return config.AGENTES / "claude"
-
-
 def origen_de(ruta: str) -> Path:
-    return base_propia() if ruta in PROPIAS_DE_CLAUDE else config.GLOBAL
+    """La carpeta que guarda esa ruta de la base, en el central o en un pack."""
+    if ruta in PROPIAS_DE_CLAUDE:
+        return config.ubicar("agents", f"claude/{ruta}") / "claude"
+    return config.ubicar("global", ruta)
 
 
 def por_origen(rutas: list[str]) -> dict[Path, list[str]]:
@@ -84,7 +84,7 @@ def ajustes_globales(configuracion: dict, sentido: str, destino: Path | None = N
     """Solo las claves administradas de `settings.json` (permisos, hooks)."""
     entrada, destino = configuracion["global"], destino or home_global(configuracion)
     claves, home = entrada.get("claves_de_ajustes", []), ruta_para_hooks(destino)
-    guardados_ruta, vivos_ruta = base_propia() / "settings.json", destino / "settings.json"
+    guardados_ruta, vivos_ruta = origen_de("settings.json") / "settings.json", destino / "settings.json"
     vivos, guardados = leer_json(vivos_ruta), leer_json(guardados_ruta)
     if sentido == "guardar":
         nuevo = json.loads(json.dumps({c: vivos[c] for c in claves if c in vivos}).replace(home, MARCA_HOME))
@@ -118,14 +118,14 @@ def copiar_base(configuracion: dict, proyecto: Path) -> int:
     de_la_biblioteca_en_claude = {en_claude(r) for r in indice()}
     for ruta in rutas_globales:
         if ruta == "hooks":
-            for script in archivos(config.GLOBAL, ["hooks"]):
+            for script in archivos(origen_de("hooks"), ["hooks"]):
                 copia = proyecto / ".claude" / script
-                if not disco().existe(copia) or not mismo_contenido(config.GLOBAL / script, copia):
-                    disco().copiar(config.GLOBAL / script, copia)
+                if not disco().existe(copia) or not mismo_contenido(origen_de("hooks") / script, copia):
+                    disco().copiar(origen_de("hooks") / script, copia)
                     cambios += 1
         elif disco().existe(origen_de(ruta) / ruta):
             cambios += espejar(origen_de(ruta), proyecto / ".claude", [ruta], de_la_biblioteca_en_claude)
-    base = json.loads(json.dumps(leer_json(base_propia() / "settings.json"))
+    base = json.loads(json.dumps(leer_json(origen_de("settings.json") / "settings.json"))
                       .replace(f"{MARCA_HOME}/hooks/", "${CLAUDE_PROJECT_DIR}/.claude/hooks/"))
     # Un plugin personal se queda en ~/.claude; el equipo no lo recibe.
     for plugin in configuracion["global"].get("plugins_personales", []):
@@ -197,7 +197,7 @@ def ignorados_del_compartido(proyecto: Path) -> list[str]:
 
 def sin_hooks_de_la_base(hooks: dict) -> dict:
     """Los hooks propios del proyecto, sin los que llaman a un script de la base."""
-    scripts = {Path(r).name for r in archivos(config.GLOBAL, ["hooks"])}
+    scripts = {Path(r).name for r in archivos(origen_de("hooks"), ["hooks"])}
 
     def es_de_la_base(hook: dict) -> bool:
         return any(Path(str(arg)).name in scripts for arg in hook.get("args", []))
