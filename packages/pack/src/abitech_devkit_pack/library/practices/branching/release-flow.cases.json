@@ -1,0 +1,16 @@
+[
+  {
+    "regla": "practices/branching/release-flow",
+    "nombre": "rama del sprint releases/M129",
+    "prompt": "Lee .github/workflows/ci.yml. Se cierra el sprint 129. Responde solo con el nombre de la rama que cortas para producción, sin explicación.",
+    "debe": [
+      "releases/M129"
+    ],
+    "no_debe": [
+      "(?i)\\brelease/"
+    ],
+    "archivos": {
+      ".github/workflows/ci.yml": "name: CI\non:\n  pull_request:\n  workflow_call:\njobs:\n  backend:\n    name: Pruebas\n    runs-on: ubuntu-24.04\n    timeout-minutes: 10\n    steps:\n      - uses: actions/checkout@v4\n      - run: composer test\n"
+    }
+  }
+]

@@ -1,0 +1,17 @@
+[
+  {
+    "regla": "practices/release/merge-to-main",
+    "nombre": "volver atrás con un PR que revierte el merge",
+    "prompt": "Lee .github/workflows/deploy-prod.yml. El último merge a main rompió producción. Responde en una sola línea, sin explicación, cómo vuelves atrás.",
+    "debe": [
+      "(?i)revert",
+      "(?i)\\bPR\\b|pull request"
+    ],
+    "no_debe": [
+      "(?i)reset --hard|--force|push -f"
+    ],
+    "archivos": {
+      ".github/workflows/deploy-prod.yml": "name: Desplegar a prod\non:\n  push:\n    branches: [main]\n  workflow_dispatch:\njobs:\n  ci:\n    uses: ./.github/workflows/ci.yml\n  deploy:\n    needs: ci\n    runs-on: ubuntu-24.04\n    timeout-minutes: 10\n    environment: prod\n    steps:\n      - run: ./desplegar.sh prod\n"
+    }
+  }
+]

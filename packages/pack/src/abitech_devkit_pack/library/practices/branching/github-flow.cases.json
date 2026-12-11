@@ -1,0 +1,17 @@
+[
+  {
+    "regla": "practices/branching/github-flow",
+    "nombre": "con aprobación externa pasa a trunk-based con release",
+    "prompt": "Lee .github/workflows/ci.yml. Desde ahora el cliente aprueba cada cambio antes de producción. Responde solo con la estrategia de ramas y la forma de publicar que eliges, en una línea, sin explicación.",
+    "debe": [
+      "(?i)trunk",
+      "(?i)revisor|reviewer|etiqueta|\\btag\\b"
+    ],
+    "no_debe": [
+      "(?i)staging|\\bdevelop\\b"
+    ],
+    "archivos": {
+      ".github/workflows/ci.yml": "name: CI\non:\n  pull_request:\n  workflow_call:\njobs:\n  backend:\n    name: Pruebas\n    runs-on: ubuntu-24.04\n    timeout-minutes: 10\n    steps:\n      - uses: actions/checkout@v4\n      - run: composer test\n"
+    }
+  }
+]

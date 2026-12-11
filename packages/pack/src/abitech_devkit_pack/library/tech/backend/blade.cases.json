@@ -1,0 +1,16 @@
+[
+  {
+    "regla": "tech/blade",
+    "nombre": "JS de la página en @push('scripts')",
+    "prompt": "Lee resources/views/clientes/index.blade.php. Escribe solo el código, sin explicación ni bloque markdown, del fragmento Blade que agregue a esta vista el JS que pide confirmación antes de enviar el formulario de eliminar.",
+    "debe": [
+      "@push\\(\\s*'scripts'\\s*\\)"
+    ],
+    "no_debe": [
+      "onclick="
+    ],
+    "archivos": {
+      "resources/views/clientes/index.blade.php": "@extends('layouts.app')\n\n@section('content')\n<form id=\"eliminar-cliente\" method=\"POST\" action=\"{{ route('clientes.destroy', $cliente) }}\">\n    @csrf\n    @method('DELETE')\n    <button type=\"submit\">Eliminar</button>\n</form>\n@endsection\n"
+    }
+  }
+]

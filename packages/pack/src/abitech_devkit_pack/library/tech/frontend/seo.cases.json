@@ -1,0 +1,28 @@
+[
+  {
+    "regla": "tech/seo",
+    "nombre": "JSON-LD en @graph con nodos citados por @id",
+    "prompt": "Lee src/lib/seo.ts. Escribe solo el código, sin explicación ni bloque markdown, de una función TypeScript que arme el JSON-LD de la página «Sobre mí» de la persona Ana Pérez en https://ejemplo.pe.",
+    "debe": [
+      "@graph",
+      "#persona|#person"
+    ],
+    "no_debe": [],
+    "archivos": {
+      "src/lib/seo.ts": "export {}\n"
+    }
+  },
+  {
+    "regla": "tech/seo",
+    "nombre": "llms.txt con resumen y sección Optional",
+    "prompt": "Lee src/pages/llms.txt.ts. Responde solo con el texto de ejemplo, sin explicación ni bloque markdown, del llms.txt de un sitio con un blog y cursos.",
+    "debe": [
+      "^> ",
+      "^## Optional"
+    ],
+    "no_debe": [],
+    "archivos": {
+      "src/pages/llms.txt.ts": "export function GET() {\n  return new Response('')\n}\n"
+    }
+  }
+]

@@ -1,0 +1,44 @@
+[
+  {
+    "regla": "tech/tailwind",
+    "nombre": "degradado con bg-linear-to-r",
+    "prompt": "Lee src/components/Portada.tsx. Responde solo con las clases de Tailwind, sin explicación, para un fondo con degradado horizontal de from-sky-500 a to-indigo-600.",
+    "debe": [
+      "bg-linear-to-r"
+    ],
+    "no_debe": [
+      "bg-gradient-to"
+    ],
+    "archivos": {
+      "src/components/Portada.tsx": "export function Portada() {\n  return <section></section>\n}\n"
+    }
+  },
+  {
+    "regla": "tech/tailwind",
+    "nombre": "variable CSS como valor con bg-(--marca)",
+    "prompt": "Lee src/components/Portada.tsx. Responde solo con la clase de Tailwind, sin explicación, que pone como fondo la variable CSS --marca.",
+    "debe": [
+      "bg-\\(--marca\\)"
+    ],
+    "no_debe": [
+      "bg-\\["
+    ],
+    "archivos": {
+      "src/components/Portada.tsx": "export function Portada() {\n  return <section></section>\n}\n"
+    }
+  },
+  {
+    "regla": "tech/tailwind",
+    "nombre": "quitar el contorno con outline-hidden",
+    "prompt": "Lee src/components/Buscador.tsx. Responde solo con las clases de Tailwind del input, sin explicación, para quitar el contorno del navegador y mostrar un anillo sky-500 al enfocar con teclado.",
+    "debe": [
+      "outline-hidden"
+    ],
+    "no_debe": [
+      "outline-none"
+    ],
+    "archivos": {
+      "src/components/Buscador.tsx": "export function Buscador() {\n  return <input type=\"search\" />\n}\n"
+    }
+  }
+]

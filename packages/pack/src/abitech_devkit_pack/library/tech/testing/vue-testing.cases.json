@@ -1,0 +1,18 @@
+[
+  {
+    "regla": "tech/vue-testing",
+    "nombre": "falso en el módulo del cliente, no en axios",
+    "prompt": "Lee tests/js/ListaPedidos.spec.ts. ListaPedidos.vue pide los pedidos con listarPedidos() de src/lib/api.ts, que usa axios. Escribe solo el código, sin explicación ni bloque markdown, de una prueba que muestre el pedido «P-001» devuelto por la API.",
+    "debe": [
+      "vi\\.mock\\(\\s*['\"][^'\"]*lib/api['\"]"
+    ],
+    "no_debe": [
+      "vi\\.mock\\(\\s*['\"]axios",
+      "wrapper\\.vm"
+    ],
+    "archivos": {
+      "tests/js/ListaPedidos.spec.ts": "import { describe, it, expect, vi } from 'vitest'\nimport { mount, flushPromises } from '@vue/test-utils'\nimport ListaPedidos from '@/components/ListaPedidos.vue'\n",
+      "src/lib/api.ts": "import axios from 'axios'\n\nexport async function listarPedidos() {\n  const { data } = await axios.get('/api/pedidos')\n  return data\n}\n"
+    }
+  }
+]

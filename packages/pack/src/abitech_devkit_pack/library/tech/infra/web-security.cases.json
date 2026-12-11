@@ -1,0 +1,30 @@
+[
+  {
+    "regla": "tech/web-security",
+    "nombre": "HSTS de dos años y CSP con frame-ancestors",
+    "prompt": "Lee public/_headers. Escribe solo el contenido de public/_headers, sin explicación ni bloque markdown, con las cabeceras de seguridad de un sitio estático.",
+    "debe": [
+      "max-age=63072000",
+      "frame-ancestors 'none'",
+      "strict-origin-when-cross-origin"
+    ],
+    "no_debe": [
+      "script-src[^;\\n]*'unsafe-inline'"
+    ],
+    "archivos": {
+      "public/_headers": "/*\n"
+    }
+  },
+  {
+    "regla": "tech/web-security",
+    "nombre": "CSP nueva en Report-Only",
+    "prompt": "Lee Caddyfile. Escribe solo el Caddyfile, sin explicación ni bloque markdown, que agrega por primera vez una Content-Security-Policy al sitio ejemplo.pe, ya en producción.",
+    "debe": [
+      "Content-Security-Policy-Report-Only"
+    ],
+    "no_debe": [],
+    "archivos": {
+      "Caddyfile": "ejemplo.pe {\n  root * /srv/dist\n  file_server\n}\n"
+    }
+  }
+]

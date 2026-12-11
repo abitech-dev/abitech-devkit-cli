@@ -1,0 +1,14 @@
+[
+  {
+    "regla": "tech/astro",
+    "nombre": "enlace interno con getRelativeLocaleUrl",
+    "prompt": "Lee src/components/Navegacion.astro. Escribe solo el código, sin explicación ni bloque markdown, de el enlace a la página contacto en el idioma actual de la página (el sitio está en es y en).",
+    "debe": [
+      "getRelativeLocaleUrl\\("
+    ],
+    "no_debe": [],
+    "archivos": {
+      "src/components/Navegacion.astro": "---\n---\n<nav></nav>\n"
+    }
+  }
+]

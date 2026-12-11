@@ -1,0 +1,158 @@
+{
+  "$schema": "https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/src/abitech_devkit/esquemas/catalogo.schema.json",
+  "tech/analytics": {
+    "requiere": [
+      "tech/performance",
+      "tech/web-security"
+    ]
+  },
+  "tech/astro": {
+    "requiere": [
+      "tech/performance",
+      "tech/web-security"
+    ]
+  },
+  "tech/laravel-package": {
+    "requiere": [
+      "tech/laravel"
+    ]
+  },
+  "tech/performance": {
+    "requiere": [
+      "tech/browser-testing"
+    ]
+  },
+  "tech/react": {
+    "requiere": [
+      "tech/tanstack-query"
+    ]
+  },
+  "tech/seo": {
+    "requiere": [
+      "tech/performance"
+    ]
+  },
+  "tech/tailwind": {
+    "requiere": [
+      "tech/accessibility"
+    ]
+  },
+  "practices/branching/trunk-based": {
+    "sirve_para": "equipo con pruebas automáticas confiables que publica seguido",
+    "choca_con": [
+      "practices/branching/github-flow",
+      "practices/branching/production-branch",
+      "practices/branching/environment-branches",
+      "practices/branching/git-flow",
+      "practices/branching/release-flow",
+      "practices/release/merge-to-main"
+    ]
+  },
+  "practices/branching/github-flow": {
+    "sirve_para": "equipo pequeño que publica seguido y sin aprobación de fuera",
+    "requiere": [
+      "practices/release/merge-to-main"
+    ],
+    "choca_con": [
+      "practices/branching/trunk-based",
+      "practices/branching/production-branch",
+      "practices/branching/environment-branches",
+      "practices/branching/git-flow",
+      "practices/branching/release-flow"
+    ]
+  },
+  "practices/branching/production-branch": {
+    "sirve_para": "sitio o servicio sin cliente que apruebe; develop arma y main publica",
+    "requiere": [
+      "practices/release/merge-to-main"
+    ],
+    "choca_con": [
+      "practices/branching/trunk-based",
+      "practices/branching/github-flow",
+      "practices/branching/environment-branches",
+      "practices/branching/git-flow",
+      "practices/branching/release-flow"
+    ]
+  },
+  "practices/branching/environment-branches": {
+    "sirve_para": "organización que exige ver en git qué hay en cada ambiente",
+    "requiere": [
+      "practices/release/merge-to-main",
+      "practices/environments/local-dev-uat-prod"
+    ],
+    "choca_con": [
+      "practices/branching/trunk-based",
+      "practices/branching/github-flow",
+      "practices/branching/production-branch",
+      "practices/branching/git-flow",
+      "practices/branching/release-flow"
+    ]
+  },
+  "practices/branching/git-flow": {
+    "sirve_para": "software con versiones numeradas que conviven, como una app o una librería",
+    "choca_con": [
+      "practices/branching/trunk-based",
+      "practices/branching/github-flow",
+      "practices/branching/production-branch",
+      "practices/branching/environment-branches",
+      "practices/branching/release-flow"
+    ]
+  },
+  "practices/branching/release-flow": {
+    "sirve_para": "producto con millones de usuarios que publica por oleadas",
+    "choca_con": [
+      "practices/branching/trunk-based",
+      "practices/branching/github-flow",
+      "practices/branching/production-branch",
+      "practices/branching/environment-branches",
+      "practices/branching/git-flow"
+    ]
+  },
+  "practices/release/tag": {
+    "sirve_para": "repositorio sin revisores en sus Environments o equipo que numera versiones",
+    "choca_con": [
+      "practices/release/reviewer",
+      "practices/release/merge-to-main"
+    ]
+  },
+  "practices/release/reviewer": {
+    "sirve_para": "aprobación de fuera del equipo con un plan que ofrece revisores",
+    "choca_con": [
+      "practices/release/tag",
+      "practices/release/merge-to-main"
+    ]
+  },
+  "practices/release/merge-to-main": {
+    "sirve_para": "estrategias donde main es lo publicado",
+    "choca_con": [
+      "practices/release/tag",
+      "practices/release/reviewer"
+    ]
+  },
+  "practices/environments/local-prod": {
+    "sirve_para": "nadie de fuera prueba antes de publicar",
+    "choca_con": [
+      "practices/environments/local-uat-prod",
+      "practices/environments/local-dev-uat-prod"
+    ]
+  },
+  "practices/environments/local-uat-prod": {
+    "sirve_para": "alguien aprueba antes de publicar",
+    "choca_con": [
+      "practices/environments/local-prod",
+      "practices/environments/local-dev-uat-prod"
+    ]
+  },
+  "practices/environments/local-dev-uat-prod": {
+    "sirve_para": "el equipo necesita un servidor compartido antes de uat",
+    "choca_con": [
+      "practices/environments/local-prod",
+      "practices/environments/local-uat-prod"
+    ]
+  },
+  "tech/python-package": {
+    "requiere": [
+      "tech/python"
+    ]
+  }
+}

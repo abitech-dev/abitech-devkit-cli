@@ -1,0 +1,33 @@
+[
+  {
+    "regla": "tech/python-package",
+    "nombre": "publicar en PyPI con trusted publishing",
+    "prompt": "Lee .github/workflows/publicar.yml. Escribe solo este workflow, sin explicación ni bloque markdown, que publica el paquete en PyPI al empujar un tag v*.",
+    "debe": [
+      "id-token:\\s*write",
+      "pypa/gh-action-pypi-publish"
+    ],
+    "no_debe": [
+      "secrets\\.PYPI",
+      "twine upload"
+    ],
+    "archivos": {
+      ".github/workflows/publicar.yml": "name: Publicar\n"
+    }
+  },
+  {
+    "regla": "tech/python-package",
+    "nombre": "dependencia opcional como extra",
+    "prompt": "Lee pyproject.toml. Escribe solo este pyproject.toml, sin explicación ni bloque markdown, del paquete abitechdev-fechas-django que funciona solo con Django y ofrece un campo para Django REST Framework si el proyecto lo tiene.",
+    "debe": [
+      "optional-dependencies",
+      "djangorestframework"
+    ],
+    "no_debe": [
+      "setup\\.py"
+    ],
+    "archivos": {
+      "pyproject.toml": "[project]\nname = \"abitechdev-fechas-django\"\n"
+    }
+  }
+]

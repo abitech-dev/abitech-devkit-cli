@@ -1,0 +1,16 @@
+[
+  {
+    "regla": "tech/laravel",
+    "nombre": "colecciones con collect(), no array_*",
+    "prompt": "Lee app/Services/ReporteService.php. Responde solo con el código PHP, sin explicación ni bloque markdown, del método que reciba un arreglo de pedidos (cada uno con la clave total) y devuelva la suma de los totales mayores a 100.",
+    "debe": [
+      "collect\\("
+    ],
+    "no_debe": [
+      "array_(filter|map|reduce|sum)\\("
+    ],
+    "archivos": {
+      "app/Services/ReporteService.php": "<?php\n\nnamespace App\\Services;\n\nclass ReporteService\n{\n}\n"
+    }
+  }
+]

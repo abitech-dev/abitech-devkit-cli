@@ -1,0 +1,27 @@
+[
+  {
+    "regla": "tech/performance",
+    "nombre": "fuente con swap y métricas de respaldo ajustadas",
+    "prompt": "Lee src/layouts/Base.astro. Escribe solo el CSS, sin explicación ni bloque markdown, de los @font-face de Inter 400 y 700 servida desde /fuentes/ y su familia de respaldo.",
+    "debe": [
+      "font-display:\\s*swap",
+      "size-adjust"
+    ],
+    "no_debe": [],
+    "archivos": {
+      "src/layouts/Base.astro": "---\n---\n<html lang=\"es\">\n  <head></head>\n  <body><slot /></body>\n</html>\n"
+    }
+  },
+  {
+    "regla": "tech/performance",
+    "nombre": "manejador largo que cede el hilo",
+    "prompt": "Lee src/components/TablaPedidos.vue. Escribe solo el código, sin explicación ni bloque markdown, de la función que, al hacer clic, recalcula el total de 20 000 pedidos sin trabar la interacción.",
+    "debe": [
+      "\\.yield\\(|new Worker\\("
+    ],
+    "no_debe": [],
+    "archivos": {
+      "src/components/TablaPedidos.vue": "<script setup lang=\"ts\">\n</script>\n\n<template>\n  <table></table>\n</template>\n"
+    }
+  }
+]

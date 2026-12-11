@@ -1,0 +1,18 @@
+[
+  {
+    "regla": "practices/environments/local-uat-prod",
+    "nombre": "ambientes local, uat y prod",
+    "prompt": "Lee .github/workflows/ci.yml. Responde solo con los ambientes del proyecto, en orden y separados por coma, sin explicación.",
+    "debe": [
+      "(?i)\\blocal\\b",
+      "\\buat\\b",
+      "\\bprod\\b"
+    ],
+    "no_debe": [
+      "(?i)staging|\\bqa\\b|production|\\bdev\\b"
+    ],
+    "archivos": {
+      ".github/workflows/ci.yml": "name: CI\non:\n  pull_request:\n  workflow_call:\njobs:\n  backend:\n    name: Pruebas\n    runs-on: ubuntu-24.04\n    timeout-minutes: 10\n    steps:\n      - uses: actions/checkout@v4\n      - run: composer test\n"
+    }
+  }
+]

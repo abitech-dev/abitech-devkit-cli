@@ -1,0 +1,16 @@
+[
+  {
+    "regla": "tech/react-hook-form",
+    "nombre": "correo con z.email() de Zod 4 y mensajes propios",
+    "prompt": "Lee src/features/clientes/ClienteForm.tsx. Escribe solo el código, sin explicación ni bloque markdown, de el esquema Zod del formulario: nombre y correo obligatorios.",
+    "debe": [
+      "z\\.email\\("
+    ],
+    "no_debe": [
+      "\\.string\\(\\)\\.email\\("
+    ],
+    "archivos": {
+      "src/features/clientes/ClienteForm.tsx": "import { z } from 'zod'\n"
+    }
+  }
+]

@@ -1,0 +1,112 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
+      "Read(**/id_rsa*)",
+      "Read(**/id_ed25519*)",
+      "Read(~/.ssh/**)"
+    ],
+    "ask": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(!.env.example)",
+      "Edit(.env)",
+      "Edit(.env.*)",
+      "Edit(!.env.example)",
+      "Bash(php artisan migrate:fresh *)",
+      "Bash(php artisan migrate:refresh *)",
+      "Bash(php artisan migrate:reset *)",
+      "Bash(php artisan migrate:rollback *)",
+      "Bash(php artisan db:wipe *)",
+      "Bash(php artisan db:seed *)",
+      "Bash(git push *)",
+      "Bash(git reset --hard *)",
+      "Bash(git clean *)",
+      "Bash(git rebase *)",
+      "Bash(git filter-repo *)",
+      "Bash(git filter-branch *)",
+      "Bash(git branch -D *)",
+      "Bash(rm -rf *)",
+      "PowerShell(php artisan migrate:fresh *)",
+      "PowerShell(php artisan migrate:refresh *)",
+      "PowerShell(php artisan migrate:reset *)",
+      "PowerShell(php artisan migrate:rollback *)",
+      "PowerShell(php artisan db:wipe *)",
+      "PowerShell(php artisan db:seed *)",
+      "PowerShell(git push *)",
+      "PowerShell(git reset --hard *)",
+      "PowerShell(git clean *)",
+      "PowerShell(git rebase *)",
+      "PowerShell(git filter-repo *)",
+      "PowerShell(git filter-branch *)",
+      "PowerShell(git branch -D *)",
+      "PowerShell(Remove-Item * -Recurse *)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "args": [
+              "{CLAUDE_HOME}/hooks/format_edited_file.py"
+            ],
+            "timeout": 60
+          },
+          {
+            "type": "command",
+            "command": "python",
+            "args": [
+              "{CLAUDE_HOME}/hooks/check_comments.py"
+            ],
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "args": [
+              "{CLAUDE_HOME}/hooks/check_commit_message.py"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "enabledPlugins": {
+    "frontend-design@claude-code-plugins": true,
+    "ui-ux-pro-max@ui-ux-pro-max-skill": true,
+    "diagram-design@diagram-design": true
+  },
+  "extraKnownMarketplaces": {
+    "claude-code-plugins": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/claude-code"
+      }
+    },
+    "ui-ux-pro-max-skill": {
+      "source": {
+        "source": "github",
+        "repo": "nextlevelbuilder/ui-ux-pro-max-skill"
+      }
+    },
+    "diagram-design": {
+      "source": {
+        "source": "github",
+        "repo": "cathrynlavery/diagram-design"
+      }
+    }
+  }
+}

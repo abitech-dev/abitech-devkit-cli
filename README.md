@@ -104,7 +104,9 @@ paquete registrado en el grupo de *entry points* `devkit.packs`. Solo se usan
 los que nombra `paquetes = ["<pack>"]` en `devkit.toml`, porque sus hooks
 corren en la máquina. Las carpetas `global/`, `library/`, `profiles/` y
 `agents/` del repositorio central van por encima del pack. Así una
-organización suma piezas privadas o reemplaza las del pack.
+organización suma piezas privadas o reemplaza las del pack. El pack de
+abitech, con reglas, skills y perfiles en español, está en
+[packages/pack](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/pack/README.md).
 
 Lo que cambia de una máquina a otra va en `~/.config/devkit/machine.toml`,
 o bajo `$XDG_CONFIG_HOME`, y nunca en el repositorio de configuración:
@@ -138,6 +140,7 @@ versión del contrato con un mensaje que nombra el paquete.
 
 | Quiero… | Documento |
 | --- | --- |
+| Usar la base y la biblioteca en español | [packages/pack](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/pack/README.md) |
 | Instalar los perfiles de VS Code | [packages/vscode](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/vscode/README.md) |
 | Saber por qué se publica así | [ADR 0001](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/docs/decisiones/0001-ramas-y-publicacion.md) |
 | Ver los cambios por versión | [CHANGELOG.md](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/CHANGELOG.md) |

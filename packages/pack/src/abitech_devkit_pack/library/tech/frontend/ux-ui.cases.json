@@ -1,0 +1,14 @@
+[
+  {
+    "regla": "tech/ux-ui",
+    "nombre": "montos alineados con tabular-nums",
+    "prompt": "Lee resources/js/Components/ResumenPrestamo.vue. Escribe solo el bloque <template>, sin explicación ni bloque markdown, que muestre capital, interés y total a pagar de props.prestamo en soles, con clases de Tailwind.",
+    "debe": [
+      "tabular-nums"
+    ],
+    "no_debe": [],
+    "archivos": {
+      "resources/js/Components/ResumenPrestamo.vue": "<script setup>\ndefineProps({ prestamo: Object })\n</script>\n\n<template>\n</template>\n"
+    }
+  }
+]

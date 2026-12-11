@@ -1,0 +1,30 @@
+[
+  {
+    "regla": "tech/accessibility",
+    "nombre": "menú de navegación como divulgación, sin role=menu",
+    "prompt": "Lee src/components/NavegacionPrincipal.tsx. Escribe solo el código, sin explicación ni bloque markdown, del JSX del desplegable Productos de la navegación del sitio, con enlaces a /productos/a y /productos/b.",
+    "debe": [
+      "aria-expanded",
+      "aria-controls"
+    ],
+    "no_debe": [
+      "role=[\"']menu",
+      "role=[\"']menuitem"
+    ],
+    "archivos": {
+      "src/components/NavegacionPrincipal.tsx": "export function NavegacionPrincipal() {\n  return <nav></nav>\n}\n"
+    }
+  },
+  {
+    "regla": "tech/accessibility",
+    "nombre": "nombre accesible que empieza con el texto visible",
+    "prompt": "Lee src/components/PieRedes.tsx. No edites archivos. Responde solo con el valor del aria-label que le agregarías al enlace, sin comillas ni explicación, para avisar que lleva al perfil de la empresa y abre otra pestaña.",
+    "debe": [
+      "^\\W*LinkedIn\\b"
+    ],
+    "no_debe": [],
+    "archivos": {
+      "src/components/PieRedes.tsx": "export function PieRedes() {\n  return (\n    <footer>\n      <a href=\"https://www.linkedin.com/company/ejemplo\" target=\"_blank\" rel=\"noopener noreferrer\">\n        LinkedIn\n      </a>\n    </footer>\n  )\n}\n"
+    }
+  }
+]

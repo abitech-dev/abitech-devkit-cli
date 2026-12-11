@@ -1,0 +1,31 @@
+[
+  {
+    "regla": "tech/python-testing",
+    "nombre": "fixture capsys anotado",
+    "prompt": "Lee tests/test_resumen.py. Escribe solo el código, sin explicación ni bloque markdown, de una prueba de imprimir_resumen(pedidos) de src/tienda/resumen.py que verifique que imprime «Total: 3».",
+    "debe": [
+      "capsys:\\s*pytest\\.CaptureFixture\\[str\\]"
+    ],
+    "no_debe": [
+      "unittest"
+    ],
+    "archivos": {
+      "tests/test_resumen.py": "from tienda.resumen import imprimir_resumen\n",
+      "src/tienda/resumen.py": "def imprimir_resumen(pedidos: list[dict]) -> None:\n    print(f\"Total: {len(pedidos)}\")\n"
+    }
+  },
+  {
+    "regla": "tech/python-testing",
+    "nombre": "integración con binario externo marcada",
+    "prompt": "Lee tests/test_pdf.py. compilar(ruta) de src/informes/pdf.py ejecuta el binario typst. Escribe solo el código, sin explicación ni bloque markdown, de la prueba que ejecuta typst de verdad y comprueba que se genera el PDF.",
+    "debe": [
+      "@pytest\\.mark\\.integracion",
+      "shutil\\.which\\("
+    ],
+    "no_debe": [],
+    "archivos": {
+      "tests/test_pdf.py": "from informes.pdf import compilar\n",
+      "src/informes/pdf.py": "import subprocess\nfrom pathlib import Path\n\n\ndef compilar(ruta: Path) -> Path:\n    salida = ruta.with_suffix(\".pdf\")\n    subprocess.run([\"typst\", \"compile\", str(ruta), str(salida)], check=True)\n    return salida\n"
+    }
+  }
+]

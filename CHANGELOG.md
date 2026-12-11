@@ -5,6 +5,12 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Añadido
+
+- Distribución `abitechdev-devkit-pack` (CC BY 4.0), registrada como pack
+  `abitech`, con la base, la biblioteca, los perfiles y los ajustes de Claude
+  Code en español. La integración continua corre sus pruebas y su validador.
+
 ## [0.2.0a7] - 2026-12-11
 
 ### Añadido

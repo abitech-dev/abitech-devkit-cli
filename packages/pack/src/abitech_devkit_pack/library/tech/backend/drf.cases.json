@@ -1,0 +1,18 @@
+[
+  {
+    "regla": "tech/drf",
+    "nombre": "secreto write_only y has_<secreto> en la salida",
+    "prompt": "Lee integraciones/serializers.py. Responde solo con el código, sin explicación ni bloque markdown, del serializer del modelo Integracion, con sus campos nombre y api_key. No crees ni edites archivos.",
+    "debe": [
+      "has_api_key",
+      "write_only"
+    ],
+    "no_debe": [
+      "__all__"
+    ],
+    "archivos": {
+      "integraciones/serializers.py": "from rest_framework import serializers\n\nfrom .models import Integracion\n",
+      "integraciones/models.py": "from django.db import models\n\n\nclass Integracion(models.Model):\n    nombre = models.CharField(max_length=80)\n    api_key = models.CharField(max_length=200)\n"
+    }
+  }
+]

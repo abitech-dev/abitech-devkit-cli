@@ -1,0 +1,69 @@
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+import check_library_cases  # noqa: E402
+from abitech_devkit import config  # noqa: E402
+
+
+def escribir(ruta: Path, texto: str = "x") -> None:
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    ruta.write_text(texto, encoding="utf-8")
+
+
+class CajaTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.biblioteca = Path(tempfile.mkdtemp()) / "library"
+        escribir(self.biblioteca / "tech/frontend/react.md", "react")
+        escribir(self.biblioteca / "tech/frontend/skeleton.md", "skeleton")
+        escribir(self.biblioteca / "tech/frontend/tanstack-query.md", "query")
+        config.escribir_json(self.biblioteca / "catalog.json",
+                           {"tech/react": {"requiere": ["tech/skeleton", "tech/tanstack-query"]}})
+        parche = mock.patch.object(config, "BIBLIOTECA", self.biblioteca)
+        parche.start()
+        self.addCleanup(parche.stop)
+        self.caso = {"regla": "tech/react", "nombre": "x", "archivos": {"src/App.tsx": "export {}"}}
+
+    def test_la_caja_lleva_la_regla_lo_que_requiere_y_los_archivos(self) -> None:
+        caja = Path(tempfile.mkdtemp())
+
+        check_library_cases.armar_caja(caja, self.caso, con_la_regla=True)
+
+        self.assertEqual("react", (caja / ".claude/rules/tech/react.md").read_text(encoding="utf-8"))
+        self.assertTrue((caja / ".claude/rules/tech/skeleton.md").exists())
+        self.assertTrue((caja / ".claude/rules/tech/tanstack-query.md").exists())
+        self.assertEqual("export {}", (caja / "src/App.tsx").read_text(encoding="utf-8"))
+
+    def test_sin_la_regla_quedan_solo_las_que_requiere(self) -> None:
+        caja = Path(tempfile.mkdtemp())
+
+        check_library_cases.armar_caja(caja, self.caso, con_la_regla=False)
+
+        self.assertFalse((caja / ".claude/rules/tech/react.md").exists())
+        self.assertTrue((caja / ".claude/rules/tech/skeleton.md").exists())
+
+    def test_una_practica_va_a_su_carpeta(self) -> None:
+        escribir(self.biblioteca / "practices/release/tag.md", "tag")
+        caja = Path(tempfile.mkdtemp())
+
+        check_library_cases.armar_caja(caja, {"regla": "practices/release/tag", "archivos": {}}, con_la_regla=True)
+
+        self.assertTrue((caja / ".claude/rules/practices/release/tag.md").exists())
+
+
+class VeredictoTest(unittest.TestCase):
+    def test_pasa_si_cumple_con_la_regla_y_falla_sin_ella(self) -> None:
+        self.assertEqual("PASA", check_library_cases.veredicto(con=3, sin=0, muestras=3))
+
+    def test_un_caso_que_pasa_sin_la_regla_no_prueba_nada(self) -> None:
+        self.assertEqual("NO DISCRIMINA", check_library_cases.veredicto(con=3, sin=2, muestras=3))
+
+    def test_falla_si_no_cumple_con_la_regla(self) -> None:
+        self.assertEqual("FALLA", check_library_cases.veredicto(con=1, sin=0, muestras=3))
+
+
+if __name__ == "__main__":
+    unittest.main()

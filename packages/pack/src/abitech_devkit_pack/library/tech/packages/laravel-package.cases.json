@@ -1,0 +1,32 @@
+[
+  {
+    "regla": "tech/laravel-package",
+    "nombre": "modelo de usuario leído de la config",
+    "prompt": "Lee src/Models/Comentario.php. Escribe solo el método autor(), sin explicación ni bloque markdown, con la relación del comentario con el usuario que lo escribió.",
+    "debe": [
+      "config\\("
+    ],
+    "no_debe": [
+      "App\\\\Models\\\\User",
+      "\\bUser::class"
+    ],
+    "archivos": {
+      "src/Models/Comentario.php": "<?php\n\nnamespace Acme\\Comentarios\\Models;\n\nuse Illuminate\\Database\\Eloquent\\Model;\n\nclass Comentario extends Model\n{\n}\n"
+    }
+  },
+  {
+    "regla": "tech/laravel-package",
+    "nombre": "export-ignore de pruebas e instrucciones de IA",
+    "prompt": "Lee .gitattributes y composer.json. El paquete Laravel acme/comentarios se va a publicar en Packagist. Responde solo con el contenido completo que debe tener .gitattributes, sin explicación ni bloque markdown. No crees ni edites archivos.",
+    "debe": [
+      "^/?tests/?\\s+export-ignore",
+      "^/?CLAUDE\\.md\\s+export-ignore",
+      "^/?\\.claude/?\\s+export-ignore"
+    ],
+    "no_debe": [],
+    "archivos": {
+      ".gitattributes": "* text=auto\n",
+      "composer.json": "{\n  \"name\": \"acme/comentarios\",\n  \"type\": \"library\",\n  \"autoload\": {\n    \"psr-4\": {\n      \"Acme\\\\Comentarios\\\\\": \"src/\"\n    }\n  }\n}\n"
+    }
+  }
+]

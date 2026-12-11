@@ -1,0 +1,13 @@
+{
+  "$schema": "https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/src/abitech_devkit/esquemas/perfil.schema.json",
+  "reglas": [
+    "astro",
+    "tailwind",
+    "accessibility",
+    "seo",
+    "performance",
+    "analytics",
+    "web-security",
+    "browser-testing"
+  ]
+}

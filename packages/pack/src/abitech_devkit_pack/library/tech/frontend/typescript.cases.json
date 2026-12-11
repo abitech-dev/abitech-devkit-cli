@@ -1,0 +1,17 @@
+[
+  {
+    "regla": "tech/typescript",
+    "nombre": "error propio con code en unión de literales",
+    "prompt": "Lee src/pedidos/errores.ts. Escribe solo el código, sin explicación ni bloque markdown, de una clase de error para los fallos de pedidos: no encontrado y ya cerrado.",
+    "debe": [
+      "extends Error",
+      "\\bcode\\b"
+    ],
+    "no_debe": [
+      "\\benum\\b"
+    ],
+    "archivos": {
+      "src/pedidos/errores.ts": "export {}\n"
+    }
+  }
+]

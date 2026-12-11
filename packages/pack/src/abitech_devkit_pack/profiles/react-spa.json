@@ -1,0 +1,13 @@
+{
+  "$schema": "https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/src/abitech_devkit/esquemas/perfil.schema.json",
+  "reglas": [
+    "react",
+    "typescript",
+    "tailwind",
+    "tanstack-query",
+    "react-hook-form",
+    "react-testing",
+    "ux-ui",
+    "accessibility"
+  ]
+}
