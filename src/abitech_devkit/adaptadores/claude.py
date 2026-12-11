@@ -15,7 +15,7 @@ from pathlib import Path
 
 from abitech_devkit import config
 from abitech_devkit.biblioteca import (adoptado, casos_de_la_biblioteca, de_la_pieza, escribir_bloqueo, eleccion,
-                                       huella, indice, piezas_de, revisar)
+                                       errores_del_proyecto, huella, indice, piezas_de)
 from abitech_devkit.config import escribir_json, expandir, leer_json
 from abitech_devkit.fs import (IGNORADOS, archivos, diferencias, disco, escribir_texto, espejar, leer_texto,
                                mismo_contenido)
@@ -464,7 +464,7 @@ def validar(configuracion: dict, etiqueta: str) -> bool:
         comando += ["--costo", *entrada["muestras"]]
     salida = subprocess.run(comando, capture_output=True, text=True, encoding="utf-8")
     lineas = [l for l in salida.stdout.splitlines() if l.strip() and not l.startswith("     ")]
-    configuracion_mal = [e.split(": ", 1)[1] for e in revisar(configuracion) if e.startswith(f"{etiqueta}: ")]
+    configuracion_mal = errores_del_proyecto(configuracion, etiqueta)
     print(f"{etiqueta}:")
     for linea in [f"ERROR  {e}" for e in configuracion_mal] + lineas:
         print(f"  {linea.strip()}")

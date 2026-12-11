@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/src/abitech_devkit/esquemas/devkit.schema.json",
+  "title": "devkit.toml",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "global": {
+      "type": "object",
+      "required": [
+        "destino",
+        "rutas"
+      ],
+      "properties": {
+        "destino": {
+          "type": "string"
+        },
+        "espejos": {
+          "description": "Otros ~/.claude de la máquina, como el de WSL; van en machine.toml. restaurar y estado los recorren y guardar no los lee.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "rutas": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "claves_de_ajustes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "plugins_personales": {
+          "description": "Plugins de ~/.claude que no se copian a los proyectos compartidos.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[^@]+@[^@]+$"
+          }
+        },
+        "agentes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "Un adaptador instalado, como claude o codex"
+          },
+          "uniqueItems": true,
+          "minItems": 1,
+          "description": "Agentes de IA de toda la máquina; por defecto, solo claude"
+        }
+      }
+    },
+    "organizaciones": {
+      "description": "Repositorios de organización con sus proyectos; ruta relativa a este repositorio.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "proyectos": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "modo"
+        ],
+        "properties": {
+          "destino": {
+            "type": "string",
+            "description": "Carpeta del proyecto; cada máquina la fija en ~/.config/devkit/machine.toml"
+          },
+          "modo": {
+            "enum": [
+              "privado",
+              "compartido"
+            ],
+            "description": "privado: fuera de su git; compartido: versionado con copia de la base"
+          },
+          "extends": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+(/[a-z0-9-]+)*$"
+            },
+            "uniqueItems": true,
+            "description": "Perfiles de profiles/ que hereda"
+          },
+          "practicas": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+(/[a-z0-9-]+)*$"
+            },
+            "uniqueItems": true,
+            "description": "Prácticas de la biblioteca, como branching/trunk-based"
+          },
+          "mas": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+(/[a-z0-9-]+)*$"
+            },
+            "uniqueItems": true,
+            "description": "Reglas o skills de la biblioteca que se suman"
+          },
+          "menos": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+(/[a-z0-9-]+)*$"
+            },
+            "uniqueItems": true,
+            "description": "Reglas o skills de los perfiles que se quitan"
+          },
+          "muestras": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Archivos típicos para medir el costo"
+          },
+          "agentes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$",
+              "description": "Un adaptador instalado, como claude o codex"
+            },
+            "uniqueItems": true,
+            "minItems": 1,
+            "description": "Agentes del proyecto; sin declarar, los de global"
+          }
+        }
+      },
+      "description": "Cada proyecto de la organización, por su nombre."
+    }
+  }
+}

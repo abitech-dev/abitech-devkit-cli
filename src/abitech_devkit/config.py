@@ -15,8 +15,6 @@ from abitech_devkit import maquina as maquina_local
 from abitech_devkit.fs import disco, escribir_texto, leer_texto
 
 RAIZ = GLOBAL = BIBLIOTECA = PERFILES = AGENTES = Path()
-CLAVES_DE_PROYECTO = {"destino", "modo", "extends", "practicas", "mas", "menos", "muestras", "agentes"}
-CLAVES_DE_PERFIL = {"$schema", "extends", "reglas", "skills", "practicas"}
 # Lo que pesan las reglas al tocar una muestra; pasarlo es error (core/08).
 TOPE_DE_TOKENS = 20_000
 CONFIGURACION, CONFIGURACION_ANTERIOR = "devkit.toml", "devkit.json"

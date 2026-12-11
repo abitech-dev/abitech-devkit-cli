@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/src/abitech_devkit/esquemas/devkit-lock.schema.json",
+  "title": "devkit.lock",
+  "description": "Lo escribe devkit apply; no se edita a mano.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "proyectos": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "biblioteca": {
+            "type": "object",
+            "description": "La huella SHA-256 de cada pieza adoptada",
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        }
+      }
+    }
+  }
+}
