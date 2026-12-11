@@ -5,6 +5,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+## [0.2.0a7] - 2026-12-11
+
 ### Añadido
 
 - Packs de contenido en el grupo de *entry points* `devkit.packs`, con
@@ -110,7 +112,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 - El hook `commit-msg` y el `AGENTS.md` generados llevan la marca de
   `devkit`; los de la versión anterior se reconocen y se actualizan.
 
-[Sin publicar]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.2.0a6...HEAD
+[Sin publicar]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.2.0a7...HEAD
+[0.2.0a7]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.2.0a6...v0.2.0a7
 [0.2.0a6]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.2.0a5...v0.2.0a6
 [0.2.0a5]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.2.0a4...v0.2.0a5
 [0.2.0a4]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.2.0a3...v0.2.0a4

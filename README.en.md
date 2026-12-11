@@ -64,7 +64,7 @@ each project, what belongs there, and brings back what was edited there.
 ## Quick start
 
 ```bash
-uv tool install git+https://github.com/abitech-dev/abitech-devkit-cli@v0.2.0a6
+uv tool install git+https://github.com/abitech-dev/abitech-devkit-cli@v0.2.0a7
 devkit doctor
 ```
 
