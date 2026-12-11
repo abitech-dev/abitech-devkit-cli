@@ -85,11 +85,16 @@ devkit --central ~/dev/devkit-config status
 | `devkit pull [target]` | brings what was edited in the target back to the repository |
 | `devkit check [project]` | validator and context cost of each project |
 | `devkit test <project>` | behavior cases for the rules |
+| `devkit migrate` | turns `devkit.json` and the `devkit.lock.json` files into `devkit.toml` and `devkit.lock` |
 | `devkit doctor` | versions and paths the engine needs |
 
 The target is `global`, a project or `todo` (all), the default. Each verb also
 accepts its Spanish alias: `estado`, `planificar`, `restaurar`, `guardar`,
-`validar` and `probar`.
+`validar`, `probar` and `migrar`.
+
+Each configuration repository, the central one and each organization,
+declares its projects in `devkit.toml` and keeps in `devkit.lock` the hash of
+each piece they adopted.
 
 What changes from one machine to another goes in
 `~/.config/devkit/machine.toml`, or under `$XDG_CONFIG_HOME`, and never in the

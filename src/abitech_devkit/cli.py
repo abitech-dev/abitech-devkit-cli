@@ -8,13 +8,15 @@ adaptador lo escribe en el formato de su agente.
 """
 
 import argparse
+import io
 import platform
 import shutil
 import subprocess
 import sys
+from contextlib import redirect_stdout
 from pathlib import Path
 
-from abitech_devkit import __version__, adaptadores, config, maquina, plan
+from abitech_devkit import __version__, adaptadores, config, fs, maquina, migracion, plan
 from abitech_devkit.adaptadores import claude
 
 # Verbo en inglés, alias en español y acción que entienden los adaptadores.
@@ -25,6 +27,7 @@ VERBOS = {
     "apply": ("restaurar", "copia la versión guardada al destino"),
     "check": ("validar", "validador y costo de contexto de cada proyecto"),
     "test": ("probar", "casos de comportamiento de un proyecto"),
+    "migrate": ("migrar", "pasa devkit.json y los devkit.lock.json a TOML"),
 }
 PYTHON_MINIMO = (3, 11)
 
@@ -39,9 +42,9 @@ def construir_parser() -> argparse.ArgumentParser:
         if verbo == "test":
             sub.add_argument("objetivo", help="proyecto")
             sub.add_argument("opciones", nargs=argparse.REMAINDER, help="se pasan al probador")
-        else:
+        elif verbo != "migrate":
             sub.add_argument("objetivo", nargs="?", default="todo", help="global, un proyecto o todo")
-        if verbo == "apply":
+        if verbo in ("apply", "migrate"):
             sub.add_argument("--si", action="store_true", help="aplica el plan sin preguntar")
     verbos.add_parser("doctor", help="versiones y rutas que necesita el motor")
     return parser
@@ -87,7 +90,7 @@ def planificar(nombre: str, configuracion: dict) -> int:
 
 def confirmar(sin_preguntar: bool) -> bool:
     """Una sesión sin terminal no puede responder; aplica solo con `--si`."""
-    sin_terminal = "Nada escrito. Fuera de una terminal, apply pide --si para aplicar este plan."
+    sin_terminal = "Nada escrito. Fuera de una terminal, use --si para aplicar este plan."
     if sin_preguntar:
         return True
     if not sys.stdin.isatty():
@@ -117,6 +120,23 @@ def aplicar(nombre: str, configuracion: dict, sin_preguntar: bool) -> int:
     return 0
 
 
+def migrar(configuracion: dict, datos_de_maquina: dict, sin_preguntar: bool) -> int:
+    """Muestra qué archivos cambia la migración y la hace tras confirmarla."""
+    with fs.simulado() as simulado, redirect_stdout(io.StringIO()):
+        migracion.migrar(config.RAIZ, configuracion, datos_de_maquina)
+    cambios = simulado.cambios()
+    print(f"migrate: {f'{len(cambios)} cambios' if cambios else 'sin cambios'}")
+    for operacion, ruta in cambios:
+        print(f"  {operacion}: {plan.mostrada(ruta, config.RAIZ.parent)}")
+    if not cambios:
+        return 0
+    if not confirmar(sin_preguntar):
+        return 1
+    migracion.migrar(config.RAIZ, configuracion, datos_de_maquina)
+    print("migrate: hecho; confirme los cambios en cada repositorio.")
+    return 0
+
+
 def sincronizar(verbo: str, nombre: str, configuracion: dict) -> int:
     accion = VERBOS[verbo][0]
     quedan = [adaptadores.modulo(agente).ejecutar(accion, etiqueta, configuracion)
@@ -140,7 +160,7 @@ def doctor(indicada: str | None) -> int:
     fallos += not vigente
     print(f"python   {python} {'ok' if vigente else 'pide 3.11 o mayor'} ({platform.system()})")
     archivo = maquina.ruta()
-    print(f"máquina  {archivo} {'ok' if archivo.exists() else '(no existe; se usan las rutas de devkit.json)'}")
+    print(f"máquina  {archivo} {'ok' if archivo.exists() else '(no existe; se usan las rutas de devkit.toml)'}")
     try:
         central = maquina.ubicar_central(maquina.leer(), Path.cwd(), indicada)
         print(f"central  {central} ok")
@@ -154,8 +174,9 @@ def doctor(indicada: str | None) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8")
+    for salida in (sys.stdout, sys.stderr):
+        if hasattr(salida, "reconfigure"):
+            salida.reconfigure(encoding="utf-8")
     argumentos = construir_parser().parse_args(argv)
     verbo = verbo_canonico(argumentos.verbo)
     if verbo == "doctor":
@@ -175,4 +196,6 @@ def main(argv: list[str] | None = None) -> int:
         return planificar(argumentos.objetivo, configuracion)
     if verbo == "apply":
         return aplicar(argumentos.objetivo, configuracion, argumentos.si)
+    if verbo == "migrate":
+        return migrar(configuracion, datos_de_maquina, argumentos.si)
     return sincronizar(verbo, argumentos.objetivo, configuracion)

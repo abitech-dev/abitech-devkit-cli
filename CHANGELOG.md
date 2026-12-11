@@ -5,6 +5,23 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Añadido
+
+- `devkit.toml` reemplaza a `devkit.json`, con `[proyectos.<nombre>]`, y un
+  `devkit.lock` por repositorio reemplaza los `devkit.lock.json` de cada
+  proyecto.
+- `devkit migrate` (alias `migrar`) convierte el central y cada organización.
+  Muestra antes qué archivos crea y borra, y pide confirmación o `--si`.
+
+### Obsoleto
+
+- `devkit.json` y `devkit.lock.json` se siguen leyendo, con un aviso que pide
+  migrar.
+
+### Corregido
+
+- Los avisos de stderr salen en UTF-8 también en Windows.
+
 ## [0.2.0a3] - 2026-12-04
 
 ### Cambiado

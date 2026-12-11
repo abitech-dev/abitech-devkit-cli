@@ -147,6 +147,12 @@ class EjecucionTest(unittest.TestCase):
 
         self.assertEqual((0, "global: sin cambios\n"), (codigo, salida.getvalue()))
 
+    def test_los_avisos_de_stderr_salen_en_utf8(self) -> None:
+        with redirect_stdout(io.StringIO()), mock.patch.object(cli.sys, "stderr") as error:
+            cli.main(["--central", str(self.central), "doctor"])
+
+        error.reconfigure.assert_called_with(encoding="utf-8")
+
     def test_doctor_dice_donde_esta_el_central(self) -> None:
         salida = io.StringIO()
 

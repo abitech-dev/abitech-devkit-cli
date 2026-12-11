@@ -9,10 +9,12 @@ import json
 from pathlib import Path
 
 from abitech_devkit import config
-from abitech_devkit.config import escribir_json, leer_json
+from abitech_devkit.config import escribir_json, escribir_toml, leer_json, leer_toml
 from abitech_devkit.fs import IGNORADOS, contenido, disco
 
 CARPETAS = ("tech", "practices", "skills")
+BLOQUEO, BLOQUEO_ANTERIOR = "devkit.lock", "devkit.lock.json"
+CABECERA_DEL_BLOQUEO = "# Generado por devkit apply: la huella de cada pieza adoptada. No se edita."
 
 
 def leer_perfil(nombre: str, cadena: tuple[str, ...] = ()) -> dict:
@@ -138,15 +140,32 @@ def huella(archivos_de_la_pieza: list[Path]) -> str:
 
 
 def ruta_del_bloqueo(configuracion: dict, etiqueta: str) -> Path:
-    return config.carpeta_del_proyecto(configuracion, etiqueta) / "devkit.lock.json"
+    """Un `devkit.lock` por organización; sin migrar, uno junto a cada proyecto."""
+    carpeta = config.carpeta_del_proyecto(configuracion, etiqueta)
+    repositorio = carpeta.parent.parent
+    return repositorio / BLOQUEO if config.es_migrado(repositorio) else carpeta / BLOQUEO_ANTERIOR
+
+
+def adoptado(configuracion: dict, etiqueta: str) -> dict[str, str]:
+    """La huella de cada pieza de la biblioteca cuando el proyecto la adoptó."""
+    ruta = ruta_del_bloqueo(configuracion, etiqueta)
+    if ruta.name == BLOQUEO_ANTERIOR:
+        return leer_json(ruta).get("biblioteca", {})
+    return leer_toml(ruta).get("proyectos", {}).get(etiqueta, {}).get("biblioteca", {})
 
 
 def escribir_bloqueo(configuracion: dict, etiqueta: str) -> None:
     """Huella de cada pieza de la biblioteca que el proyecto adoptó."""
     mapa = indice()
-    adoptado = {pieza: huella(list(suyos.values())) for pieza in piezas_de(configuracion, etiqueta)
-                if (suyos := de_la_pieza(mapa, [pieza]))}
-    escribir_json(ruta_del_bloqueo(configuracion, etiqueta), {"biblioteca": adoptado})
+    huellas = {pieza: huella(list(suyos.values())) for pieza in piezas_de(configuracion, etiqueta)
+               if (suyos := de_la_pieza(mapa, [pieza]))}
+    ruta = ruta_del_bloqueo(configuracion, etiqueta)
+    if ruta.name == BLOQUEO_ANTERIOR:
+        escribir_json(ruta, {"biblioteca": huellas})
+        return
+    proyectos = leer_toml(ruta).get("proyectos", {})
+    proyectos[etiqueta] = {"biblioteca": huellas}
+    escribir_toml(ruta, {"version": 1, "proyectos": dict(sorted(proyectos.items()))}, CABECERA_DEL_BLOQUEO)
 
 
 def casos_de_la_biblioteca(configuracion: dict, etiqueta: str) -> list[dict]:
