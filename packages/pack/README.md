@@ -23,8 +23,8 @@ grupo de *entry points* `devkit.packs` con el nombre `abitech`.
 ## Inicio rápido
 
 ```bash
-uv tool install "git+https://github.com/abitech-dev/abitech-devkit-cli@v0.2.0a7" \
-  --with "abitechdev-devkit-pack @ git+https://github.com/abitech-dev/abitech-devkit-cli@v0.2.0a7#subdirectory=packages/pack"
+uv tool install "git+https://github.com/abitech-dev/abitech-devkit-cli@v0.2.0a8" \
+  --with "abitechdev-devkit-pack @ git+https://github.com/abitech-dev/abitech-devkit-cli@v0.2.0a8#subdirectory=packages/pack"
 ```
 
 El repositorio de configuración lo declara en su `devkit.toml`:

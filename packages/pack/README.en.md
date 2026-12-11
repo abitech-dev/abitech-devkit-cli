@@ -24,8 +24,8 @@ written in Spanish.
 ## Quick start
 
 ```bash
-uv tool install "git+https://github.com/abitech-dev/abitech-devkit-cli@v0.2.0a7" \
-  --with "abitechdev-devkit-pack @ git+https://github.com/abitech-dev/abitech-devkit-cli@v0.2.0a7#subdirectory=packages/pack"
+uv tool install "git+https://github.com/abitech-dev/abitech-devkit-cli@v0.2.0a8" \
+  --with "abitechdev-devkit-pack @ git+https://github.com/abitech-dev/abitech-devkit-cli@v0.2.0a8#subdirectory=packages/pack"
 ```
 
 The configuration repository declares it in its `devkit.toml`:
