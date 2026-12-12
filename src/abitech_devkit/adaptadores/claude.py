@@ -104,16 +104,22 @@ def ajustes_globales(configuracion: dict, sentido: str, destino: Path | None = N
     return True
 
 
+def rutas_del_equipo(configuracion: dict) -> list[str]:
+    """Las rutas de la base que un proyecto compartido copia; las personales se quedan en ~/.claude."""
+    personales = set(configuracion["global"].get("rutas_personales", []))
+    return [r for r in configuracion["global"]["rutas"] if r not in personales]
+
+
 def base_para_proyecto(configuracion: dict) -> set[str]:
     """Archivos de la base global que un proyecto compartido lleva copiados."""
-    return {f".claude/{r}" for origen, rutas in por_origen(configuracion["global"]["rutas"]).items()
+    return {f".claude/{r}" for origen, rutas in por_origen(rutas_del_equipo(configuracion)).items()
             for r in archivos(origen, rutas)}
 
 
 def copiar_base(configuracion: dict, proyecto: Path) -> int:
     """Modo compartido: copia literal de la base y hooks con ruta del proyecto."""
     cambios = 0
-    rutas_globales = configuracion["global"]["rutas"]
+    rutas_globales = rutas_del_equipo(configuracion)
     # `rules/tech/` reúne la base y la biblioteca; el espejo no toca la biblioteca.
     de_la_biblioteca_en_claude = {en_claude(r) for r in indice()}
     for ruta in rutas_globales:
@@ -341,7 +347,7 @@ def base_desfasada(configuracion: dict, proyecto: Path) -> list[str]:
     """Copias de la base en un proyecto compartido que `restaurar` cambiaría."""
     fuera = {en_claude(r) for r in indice()}
     lineas = []
-    for ruta in configuracion["global"]["rutas"]:
+    for ruta in rutas_del_equipo(configuracion):
         cambios = diferencias(origen_de(ruta), proyecto / ".claude", [ruta], fuera)
         # Los hooks propios del proyecto conviven con los de la base.
         if ruta == "hooks":

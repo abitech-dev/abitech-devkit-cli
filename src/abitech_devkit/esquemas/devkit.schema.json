@@ -34,6 +34,14 @@
             "type": "string"
           }
         },
+        "rutas_personales": {
+          "description": "Rutas de la base que se quedan en ~/.claude y no se copian a los proyectos compartidos.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
         "plugins_personales": {
           "description": "Plugins de ~/.claude que no se copian a los proyectos compartidos.",
           "type": "array",

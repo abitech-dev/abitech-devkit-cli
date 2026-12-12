@@ -5,6 +5,11 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Añadido
+
+- `rutas_personales` en `[global]` de `devkit.toml`: rutas de la base que
+  se instalan en `~/.claude` y no se copian a los proyectos compartidos.
+
 ## [0.2.0a9] - 2026-12-12
 
 ### Añadido

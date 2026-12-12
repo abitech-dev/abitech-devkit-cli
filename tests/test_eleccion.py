@@ -120,6 +120,14 @@ class RevisarConfiguracionTest(Biblioteca):
     def test_un_proyecto_correcto_no_da_errores(self) -> None:
         self.assertEqual([], biblioteca.revisar(self.configuracion(extends=["laravel-inertia-vue"])))
 
+    def test_una_ruta_personal_fuera_de_rutas_es_un_error(self) -> None:
+        configuracion = self.configuracion(extends=["laravel-base"])
+        configuracion["global"]["rutas_personales"] = ["skills/tareas-internas"]
+
+        errores = biblioteca.revisar(configuracion)
+
+        self.assertIn("global: la ruta personal «skills/tareas-internas» no está en rutas", errores)
+
     def test_un_perfil_no_nombra_piezas_que_no_existen(self) -> None:
         config.escribir_json(self.perfiles / "roto.json", {"reglas": ["laravel", "angular"], "skills": ["nada"]})
 

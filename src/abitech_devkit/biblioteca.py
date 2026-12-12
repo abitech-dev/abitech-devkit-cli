@@ -122,6 +122,9 @@ def revisar(configuracion: dict) -> list[str]:
     errores = esquema.validar(de_la_organizacion, esquema.cargar("devkit"), config.CONFIGURACION)
     errores += esquema.validar(reunido, esquema.cargar("catalogo"), "catálogo")
     errores += revisar_bloqueos(configuracion)
+    rutas = configuracion["global"]["rutas"]
+    errores += [f"global: la ruta personal «{r}» no está en rutas"
+                for r in configuracion["global"].get("rutas_personales", []) if r not in rutas]
     de_un_proyecto = esquema.cargar("devkit")["properties"]["proyectos"]["additionalProperties"]
     for etiqueta, entrada in configuracion["projects"].items():
         errores += esquema.validar(entrada, de_un_proyecto, etiqueta)
