@@ -106,6 +106,8 @@ of the central repository take precedence over the pack. This lets an
 organization add private pieces or replace the pack's. The abitech pack,
 with rules, skills and profiles in Spanish, is in
 [packages/pack](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/pack/README.en.md).
+Its skills, subagent and hooks also install without devkit, as a Claude
+Code plugin, with `/plugin install abitech --marketplace abitech-dev/abitech-devkit-cli`.
 
 What changes from one machine to another goes in
 `~/.config/devkit/machine.toml`, or under `$XDG_CONFIG_HOME`, and never in the

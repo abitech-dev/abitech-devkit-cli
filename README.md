@@ -107,6 +107,8 @@ corren en la máquina. Las carpetas `global/`, `library/`, `profiles/` y
 organización suma piezas privadas o reemplaza las del pack. El pack de
 abitech, con reglas, skills y perfiles en español, está en
 [packages/pack](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/pack/README.md).
+Sus skills, subagente y hooks también se instalan sin devkit, como plugin
+de Claude Code, con `/plugin install abitech --marketplace abitech-dev/abitech-devkit-cli`.
 
 Lo que cambia de una máquina a otra va en `~/.config/devkit/machine.toml`,
 o bajo `$XDG_CONFIG_HOME`, y nunca en el repositorio de configuración:

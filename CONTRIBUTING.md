@@ -63,8 +63,8 @@ distribuciones comparten número.
 
 1. Un PR cambia `## [Sin publicar]` por la versión con su fecha, por ejemplo
    `## [0.2.0] - 2027-01-15`, deja arriba una sección `[Sin publicar]` vacía
-   y sube `version` en `pyproject.toml`, `packages/vscode/pyproject.toml` y
-   `packages/pack/pyproject.toml`.
+   y sube `version` en `pyproject.toml`, `packages/vscode/pyproject.toml`,
+   `packages/pack/pyproject.toml` y el `plugin.json` del pack.
 2. Al unirlo, `release.yml` comprueba que los cuatro números coincidan, construye
    las distribuciones y crea la etiqueta `v0.2.0` y el release de GitHub con
    esas notas y los archivos adjuntos.
