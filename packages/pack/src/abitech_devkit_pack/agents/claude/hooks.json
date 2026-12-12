@@ -1,0 +1,43 @@
+{
+  "description": "Formato del archivo editado y revisión de comentarios y de mensajes de commit",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/global/hooks/format_edited_file.py"
+            ],
+            "timeout": 60
+          },
+          {
+            "type": "command",
+            "command": "python",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/global/hooks/check_comments.py"
+            ],
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/global/hooks/check_commit_message.py"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

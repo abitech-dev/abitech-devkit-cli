@@ -1,0 +1,25 @@
+{
+  "name": "abitech",
+  "version": "0.2.0a8",
+  "description": "Skills, hooks y subagente en español de devkit para Claude Code",
+  "author": {
+    "name": "ABItech"
+  },
+  "homepage": "https://github.com/abitech-dev/abitech-devkit-cli/tree/main/packages/pack",
+  "repository": "https://github.com/abitech-dev/abitech-devkit-cli",
+  "license": "CC-BY-4.0",
+  "keywords": [
+    "skills",
+    "hooks",
+    "conventional-commits",
+    "spanish"
+  ],
+  "skills": [
+    "./global/skills/",
+    "./library/skills/"
+  ],
+  "agents": [
+    "./agents/claude/agents/auditing-instructions.md"
+  ],
+  "hooks": "./agents/claude/hooks.json"
+}

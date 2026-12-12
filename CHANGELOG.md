@@ -5,6 +5,12 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Añadido
+
+- El pack también es el plugin `abitech` de Claude Code, con sus 9 skills,
+  el subagente y los hooks, en el marketplace `abitech-devkit` de este
+  repositorio. Las reglas siguen llegando con devkit.
+
 ## [0.2.0a8] - 2026-12-11
 
 ### Añadido
