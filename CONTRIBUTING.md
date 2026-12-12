@@ -14,6 +14,7 @@ uv sync
 uv run python -m unittest discover -s tests
 uv run python -m unittest discover -s packages/vscode/tests
 uv run python -m unittest discover -s packages/pack/tests
+uvx skillsaw@0.23.0 lint .
 ```
 
 `uv sync` instala las tres distribuciones del espacio de trabajo en modo
