@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest import mock
 
 from abitech_devkit import adaptadores, config, fs, plan
-from abitech_devkit.adaptadores import codex
+from abitech_devkit.adaptadores import agents_md
 
 
 def escribir(ruta: Path, texto: str = "x") -> None:
@@ -79,8 +79,8 @@ class Central(unittest.TestCase):
                        mock.patch.object(config, "BIBLIOTECA", self.central / "library"),
                        mock.patch.object(config, "PERFILES", self.central / "profiles"),
                        mock.patch.object(config, "AGENTES", self.central / "agents"),
-                       mock.patch.object(codex, "home_codex", lambda: self.home / ".codex"),
-                       mock.patch.object(codex, "home_agentes", lambda: self.home / ".agents")):
+                       mock.patch.object(agents_md, "home_codex", lambda: self.home / ".codex"),
+                       mock.patch.object(agents_md, "home_agentes", lambda: self.home / ".agents")):
             parche.start()
         self.addCleanup(mock.patch.stopall)
 
@@ -109,7 +109,7 @@ class PlanTest(Central):
     def test_el_plan_anuncia_lo_que_restaurar_cambia(self) -> None:
         for modo in ("compartido", "privado"):
             with self.subTest(modo=modo):
-                configuracion = self.configuracion(modo=modo, agentes=["claude", "codex"])
+                configuracion = self.configuracion(modo=modo, agentes=["claude", "agents-md"])
                 previsto = {ruta for _, ruta in self.calcular(configuracion)}
                 antes = fotografia(self.proyecto, self.central)
                 self.restaurar(configuracion)
@@ -128,7 +128,7 @@ class PlanTest(Central):
     def test_tras_restaurar_el_plan_queda_vacio(self) -> None:
         for modo in ("compartido", "privado"):
             with self.subTest(modo=modo):
-                configuracion = self.configuracion(modo=modo, agentes=["claude", "codex"])
+                configuracion = self.configuracion(modo=modo, agentes=["claude", "agents-md"])
                 self.restaurar(configuracion)
 
                 self.assertEqual([], self.calcular(configuracion))
@@ -153,14 +153,14 @@ class CapacidadesTest(unittest.TestCase):
                 self.assertTrue(set(modulo.CAPACIDADES) <= adaptadores.CAPACIDADES)
 
     def test_avisa_lo_que_un_agente_no_admite(self) -> None:
-        configuracion = {"global": {"rutas": ["rules/core", "hooks", "agents", "skills/x"], "agentes": ["codex"]},
+        configuracion = {"global": {"rutas": ["rules/core", "hooks", "agents", "skills/x"], "agentes": ["agents-md"]},
                          "projects": {}}
 
         avisos = adaptadores.avisos(configuracion, "global")
 
-        self.assertEqual(["codex no carga reglas por ruta; las recibe como índice",
-                          "codex no admite hooks; no recibe: hooks",
-                          "codex no admite subagentes; no recibe: agents"], avisos)
+        self.assertEqual(["agents-md no carga reglas por ruta; las recibe como índice",
+                          "agents-md no admite hooks; no recibe: hooks",
+                          "agents-md no admite subagentes; no recibe: agents"], avisos)
 
     def test_claude_lo_admite_todo(self) -> None:
         configuracion = {"global": {"rutas": ["rules/core", "hooks", "agents"]}, "projects": {}}

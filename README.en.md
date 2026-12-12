@@ -56,7 +56,7 @@ each project, what belongs there, and brings back what was edited there.
       <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/costo-dark.svg"><img alt="Context cost" src="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/costo.svg" width="28"></picture><br><strong>Context cost</strong><br><code>check</code> validates the rules and measures the tokens each file loads.
     </td>
     <td width="50%" valign="top">
-      <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/agentes-dark.svg"><img alt="Agents" src="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/agentes.svg" width="28"></picture><br><strong>Claude Code and Codex</strong><br>One adapter per agent; Codex gets a generated <code>AGENTS.md</code>.
+      <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/agentes-dark.svg"><img alt="Agents" src="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/agentes.svg" width="28"></picture><br><strong>Claude Code and AGENTS.md</strong><br>One adapter per format; Codex, Cursor, Copilot and others read the <code>AGENTS.md</code> and the skills in <code>.agents/</code>.
     </td>
   </tr>
 </table>
@@ -132,7 +132,7 @@ project without a target on the machine is skipped.
 
 | Python | Systems | Agents |
 | --- | --- | --- |
-| 3.11 to 3.14 | Linux, Windows and macOS | Claude Code and Codex |
+| 3.11 to 3.14 | Linux, Windows and macOS | Claude Code and the agents that read `AGENTS.md` |
 
 Another agent is added with a package that registers its adapter in the
 `devkit.adaptadores` entry point group. The engine rejects an adapter for

@@ -260,14 +260,14 @@ class AgentesActivosTest(unittest.TestCase):
         self.assertEqual(["claude"], adaptadores.activos(configuracion, "global"))
 
     def test_el_proyecto_hereda_los_de_global_y_puede_cambiarlos(self) -> None:
-        configuracion = {"global": {"agentes": ["claude", "codex"]},
+        configuracion = {"global": {"agentes": ["claude", "agents-md"]},
                          "projects": {"heredado": {}, "propio": {"agentes": ["claude"]}}}
-        self.assertEqual(["claude", "codex"], adaptadores.activos(configuracion, "heredado"))
+        self.assertEqual(["claude", "agents-md"], adaptadores.activos(configuracion, "heredado"))
         self.assertEqual(["claude"], adaptadores.activos(configuracion, "propio"))
 
     def test_los_agentes_apagados_se_retiran(self) -> None:
         configuracion = {"global": {}, "projects": {"demo": {}}}
-        self.assertEqual(["codex"], adaptadores.inactivos(configuracion, "demo"))
+        self.assertEqual(["agents-md"], adaptadores.inactivos(configuracion, "demo"))
 
 
 class BibliotecaPorFamiliasTest(unittest.TestCase):
