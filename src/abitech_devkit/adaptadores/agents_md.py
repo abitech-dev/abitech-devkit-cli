@@ -1,8 +1,10 @@
-"""Adaptador de Codex: `AGENTS.md` y `.agents/` desde la misma fuente que Claude.
+"""Adaptador `agents-md`: `AGENTS.md` y `.agents/` desde la misma fuente que Claude.
 
-Codex no carga reglas por ruta. `AGENTS.md` lleva las reglas que valen siempre
+Lo leen Codex, Cursor, Copilot, Gemini CLI, opencode, Zed, Amp y otros.
+Sin formato común de reglas por ruta, `AGENTS.md` lleva las que valen siempre
 y un índice que dice cuál leer antes de tocar cada tipo de archivo. Las skills
-van en formato abierto a `.agents/skills/`. Un manifiesto registra lo que
+van en formato abierto a `.agents/skills/`. El global va a `~/.codex/AGENTS.md`,
+porque no hay ruta global común. Un manifiesto registra lo que
 instaló el motor: lo ajeno (un `AGENTS.md` del equipo, skills de terceros)
 no se toca.
 """
@@ -15,7 +17,7 @@ from abitech_devkit.fs import contenido, disco, leer_texto
 from abitech_devkit.git import excluir_de_git
 from abitech_devkit.modelo import Modelo, Regla, de_la_base, del_proyecto
 
-NOMBRE = "codex"
+NOMBRE = "agents-md"
 API_VERSION = 1
 # Las reglas por ruta llegan como índice en `AGENTS.md`.
 CAPACIDADES = frozenset({"indice_de_reglas", "skills"})
@@ -23,7 +25,7 @@ MARCA = "<!-- Generado por devkit desde la configuración central; no se edita a
 MARCAS_ANTERIORES = ("<!-- Generado por sync.py desde abitech-devkit-config; no se edita aquí. -->",)
 MANIFIESTO = ".devkit-instalado.json"
 EXCLUIDAS_DE_GIT = ["AGENTS.md", ".agents/"]
-AVISO_DEL_INDICE = ("Codex no carga estas reglas por su cuenta. Antes de crear o editar un archivo que "
+AVISO_DEL_INDICE = ("Estas reglas no se cargan solas. Antes de crear o editar un archivo que "
                     "coincida con un patrón, lea la regla que tiene al lado.")
 
 
@@ -155,12 +157,12 @@ def ejecutar(accion: str, etiqueta: str, configuracion: dict) -> bool:
     """Devuelve True si `estado` halló diferencias; `guardar` no aplica."""
     registro, tope = ubicacion(configuracion, etiqueta)
     if not disco().existe(tope):
-        print(f"{etiqueta} (codex): el destino {tope} no existe; se omite.")
+        print(f"{etiqueta} (agents-md): el destino {tope} no existe; se omite.")
         return False
     plan = plan_global(configuracion) if etiqueta == "global" else plan_proyecto(configuracion, etiqueta)
     if accion == "estado":
         lineas = comparar(plan, registro)
-        print(f"{etiqueta} (codex): {'sin diferencias' if not lineas else f'{len(lineas)} diferencias'}")
+        print(f"{etiqueta} (agents-md): {'sin diferencias' if not lineas else f'{len(lineas)} diferencias'}")
         for linea in lineas:
             print(f"  {linea}")
         return bool(lineas)
@@ -171,15 +173,15 @@ def ejecutar(accion: str, etiqueta: str, configuracion: dict) -> bool:
     if etiqueta != "global" and configuracion["projects"][etiqueta]["modo"] == "privado":
         nuevas = excluir_de_git(tope, EXCLUIDAS_DE_GIT)
         extra += [f"excluido de git: {', '.join(nuevas)}"] if nuevas else []
-    print(f"{etiqueta} (codex): {cambios} archivos generados" + (f"; {'; '.join(extra)}" if extra else ""))
+    print(f"{etiqueta} (agents-md): {cambios} archivos generados" + (f"; {'; '.join(extra)}" if extra else ""))
     return False
 
 
 def retirar(etiqueta: str, configuracion: dict) -> None:
-    """Quita lo que generó el motor cuando el destino deja de usar Codex."""
+    """Quita lo que generó el motor cuando el destino deja de usar `AGENTS.md`."""
     registro, tope = ubicacion(configuracion, etiqueta)
     if not disco().existe(registro):
         return
     quitados = sum(borrar(Path(s), tope) for s in leer_json(registro).get("archivos", []))
     borrar(registro, tope)
-    print(f"{etiqueta} (codex): {quitados} archivos retirados")
+    print(f"{etiqueta} (agents-md): {quitados} archivos retirados")

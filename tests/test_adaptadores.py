@@ -27,8 +27,8 @@ class DescubrimientoTest(unittest.TestCase):
         parche.start()
         self.addCleanup(parche.stop)
 
-    def test_el_paquete_registra_claude_y_codex(self) -> None:
-        self.assertEqual(["claude", "codex"], adaptadores.instalados())
+    def test_el_paquete_registra_claude_y_agents_md(self) -> None:
+        self.assertEqual(["agents-md", "claude"], adaptadores.instalados())
 
     def test_un_plugin_instalado_se_usa_por_su_nombre(self) -> None:
         self.registrar(adaptador("cursor"))
@@ -73,7 +73,7 @@ class DescubrimientoTest(unittest.TestCase):
             adaptadores.modulo("cursor")
 
         self.assertIn("cursor", str(error.exception))
-        self.assertIn("instalados: claude, codex", str(error.exception))
+        self.assertIn("instalados: agents-md, claude", str(error.exception))
 
     def test_retira_lo_de_un_plugin_instalado_que_el_destino_no_usa(self) -> None:
         self.registrar(adaptador("claude"), adaptador("cursor"))

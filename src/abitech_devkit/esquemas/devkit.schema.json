@@ -55,7 +55,7 @@
           "items": {
             "type": "string",
             "pattern": "^[a-z0-9-]+$",
-            "description": "Un adaptador instalado, como claude o codex"
+            "description": "Un adaptador instalado, como claude o agents-md"
           },
           "uniqueItems": true,
           "minItems": 1,
@@ -148,7 +148,7 @@
             "items": {
               "type": "string",
               "pattern": "^[a-z0-9-]+$",
-              "description": "Un adaptador instalado, como claude o codex"
+              "description": "Un adaptador instalado, como claude o agents-md"
             },
             "uniqueItems": true,
             "minItems": 1,

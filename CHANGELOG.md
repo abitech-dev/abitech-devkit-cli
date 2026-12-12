@@ -10,6 +10,12 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 - `rutas_personales` en `[global]` de `devkit.toml`: rutas de la base que
   se instalan en `~/.claude` y no se copian a los proyectos compartidos.
 
+### Cambiado
+
+- El adaptador `codex` pasa a llamarse `agents-md`, porque `AGENTS.md` y
+  `.agents/skills` los leen también Cursor, Copilot, Gemini CLI, opencode,
+  Zed y Amp. En `devkit.toml`, `agentes = ["codex"]` pasa a `"agents-md"`.
+
 ## [0.2.0a9] - 2026-12-12
 
 ### Añadido

@@ -31,7 +31,7 @@ devkit = "abitech_devkit.cli:main"
 
 [project.entry-points."devkit.adaptadores"]
 claude = "abitech_devkit.adaptadores.claude"
-codex = "abitech_devkit.adaptadores.codex"
+agents-md = "abitech_devkit.adaptadores.agents_md"
 
 [build-system]
 requires = ["hatchling>=1.27"]
