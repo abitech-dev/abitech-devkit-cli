@@ -5,6 +5,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+## [0.2.0a10] - 2026-12-12
+
 ### Añadido
 
 - `rutas_personales` en `[global]` de `devkit.toml`: rutas de la base que
@@ -139,7 +141,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 - El hook `commit-msg` y el `AGENTS.md` generados llevan la marca de
   `devkit`; los de la versión anterior se reconocen y se actualizan.
 
-[Sin publicar]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.2.0a9...HEAD
+[Sin publicar]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.2.0a10...HEAD
+[0.2.0a10]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.2.0a9...v0.2.0a10
 [0.2.0a9]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.2.0a8...v0.2.0a9
 [0.2.0a8]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.2.0a7...v0.2.0a8
 [0.2.0a7]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.2.0a6...v0.2.0a7
