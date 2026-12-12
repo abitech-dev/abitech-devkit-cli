@@ -151,6 +151,40 @@ class RestaurarCompartidoTest(unittest.TestCase):
         self.assertTrue(quedan)
 
 
+class RutasPersonalesTest(unittest.TestCase):
+    def setUp(self) -> None:
+        raiz = Path(tempfile.mkdtemp())
+        self.central, self.proyecto = raiz / "central", raiz / "proyecto"
+        escribir(self.central / "global/rules/core/00.md")
+        escribir(self.central / "global/skills/tareas-internas/SKILL.md")
+        escribir(self.central / "projects/demo/CLAUDE.md")
+        self.proyecto.mkdir()
+        self.configuracion = {
+            "global": {"destino": str(raiz / "home"), "rutas": ["rules/core", "skills/tareas-internas"],
+                       "rutas_personales": ["skills/tareas-internas"]},
+            "projects": {"demo": {"destino": str(self.proyecto), "modo": "compartido"}}}
+        for nombre, valor in (("RAIZ", self.central), ("GLOBAL", self.central / "global"),
+                              ("BIBLIOTECA", self.central / "library"), ("AGENTES", self.central / "agents")):
+            parche = mock.patch.object(config, nombre, valor)
+            parche.start()
+            self.addCleanup(parche.stop)
+
+    def test_una_ruta_personal_no_llega_al_proyecto_compartido(self) -> None:
+        claude.ejecutar("restaurar", "demo", self.configuracion)
+
+        self.assertTrue((self.proyecto / ".claude/rules/core/00.md").exists())
+        self.assertFalse((self.proyecto / ".claude/skills/tareas-internas").exists())
+        self.assertFalse(claude.ejecutar("estado", "demo", self.configuracion))
+
+    def test_restaurar_quita_la_copia_que_ya_tenia_el_proyecto(self) -> None:
+        escribir(self.proyecto / ".claude/skills/tareas-internas/SKILL.md")
+
+        self.assertTrue(claude.ejecutar("estado", "demo", self.configuracion))
+        claude.ejecutar("restaurar", "demo", self.configuracion)
+
+        self.assertFalse((self.proyecto / ".claude/skills/tareas-internas").exists())
+
+
 class BasePropiaDeClaudeTest(unittest.TestCase):
     """Los subagentes y ajustes de Claude viven en agents/claude/, no en global/."""
 
