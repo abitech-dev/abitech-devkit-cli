@@ -60,7 +60,7 @@ class EsquemasDelPaqueteTest(unittest.TestCase):
                 self.assertEqual([], esquema.palabras_desconocidas(esquema.cargar(nombre)))
 
     def test_la_configuracion_actual_es_valida(self) -> None:
-        documento = {"global": {"destino": "~/.claude", "rutas": ["rules/core"], "agentes": ["claude", "codex"]},
+        documento = {"global": {"destino": "~/.claude", "rutas": ["rules/core"], "agentes": ["claude", "agents-md"]},
                      "organizaciones": {"acme": "../acme-devkit-config"},
                      "proyectos": {"demo": {"modo": "compartido", "extends": ["laravel-inertia-vue"],
                                             "practicas": ["branching/trunk-based"], "muestras": ["app/X.php"]}}}

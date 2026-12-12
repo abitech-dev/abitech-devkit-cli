@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest import mock
 
 from abitech_devkit import config  # noqa: E402
-from abitech_devkit.adaptadores import codex  # noqa: E402
+from abitech_devkit.adaptadores import agents_md  # noqa: E402
 
 
 
@@ -36,8 +36,8 @@ class Repositorio(unittest.TestCase):
                        mock.patch.object(config, "PERFILES", self.raiz / "profiles"),
                        mock.patch.object(config, "GLOBAL", self.raiz / "global"),
                        mock.patch.object(config, "RAIZ", self.raiz),
-                       mock.patch.object(codex, "home_codex", lambda: self.home / ".codex"),
-                       mock.patch.object(codex, "home_agentes", lambda: self.home / ".agents")):
+                       mock.patch.object(agents_md, "home_codex", lambda: self.home / ".codex"),
+                       mock.patch.object(agents_md, "home_agentes", lambda: self.home / ".agents")):
             parche.start()
         self.addCleanup(mock.patch.stopall)
         self.home.mkdir()
@@ -50,15 +50,20 @@ class Repositorio(unittest.TestCase):
 
 class AgentsDelProyectoTest(Repositorio):
     def test_lleva_el_claude_md_y_un_indice_de_reglas_por_ruta(self) -> None:
-        texto = codex.agents_md_proyecto(self.configuracion(), "demo")
+        texto = agents_md.agents_md_proyecto(self.configuracion(), "demo")
 
-        self.assertTrue(texto.startswith(codex.MARCA))
+        self.assertTrue(texto.startswith(agents_md.MARCA))
         self.assertIn("Comandos del proyecto.", texto)
         self.assertIn("`**/*.php` → `.agents/rules/tech/laravel.md`", texto)
         self.assertIn("`app/Citas/**` → `.agents/rules/project/domain/citas.md`", texto)
 
+    def test_el_aviso_del_indice_no_nombra_a_un_agente(self) -> None:
+        texto = agents_md.agents_md_proyecto(self.configuracion(), "demo")
+
+        self.assertNotIn("Codex", texto)
+
     def test_restaurar_escribe_reglas_skills_y_las_saca_de_git(self) -> None:
-        codex.ejecutar("restaurar", "demo", self.configuracion())
+        agents_md.ejecutar("restaurar", "demo", self.configuracion())
 
         self.assertIn("Comandos del proyecto.", (self.proyecto / "AGENTS.md").read_text(encoding="utf-8"))
         self.assertIn("# Laravel", (self.proyecto / ".agents/rules/tech/laravel.md").read_text(encoding="utf-8"))
@@ -66,33 +71,33 @@ class AgentsDelProyectoTest(Repositorio):
         exclusion = (self.proyecto / ".git/info/exclude").read_text(encoding="utf-8")
         self.assertIn("/AGENTS.md", exclusion)
         self.assertIn("/.agents/", exclusion)
-        self.assertFalse(codex.ejecutar("estado", "demo", self.configuracion()))
+        self.assertFalse(agents_md.ejecutar("estado", "demo", self.configuracion()))
 
     def test_estado_avisa_si_el_agents_md_se_edito_a_mano(self) -> None:
-        codex.ejecutar("restaurar", "demo", self.configuracion())
-        escribir(self.proyecto / "AGENTS.md", codex.MARCA + "\neditado")
+        agents_md.ejecutar("restaurar", "demo", self.configuracion())
+        escribir(self.proyecto / "AGENTS.md", agents_md.MARCA + "\neditado")
 
-        self.assertTrue(codex.ejecutar("estado", "demo", self.configuracion()))
+        self.assertTrue(agents_md.ejecutar("estado", "demo", self.configuracion()))
 
     def test_no_pisa_un_agents_md_propio_del_proyecto(self) -> None:
         escribir(self.proyecto / "AGENTS.md", "# Del equipo\n")
 
-        codex.ejecutar("restaurar", "demo", self.configuracion())
+        agents_md.ejecutar("restaurar", "demo", self.configuracion())
 
         self.assertEqual("# Del equipo\n", (self.proyecto / "AGENTS.md").read_text(encoding="utf-8"))
 
     def test_reemplaza_el_agents_md_que_genero_la_version_anterior(self) -> None:
-        escribir(self.proyecto / "AGENTS.md", codex.MARCAS_ANTERIORES[0] + "\nviejo")
+        escribir(self.proyecto / "AGENTS.md", agents_md.MARCAS_ANTERIORES[0] + "\nviejo")
 
-        codex.ejecutar("restaurar", "demo", self.configuracion())
+        agents_md.ejecutar("restaurar", "demo", self.configuracion())
 
-        self.assertTrue((self.proyecto / "AGENTS.md").read_text(encoding="utf-8").startswith(codex.MARCA))
+        self.assertTrue((self.proyecto / "AGENTS.md").read_text(encoding="utf-8").startswith(agents_md.MARCA))
 
     def test_retirar_quita_lo_generado_y_deja_lo_ajeno(self) -> None:
-        codex.ejecutar("restaurar", "demo", self.configuracion())
+        agents_md.ejecutar("restaurar", "demo", self.configuracion())
         escribir(self.proyecto / ".agents/skills/ajena/SKILL.md")
 
-        codex.retirar("demo", self.configuracion())
+        agents_md.retirar("demo", self.configuracion())
 
         self.assertFalse((self.proyecto / "AGENTS.md").exists())
         self.assertFalse((self.proyecto / ".agents/rules").exists())
@@ -101,20 +106,20 @@ class AgentsDelProyectoTest(Repositorio):
 
 class AgentsGlobalTest(Repositorio):
     def test_incluye_las_reglas_core_y_indexa_las_que_tienen_ruta(self) -> None:
-        codex.ejecutar("restaurar", "global", self.configuracion())
+        agents_md.ejecutar("restaurar", "global", self.configuracion())
 
         texto = (self.home / ".codex/AGENTS.md").read_text(encoding="utf-8")
         self.assertIn("Sin relleno.", texto)
         self.assertNotIn("# Config", texto)
         self.assertIn("`**/AGENTS.md` → `", texto)
         self.assertTrue((self.home / ".agents/skills/testing-changes/SKILL.md").exists())
-        self.assertFalse(codex.ejecutar("estado", "global", self.configuracion()))
+        self.assertFalse(agents_md.ejecutar("estado", "global", self.configuracion()))
 
     def test_no_toca_las_skills_de_terceros(self) -> None:
         escribir(self.home / ".agents/skills/aws-cdk/SKILL.md", "tercero")
 
-        codex.ejecutar("restaurar", "global", self.configuracion())
-        codex.retirar("global", self.configuracion())
+        agents_md.ejecutar("restaurar", "global", self.configuracion())
+        agents_md.retirar("global", self.configuracion())
 
         self.assertEqual("tercero", (self.home / ".agents/skills/aws-cdk/SKILL.md").read_text(encoding="utf-8"))
         self.assertFalse((self.home / ".agents/skills/testing-changes").exists())

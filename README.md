@@ -57,7 +57,7 @@ que se editó allí.
       <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/costo-dark.svg"><img alt="Costo de contexto" src="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/costo.svg" width="28"></picture><br><strong>Costo de contexto</strong><br><code>check</code> valida las reglas y mide los tokens que carga cada archivo.
     </td>
     <td width="50%" valign="top">
-      <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/agentes-dark.svg"><img alt="Agentes" src="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/agentes.svg" width="28"></picture><br><strong>Claude Code y Codex</strong><br>Un adaptador por agente; Codex recibe un <code>AGENTS.md</code> generado.
+      <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/agentes-dark.svg"><img alt="Agentes" src="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/agentes.svg" width="28"></picture><br><strong>Claude Code y AGENTS.md</strong><br>Un adaptador por formato; Codex, Cursor, Copilot y otros leen el <code>AGENTS.md</code> y las skills de <code>.agents/</code>.
     </td>
   </tr>
 </table>
@@ -132,7 +132,7 @@ proyecto sin destino en la máquina se omite.
 
 | Python | Sistemas | Agentes |
 | --- | --- | --- |
-| 3.11 a 3.14 | Linux, Windows y macOS | Claude Code y Codex |
+| 3.11 a 3.14 | Linux, Windows y macOS | Claude Code y los agentes que leen `AGENTS.md` |
 
 Otro agente se suma con un paquete que registre su adaptador en el grupo de
 *entry points* `devkit.adaptadores`. El motor rechaza un adaptador de otra
