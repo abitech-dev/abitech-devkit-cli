@@ -73,3 +73,4 @@ nav:
       - Modos privado y compartido: explicacion/modos.md
   - Decisiones:
       - 0001. Ramas y publicación: decisiones/0001-ramas-y-publicacion.md
+      - 0002. Publicar en PyPI: decisiones/0002-publicar-en-pypi.md

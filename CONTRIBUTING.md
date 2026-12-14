@@ -75,11 +75,12 @@ distribuciones comparten número.
    `## [0.2.0] - 2027-01-15`, deja arriba una sección `[Sin publicar]` vacía
    y sube `version` en `pyproject.toml`, `packages/vscode/pyproject.toml`,
    `packages/pack/pyproject.toml` y el `plugin.json` del pack.
-2. Al unirlo, `release.yml` comprueba que los cuatro números coincidan, construye
-   las distribuciones, genera el SBOM, firma la procedencia y crea la etiqueta
-   `v0.2.0` y el release de GitHub con esas notas y los archivos adjuntos.
-3. El mismo flujo sube las distribuciones a TestPyPI con *trusted
-   publishing*, sin tokens guardados. El job de PyPI espera la aprobación
-   del ambiente `pypi` en la pestaña *Actions*; antes de aprobar, se
-   instala la versión de TestPyPI y se prueba `devkit doctor`. Un job fallido
-   se relanza sin riesgo, porque omite los archivos ya subidos.
+2. Unirlo es la aprobación. `release.yml` comprueba que los cuatro números
+   coincidan, construye las distribuciones, genera el SBOM y firma la
+   procedencia.
+3. El mismo flujo sube a TestPyPI y luego a PyPI con *trusted publishing*,
+   sin tokens guardados, y solo entonces crea la etiqueta `v0.2.0` y el
+   release de GitHub con esas notas y los archivos adjuntos. Un job fallido
+   se relanza desde *Actions* sin riesgo, porque omite los archivos ya
+   subidos. El porqué figura en el
+   [ADR 0002](docs/decisiones/0002-publicar-en-pypi.md).
