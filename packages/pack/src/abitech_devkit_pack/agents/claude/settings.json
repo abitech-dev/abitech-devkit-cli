@@ -82,6 +82,21 @@
           }
         ]
       }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "args": [
+              "{CLAUDE_HOME}/hooks/check_config_drift.py"
+            ],
+            "timeout": 15
+          }
+        ]
+      }
     ]
   },
   "enabledPlugins": {

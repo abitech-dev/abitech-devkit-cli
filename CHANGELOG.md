@@ -7,6 +7,9 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Añadido
 
+- El objetivo `.` de cada verbo es el proyecto de la carpeta actual.
+- Hook `check_config_drift.py` del pack: al abrir una sesión avisa si el
+  proyecto difiere de su configuración guardada.
 - Guía «Verificar una versión», con la atestación de PyPI, la procedencia
   de GitHub y el SBOM.
 

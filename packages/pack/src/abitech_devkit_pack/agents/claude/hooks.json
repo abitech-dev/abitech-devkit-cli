@@ -1,5 +1,5 @@
 {
-  "description": "Formato del archivo editado y revisión de comentarios y de mensajes de commit",
+  "description": "Formato del archivo editado, revisión de comentarios y de mensajes de commit, y aviso de desfase al abrir sesión",
   "hooks": {
     "PostToolUse": [
       {
@@ -35,6 +35,21 @@
               "${CLAUDE_PLUGIN_ROOT}/global/hooks/check_commit_message.py"
             ],
             "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/global/hooks/check_config_drift.py"
+            ],
+            "timeout": 15
           }
         ]
       }

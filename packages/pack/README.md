@@ -56,7 +56,7 @@ hace falta, y los dos juntos corren cada hook dos veces.
 | --- | --- |
 | `global/rules/core` | 9 reglas de toda sesión: conducta, nombres, comentarios, commits, idioma, seguridad, diseño e instrucciones |
 | `global/rules/tech` | 5 reglas transversales: integración continua, documentación, README, repositorio y pruebas |
-| `global/hooks` | revisión de comentarios y de mensajes de commit, y formato del archivo editado |
+| `global/hooks` | revisión de comentarios y de mensajes de commit, formato del archivo editado y aviso de desfase al abrir sesión |
 | `global/skills` | 7 skills de procedimiento, como probar un cambio o preparar un repositorio |
 | `library/tech` | 36 reglas por tecnología (backend, frontend, infra, paquetes y pruebas) con sus casos |
 | `library/practices` | 12 prácticas de ramas, ambientes y publicación |

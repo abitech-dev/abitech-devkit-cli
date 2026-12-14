@@ -9,6 +9,7 @@ adaptador lo escribe en el formato de su agente.
 
 import argparse
 import io
+import os
 import platform
 import shutil
 import subprocess
@@ -40,10 +41,11 @@ def construir_parser() -> argparse.ArgumentParser:
     for verbo, (alias, ayuda) in VERBOS.items():
         sub = verbos.add_parser(verbo, aliases=[alias], help=f"{ayuda} (alias: {alias})")
         if verbo == "test":
-            sub.add_argument("objetivo", help="proyecto")
+            sub.add_argument("objetivo", help="proyecto, o . para el de la carpeta actual")
             sub.add_argument("opciones", nargs=argparse.REMAINDER, help="se pasan al probador")
         elif verbo != "migrate":
-            sub.add_argument("objetivo", nargs="?", default="todo", help="global, un proyecto o todo")
+            sub.add_argument("objetivo", nargs="?", default="todo",
+                             help="global, un proyecto, . (el de la carpeta actual) o todo")
         if verbo in ("apply", "migrate"):
             sub.add_argument("--si", action="store_true", help="aplica el plan sin preguntar")
     verbos.add_parser("doctor", help="versiones y rutas que necesita el motor")
@@ -63,6 +65,26 @@ def objetivos(configuracion: dict, nombre: str) -> list[str]:
             sys.exit(f"{nombre} no tiene destino en esta máquina: añádalo en {maquina.ruta()} bajo [destinos].")
         sys.exit(f"Destino desconocido: {nombre}. Opciones: todo, " + ", ".join(todos))
     return elegidos
+
+
+def proyecto_de_la_carpeta(configuracion: dict, carpeta: Path) -> str:
+    """El proyecto cuyo destino contiene la carpeta; es el objetivo `.`."""
+    def contiene(destino: Path, ruta: Path) -> bool:
+        return destino == ruta or destino in ruta.parents
+
+    destinos = [(Path(os.path.expanduser(p["destino"])), etiqueta)
+                for etiqueta, p in configuracion["projects"].items() if "destino" in p]
+    dentro = [(d, e) for d, e in destinos if contiene(d, carpeta)]
+    if not dentro:
+        # Un enlace en el camino, como /var en macOS. Resolver tarda segundos
+        # en WSL, así que solo se resuelven destinos con un nombre de la ruta.
+        real = carpeta.resolve()
+        nombres = {parte.casefold() for parte in real.parts}
+        dentro = [(r, e) for d, e in destinos if d.name.casefold() in nombres
+                  and contiene(r := d.resolve(), real)]
+    if not dentro:
+        sys.exit(f"Ningún proyecto tiene su destino en {carpeta}; indíquelo por su nombre.")
+    return max(dentro, key=lambda par: len(par[0].parts))[1]
 
 
 def revisar_nombres(configuracion: dict, nombre: str) -> None:
@@ -192,6 +214,8 @@ def main(argv: list[str] | None = None) -> int:
     datos_de_maquina = maquina.leer()
     config.fijar_raiz(maquina.ubicar_central(datos_de_maquina, Path.cwd(), argumentos.central))
     configuracion = config.cargar(datos_de_maquina)
+    if getattr(argumentos, "objetivo", None) == ".":
+        argumentos.objetivo = proyecto_de_la_carpeta(configuracion, Path.cwd())
     if verbo == "test":
         if argumentos.objetivo in ("todo", "global"):
             sys.exit("test pide un proyecto.")
