@@ -63,6 +63,7 @@ nav:
       - Usar AGENTS.md con otros agentes: guias/usar-agents-md.md
       - Crear un pack de contenido: guias/crear-un-pack.md
       - Escribir un adaptador: guias/escribir-un-adaptador.md
+      - Verificar una versión: guias/verificar-una-version.md
   - Referencia:
       - Comandos: referencia/comandos.md
       - devkit.toml: referencia/devkit-toml.md
