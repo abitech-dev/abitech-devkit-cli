@@ -9,6 +9,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 - Al pasar un proyecto a compartido, `apply` quita de `.git/info/exclude`
   lo que ahora se versiona: `CLAUDE.md`, `.claude/`, `AGENTS.md` y `.agents/`.
+- `check` y `test` explican qué falta cuando la base no tiene la skill
+  `configuring-ai-setup`; antes fallaban sin mensaje.
 
 ## [0.2.0a11] - 2026-12-14
 

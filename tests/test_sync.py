@@ -1,5 +1,7 @@
+import io
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest import mock
 
@@ -456,3 +458,33 @@ class PasoAPrivadoTest(unittest.TestCase):
             quedan = claude.ejecutar("estado", "demo", configuracion)
 
         self.assertFalse(quedan)
+
+
+class SinSkillDeValidacionTest(unittest.TestCase):
+    """`check` y `test` usan los scripts de `configuring-ai-setup` de la base."""
+
+    def setUp(self) -> None:
+        raiz = Path(tempfile.mkdtemp())
+        (raiz / "central/global").mkdir(parents=True)
+        (raiz / "proyecto").mkdir()
+        (raiz / "home").mkdir()
+        self.addCleanup(config.fijar_raiz, config.RAIZ)
+        config.fijar_raiz(raiz / "central")
+        self.configuracion = {"global": {"destino": str(raiz / "home"), "rutas": []},
+                              "projects": {"demo": {"destino": str(raiz / "proyecto"), "modo": "privado"}}}
+
+    def test_validar_explica_que_falta_la_skill(self) -> None:
+        salida = io.StringIO()
+        with redirect_stdout(salida):
+            fallo = claude.validar(self.configuracion, "demo")
+
+        self.assertTrue(fallo)
+        self.assertIn("configuring-ai-setup", salida.getvalue())
+
+    def test_probar_explica_que_falta_la_skill(self) -> None:
+        salida = io.StringIO()
+        with redirect_stdout(salida):
+            fallo = claude.probar(self.configuracion, "demo", [])
+
+        self.assertTrue(fallo)
+        self.assertIn("configuring-ai-setup", salida.getvalue())
