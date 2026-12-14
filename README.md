@@ -98,8 +98,8 @@ devkit pull mi-app     # trae lo editado al repositorio
 | `test` | `probar` | corre los casos de comportamiento de las reglas |
 | `doctor` | | revisa versiones y rutas de la máquina |
 
-Cada verbo recibe el destino: `global`, un proyecto o `todo`, el valor por
-defecto; `test` pide un proyecto. El detalle figura en la [referencia de comandos](https://abitech-dev.github.io/abitech-devkit-cli/referencia/comandos/).
+Cada verbo actúa sobre `global`, un proyecto o `todo`, que es el valor por
+defecto, y `test` pide un proyecto. El detalle figura en la [referencia de comandos](https://abitech-dev.github.io/abitech-devkit-cli/referencia/comandos/).
 
 ### Configuración
 

@@ -97,8 +97,8 @@ devkit pull my-app     # brings edits back to the repository
 | `test` | `probar` | runs the rules' behavior cases |
 | `doctor` | | checks the machine's versions and paths |
 
-Each verb takes the target: `global`, a project or `todo` (all), the
-default; `test` needs a project. Details are in the [command reference](https://abitech-dev.github.io/abitech-devkit-cli/referencia/comandos/) (Spanish).
+Each verb acts on `global`, a project or `todo` (all), which is the
+default, and `test` needs a project. Details are in the [command reference](https://abitech-dev.github.io/abitech-devkit-cli/referencia/comandos/) (Spanish).
 
 ### Configuration
 
