@@ -49,6 +49,35 @@ class EjecucionTest(unittest.TestCase):
 
         self.assertEqual((0, [("estado", "global")]), (codigo, llamadas))
 
+    def en_la_carpeta(self, carpeta: Path) -> None:
+        anterior = Path.cwd()
+        os.chdir(carpeta)
+        self.addCleanup(os.chdir, anterior)
+
+    def test_el_punto_es_el_proyecto_de_la_carpeta_actual(self) -> None:
+        proyecto = Path(tempfile.mkdtemp())
+        (proyecto / "app").mkdir()
+        (self.central / "devkit.json").write_text(json.dumps({
+            "global": {"destino": str(Path(tempfile.mkdtemp())), "rutas": []},
+            "projects": {"demo": {"modo": "privado", "destino": str(proyecto)}},
+        }), encoding="utf-8")
+        self.en_la_carpeta(proyecto / "app")
+        llamadas = []
+        falso = mock.Mock(ejecutar=lambda accion, etiqueta, _: llamadas.append((accion, etiqueta)) or False)
+
+        with mock.patch.object(adaptadores, "modulo", return_value=falso):
+            cli.main(["--central", str(self.central), "status", "."])
+
+        self.assertEqual([("estado", "demo")], llamadas)
+
+    def test_el_punto_fuera_de_un_proyecto_lo_explica(self) -> None:
+        self.en_la_carpeta(Path(tempfile.mkdtemp()))
+
+        with self.assertRaises(SystemExit) as error:
+            cli.main(["--central", str(self.central), "status", "."])
+
+        self.assertIn("Ningún proyecto tiene su destino en", str(error.exception))
+
     def test_un_proyecto_sin_destino_en_esta_maquina_lo_explica(self) -> None:
         with self.assertRaises(SystemExit) as error:
             cli.main(["--central", str(self.central), "estado", "suelto"])
