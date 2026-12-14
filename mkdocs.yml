@@ -1,0 +1,75 @@
+site_name: DevKit CLI
+site_description: Sincroniza reglas, skills y hooks de agentes de IA entre una configuración central y cada proyecto
+site_url: https://abitech-dev.github.io/abitech-devkit-cli/
+repo_url: https://github.com/abitech-dev/abitech-devkit-cli
+repo_name: abitech-dev/abitech-devkit-cli
+edit_uri: edit/main/docs/
+copyright: Copyright © 2026 ABItech Perú · Apache 2.0
+
+docs_dir: docs
+exclude_docs: |
+  requirements.txt
+  diagramas/*.html
+  iconos/LICENSE-tabler.txt
+
+theme:
+  name: material
+  language: es
+  logo: imagenes/logo-oscuro.svg
+  favicon: imagenes/logo-claro.svg
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: blue
+      toggle:
+        icon: material/weather-night
+        name: Tema oscuro
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: blue
+      toggle:
+        icon: material/weather-sunny
+        name: Tema claro
+  features:
+    - content.code.copy
+    - navigation.sections
+    - navigation.footer
+    - search.highlight
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  - pymdownx.highlight
+  - pymdownx.superfences
+
+validation:
+  links:
+    absolute_links: warn
+    unrecognized_links: warn
+    anchors: warn
+
+nav:
+  - Inicio: README.md
+  - Tutorial:
+      - Primer repositorio central: tutoriales/primer-repositorio-central.md
+  - Guías:
+      - Usar AGENTS.md con otros agentes: guias/usar-agents-md.md
+      - Crear un pack de contenido: guias/crear-un-pack.md
+      - Escribir un adaptador: guias/escribir-un-adaptador.md
+  - Referencia:
+      - Comandos: referencia/comandos.md
+      - devkit.toml: referencia/devkit-toml.md
+      - machine.toml: referencia/machine-toml.md
+      - Contratos de packs y adaptadores: referencia/contratos.md
+  - Explicación:
+      - Arquitectura: explicacion/arquitectura.md
+      - Modos privado y compartido: explicacion/modos.md
+  - Decisiones:
+      - 0001. Ramas y publicación: decisiones/0001-ramas-y-publicacion.md

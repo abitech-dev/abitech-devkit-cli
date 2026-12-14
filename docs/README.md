@@ -1,0 +1,34 @@
+# DevKit CLI
+
+Para quien mantiene las instrucciones de agentes de IA de un equipo.
+`devkit` guarda reglas, skills y hooks en un repositorio central y copia a
+cada destino, la carpeta global del agente y cada proyecto, lo que le
+corresponde. Lo editado en un destino vuelve al repositorio con `pull`.
+
+![devkit copia del repositorio central a la carpeta global de cada agente y a cada proyecto, y trae de vuelta lo editado allí](diagramas/flujo.svg)
+
+## Por dónde empezar
+
+| Quiero… | Documento |
+| --- | --- |
+| Probarlo de cero en diez minutos | [Primer repositorio central](tutoriales/primer-repositorio-central.md) |
+| Que Codex, Cursor o Copilot lean las mismas reglas | [Usar AGENTS.md con otros agentes](guias/usar-agents-md.md) |
+| Repartir mis reglas y skills como paquete | [Crear un pack de contenido](guias/crear-un-pack.md) |
+| Llevar la configuración a otro agente | [Escribir un adaptador](guias/escribir-un-adaptador.md) |
+| Consultar un comando o una clave | [Comandos](referencia/comandos.md), [devkit.toml](referencia/devkit-toml.md) y [machine.toml](referencia/machine-toml.md) |
+| Saber qué debe declarar un pack o un adaptador | [Contratos](referencia/contratos.md) |
+| Entender por qué funciona así | [Arquitectura](explicacion/arquitectura.md) y [modos privado y compartido](explicacion/modos.md) |
+| Saber por qué se publica así | [ADR 0001](decisiones/0001-ramas-y-publicacion.md) |
+
+## Instalación
+
+```bash
+uv tool install git+https://github.com/abitech-dev/abitech-devkit-cli@v0.2.0a10
+devkit doctor
+```
+
+El pack de abitech, con reglas, skills y perfiles en español, se instala
+aparte; sus pasos están en
+[packages/pack](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/pack/README.md).
+Los cambios de cada versión figuran en el
+[CHANGELOG](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/CHANGELOG.md).

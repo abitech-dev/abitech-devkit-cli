@@ -1,0 +1,82 @@
+# Contratos de packs y adaptadores
+
+Lo que el motor exige a un pack de contenido y a un adaptador de agente.
+Los dos se registran como *entry points* de Python y declaran la versión
+del contrato que cumplen. Esta versión del motor admite la 1.
+
+## Pack
+
+Grupo de *entry points* `devkit.packs`; el nombre del *entry point* es el
+del pack en `paquetes`.
+
+| Atributo | Tipo | Qué es |
+| --- | --- | --- |
+| `NOMBRE` | `str` | el mismo nombre del *entry point* |
+| `API_VERSION` | `int` | `1` |
+| `RAIZ` | `Path` | carpeta con `global/`, `library/`, `profiles/` y `agents/`, o las que use |
+
+| Carpeta | Contenido |
+| --- | --- |
+| `global/` | la base: `rules/`, `skills/`, `hooks/` y `agents/` de la carpeta global |
+| `library/` | `tech/`, `practices/` y `skills/` elegibles, y `catalog.json` |
+| `profiles/` | perfiles JSON |
+| `agents/<agente>/` | lo propio de un agente, como `agents/claude/settings.json` |
+
+Prioridad entre capas:
+
+- Biblioteca y perfiles, por archivo. El central pisa al pack, y un pack
+  anterior en `paquetes` pisa a uno posterior.
+- Base, por entrada de `rutas`. Sale entera de la primera capa que la
+  tiene.
+
+Errores al cargar:
+
+| Mensaje | Causa |
+| --- | --- |
+| `Pack sin instalar en devkit.toml: <pack>` | `paquetes` nombra un pack que no está en el entorno |
+| `El pack <pack> no declara <atributo>` | falta `NOMBRE`, `API_VERSION` o `RAIZ` |
+| `El pack <pack> se registra con NOMBRE «<otro>»` | el atributo no coincide con el *entry point* |
+| `El pack <pack> cumple la versión <n> del contrato` | `API_VERSION` distinta de la del motor |
+| `Dos paquetes registran el pack <pack>` | dos distribuciones usan el mismo nombre |
+
+## Adaptador
+
+Grupo de *entry points* `devkit.adaptadores`; el nombre del *entry
+point* es el del agente en `agentes`.
+
+| Atributo | Tipo | Qué es |
+| --- | --- | --- |
+| `NOMBRE` | `str` | el mismo nombre del *entry point* |
+| `API_VERSION` | `int` | `1` |
+| `CAPACIDADES` | `frozenset[str]` | lo que el agente sabe cargar, de la tabla siguiente |
+| `ejecutar(accion, etiqueta, configuracion) -> bool` | función | `accion` es `estado`, `guardar` o `restaurar`; devuelve `True` si `estado` halló diferencias |
+| `retirar(etiqueta, configuracion) -> None` | función, opcional | quita lo suyo cuando el destino deja de usar el agente |
+
+`etiqueta` es `global` o el nombre de un proyecto. Toda lectura y
+escritura pasa por `abitech_devkit.fs.disco()`, para que `plan` simule
+`restaurar` sin escribir.
+
+| Capacidad | El agente carga… | Sin ella |
+| --- | --- | --- |
+| `reglas_por_ruta` | reglas que se activan por patrón de archivo | aviso; con `indice_de_reglas`, las recibe como índice |
+| `indice_de_reglas` | un índice de reglas que lee a demanda | — |
+| `skills` | carpetas de skills | aviso con las rutas que no recibe |
+| `hooks` | hooks de la base | aviso con las rutas que no recibe |
+| `subagentes` | subagentes de la base | aviso con las rutas que no recibe |
+
+Adaptadores incluidos:
+
+| Nombre | Capacidades | Escribe |
+| --- | --- | --- |
+| `claude` | todas | `~/.claude/`, `CLAUDE.md` y `.claude/` del proyecto |
+| `agents-md` | `indice_de_reglas`, `skills` | `AGENTS.md` y `.agents/`; global en `~/.codex/AGENTS.md` y `~/.agents/` |
+
+Errores al cargar:
+
+| Mensaje | Causa |
+| --- | --- |
+| `Agente sin adaptador en devkit.toml: <agente>` | `agentes` nombra un adaptador que no está en el entorno |
+| `El adaptador <agente> no declara <atributo>` | falta `NOMBRE`, `API_VERSION`, `CAPACIDADES` o `ejecutar` |
+| `El adaptador <agente> cumple la versión <n> del contrato` | `API_VERSION` distinta de la del motor |
+| `El adaptador <agente> declara capacidades desconocidas` | `CAPACIDADES` usa un nombre fuera de la tabla |
+| `Dos paquetes registran el adaptador <agente>` | dos distribuciones usan el mismo nombre |
