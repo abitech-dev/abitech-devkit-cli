@@ -67,7 +67,8 @@ agentes = ["claude", "agents-md"]
 
 Lo que lleva un proyecto es la unión de sus perfiles, más `mas`, menos
 `menos`. Un nombre de `mas` que es a la vez regla y skill cuenta como
-regla.
+regla. Un nombre que no está en la biblioteca detiene `status`, `plan`,
+`apply` y `pull` antes de escribir.
 
 ## Rutas
 
