@@ -87,15 +87,15 @@ devkit apply my-app    # copies the saved version
 devkit pull my-app     # brings edits back to the repository
 ```
 
-| Command | Spanish alias | Purpose |
+| Verb | Spanish alias | Purpose |
 | --- | --- | --- |
-| `devkit status` | `estado` | differences between the central repository and each target |
-| `devkit plan` | `planificar` | what `apply` would create, change or delete |
-| `devkit apply` | `restaurar` | applies the plan, after confirming or with `--si` |
-| `devkit pull` | `guardar` | brings what was edited in the target back to the repository |
-| `devkit check` | `validar` | validates the rules and measures their context cost |
-| `devkit test` | `probar` | runs the rules' behavior cases |
-| `devkit doctor` | | checks the machine's versions and paths |
+| `status` | `estado` | differences between the central repository and each target |
+| `plan` | `planificar` | what `apply` would create, change or delete |
+| `apply` | `restaurar` | applies the plan, after confirming or with `--si` |
+| `pull` | `guardar` | brings what was edited in the target back to the repository |
+| `check` | `validar` | validates the rules and measures their context cost |
+| `test` | `probar` | runs the rules' behavior cases |
+| `doctor` | | checks the machine's versions and paths |
 
 Each verb takes the target: `global`, a project or `todo` (all), the
 default; `test` needs a project. Details are in the [command reference](https://abitech-dev.github.io/abitech-devkit-cli/referencia/comandos/) (Spanish).
