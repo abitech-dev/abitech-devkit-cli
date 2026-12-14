@@ -66,7 +66,7 @@ que se editó allí.
 ## Inicio rápido
 
 ```bash
-uv tool install git+https://github.com/abitech-dev/abitech-devkit-cli@v0.2.0a10
+uv tool install git+https://github.com/abitech-dev/abitech-devkit-cli@v0.2.0a11
 devkit doctor
 ```
 
