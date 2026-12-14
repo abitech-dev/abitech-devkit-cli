@@ -5,6 +5,11 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Añadido
+
+- Guía «Verificar una versión», con la atestación de PyPI, la procedencia
+  de GitHub y el SBOM.
+
 ### Cambiado
 
 - La publicación sube a PyPI al unir el PR de versión, sin aprobación
