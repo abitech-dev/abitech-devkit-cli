@@ -1,0 +1,52 @@
+# Comandos
+
+Cada verbo de `devkit`, sus argumentos y su código de salida. La ayuda
+completa se obtiene con `devkit <verbo> --help`.
+
+## Uso general
+
+```text
+devkit [--central RUTA] <verbo> [objetivo]
+```
+
+| Opción | Efecto |
+| --- | --- |
+| `--central RUTA` | repositorio central; pisa `DEVKIT_CENTRAL` y la clave `central` de [machine.toml](machine-toml.md) |
+| `--version` | versión del motor |
+
+El objetivo es `global`, el nombre de un proyecto o `todo`, el valor por
+defecto. Un proyecto sin destino en esta máquina se omite en `todo` y es
+error si se nombra.
+
+## Verbos
+
+| Verbo | Alias | Argumentos | Qué hace | Sale con 1 si… |
+| --- | --- | --- | --- | --- |
+| `status` | `estado` | `[objetivo]` | diferencias entre el repositorio y cada destino, por agente | hay diferencias |
+| `plan` | `planificar` | `[objetivo]` | lo que `apply` crearía, cambiaría o borraría, sin escribir | hay cambios |
+| `apply` | `restaurar` | `[objetivo] [--si]` | muestra el plan y, confirmado o con `--si`, copia la versión guardada al destino | no se confirmó |
+| `pull` | `guardar` | `[objetivo]` | trae al repositorio lo editado en el destino | — |
+| `check` | `validar` | `[objetivo]` | validador y costo de contexto de cada proyecto, con sus `muestras` | algún proyecto no pasa |
+| `test` | `probar` | `<proyecto> [opciones…]` | casos de comportamiento de las reglas; las opciones van al probador | algún caso falla |
+| `migrate` | `migrar` | `[--si]` | pasa `devkit.json` y los `devkit.lock.json` a `devkit.toml` y `devkit.lock` | no se confirmó |
+| `doctor` | | | versiones y rutas que necesita el motor | falta Python 3.11, git o el central |
+
+## Detalles
+
+- `apply` sin terminal, como en una sesión de un agente, no pregunta: sin
+  `--si` termina con «Nada escrito».
+- `apply` en un proyecto instala además el hook `commit-msg` de git, si el
+  central o un pack traen `hooks/check_commit_message.py`. Respeta un
+  `commit-msg` propio y `core.hooksPath`.
+- `check` y `test` llaman a los scripts de la skill `configuring-ai-setup`
+  instalada en la base global, que trae el pack de abitech. El tope de
+  costo de `check` es de 20 000 tokens.
+- `doctor` informa también las versiones de `claude` y `uv`, sin exigirlas.
+
+## Variables de entorno
+
+| Variable | Efecto |
+| --- | --- |
+| `DEVKIT_CENTRAL` | repositorio central, después de `--central` |
+| `XDG_CONFIG_HOME` | carpeta de `devkit/machine.toml`; por defecto, `~/.config` |
+| `CODEX_HOME` | destino global de `agents-md`; por defecto, `~/.codex` |
