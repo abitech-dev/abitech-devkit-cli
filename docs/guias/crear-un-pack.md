@@ -4,16 +4,16 @@ Para quien quiere repartir reglas, skills y perfiles entre varios
 repositorios centrales sin copiarlos. Un pack es un paquete de Python
 que registra una carpeta de contenido; el central lo activa por nombre.
 
-## Requisitos
+!!! note "Requisitos"
 
-- Un repositorio central que ya restaura proyectos
-  ([tutorial](../tutoriales/primer-repositorio-central.md)).
-- El contrato que debe cumplir figura en
-  [Contratos](../referencia/contratos.md#pack).
+    - Un repositorio central que ya restaura proyectos
+      ([tutorial](../tutoriales/primer-repositorio-central.md)).
+    - El contrato que debe cumplir figura en
+      [Contratos](../referencia/contratos.md#pack).
 
 ## 1. La estructura
 
-```text
+```text title="Estructura"
 mi-pack/
   pyproject.toml
   src/mi_pack/
@@ -87,7 +87,7 @@ mas = ["python", "go"]
 devkit plan mi-app
 ```
 
-```text
+```text title="Salida"
 mi-app: 2 cambios
   cambiar: <central>/devkit.lock
   crear: .claude/rules/tech/go.md

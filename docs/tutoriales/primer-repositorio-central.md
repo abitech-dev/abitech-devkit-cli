@@ -1,22 +1,38 @@
 # Primer repositorio central
 
-Para quien prueba `devkit` por primera vez. Al terminar habrá un
-repositorio central con una regla global y una de biblioteca, un proyecto
-que recibe solo la suya y una edición hecha en el proyecto que vuelve al
-repositorio. Todo ocurre en una carpeta de prueba: no toca `~/.claude`.
+Para quien prueba `devkit` por primera vez. Son diez minutos, en una
+carpeta de prueba que no toca `~/.claude`.
 
-Hace falta `devkit` instalado ([Inicio](../README.md#instalación)) y git.
+!!! success "Al terminar tendrá"
+
+    - [x] Un repositorio central con una regla global y una de biblioteca.
+    - [x] Un proyecto que recibe solo la regla que eligió.
+    - [x] Una edición hecha en el proyecto que vuelve al repositorio.
+
+!!! note "Requisitos"
+
+    `devkit` instalado ([Inicio](../index.md#instalación)) y git.
 
 ## 1. Una carpeta de prueba
 
 ```bash
 mkdir -p ~/prueba-devkit && cd ~/prueba-devkit
 mkdir -p devkit-config/global/rules/core devkit-config/library/tech/backend mi-app claude-global
-export XDG_CONFIG_HOME=~/prueba-devkit/xdg
 ```
 
-`XDG_CONFIG_HOME` aparta el `machine.toml` de prueba del real. En
-PowerShell es `$env:XDG_CONFIG_HOME = "$HOME/prueba-devkit/xdg"`.
+`XDG_CONFIG_HOME` aparta el `machine.toml` de prueba del real:
+
+=== "Bash"
+
+    ```bash
+    export XDG_CONFIG_HOME=~/prueba-devkit/xdg
+    ```
+
+=== "PowerShell"
+
+    ```powershell
+    $env:XDG_CONFIG_HOME = "$HOME/prueba-devkit/xdg"
+    ```
 
 ## 2. El repositorio central
 
@@ -31,8 +47,7 @@ EOF
 ```
 
 Una regla de la biblioteca, que un proyecto elige y que carga al tocar un
-archivo `.py`. Cada regla de `library/tech/` va dentro de una familia, como
-`backend/`; el proyecto la recibe plana, en `.claude/rules/tech/`.
+archivo `.py`:
 
 ```bash
 cat > devkit-config/library/tech/backend/python.md <<'EOF'
@@ -46,6 +61,11 @@ paths:
 - Tipado en toda función pública.
 EOF
 ```
+
+!!! tip "Familias"
+
+    Cada regla de `library/tech/` va dentro de una familia, como
+    `backend/`. El proyecto la recibe plana, en `.claude/rules/tech/`.
 
 Lo que lleva cada destino:
 
@@ -79,7 +99,9 @@ git -C mi-app init -q
 devkit doctor
 ```
 
-`doctor` termina con `ok` en las líneas `máquina` y `central`.
+!!! check "Comprobar"
+
+    `doctor` termina con `ok` en las líneas `máquina` y `central`.
 
 ## 4. Ver qué falta
 
@@ -87,7 +109,7 @@ devkit doctor
 devkit status
 ```
 
-```text
+```text title="Salida"
 global: 1 diferencias
   solo en el repositorio: rules/core/estilo.md
 mi-app (privado): 1 diferencias
@@ -100,7 +122,7 @@ mi-app (privado): 1 diferencias
 devkit plan
 ```
 
-```text
+```text title="Salida"
 global: 1 cambios
   crear: rules/core/estilo.md
 mi-app: 4 cambios
@@ -118,18 +140,22 @@ devkit apply --si
 
 Repite el plan y termina con:
 
-```text
+```text title="Salida"
 global: 1 archivos restaurados
 mi-app: 0 archivos restaurados; biblioteca copiada (1 cambios); CLAUDE.local.md actualizado; excluido de git: /CLAUDE.md, /CLAUDE.local.md, /.claude/
 mi-app: hook commit-msg omitido; ni el central ni un pack traen hooks/check_commit_message.py
 ```
 
-- `claude-global/rules/core/estilo.md` es la base. Claude Code la carga en
-  todo proyecto desde `~/.claude`, así que el proyecto privado no la copia.
-- `mi-app/.claude/rules/tech/python.md` es la regla elegida, y
-  `.git/info/exclude` la deja fuera de git, porque el proyecto es privado.
-- `devkit-config/devkit.lock` guarda la huella de la regla adoptada.
-- El hook de commits llega con el pack de abitech; sin él, se omite.
+!!! info "Qué quedó escrito"
+
+    - `claude-global/rules/core/estilo.md` es la base. Claude Code la carga
+      en todo proyecto desde `~/.claude`, así que el proyecto privado no la
+      copia.
+    - `mi-app/.claude/rules/tech/python.md` es la regla elegida, fuera de
+      git por `.git/info/exclude` porque el proyecto es privado.
+    - `devkit-config/devkit.lock` guarda la huella de la regla adoptada.
+
+    El hook de commits llega con el pack de abitech; sin él, se omite.
 
 `devkit status` ya no muestra diferencias.
 
@@ -143,7 +169,7 @@ echo "- Pruebas con pytest." >> mi-app/.claude/rules/tech/python.md
 devkit status mi-app
 ```
 
-```text
+```text title="Salida"
 mi-app (privado): 2 diferencias
   solo en el destino: CLAUDE.md
   editada en el proyecto: rules/tech/python.md
@@ -156,17 +182,30 @@ mi-app (privado): 2 diferencias
 devkit pull mi-app
 ```
 
-```text
+```text title="Salida"
 mi-app: 1 archivos guardados; biblioteca: 1 archivos guardados
 ```
 
-Los dos quedan en `devkit-config/`, en `projects/mi-app/CLAUDE.md` y
-`library/tech/backend/python.md`, listos para un commit. Otro proyecto que
-elija `python` recibe la regla nueva en su próximo `apply`.
+!!! success "Listo"
+
+    Los dos quedan en `devkit-config/`, en `projects/mi-app/CLAUDE.md` y
+    `library/tech/backend/python.md`, listos para un commit. Otro proyecto
+    que elija `python` recibe la regla nueva en su próximo `apply`.
 
 ## Qué sigue
 
-- Cada clave de `devkit.toml`, en su [referencia](../referencia/devkit-toml.md).
-- La diferencia entre un proyecto privado y uno compartido, en
-  [Modos](../explicacion/modos.md).
-- Para borrar la prueba, `rm -rf ~/prueba-devkit` y `unset XDG_CONFIG_HOME`.
+<div class="grid cards dk-tres" markdown>
+
+-   :material-file-cog-outline:{ .lg } __Cada clave__
+
+    [:octicons-arrow-right-24: Referencia de devkit.toml](../referencia/devkit-toml.md)
+
+-   :material-lock-outline:{ .lg } __Privado o compartido__
+
+    [:octicons-arrow-right-24: Modos de un proyecto](../explicacion/modos.md)
+
+-   :material-broom:{ .lg } __Borrar la prueba__
+
+    `rm -rf ~/prueba-devkit` y `unset XDG_CONFIG_HOME`.
+
+</div>

@@ -1,0 +1,208 @@
+/* Colores de la marca DevKit sobre Material for MkDocs. */
+:root {
+  --dk-azul: #0596f3;
+  --dk-azul-hondo: #1d6ccb;
+  --dk-amarillo: #fbbd1b;
+  --dk-tinta: #1b2430;
+}
+
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: var(--dk-azul-hondo);
+  --md-primary-fg-color--light: var(--dk-azul);
+  --md-primary-fg-color--dark: #14539d;
+  --md-accent-fg-color: var(--dk-azul);
+  --md-typeset-a-color: var(--dk-azul-hondo);
+}
+
+[data-md-color-scheme="slate"] {
+  --md-hue: 214;
+  --md-default-bg-color: #141b24;
+  --md-primary-fg-color: var(--dk-tinta);
+  --md-primary-fg-color--light: #243142;
+  --md-primary-fg-color--dark: #10161e;
+  --md-accent-fg-color: var(--dk-amarillo);
+  --md-typeset-a-color: #5cb8ff;
+}
+
+.md-typeset h1 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--md-default-fg-color);
+}
+
+.md-typeset h2 {
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+[data-md-color-scheme="default"] .md-header,
+[data-md-color-scheme="default"] .md-tabs {
+  background-color: var(--dk-tinta);
+}
+
+.md-header__button.md-logo img {
+  height: 1.6rem;
+}
+
+/* Portada. */
+.dk-hero {
+  text-align: center;
+  padding: 2.5rem 1rem 1.5rem;
+}
+
+.dk-hero img {
+  height: 76px;
+}
+
+.md-typeset .dk-hero h1 {
+  font-size: 2.4rem;
+  line-height: 1.15;
+  margin: 1.2rem auto 0.8rem;
+  max-width: 42rem;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .dk-hero h1 {
+  color: #eef3f9;
+}
+
+.dk-hero h1 span {
+  background: linear-gradient(90deg, var(--dk-azul), var(--dk-azul-hondo));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+[data-md-color-scheme="slate"] .dk-hero h1 span {
+  background: none;
+  color: var(--dk-amarillo);
+}
+
+.dk-hero__lema {
+  font-size: 1.05rem;
+  color: var(--md-default-fg-color--light);
+  max-width: 36rem;
+  margin: 0 auto 1.6rem;
+}
+
+.md-typeset .dk-hero .md-button {
+  margin: 0.3rem;
+  border-radius: 2rem;
+}
+
+.md-typeset .md-button--primary {
+  background-color: var(--dk-azul-hondo);
+  border-color: var(--dk-azul-hondo);
+}
+
+.md-typeset .dk-hero .md-button:not(.md-button--primary) {
+  color: var(--dk-azul-hondo);
+  border-color: currentColor;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .dk-hero .md-button:not(.md-button--primary) {
+  color: #eef3f9;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .md-button--primary {
+  background-color: var(--dk-amarillo);
+  border-color: var(--dk-amarillo);
+  color: var(--dk-tinta);
+}
+
+/* Ciclo de cuatro verbos. */
+.dk-ciclo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.8rem;
+  margin: 1.2rem 0;
+}
+
+.dk-ciclo > div {
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-top: 3px solid var(--dk-azul);
+  border-radius: 0.5rem;
+  padding: 0.8rem 0.9rem;
+}
+
+.dk-ciclo > div:last-child {
+  border-top-color: var(--dk-amarillo);
+}
+
+.md-typeset .dk-ciclo code {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.md-typeset .dk-ciclo p {
+  margin: 0.3rem 0 0;
+  font-size: 0.75rem;
+  color: var(--md-default-fg-color--light);
+}
+
+/* Tarjetas. */
+.md-typeset .grid.cards > ul > li {
+  border-radius: 0.6rem;
+  transition: transform 0.15s ease, box-shadow 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.md-typeset .grid.cards > ul > li:hover {
+  transform: translateY(-2px);
+  border-color: var(--dk-azul);
+}
+
+.md-typeset .grid.cards .twemoji,
+.md-typeset .grid.cards .lg {
+  color: var(--dk-azul);
+}
+
+[data-md-color-scheme="slate"] .md-typeset .grid.cards .twemoji,
+[data-md-color-scheme="slate"] .md-typeset .grid.cards .lg {
+  color: var(--dk-amarillo);
+}
+
+.md-typeset .grid.cards hr {
+  margin: 0.5rem 0;
+}
+
+.md-typeset .grid.cards.dk-dos {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+}
+
+@media screen and (min-width: 60em) {
+  .md-typeset .grid.cards.dk-dos {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media screen and (min-width: 60em) {
+  .md-typeset .grid.cards.dk-tres {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.md-typeset .grid.cards li ul {
+  list-style: none;
+  margin-left: 0;
+}
+
+.md-typeset .grid.cards li ul li {
+  margin-left: 0;
+}
+
+.md-typeset img[src*="diagramas/"] {
+  border-radius: 0.6rem;
+}
+
+/* Bloques de código con título. */
+.md-typeset .highlight span.filename {
+  font-size: 0.7rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+@media screen and (max-width: 44.9375em) {
+  .md-typeset .dk-hero h1 {
+    font-size: 1.8rem;
+  }
+}

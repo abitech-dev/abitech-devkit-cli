@@ -5,12 +5,12 @@ salieron de este repositorio y del flujo `release.yml`, sin cambios en el
 camino. Cada versión publicada desde la 0.2.0 lleva dos firmas: la
 atestación de PyPI (PEP 740) y la procedencia SLSA de GitHub.
 
-## Requisitos
+!!! note "Requisitos"
 
-- [uv](https://docs.astral.sh/uv/) para correr `pip` y `pypi-attestations`
-  sin instalarlos.
-- [GitHub CLI](https://cli.github.com/) con sesión iniciada
-  (`gh auth status`) para el paso 3. Probado con la versión 2.102.0.
+    - [uv](https://docs.astral.sh/uv/) para correr `pip` y `pypi-attestations`
+      sin instalarlos.
+    - [GitHub CLI](https://cli.github.com/) con sesión iniciada
+      (`gh auth status`) para el paso 3. Probado con la versión 2.102.0.
 
 Los ejemplos usan la 0.2.0 de `abitechdev-devkit`. Para otra versión o
 para `abitechdev-devkit-pack` y `abitechdev-devkit-vscode`, cambie el nombre
@@ -41,7 +41,7 @@ for archivo in dist/*; do
 done
 ```
 
-```text
+```text title="Salida"
 OK: abitechdev_devkit-0.2.0-py3-none-any.whl
 OK: abitechdev_devkit-0.2.0.tar.gz
 ```
@@ -61,7 +61,7 @@ done
 
 Cada archivo termina con:
 
-```text
+```text title="Salida"
 ✓ Verification succeeded!
 
 The following 1 attestation matched the policy criteria
@@ -86,7 +86,7 @@ gh release download v0.2.0 --repo abitech-dev/abitech-devkit-cli --pattern "*.cd
 uv run --no-project python -c "import json; print(*[c['name'] + ' ' + c['version'] for c in json.load(open('abitech-devkit-0.2.0.cdx.json', encoding='utf-8'))['components']], sep='\n')"
 ```
 
-```text
+```text title="Salida"
 abitechdev-devkit 0.2.0
 abitechdev-devkit-pack 0.2.0
 abitechdev-devkit-vscode 0.2.0

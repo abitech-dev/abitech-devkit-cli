@@ -15,6 +15,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 - La publicación sube a PyPI al unir el PR de versión, sin aprobación
   aparte, y crea la etiqueta y el release solo si la subida terminó bien.
 - `release.yml` comprueba también la versión del `plugin.json` del pack.
+- El sitio de documentación tiene portada con instalación, ciclo de
+  trabajo y tarjetas, pestañas de navegación y los colores de la marca.
 
 ## [0.2.0] - 2026-12-14
 

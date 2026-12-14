@@ -4,6 +4,12 @@ Para quien decide el `modo` de un proyecto. El modo responde a una
 pregunta: ¿la configuración de los agentes forma parte del repositorio
 del proyecto, o es solo de quien lo trabaja?
 
+!!! abstract "En pocas palabras"
+
+    Un proyecto **privado** deja la configuración fuera de su git, porque es
+    de quien lo trabaja. Uno **compartido** la versiona, base incluida, y
+    quien lo clona ve las mismas reglas que el equipo.
+
 ## Las dos respuestas
 
 | | Privado | Compartido |
