@@ -12,6 +12,11 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   `gh attestation verify <archivo> -R abitech-dev/abitech-devkit-cli`.
 - Análisis semanal de OpenSSF Scorecard, con su insignia en el README.
 
+### Corregido
+
+- `apply` ya no instala el hook `commit-msg` cuando ni el central ni un
+  pack traen `hooks/check_commit_message.py`; antes bloqueaba todo commit.
+
 ## [0.2.0a10] - 2026-12-12
 
 ### Añadido

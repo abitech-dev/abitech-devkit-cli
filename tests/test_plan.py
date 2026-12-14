@@ -125,6 +125,13 @@ class PlanTest(Central):
         self.assertEqual("crear", cambios[self.proyecto / ".claude/hooks/check_comments.py"])
         self.assertEqual("cambiar", cambios[self.central / "projects/demo/.claude/settings.json"])
 
+    def test_sin_verificador_de_commits_no_instala_el_hook(self) -> None:
+        (self.central / "global/hooks/check_commit_message.py").unlink()
+
+        rutas = {ruta for _, ruta in self.calcular(self.configuracion())}
+
+        self.assertNotIn(self.proyecto / ".git/hooks/commit-msg", rutas)
+
     def test_tras_restaurar_el_plan_queda_vacio(self) -> None:
         for modo in ("compartido", "privado"):
             with self.subTest(modo=modo):
