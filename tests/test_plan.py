@@ -132,6 +132,16 @@ class PlanTest(Central):
 
         self.assertNotIn(self.proyecto / ".git/hooks/commit-msg", rutas)
 
+    def test_al_pasar_a_compartido_vuelve_a_git_lo_que_se_versiona(self) -> None:
+        self.restaurar(self.configuracion(modo="privado", agentes=["claude", "agents-md"]))
+
+        self.restaurar(self.configuracion(modo="compartido", agentes=["claude", "agents-md"]))
+
+        exclusion = (self.proyecto / ".git/info/exclude").read_text(encoding="utf-8").splitlines()
+        self.assertIn("/CLAUDE.local.md", exclusion)
+        for versionada in ("/CLAUDE.md", "/.claude/", "/AGENTS.md", "/.agents/"):
+            self.assertNotIn(versionada, exclusion)
+
     def test_tras_restaurar_el_plan_queda_vacio(self) -> None:
         for modo in ("compartido", "privado"):
             with self.subTest(modo=modo):

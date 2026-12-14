@@ -11,7 +11,7 @@ Hace falta `devkit` instalado ([Inicio](../README.md#instalación)) y git.
 
 ```bash
 mkdir -p ~/prueba-devkit && cd ~/prueba-devkit
-mkdir -p devkit-config/global/rules/core devkit-config/library/tech mi-app claude-global
+mkdir -p devkit-config/global/rules/core devkit-config/library/tech/backend mi-app claude-global
 export XDG_CONFIG_HOME=~/prueba-devkit/xdg
 ```
 
@@ -31,10 +31,11 @@ EOF
 ```
 
 Una regla de la biblioteca, que un proyecto elige y que carga al tocar un
-archivo `.py`:
+archivo `.py`. Cada regla de `library/tech/` va dentro de una familia, como
+`backend/`; el proyecto la recibe plana, en `.claude/rules/tech/`.
 
 ```bash
-cat > devkit-config/library/tech/python.md <<'EOF'
+cat > devkit-config/library/tech/backend/python.md <<'EOF'
 ---
 paths:
   - "**/*.py"
@@ -160,8 +161,8 @@ mi-app: 1 archivos guardados; biblioteca: 1 archivos guardados
 ```
 
 Los dos quedan en `devkit-config/`, en `projects/mi-app/CLAUDE.md` y
-`library/tech/python.md`, listos para un commit. Otro proyecto que elija `python` recibe la regla nueva en su
-próximo `apply`.
+`library/tech/backend/python.md`, listos para un commit. Otro proyecto que
+elija `python` recibe la regla nueva en su próximo `apply`.
 
 ## Qué sigue
 

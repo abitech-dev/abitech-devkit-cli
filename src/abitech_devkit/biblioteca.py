@@ -133,9 +133,7 @@ def revisar(configuracion: dict) -> list[str]:
         except ValueError as error:
             errores.append(f"{etiqueta}: {error}")
             continue
-        for nombre in entrada.get("mas", []) + entrada.get("menos", []):
-            if not es_regla(nombre) and not es_skill(nombre):
-                errores.append(f"{etiqueta}: «{nombre}» no es una regla ni una skill de la biblioteca")
+        errores += nombres_desconocidos(configuracion, etiqueta)
         ids = {r.removesuffix(".md") for r in piezas_de(configuracion, etiqueta)}
         for practica in elegido["practicas"]:
             if f"practices/{practica}.md" not in mapa:
@@ -161,6 +159,20 @@ def revisar(configuracion: dict) -> list[str]:
         errores += [f"perfil {nombre}: «{s}» no es una skill de la biblioteca"
                     for s in datos.get("skills", []) if not any(k.startswith(f"skills/{s}/") for k in mapa)]
     return errores
+
+
+def nombres_desconocidos(configuracion: dict, etiqueta: str) -> list[str]:
+    """Lo de `mas` y `menos` que no está en la biblioteca, como `tech/python` por `python`."""
+    entrada = configuracion["projects"][etiqueta]
+    return [f"{etiqueta}: «{nombre}» no es una regla ni una skill de la biblioteca"
+            for nombre in entrada.get("mas", []) + entrada.get("menos", [])
+            if not es_regla(nombre) and not es_skill(nombre)]
+
+
+def errores_generales(configuracion: dict) -> list[str]:
+    """Los errores de `revisar` que no son de un proyecto: biblioteca, catálogo y perfiles."""
+    prefijos = tuple(p for e in configuracion["projects"] for p in (f"{e}: ", f"{e}."))
+    return [error for error in revisar(configuracion) if not error.startswith(prefijos)]
 
 
 def errores_del_proyecto(configuracion: dict, etiqueta: str) -> list[str]:

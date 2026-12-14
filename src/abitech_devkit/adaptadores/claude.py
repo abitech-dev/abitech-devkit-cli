@@ -19,7 +19,7 @@ from abitech_devkit.biblioteca import (adoptado, casos_de_la_biblioteca, de_la_p
 from abitech_devkit.config import escribir_json, expandir, leer_json
 from abitech_devkit.fs import (IGNORADOS, archivos, diferencias, disco, escribir_texto, espejar, leer_texto,
                                mismo_contenido)
-from abitech_devkit.git import es_de_wsl, excluir_de_git, ignorados, partes_de_wsl, ruta_en_wsl, versionados
+from abitech_devkit.git import es_de_wsl, excluir_de_git, ignorados, incluir_en_git, partes_de_wsl, ruta_en_wsl, versionados
 
 NOMBRE = "claude"
 API_VERSION = 1
@@ -444,6 +444,8 @@ def ejecutar_en_destino(accion: str, etiqueta: str, configuracion: dict) -> bool
             if disco().existe(ajustes):
                 disco().copiar(ajustes, guardado / ".claude" / "settings.json")
             excluir_de_git(destino, [PUNTERO_LOCAL])
+            versionadas = incluir_en_git(destino, [r for r in EXCLUIDAS_DE_GIT if r != PUNTERO_LOCAL])
+            extra += [f"vuelve a git: {', '.join(versionadas)}"] if versionadas else []
         else:
             quitadas = quitar_base(configuracion, destino)
             # La versión guardada sigue a los ajustes que quedan sin la base.
@@ -460,11 +462,23 @@ def ejecutar_en_destino(accion: str, etiqueta: str, configuracion: dict) -> bool
     return False
 
 
+def script_de_validacion(configuracion: dict, etiqueta: str, nombre: str) -> Path | None:
+    """El script de la skill `configuring-ai-setup` instalada en la base global."""
+    script = home_global(configuracion) / "skills/configuring-ai-setup/scripts" / nombre
+    if disco().existe(script):
+        return script
+    print(f"{etiqueta}: falta {script}. Instale la skill configuring-ai-setup en la base, "
+          "con el pack abitech o en `rutas` de [global], y aplique `devkit apply global`.")
+    return None
+
+
 def validar(configuracion: dict, etiqueta: str) -> bool:
     """Corre el validador en el proyecto con el costo de sus `muestras`."""
     entrada = configuracion["projects"][etiqueta]
     destino = expandir(entrada["destino"])
-    validador = home_global(configuracion) / "skills/configuring-ai-setup/scripts/validate.py"
+    validador = script_de_validacion(configuracion, etiqueta, "validate.py")
+    if validador is None:
+        return True
     comando = [sys.executable, str(validador), str(destino), "--tope", str(config.TOPE_DE_TOKENS)]
     if entrada.get("muestras"):
         comando += ["--costo", *entrada["muestras"]]
@@ -480,7 +494,9 @@ def validar(configuracion: dict, etiqueta: str) -> bool:
 def probar(configuracion: dict, etiqueta: str, opciones: list[str]) -> bool:
     """Casos de la base, del proyecto y de su elección en la biblioteca."""
     destino = expandir(configuracion["projects"][etiqueta]["destino"])
-    script = home_global(configuracion) / "skills/configuring-ai-setup/scripts/check_rule_behavior.py"
+    script = script_de_validacion(configuracion, etiqueta, "check_rule_behavior.py")
+    if script is None:
+        return True
     with tempfile.TemporaryDirectory() as carpeta:
         casos = Path(carpeta) / "biblioteca.json"
         casos.write_text(json.dumps(casos_de_la_biblioteca(configuracion, etiqueta), ensure_ascii=False),

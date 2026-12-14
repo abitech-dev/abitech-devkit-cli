@@ -16,7 +16,7 @@ import sys
 from contextlib import redirect_stdout
 from pathlib import Path
 
-from abitech_devkit import __version__, adaptadores, config, fs, maquina, migracion, plan
+from abitech_devkit import __version__, adaptadores, biblioteca, config, fs, maquina, migracion, plan
 from abitech_devkit.adaptadores import claude
 
 # Verbo en inglés, alias en español y acción que entienden los adaptadores.
@@ -63,6 +63,14 @@ def objetivos(configuracion: dict, nombre: str) -> list[str]:
             sys.exit(f"{nombre} no tiene destino en esta máquina: añádalo en {maquina.ruta()} bajo [destinos].")
         sys.exit(f"Destino desconocido: {nombre}. Opciones: todo, " + ", ".join(todos))
     return elegidos
+
+
+def revisar_nombres(configuracion: dict, nombre: str) -> None:
+    """Detiene el verbo antes de escribir si un proyecto pide algo que no existe."""
+    errores = [error for etiqueta in objetivos(configuracion, nombre) if etiqueta != "global"
+               for error in biblioteca.nombres_desconocidos(configuracion, etiqueta)]
+    if errores:
+        sys.exit("\n".join(errores) + "\nCorríjalo en devkit.toml; nada se escribió.")
 
 
 def imprimir_avisos(configuracion: dict, etiqueta: str) -> None:
@@ -190,8 +198,15 @@ def main(argv: list[str] | None = None) -> int:
         objetivos(configuracion, argumentos.objetivo)
         return 1 if claude.probar(configuracion, argumentos.objetivo, argumentos.opciones) else 0
     if verbo == "check":
+        generales = biblioteca.errores_generales(configuracion)
+        if generales:
+            print("configuración:")
+            for error in generales:
+                print(f"  ERROR  {error}")
         proyectos = [t for t in objetivos(configuracion, argumentos.objetivo) if t != "global"]
-        return 1 if any([claude.validar(configuracion, p) for p in proyectos]) else 0
+        return 1 if any([claude.validar(configuracion, p) for p in proyectos]) or generales else 0
+    if verbo != "migrate":
+        revisar_nombres(configuracion, argumentos.objetivo)
     if verbo == "plan":
         return planificar(argumentos.objetivo, configuracion)
     if verbo == "apply":

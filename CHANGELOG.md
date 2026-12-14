@@ -5,6 +5,17 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Corregido
+
+- Al pasar un proyecto a compartido, `apply` quita de `.git/info/exclude`
+  lo que ahora se versiona: `CLAUDE.md`, `.claude/`, `AGENTS.md` y `.agents/`.
+- `check` y `test` explican qué falta cuando la base no tiene la skill
+  `configuring-ai-setup`; antes fallaban sin mensaje.
+- `status`, `plan`, `apply` y `pull` se detienen sin escribir si `mas` o
+  `menos` nombran algo que no está en la biblioteca, como `tech/python`.
+- `check` muestra los errores que no son de un proyecto: reglas sin
+  familia, catálogo y perfiles.
+
 ## [0.2.0a11] - 2026-12-14
 
 ### Añadido

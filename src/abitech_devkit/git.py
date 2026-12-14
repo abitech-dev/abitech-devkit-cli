@@ -48,6 +48,22 @@ def excluir_de_git(proyecto: Path, patrones: list[str]) -> list[str]:
     return nuevas
 
 
+def incluir_en_git(proyecto: Path, patrones: list[str]) -> list[str]:
+    """Quita de `.git/info/exclude` lo que `excluir_de_git` puso y ahora se versiona."""
+    salida = git_en(proyecto, "rev-parse", "--git-path", "info/exclude")
+    if salida.returncode != 0:
+        return []
+    exclusion = (proyecto / salida.stdout.strip()).resolve()
+    if not disco().existe(exclusion):
+        return []
+    lineas = disco().leer(exclusion).decode("utf-8").splitlines()
+    quitadas = [f"/{r}" for r in patrones if f"/{r}" in lineas]
+    if quitadas:
+        quedan = [linea for linea in lineas if linea not in quitadas]
+        disco().escribir(exclusion, ("\n".join(quedan) + "\n").encode("utf-8"))
+    return quitadas
+
+
 def ignorados(proyecto: Path, rutas: list[str]) -> list[str]:
     """Las rutas que el `.gitignore` del proyecto deja fuera del repositorio."""
     if not rutas:
