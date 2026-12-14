@@ -5,6 +5,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+## [0.3.0] - 2026-12-14
+
 ### Añadido
 
 - El objetivo `.` de cada verbo es el proyecto de la carpeta actual.
@@ -194,7 +196,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 - El hook `commit-msg` y el `AGENTS.md` generados llevan la marca de
   `devkit`; los de la versión anterior se reconocen y se actualizan.
 
-[Sin publicar]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.2.0...HEAD
+[Sin publicar]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.2.0a11...v0.2.0
 [0.2.0a11]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.2.0a10...v0.2.0a11
 [0.2.0a10]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.2.0a9...v0.2.0a10
