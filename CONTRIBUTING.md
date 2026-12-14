@@ -81,4 +81,5 @@ distribuciones comparten número.
 3. El mismo flujo sube las distribuciones a TestPyPI con *trusted
    publishing*, sin tokens guardados. El job de PyPI espera la aprobación
    del ambiente `pypi` en la pestaña *Actions*; antes de aprobar, se
-   instala la versión de TestPyPI y se prueba `devkit doctor`.
+   instala la versión de TestPyPI y se prueba `devkit doctor`. Un job fallido
+   se relanza sin riesgo, porque omite los archivos ya subidos.
