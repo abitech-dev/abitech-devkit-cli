@@ -24,7 +24,7 @@ corresponde. Lo editado en un destino vuelve al repositorio con `pull`.
 ## Instalación
 
 ```bash
-uv tool install git+https://github.com/abitech-dev/abitech-devkit-cli@v0.2.0a11
+uv tool install abitechdev-devkit
 devkit doctor
 ```
 
