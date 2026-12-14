@@ -14,7 +14,7 @@ from pathlib import Path
 
 from abitech_devkit.config import escribir_json, expandir, leer_json
 from abitech_devkit.fs import contenido, disco, leer_texto
-from abitech_devkit.git import excluir_de_git
+from abitech_devkit.git import excluir_de_git, incluir_en_git
 from abitech_devkit.modelo import Modelo, Regla, de_la_base, del_proyecto
 
 NOMBRE = "agents-md"
@@ -173,6 +173,9 @@ def ejecutar(accion: str, etiqueta: str, configuracion: dict) -> bool:
     if etiqueta != "global" and configuracion["projects"][etiqueta]["modo"] == "privado":
         nuevas = excluir_de_git(tope, EXCLUIDAS_DE_GIT)
         extra += [f"excluido de git: {', '.join(nuevas)}"] if nuevas else []
+    elif etiqueta != "global":
+        versionadas = incluir_en_git(tope, EXCLUIDAS_DE_GIT)
+        extra += [f"vuelve a git: {', '.join(versionadas)}"] if versionadas else []
     print(f"{etiqueta} (agents-md): {cambios} archivos generados" + (f"; {'; '.join(extra)}" if extra else ""))
     return False
 
