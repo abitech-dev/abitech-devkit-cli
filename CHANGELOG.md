@@ -13,6 +13,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   procedencia de sus distribuciones, que se comprueba con
   `gh attestation verify <archivo> -R abitech-dev/abitech-devkit-cli`.
 - Análisis semanal de OpenSSF Scorecard, con su insignia en el README.
+- Sitio de documentación en https://abitech-dev.github.io/abitech-devkit-cli/,
+  con un tutorial, guías, referencia y explicación.
 
 ### Corregido
 

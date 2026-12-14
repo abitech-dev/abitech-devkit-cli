@@ -21,6 +21,13 @@ uvx skillsaw@0.23.0 lint .
 `uv sync` instala las tres distribuciones del espacio de trabajo en modo
 editable, con los comandos `devkit` y `devkit-vscode` y el pack `abitech`.
 
+El sitio de documentación sale de `docs/` y de `mkdocs.yml`. Se revisa en
+local con:
+
+```bash
+uvx --from mkdocs-material==9.8.2 mkdocs serve --strict
+```
+
 ## Antes de abrir el PR
 
 - El trabajo va en una rama corta desde `main`, `feature/*` o `fix/*`, y
@@ -36,7 +43,8 @@ editable, con los comandos `devkit` y `devkit-vscode` y el pack `abitech`.
 La integración continua corre las pruebas en Linux, Windows y macOS con
 Python 3.11 a 3.14, busca secretos con Gitleaks, audita las dependencias con
 pip-audit, valida la base y la biblioteca del pack y construye las tres
-distribuciones con `twine check --strict`.
+distribuciones con `twine check --strict`. El flujo de documentación compila
+el sitio con `mkdocs build --strict` y, en `main`, lo publica en GitHub Pages.
 
 ## Cambiar el contenido del pack
 
