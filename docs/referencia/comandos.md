@@ -41,6 +41,11 @@ error si se nombra.
 - `check` y `test` llaman a los scripts de la skill `configuring-ai-setup`
   instalada en la base global, que trae el pack de abitech. El tope de
   costo de `check` es de 20 000 tokens.
+- `status`, `plan`, `apply` y `pull` se detienen sin escribir si un
+  proyecto pide en `mas` o `menos` algo que no está en la biblioteca.
+- `check` muestra también los errores que no son de un proyecto, como una
+  regla de `library/tech/` sin familia o un perfil que nombra una regla
+  inexistente.
 - `doctor` informa también las versiones de `claude` y `uv`, sin exigirlas.
 
 ## Variables de entorno

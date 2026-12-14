@@ -68,6 +68,38 @@ class EjecucionTest(unittest.TestCase):
         self.assertEqual(0, codigo)
         validar.assert_not_called()
 
+    def con_un_nombre_desconocido(self) -> Path:
+        """Un proyecto que pide `tech/python` en lugar de `python`."""
+        proyecto = Path(tempfile.mkdtemp())
+        (self.central / "library/tech/backend").mkdir(parents=True)
+        (self.central / "library/tech/backend/python.md").write_text("regla", encoding="utf-8")
+        (self.central / "devkit.json").write_text(json.dumps({
+            "global": {"destino": str(Path(tempfile.mkdtemp())), "rutas": []},
+            "projects": {"demo": {"modo": "privado", "destino": str(proyecto), "mas": ["tech/python"]}},
+        }), encoding="utf-8")
+        return proyecto
+
+    def test_un_nombre_desconocido_en_mas_detiene_el_plan_sin_escribir(self) -> None:
+        proyecto = self.con_un_nombre_desconocido()
+
+        for verbo in ("status", "plan", "apply"):
+            with self.subTest(verbo=verbo), self.assertRaises(SystemExit) as error, redirect_stdout(io.StringIO()):
+                cli.main(["--central", str(self.central), verbo, "demo", *(["--si"] if verbo == "apply" else [])])
+
+            self.assertIn("«tech/python» no es una regla ni una skill", str(error.exception))
+        self.assertEqual([], list(proyecto.iterdir()))
+
+    def test_check_muestra_los_errores_que_no_son_de_un_proyecto(self) -> None:
+        (self.central / "library/tech").mkdir(parents=True)
+        (self.central / "library/tech/suelta.md").write_text("regla", encoding="utf-8")
+        salida = io.StringIO()
+
+        with redirect_stdout(salida):
+            codigo = cli.main(["--central", str(self.central), "check"])
+
+        self.assertEqual(1, codigo)
+        self.assertIn("tech/suelta.md no tiene familia", salida.getvalue())
+
     def con_una_regla(self) -> Path:
         """Un global vacío al que `apply` le crearía una regla."""
         home = Path(tempfile.mkdtemp())

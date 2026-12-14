@@ -19,7 +19,7 @@ mi-pack/
   src/mi_pack/
     __init__.py
     global/rules/core/commits.md
-    library/tech/go.md
+    library/tech/backend/go.md
 ```
 
 `global/`, `library/`, `profiles/` y `agents/` tienen la misma forma que
