@@ -79,40 +79,38 @@ devkit --central ~/dev/devkit-config status
 
 ## Uso
 
-| Comando | Para qué |
-| --- | --- |
-| `devkit status [destino]` | diferencias entre el repositorio central y cada destino |
-| `devkit plan [destino]` | lo que `apply` crearía, cambiaría o borraría, sin escribir |
-| `devkit apply [destino]` | muestra el plan y, confirmado o con `--si`, copia la versión guardada |
-| `devkit pull [destino]` | trae al repositorio lo editado en el destino |
-| `devkit check [proyecto]` | validador y costo de contexto de cada proyecto |
-| `devkit test <proyecto>` | casos de comportamiento de las reglas |
-| `devkit migrate` | pasa `devkit.json` y los `devkit.lock.json` a `devkit.toml` y `devkit.lock` |
-| `devkit doctor` | versiones y rutas que necesita el motor |
+El ciclo de trabajo, sobre un proyecto o sobre todos:
 
-El destino es `global`, un proyecto o `todo`, el valor por defecto. Cada verbo
-admite su alias en español: `estado`, `planificar`, `restaurar`, `guardar`,
-`validar`, `probar` y `migrar`.
+```bash
+devkit status          # qué difiere entre el repositorio central y cada destino
+devkit plan mi-app     # qué escribiría apply, sin tocar nada
+devkit apply mi-app    # copia la versión guardada, tras confirmar
+devkit pull mi-app     # trae al repositorio lo editado en el proyecto
+```
 
-Cada repositorio de configuración, el central y cada organización, declara
-sus proyectos en `devkit.toml` y guarda en `devkit.lock` la huella de cada
-pieza que adoptaron. `devkit check` valida los dos, los perfiles y el
-catálogo con los JSON Schema de
-[`src/abitech_devkit/esquemas/`](src/abitech_devkit/esquemas/).
+| Comando | Alias | Para qué |
+| --- | --- | --- |
+| `devkit status [destino]` | `estado` | diferencias entre el repositorio central y cada destino |
+| `devkit plan [destino]` | `planificar` | lo que `apply` crearía, cambiaría o borraría |
+| `devkit apply [destino]` | `restaurar` | aplica el plan, tras confirmar o con `--si` |
+| `devkit pull [destino]` | `guardar` | trae al repositorio lo editado en el destino |
+| `devkit check [proyecto]` | `validar` | valida las reglas y mide su costo de contexto |
+| `devkit test <proyecto>` | `probar` | corre los casos de comportamiento de las reglas |
+| `devkit doctor` | | revisa versiones y rutas de la máquina |
 
-La base, la biblioteca y los perfiles pueden venir de un pack, que es un
-paquete registrado en el grupo de *entry points* `devkit.packs`. Solo se usan
-los que nombra `paquetes = ["<pack>"]` en `devkit.toml`, porque sus hooks
-corren en la máquina. Las carpetas `global/`, `library/`, `profiles/` y
-`agents/` del repositorio central van por encima del pack. Así una
-organización suma piezas privadas o reemplaza las del pack. El pack de
-abitech, con reglas, skills y perfiles en español, está en
-[packages/pack](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/pack/README.md).
-Sus skills, subagente y hooks también se instalan sin devkit, como plugin
-de Claude Code, con `/plugin install abitech --marketplace abitech-dev/abitech-devkit-cli`.
+El destino es `global`, un proyecto o `todo`, el valor por defecto. El
+detalle de cada verbo figura en la [referencia de comandos](https://abitech-dev.github.io/abitech-devkit-cli/referencia/comandos/).
 
-Lo que cambia de una máquina a otra va en `~/.config/devkit/machine.toml`,
-o bajo `$XDG_CONFIG_HOME`, y nunca en el repositorio de configuración:
+### Configuración
+
+| Archivo | Dónde vive | Qué guarda |
+| --- | --- | --- |
+| [`devkit.toml`](https://abitech-dev.github.io/abitech-devkit-cli/referencia/devkit-toml/) | repositorio central y de cada organización | qué lleva cada destino |
+| `devkit.lock` | junto a `devkit.toml` | la huella de cada pieza adoptada |
+| [`machine.toml`](https://abitech-dev.github.io/abitech-devkit-cli/referencia/machine-toml/) | `~/.config/devkit/` | las rutas de esta máquina, fuera de git |
+
+<details>
+<summary>Ejemplo de <code>machine.toml</code></summary>
 
 ```toml
 central = "~/dev/devkit-config"
@@ -125,9 +123,15 @@ acme = "~/dev/acme-devkit-config"
 mi-proyecto = "~/dev/mi-proyecto"
 ```
 
-El repositorio central se busca en este orden: `--central`, la variable
-`DEVKIT_CENTRAL`, la clave `central` y la carpeta actual hacia arriba. Un
-proyecto sin destino en la máquina se omite.
+</details>
+
+### Packs
+
+Un pack trae la base, la biblioteca y los perfiles como paquete de
+Python, y el repositorio central lo activa con `paquetes = ["<pack>"]`.
+El de abitech, en español, figura en
+[packages/pack](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/pack/README.md);
+cómo crear uno, en la [guía](https://abitech-dev.github.io/abitech-devkit-cli/guias/crear-un-pack/).
 
 ## Compatibilidad
 
