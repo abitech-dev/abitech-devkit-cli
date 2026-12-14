@@ -81,24 +81,24 @@ devkit --central ~/dev/devkit-config status
 The working cycle, on one project or on all of them:
 
 ```bash
-devkit status          # what differs between the central repository and each target
-devkit plan my-app     # what apply would write, without touching anything
-devkit apply my-app    # copies the saved version, after confirming
-devkit pull my-app     # brings what was edited in the project back to the repository
+devkit status          # what differs in each target
+devkit plan my-app     # what apply would write
+devkit apply my-app    # copies the saved version
+devkit pull my-app     # brings edits back to the repository
 ```
 
 | Command | Spanish alias | Purpose |
 | --- | --- | --- |
-| `devkit status [target]` | `estado` | differences between the central repository and each target |
-| `devkit plan [target]` | `planificar` | what `apply` would create, change or delete |
-| `devkit apply [target]` | `restaurar` | applies the plan, after confirming or with `--si` |
-| `devkit pull [target]` | `guardar` | brings what was edited in the target back to the repository |
-| `devkit check [project]` | `validar` | validates the rules and measures their context cost |
-| `devkit test <project>` | `probar` | runs the rules' behavior cases |
+| `devkit status` | `estado` | differences between the central repository and each target |
+| `devkit plan` | `planificar` | what `apply` would create, change or delete |
+| `devkit apply` | `restaurar` | applies the plan, after confirming or with `--si` |
+| `devkit pull` | `guardar` | brings what was edited in the target back to the repository |
+| `devkit check` | `validar` | validates the rules and measures their context cost |
+| `devkit test` | `probar` | runs the rules' behavior cases |
 | `devkit doctor` | | checks the machine's versions and paths |
 
-The target is `global`, a project or `todo` (all), the default. Each verb is
-detailed in the [command reference](https://abitech-dev.github.io/abitech-devkit-cli/referencia/comandos/) (Spanish).
+Each verb takes the target: `global`, a project or `todo` (all), the
+default; `test` needs a project. Details are in the [command reference](https://abitech-dev.github.io/abitech-devkit-cli/referencia/comandos/) (Spanish).
 
 ### Configuration
 

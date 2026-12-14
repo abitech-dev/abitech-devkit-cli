@@ -82,24 +82,24 @@ devkit --central ~/dev/devkit-config status
 El ciclo de trabajo, sobre un proyecto o sobre todos:
 
 ```bash
-devkit status          # qué difiere entre el repositorio central y cada destino
-devkit plan mi-app     # qué escribiría apply, sin tocar nada
-devkit apply mi-app    # copia la versión guardada, tras confirmar
-devkit pull mi-app     # trae al repositorio lo editado en el proyecto
+devkit status          # qué difiere en cada destino
+devkit plan mi-app     # qué escribiría apply
+devkit apply mi-app    # copia la versión guardada
+devkit pull mi-app     # trae lo editado al repositorio
 ```
 
 | Comando | Alias | Para qué |
 | --- | --- | --- |
-| `devkit status [destino]` | `estado` | diferencias entre el repositorio central y cada destino |
-| `devkit plan [destino]` | `planificar` | lo que `apply` crearía, cambiaría o borraría |
-| `devkit apply [destino]` | `restaurar` | aplica el plan, tras confirmar o con `--si` |
-| `devkit pull [destino]` | `guardar` | trae al repositorio lo editado en el destino |
-| `devkit check [proyecto]` | `validar` | valida las reglas y mide su costo de contexto |
-| `devkit test <proyecto>` | `probar` | corre los casos de comportamiento de las reglas |
+| `devkit status` | `estado` | diferencias entre el repositorio central y cada destino |
+| `devkit plan` | `planificar` | lo que `apply` crearía, cambiaría o borraría |
+| `devkit apply` | `restaurar` | aplica el plan, tras confirmar o con `--si` |
+| `devkit pull` | `guardar` | trae al repositorio lo editado en el destino |
+| `devkit check` | `validar` | valida las reglas y mide su costo de contexto |
+| `devkit test` | `probar` | corre los casos de comportamiento de las reglas |
 | `devkit doctor` | | revisa versiones y rutas de la máquina |
 
-El destino es `global`, un proyecto o `todo`, el valor por defecto. El
-detalle de cada verbo figura en la [referencia de comandos](https://abitech-dev.github.io/abitech-devkit-cli/referencia/comandos/).
+Cada verbo recibe el destino: `global`, un proyecto o `todo`, el valor por
+defecto; `test` pide un proyecto. El detalle figura en la [referencia de comandos](https://abitech-dev.github.io/abitech-devkit-cli/referencia/comandos/).
 
 ### Configuración
 
