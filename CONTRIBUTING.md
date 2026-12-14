@@ -68,7 +68,7 @@ distribuciones comparten número.
    y sube `version` en `pyproject.toml`, `packages/vscode/pyproject.toml`,
    `packages/pack/pyproject.toml` y el `plugin.json` del pack.
 2. Al unirlo, `release.yml` comprueba que los cuatro números coincidan, construye
-   las distribuciones y crea la etiqueta `v0.2.0` y el release de GitHub con
-   esas notas y los archivos adjuntos.
+   las distribuciones, genera el SBOM, firma la procedencia y crea la etiqueta
+   `v0.2.0` y el release de GitHub con esas notas y los archivos adjuntos.
 3. Se instala desde la etiqueta con `uv tool install
    git+https://github.com/abitech-dev/abitech-devkit-cli@v0.2.0`.
