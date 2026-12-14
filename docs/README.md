@@ -5,7 +5,8 @@ Para quien mantiene las instrucciones de agentes de IA de un equipo.
 cada destino, la carpeta global del agente y cada proyecto, lo que le
 corresponde. Lo editado en un destino vuelve al repositorio con `pull`.
 
-![devkit copia del repositorio central a la carpeta global de cada agente y a cada proyecto, y trae de vuelta lo editado allí](diagramas/flujo.svg)
+![devkit copia del repositorio central a la carpeta global de cada agente y a cada proyecto, y trae de vuelta lo editado allí](diagramas/flujo.svg#only-light)
+![devkit copia del repositorio central a la carpeta global de cada agente y a cada proyecto, y trae de vuelta lo editado allí](diagramas/flujo-dark.svg#only-dark)
 
 ## Por dónde empezar
 

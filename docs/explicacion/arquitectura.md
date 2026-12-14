@@ -3,7 +3,8 @@
 Para quien quiere entender por qué `devkit` copia en lugar de enlazar y
 cómo reparte el trabajo entre el núcleo, los packs y los adaptadores.
 
-![devkit copia del repositorio central a la carpeta global de cada agente y a cada proyecto, y trae de vuelta lo editado allí](../diagramas/flujo.svg)
+![devkit copia del repositorio central a la carpeta global de cada agente y a cada proyecto, y trae de vuelta lo editado allí](../diagramas/flujo.svg#only-light)
+![devkit copia del repositorio central a la carpeta global de cada agente y a cada proyecto, y trae de vuelta lo editado allí](../diagramas/flujo-dark.svg#only-dark)
 
 ## Por qué copia
 
