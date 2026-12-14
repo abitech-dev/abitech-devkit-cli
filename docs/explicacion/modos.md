@@ -38,6 +38,7 @@ global, de modo que cada regla carga una vez.
 
 El cambio se hace en `devkit.toml` y se aplica con `devkit apply
 <proyecto>`. `plan` muestra antes qué archivos entran o salen. Al pasar a
-compartido, `apply` no quita de `.git/info/exclude` las líneas `/CLAUDE.md`
-y `/.claude/`. Se borran a mano y los archivos se confirman en un commit
-del proyecto; `/CLAUDE.local.md` sigue excluido en los dos modos.
+compartido, `apply` quita de `.git/info/exclude` lo que ahora se versiona
+(`/CLAUDE.md`, `/.claude/` y, con `agents-md`, `/AGENTS.md` y `/.agents/`)
+y lo informa como «vuelve a git». Los archivos se confirman luego en un
+commit del proyecto; `/CLAUDE.local.md` sigue excluido en los dos modos.

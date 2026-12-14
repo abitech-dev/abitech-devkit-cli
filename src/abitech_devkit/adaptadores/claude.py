@@ -19,7 +19,7 @@ from abitech_devkit.biblioteca import (adoptado, casos_de_la_biblioteca, de_la_p
 from abitech_devkit.config import escribir_json, expandir, leer_json
 from abitech_devkit.fs import (IGNORADOS, archivos, diferencias, disco, escribir_texto, espejar, leer_texto,
                                mismo_contenido)
-from abitech_devkit.git import es_de_wsl, excluir_de_git, ignorados, partes_de_wsl, ruta_en_wsl, versionados
+from abitech_devkit.git import es_de_wsl, excluir_de_git, ignorados, incluir_en_git, partes_de_wsl, ruta_en_wsl, versionados
 
 NOMBRE = "claude"
 API_VERSION = 1
@@ -444,6 +444,8 @@ def ejecutar_en_destino(accion: str, etiqueta: str, configuracion: dict) -> bool
             if disco().existe(ajustes):
                 disco().copiar(ajustes, guardado / ".claude" / "settings.json")
             excluir_de_git(destino, [PUNTERO_LOCAL])
+            versionadas = incluir_en_git(destino, [r for r in EXCLUIDAS_DE_GIT if r != PUNTERO_LOCAL])
+            extra += [f"vuelve a git: {', '.join(versionadas)}"] if versionadas else []
         else:
             quitadas = quitar_base(configuracion, destino)
             # La versión guardada sigue a los ajustes que quedan sin la base.

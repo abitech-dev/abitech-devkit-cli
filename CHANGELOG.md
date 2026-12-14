@@ -5,6 +5,11 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Corregido
+
+- Al pasar un proyecto a compartido, `apply` quita de `.git/info/exclude`
+  lo que ahora se versiona: `CLAUDE.md`, `.claude/`, `AGENTS.md` y `.agents/`.
+
 ## [0.2.0a11] - 2026-12-14
 
 ### Añadido
