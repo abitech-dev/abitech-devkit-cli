@@ -146,7 +146,7 @@ versión del contrato con un mensaje que nombra el paquete.
 | Aprender a usarlo, con tutorial, guías y referencia | [Sitio de documentación](https://abitech-dev.github.io/abitech-devkit-cli/) |
 | Usar la base y la biblioteca en español | [packages/pack](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/pack/README.md) |
 | Instalar los perfiles de VS Code | [packages/vscode](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/vscode/README.md) |
-| Saber por qué se publica así | [ADR 0001](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/docs/decisiones/0001-ramas-y-publicacion.md) |
+| Saber por qué se publica así | [ADR 0002](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/docs/decisiones/0002-publicar-en-pypi.md) |
 | Ver los cambios por versión | [CHANGELOG.md](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/CHANGELOG.md) |
 
 ## Contribuir

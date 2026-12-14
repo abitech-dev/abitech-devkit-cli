@@ -1,6 +1,6 @@
 # 0001. Ramas y publicación
 
-- Estado: aceptada
+- Estado: reemplazada por [0002](0002-publicar-en-pypi.md)
 - Fecha: 2026-12-04
 
 ## Contexto
