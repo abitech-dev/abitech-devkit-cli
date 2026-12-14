@@ -151,7 +151,8 @@ versión del contrato con un mensaje que nombra el paquete.
 
 Los pasos y lo que revisa la integración continua figuran en
 [CONTRIBUTING.md](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/CONTRIBUTING.md). Para reportar una vulnerabilidad, sigue
-[SECURITY.md](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/SECURITY.md).
+[SECURITY.md](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/SECURITY.md). Quien participa acepta el
+[código de conducta](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/CODE_OF_CONDUCT.md).
 
 ## Licencia
 
