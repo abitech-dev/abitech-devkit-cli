@@ -5,6 +5,13 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Añadido
+
+- Cada release adjunta el SBOM en CycloneDX y una atestación de
+  procedencia de sus distribuciones, que se comprueba con
+  `gh attestation verify <archivo> -R abitech-dev/abitech-devkit-cli`.
+- Análisis semanal de OpenSSF Scorecard, con su insignia en el README.
+
 ## [0.2.0a10] - 2026-12-12
 
 ### Añadido
