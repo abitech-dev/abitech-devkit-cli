@@ -1,7 +1,8 @@
 # Contribuir
 
 Esta guía resume lo que revisa la integración continua, para que un PR pase
-a la primera.
+a la primera. Quien participa acepta el
+[código de conducta](CODE_OF_CONDUCT.md).
 
 ## Preparar el entorno
 

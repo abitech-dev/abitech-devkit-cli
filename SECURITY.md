@@ -4,7 +4,8 @@
 
 | Versión | Soporte |
 | --- | --- |
-| 0.1.x | sí, con el mejor esfuerzo |
+| 0.2.x | sí, con el mejor esfuerzo |
+| 0.1.x | no |
 
 ## Reportar una vulnerabilidad
 
