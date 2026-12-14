@@ -4,12 +4,12 @@ Para quien quiere que `devkit` escriba la configuración en el formato de
 otro agente de IA. Un adaptador es un módulo de Python que el motor
 llama en cada `status`, `apply` y `pull`.
 
-## Requisitos
+!!! note "Requisitos"
 
-- Un repositorio central que ya restaura proyectos
-  ([tutorial](../tutoriales/primer-repositorio-central.md)).
-- El contrato que debe cumplir figura en
-  [Contratos](../referencia/contratos.md#adaptador).
+    - Un repositorio central que ya restaura proyectos
+      ([tutorial](../tutoriales/primer-repositorio-central.md)).
+    - El contrato que debe cumplir figura en
+      [Contratos](../referencia/contratos.md#adaptador).
 
 ## 1. El módulo
 
@@ -100,7 +100,7 @@ devkit apply mi-app --si
 devkit status mi-app
 ```
 
-```text
+```text title="Salida"
 mi-app (mi-agente): 1 archivos generados
 ...
 mi-app (mi-agente): sin diferencias

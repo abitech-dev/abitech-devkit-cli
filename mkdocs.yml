@@ -8,6 +8,7 @@ copyright: Copyright © 2026 ABItech Perú · Apache 2.0
 
 docs_dir: docs
 exclude_docs: |
+  README.md
   requirements.txt
   diagramas/*.html
   iconos/LICENSE-tabler.txt
@@ -15,26 +16,52 @@ exclude_docs: |
 theme:
   name: material
   language: es
-  logo: imagenes/logo-oscuro.svg
-  favicon: imagenes/logo-claro.svg
+  logo: imagenes/icono.svg
+  favicon: imagenes/icono.svg
+  font:
+    text: Inter
+    code: JetBrains Mono
+  icon:
+    repo: fontawesome/brands/github
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: blue
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-night
         name: Tema oscuro
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: blue
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-sunny
         name: Tema claro
   features:
     - content.code.copy
-    - navigation.sections
+    - content.tabs.link
+    - navigation.tabs
+    - navigation.instant
+    - navigation.tracking
+    - navigation.top
     - navigation.footer
+    - toc.follow
+    - search.suggest
     - search.highlight
+
+extra_css:
+  - estilos/marca.css
+
+extra:
+  generator: false
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/abitech-dev/abitech-devkit-cli
+      name: Repositorio
+    - icon: fontawesome/brands/python
+      link: https://pypi.org/project/abitechdev-devkit/
+      name: PyPI
 
 markdown_extensions:
   - admonition
@@ -46,8 +73,22 @@ markdown_extensions:
       slugify: !!python/object/apply:pymdownx.slugs.slugify
         kwds:
           case: lower
-  - pymdownx.highlight
+  - def_list
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
   - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  - pymdownx.tasklist:
+      custom_checkbox: true
 
 validation:
   links:
@@ -56,7 +97,7 @@ validation:
     anchors: warn
 
 nav:
-  - Inicio: README.md
+  - Inicio: index.md
   - Tutorial:
       - Primer repositorio central: tutoriales/primer-repositorio-central.md
   - Guías:

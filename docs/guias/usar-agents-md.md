@@ -4,11 +4,11 @@ Para quien trabaja con Codex, Cursor, Copilot, Gemini CLI, opencode, Zed o
 Amp además de Claude Code. El adaptador `agents-md` escribe, desde la
 misma fuente, un `AGENTS.md` y la carpeta `.agents/` que esos agentes leen.
 
-## Requisitos
+!!! note "Requisitos"
 
-- Un repositorio central que ya restaura proyectos
-  ([tutorial](../tutoriales/primer-repositorio-central.md)).
-- `devkit` 0.2.0a10 o posterior; antes el adaptador se llamaba `codex`.
+    - Un repositorio central que ya restaura proyectos
+      ([tutorial](../tutoriales/primer-repositorio-central.md)).
+    - `devkit` 0.2.0a10 o posterior; antes el adaptador se llamaba `codex`.
 
 ## 1. Declarar el agente en el proyecto
 
@@ -30,7 +30,7 @@ declaran el suyo.
 devkit plan otra-app
 ```
 
-```text
+```text title="Salida"
 otra-app: 3 cambios
   crear: .agents/.devkit-instalado.json
   crear: .agents/rules/tech/python.md
@@ -44,7 +44,7 @@ otra-app: 3 cambios
 devkit apply otra-app --si
 ```
 
-```text
+```text title="Salida"
 otra-app (agents-md): 2 archivos generados
 ```
 
