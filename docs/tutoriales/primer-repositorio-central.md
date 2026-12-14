@@ -1,13 +1,9 @@
 # Primer repositorio central
 
-Para quien prueba `devkit` por primera vez. Son diez minutos, en una
-carpeta de prueba que no toca `~/.claude`.
-
-!!! success "Al terminar tendrá"
-
-    - [x] Un repositorio central con una regla global y una de biblioteca.
-    - [x] Un proyecto que recibe solo la regla que eligió.
-    - [x] Una edición hecha en el proyecto que vuelve al repositorio.
+Un repositorio central de prueba en diez minutos, en una carpeta aparte
+que no toca `~/.claude`. Lleva una regla global y una de biblioteca, un
+proyecto que recibe solo la suya y una edición que vuelve del proyecto al
+repositorio.
 
 !!! note "Requisitos"
 
@@ -99,9 +95,7 @@ git -C mi-app init -q
 devkit doctor
 ```
 
-!!! check "Comprobar"
-
-    `doctor` termina con `ok` en las líneas `máquina` y `central`.
+`doctor` termina con `ok` en las líneas `máquina` y `central`.
 
 ## 4. Ver qué falta
 
@@ -186,11 +180,9 @@ devkit pull mi-app
 mi-app: 1 archivos guardados; biblioteca: 1 archivos guardados
 ```
 
-!!! success "Listo"
-
-    Los dos quedan en `devkit-config/`, en `projects/mi-app/CLAUDE.md` y
-    `library/tech/backend/python.md`, listos para un commit. Otro proyecto
-    que elija `python` recibe la regla nueva en su próximo `apply`.
+Los dos quedan en `devkit-config/`, en `projects/mi-app/CLAUDE.md` y
+`library/tech/backend/python.md`, listos para un commit. Otro proyecto que
+elija `python` recibe la regla nueva en su próximo `apply`.
 
 ## Qué sigue
 

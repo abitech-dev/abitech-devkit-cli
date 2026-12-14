@@ -1,8 +1,8 @@
 # Escribir un adaptador
 
-Para quien quiere que `devkit` escriba la configuración en el formato de
-otro agente de IA. Un adaptador es un módulo de Python que el motor
-llama en cada `status`, `apply` y `pull`.
+Un adaptador lleva la configuración al formato de otro agente de IA. Es
+un módulo de Python que el motor llama en cada `status`, `apply` y
+`pull`.
 
 !!! note "Requisitos"
 

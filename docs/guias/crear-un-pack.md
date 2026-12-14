@@ -1,8 +1,8 @@
 # Crear un pack de contenido
 
-Para quien quiere repartir reglas, skills y perfiles entre varios
-repositorios centrales sin copiarlos. Un pack es un paquete de Python
-que registra una carpeta de contenido; el central lo activa por nombre.
+Un pack reparte reglas, skills y perfiles entre varios repositorios
+centrales sin copiarlos. Es un paquete de Python que registra una carpeta
+de contenido, y el central lo activa por nombre.
 
 !!! note "Requisitos"
 

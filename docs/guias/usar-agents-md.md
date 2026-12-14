@@ -1,8 +1,8 @@
 # Usar AGENTS.md con otros agentes
 
-Para quien trabaja con Codex, Cursor, Copilot, Gemini CLI, opencode, Zed o
-Amp además de Claude Code. El adaptador `agents-md` escribe, desde la
-misma fuente, un `AGENTS.md` y la carpeta `.agents/` que esos agentes leen.
+Codex, Cursor, Copilot, Gemini CLI, opencode, Zed y Amp leen `AGENTS.md`
+y la carpeta `.agents/`. El adaptador `agents-md` los escribe desde la
+misma fuente que usa Claude Code.
 
 !!! note "Requisitos"
 
