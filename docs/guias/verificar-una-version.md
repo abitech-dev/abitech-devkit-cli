@@ -1,9 +1,9 @@
 # Verificar una versión
 
-Para quien instala `devkit` y quiere confirmar que los archivos de PyPI
-salieron de este repositorio y del flujo `release.yml`, sin cambios en el
-camino. Cada versión publicada desde la 0.2.0 lleva dos firmas: la
-atestación de PyPI (PEP 740) y la procedencia SLSA de GitHub.
+Cada versión publicada desde la 0.2.0 lleva dos firmas, la atestación de
+PyPI (PEP 740) y la procedencia SLSA de GitHub. Con ellas se comprueba
+que lo instalado salió de este repositorio y de `release.yml`, sin
+cambios en el camino.
 
 !!! note "Requisitos"
 

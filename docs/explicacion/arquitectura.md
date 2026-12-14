@@ -1,17 +1,10 @@
 # Arquitectura
 
-Para quien quiere entender por qué `devkit` copia en lugar de enlazar y
-cómo reparte el trabajo entre el núcleo, los packs y los adaptadores.
+Por qué `devkit` copia en lugar de enlazar, y cómo se reparten el trabajo
+el núcleo, los packs y los adaptadores.
 
 ![devkit copia del repositorio central a la carpeta global de cada agente y a cada proyecto, y trae de vuelta lo editado allí](../diagramas/flujo.svg#only-light)
 ![devkit copia del repositorio central a la carpeta global de cada agente y a cada proyecto, y trae de vuelta lo editado allí](../diagramas/flujo-dark.svg#only-dark)
-
-!!! abstract "En pocas palabras"
-
-    Cada agente solo lee su propia carpeta, así que `devkit` copia. La fuente
-    vive en el repositorio central, cada destino recibe su copia y `pull`
-    hace el camino de vuelta. Los adaptadores traducen la misma fuente al
-    formato de cada agente.
 
 ## Por qué copia
 

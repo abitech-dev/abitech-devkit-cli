@@ -132,6 +132,5 @@ Trae lo editado al repositorio.
 
     - [:octicons-arrow-right-24: Arquitectura](explicacion/arquitectura.md)
     - [:octicons-arrow-right-24: Modos privado y compartido](explicacion/modos.md)
-    - [:octicons-arrow-right-24: Por qué se publica en PyPI](decisiones/0002-publicar-en-pypi.md)
 
 </div>
