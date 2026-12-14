@@ -10,6 +10,18 @@ from unittest import mock
 from abitech_devkit import adaptadores, cli, config, maquina
 
 
+def enlazar(carpeta: Path, enlace: Path) -> None:
+    """Enlace simbólico; en Windows sin privilegios, una unión de carpetas."""
+    try:
+        os.symlink(carpeta, enlace, target_is_directory=True)
+    except OSError:
+        if os.name != "nt":
+            raise
+        import _winapi
+
+        _winapi.CreateJunction(str(carpeta), str(enlace))
+
+
 class VerbosTest(unittest.TestCase):
     def test_el_alias_en_espanol_es_el_mismo_verbo(self) -> None:
         for verbo, (alias, _) in cli.VERBOS.items():
@@ -62,6 +74,23 @@ class EjecucionTest(unittest.TestCase):
             "projects": {"demo": {"modo": "privado", "destino": str(proyecto)}},
         }), encoding="utf-8")
         self.en_la_carpeta(proyecto / "app")
+        llamadas = []
+        falso = mock.Mock(ejecutar=lambda accion, etiqueta, _: llamadas.append((accion, etiqueta)) or False)
+
+        with mock.patch.object(adaptadores, "modulo", return_value=falso):
+            cli.main(["--central", str(self.central), "status", "."])
+
+        self.assertEqual([("estado", "demo")], llamadas)
+
+    def test_el_punto_reconoce_un_destino_escrito_por_un_enlace(self) -> None:
+        base = Path(tempfile.mkdtemp())
+        (base / "real/demo").mkdir(parents=True)
+        enlazar(base / "real", base / "enlace")
+        (self.central / "devkit.json").write_text(json.dumps({
+            "global": {"destino": str(Path(tempfile.mkdtemp())), "rutas": []},
+            "projects": {"demo": {"modo": "privado", "destino": str(base / "enlace/demo")}},
+        }), encoding="utf-8")
+        self.en_la_carpeta((base / "real/demo").resolve())
         llamadas = []
         falso = mock.Mock(ejecutar=lambda accion, etiqueta, _: llamadas.append((accion, etiqueta)) or False)
 

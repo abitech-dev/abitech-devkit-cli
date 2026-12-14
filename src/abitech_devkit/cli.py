@@ -69,10 +69,19 @@ def objetivos(configuracion: dict, nombre: str) -> list[str]:
 
 def proyecto_de_la_carpeta(configuracion: dict, carpeta: Path) -> str:
     """El proyecto cuyo destino contiene la carpeta; es el objetivo `.`."""
-    # Se compara sin resolve(), que tarda segundos en un destino de WSL.
+    def contiene(destino: Path, ruta: Path) -> bool:
+        return destino == ruta or destino in ruta.parents
+
     destinos = [(Path(os.path.expanduser(p["destino"])), etiqueta)
                 for etiqueta, p in configuracion["projects"].items() if "destino" in p]
-    dentro = [(d, e) for d, e in destinos if d == carpeta or d in carpeta.parents]
+    dentro = [(d, e) for d, e in destinos if contiene(d, carpeta)]
+    if not dentro:
+        # Un enlace en el camino, como /var en macOS. Resolver tarda segundos
+        # en WSL, así que solo se resuelven destinos con un nombre de la ruta.
+        real = carpeta.resolve()
+        nombres = {parte.casefold() for parte in real.parts}
+        dentro = [(r, e) for d, e in destinos if d.name.casefold() in nombres
+                  and contiene(r := d.resolve(), real)]
     if not dentro:
         sys.exit(f"Ningún proyecto tiene su destino en {carpeta}; indíquelo por su nombre.")
     return max(dentro, key=lambda par: len(par[0].parts))[1]
