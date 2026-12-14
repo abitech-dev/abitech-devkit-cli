@@ -7,6 +7,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Añadido
 
+- Cada release sube las tres distribuciones a TestPyPI y, tras aprobar el
+  ambiente `pypi`, a PyPI, con *trusted publishing*.
 - Cada release adjunta el SBOM en CycloneDX y una atestación de
   procedencia de sus distribuciones, que se comprueba con
   `gh attestation verify <archivo> -R abitech-dev/abitech-devkit-cli`.

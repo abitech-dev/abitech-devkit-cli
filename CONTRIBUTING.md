@@ -78,5 +78,7 @@ distribuciones comparten número.
 2. Al unirlo, `release.yml` comprueba que los cuatro números coincidan, construye
    las distribuciones, genera el SBOM, firma la procedencia y crea la etiqueta
    `v0.2.0` y el release de GitHub con esas notas y los archivos adjuntos.
-3. Se instala desde la etiqueta con `uv tool install
-   git+https://github.com/abitech-dev/abitech-devkit-cli@v0.2.0`.
+3. El mismo flujo sube las distribuciones a TestPyPI con *trusted
+   publishing*, sin tokens guardados. El job de PyPI espera la aprobación
+   del ambiente `pypi` en la pestaña *Actions*; antes de aprobar, se
+   instala la versión de TestPyPI y se prueba `devkit doctor`.
