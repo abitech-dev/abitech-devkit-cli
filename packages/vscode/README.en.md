@@ -10,7 +10,7 @@
 <p align="center">Installs VS Code profiles per stack with their extensions, settings and keybindings</p>
 
 <p align="center">
-  <a href="https://github.com/abitech-dev/abitech-devkit-cli/releases"><img alt="Released version" src="https://img.shields.io/github/v/tag/abitech-dev/abitech-devkit-cli?include_prereleases&sort=semver&style=flat&color=1c6ccc&label=version"></a>
+  <a href="https://pypi.org/project/abitechdev-devkit-vscode/"><img alt="Released version" src="https://img.shields.io/pypi/v/abitechdev-devkit-vscode?style=flat&color=1c6ccc&label=version"></a>
   <a href="https://github.com/abitech-dev/abitech-devkit-cli/actions/workflows/ci.yml"><img alt="Continuous integration" src="https://img.shields.io/github/actions/workflow/status/abitech-dev/abitech-devkit-cli/ci.yml?branch=main&style=flat&label=continuous%20integration"></a>
   <img alt="Python 3.11 to 3.14" src="https://img.shields.io/badge/python-3.11%20to%203.14-3776ab?style=flat&logo=python&logoColor=white">
   <a href="https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/vscode/LICENSE"><img alt="Apache 2.0 license" src="https://img.shields.io/badge/license-Apache%202.0-2ea043?style=flat"></a>
@@ -59,7 +59,7 @@ installed separately.
 With the `code` CLI on the PATH:
 
 ```bash
-uv tool install "git+https://github.com/abitech-dev/abitech-devkit-cli@v0.2.0a11#subdirectory=packages/vscode"
+uv tool install abitechdev-devkit-vscode
 devkit-vscode
 ```
 

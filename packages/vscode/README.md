@@ -10,7 +10,7 @@
 <p align="center">Instala perfiles de VS Code por stack con sus extensiones, ajustes y atajos</p>
 
 <p align="center">
-  <a href="https://github.com/abitech-dev/abitech-devkit-cli/releases"><img alt="Versión publicada" src="https://img.shields.io/github/v/tag/abitech-dev/abitech-devkit-cli?include_prereleases&sort=semver&style=flat&color=1c6ccc&label=versi%C3%B3n"></a>
+  <a href="https://pypi.org/project/abitechdev-devkit-vscode/"><img alt="Versión publicada" src="https://img.shields.io/pypi/v/abitechdev-devkit-vscode?style=flat&color=1c6ccc&label=versi%C3%B3n"></a>
   <a href="https://github.com/abitech-dev/abitech-devkit-cli/actions/workflows/ci.yml"><img alt="Integración continua" src="https://img.shields.io/github/actions/workflow/status/abitech-dev/abitech-devkit-cli/ci.yml?branch=main&style=flat&label=integraci%C3%B3n%20continua"></a>
   <img alt="Python 3.11 a 3.14" src="https://img.shields.io/badge/python-3.11%20a%203.14-3776ab?style=flat&logo=python&logoColor=white">
   <a href="https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/vscode/LICENSE"><img alt="Licencia Apache 2.0" src="https://img.shields.io/badge/licencia-Apache%202.0-2ea043?style=flat"></a>
@@ -58,7 +58,7 @@ en la máquina. Forma parte de DevKit CLI y se instala aparte.
 Con la CLI `code` en el PATH:
 
 ```bash
-uv tool install "git+https://github.com/abitech-dev/abitech-devkit-cli@v0.2.0a11#subdirectory=packages/vscode"
+uv tool install abitechdev-devkit-vscode
 devkit-vscode
 ```
 

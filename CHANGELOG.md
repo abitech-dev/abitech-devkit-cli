@@ -5,6 +5,14 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+## [0.2.0] - 2026-12-14
+
+### Cambiado
+
+- Las tres distribuciones se instalan desde PyPI: `uv tool install
+  abitechdev-devkit`, con `--with abitechdev-devkit-pack` para el pack, y
+  `uv tool install abitechdev-devkit-vscode`.
+
 ### Corregido
 
 - Al pasar un proyecto a compartido, `apply` quita de `.git/info/exclude`
@@ -170,7 +178,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 - El hook `commit-msg` y el `AGENTS.md` generados llevan la marca de
   `devkit`; los de la versión anterior se reconocen y se actualizan.
 
-[Sin publicar]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.2.0a11...HEAD
+[Sin publicar]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.2.0a11...v0.2.0
 [0.2.0a11]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.2.0a10...v0.2.0a11
 [0.2.0a10]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.2.0a9...v0.2.0a10
 [0.2.0a9]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.2.0a8...v0.2.0a9

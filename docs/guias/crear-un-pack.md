@@ -58,7 +58,7 @@ build-backend = "hatchling.build"
 ## 4. Instalarlo junto al motor
 
 ```bash
-uv tool install --force git+https://github.com/abitech-dev/abitech-devkit-cli@v0.2.0a11 --with ./mi-pack
+uv tool install --force abitechdev-devkit --with ./mi-pack
 ```
 
 Con `--with-editable ./mi-pack`, `devkit pull` escribe en la copia del

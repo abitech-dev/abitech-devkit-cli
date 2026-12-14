@@ -84,7 +84,7 @@ build-backend = "hatchling.build"
 ## 3. Instalarlo y activarlo
 
 ```bash
-uv tool install --force git+https://github.com/abitech-dev/abitech-devkit-cli@v0.2.0a11 --with ./mi-agente
+uv tool install --force abitechdev-devkit --with ./mi-agente
 ```
 
 En el proyecto de `devkit.toml`:

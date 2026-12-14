@@ -3,7 +3,7 @@
 Reglas, skills, hooks, perfiles y prácticas en español para agentes de IA, listos para devkit
 
 <p>
-  <a href="https://github.com/abitech-dev/abitech-devkit-cli/releases"><img alt="Versión publicada" src="https://img.shields.io/github/v/tag/abitech-dev/abitech-devkit-cli?include_prereleases&sort=semver&style=flat&color=1c6ccc&label=versi%C3%B3n"></a>
+  <a href="https://pypi.org/project/abitechdev-devkit-pack/"><img alt="Versión publicada" src="https://img.shields.io/pypi/v/abitechdev-devkit-pack?style=flat&color=1c6ccc&label=versi%C3%B3n"></a>
   <a href="https://github.com/abitech-dev/abitech-devkit-cli/actions/workflows/ci.yml"><img alt="Integración continua" src="https://img.shields.io/github/actions/workflow/status/abitech-dev/abitech-devkit-cli/ci.yml?branch=main&style=flat&label=integraci%C3%B3n%20continua"></a>
   <a href="https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/pack/LICENSE"><img alt="Licencia CC BY 4.0" src="https://img.shields.io/badge/licencia-CC%20BY%204.0-2ea043?style=flat"></a>
 </p>
@@ -23,8 +23,7 @@ grupo de *entry points* `devkit.packs` con el nombre `abitech`.
 ## Inicio rápido
 
 ```bash
-uv tool install "git+https://github.com/abitech-dev/abitech-devkit-cli@v0.2.0a11" \
-  --with "abitechdev-devkit-pack @ git+https://github.com/abitech-dev/abitech-devkit-cli@v0.2.0a11#subdirectory=packages/pack"
+uv tool install abitechdev-devkit --with abitechdev-devkit-pack
 ```
 
 El repositorio de configuración lo declara en su `devkit.toml`:
