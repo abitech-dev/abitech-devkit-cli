@@ -14,6 +14,11 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 - Sitio de documentación en https://abitech-dev.github.io/abitech-devkit-cli/,
   con un tutorial, guías, referencia y explicación.
 
+### Corregido
+
+- `apply` ya no instala el hook `commit-msg` cuando ni el central ni un
+  pack traen `hooks/check_commit_message.py`; antes bloqueaba todo commit.
+
 ## [0.2.0a10] - 2026-12-12
 
 ### Añadido
