@@ -5,6 +5,11 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Corregido
+
+- `plan` y `apply` dicen que omiten un destino que no existe, como
+  `status`, en lugar de «sin cambios».
+
 ## [0.5.0] - 2026-12-15
 
 ### Añadido

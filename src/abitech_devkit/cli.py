@@ -110,6 +110,9 @@ def mostrar_planes(nombre: str, configuracion: dict) -> list[str]:
     con_cambios = []
     for etiqueta in objetivos(configuracion, nombre):
         cambios, destino = plan.calcular(configuracion, etiqueta), plan.destino_de(configuracion, etiqueta)
+        if not cambios and not fs.disco().existe(destino):
+            print(f"{etiqueta}: el destino {destino} no existe; se omite.")
+            continue
         print(f"{etiqueta}: {f'{len(cambios)} cambios' if cambios else 'sin cambios'}")
         for operacion, ruta in cambios:
             print(f"  {operacion}: {plan.mostrada(ruta, destino)}")
