@@ -262,6 +262,16 @@ class EjecucionTest(unittest.TestCase):
 
         error.reconfigure.assert_called_with(encoding="utf-8")
 
+    def test_join_anota_el_central_y_lista_los_proyectos_sin_carpeta(self) -> None:
+        salida = io.StringIO()
+
+        with redirect_stdout(salida):
+            codigo = cli.main(["join", str(self.central)])
+
+        self.assertEqual(0, codigo)
+        self.assertEqual(self.central.resolve(), maquina.expandir(maquina.leer()["central"]))
+        self.assertIn("suelto", salida.getvalue())
+
     def test_doctor_dice_donde_esta_el_central(self) -> None:
         salida = io.StringIO()
 

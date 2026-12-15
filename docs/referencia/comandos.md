@@ -30,6 +30,7 @@ error si se nombra.
 | `test` | `probar` | `<proyecto> [opciones…]` | casos de comportamiento de las reglas; las opciones van al probador | algún caso falla |
 | `migrate` | `migrar` | `[--si]` | pasa `devkit.json` y los `devkit.lock.json` a `devkit.toml` y `devkit.lock` | no se confirmó |
 | `doctor` | | | versiones y rutas que necesita el motor | falta Python 3.11, git o el central |
+| `join` | `unir` | `<ruta>` | anota el repositorio clonado como central de esta máquina y lista los proyectos sin carpeta | la ruta no tiene `[global]` o la máquina ya usa otro central |
 
 ## Detalles
 
@@ -52,6 +53,9 @@ error si se nombra.
 - `check` muestra también los errores que no son de un proyecto, como una
   regla de `library/tech/` sin familia o un perfil que nombra una regla
   inexistente.
+- `join` escribe solo la clave `central` de [machine.toml](machine-toml.md)
+  y conserva el resto del archivo. No cambia un central ya anotado: eso se
+  hace a mano.
 - `doctor` informa también las versiones de `claude` y `uv`, sin exigirlas.
 
 ## Variables de entorno

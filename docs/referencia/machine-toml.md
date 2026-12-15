@@ -27,7 +27,7 @@ mi-proyecto = "~/dev/mi-proyecto"
 
 | Clave | Tipo | Qué es |
 | --- | --- | --- |
-| `central` | ruta | repositorio central de esta máquina |
+| `central` | ruta | repositorio central de esta máquina; lo escribe `devkit join` |
 | `espejos` | lista de rutas | otras carpetas globales, como la de WSL; reemplaza la de `devkit.toml` |
 | `organizaciones` | tabla nombre → ruta | dónde está clonada cada organización; pisa la ruta de `devkit.toml` |
 | `destinos` | tabla nombre → ruta | carpeta de cada proyecto; `global` pisa el `destino` de `[global]` |
@@ -45,7 +45,8 @@ mi-proyecto = "~/dev/mi-proyecto"
 1. La opción `--central`.
 2. La variable `DEVKIT_CENTRAL`.
 3. La clave `central`.
-4. La carpeta actual y sus padres, hasta una con `devkit.toml` y `global/`.
+4. La carpeta actual y sus padres, hasta una cuyo `devkit.toml` tenga
+   `[global]`.
 
 Una ruta de los pasos 1 a 3 que no es un repositorio central es error, y
 no se sigue buscando.

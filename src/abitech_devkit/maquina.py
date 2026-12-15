@@ -5,6 +5,7 @@ proyecto y los espejos de la base. Así los repositorios de configuración
 no llevan rutas de una máquina.
 """
 
+import json
 import os
 import tomllib
 from pathlib import Path
@@ -29,9 +30,23 @@ def expandir(texto: str) -> Path:
     return Path(os.path.expanduser(texto)).resolve()
 
 
+def configuracion_de(carpeta: Path) -> dict:
+    """`devkit.toml` de la carpeta, su `devkit.json` si aún no migró, o nada."""
+    toml, anterior = carpeta / "devkit.toml", carpeta / "devkit.json"
+    if toml.is_file():
+        return tomllib.loads(toml.read_text(encoding="utf-8"))
+    if anterior.is_file():
+        return json.loads(anterior.read_text(encoding="utf-8"))
+    return {}
+
+
 def es_central(carpeta: Path) -> bool:
-    configuracion = (carpeta / "devkit.toml").is_file() or (carpeta / "devkit.json").is_file()
-    return configuracion and (carpeta / "global").is_dir()
+    """Un repositorio de organización con `[global]` también es central."""
+    return "global" in configuracion_de(carpeta)
+
+
+def no_es_central(carpeta: Path) -> str:
+    return f"{carpeta} no es un repositorio central: a su devkit.toml le falta [global]."
 
 
 def ubicar_central(maquina: dict, desde: Path, indicada: str | None = None) -> Path:
@@ -40,13 +55,31 @@ def ubicar_central(maquina: dict, desde: Path, indicada: str | None = None) -> P
         if candidata:
             carpeta = expandir(candidata)
             if not es_central(carpeta):
-                raise SystemExit(f"{carpeta} no es un repositorio central: le faltan devkit.toml o global/.")
+                raise SystemExit(no_es_central(carpeta))
             return carpeta
     for carpeta in (desde.resolve(), *desde.resolve().parents):
         if es_central(carpeta):
             return carpeta
-    raise SystemExit(f"No se encuentra el repositorio central. Indíquelo con `central = \"<ruta>\"` "
-                     f"en {ruta()}, con {VARIABLE_DEL_CENTRAL} o con --central.")
+    raise SystemExit(f"No se encuentra el repositorio central. Clónelo y súmelo con `devkit join <ruta>`, "
+                     f"que lo anota en {ruta()}, o indíquelo con {VARIABLE_DEL_CENTRAL} o --central.")
+
+
+def unir(central: Path, archivo: Path) -> None:
+    """Anota el central en `machine.toml` sin tocar el resto del archivo."""
+    central = central.resolve()
+    if not es_central(central):
+        raise SystemExit(no_es_central(central))
+    actual = leer(archivo).get("central")
+    if actual and expandir(actual) == central:
+        return
+    if actual:
+        raise SystemExit(f"Esta máquina ya usa {actual} como central. Cámbielo en {archivo} "
+                         f"si quiere usar {central}.")
+    previo = archivo.read_text(encoding="utf-8") if archivo.exists() else ""
+    # Una clave suelta va antes de toda tabla; al inicio siempre es válida.
+    linea = f"central = {json.dumps(central.as_posix(), ensure_ascii=False)}\n"
+    archivo.parent.mkdir(parents=True, exist_ok=True)
+    archivo.write_text(linea + (f"\n{previo}" if previo else ""), encoding="utf-8")
 
 
 def aplicar(configuracion: dict, maquina: dict) -> list[str]:
