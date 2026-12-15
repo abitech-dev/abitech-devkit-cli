@@ -102,6 +102,14 @@ class ProponerTest(unittest.TestCase):
         self.assertEqual([], ramas_remotas(self.origen))
         self.assertEqual(1, len(git(self.central, "worktree", "list").splitlines()))
 
+    def test_sin_origin_head_pregunta_la_rama_principal_al_remoto(self) -> None:
+        git(self.central, "remote", "set-head", "origin", "--delete")
+
+        self.proponer(guardar_con("editado\n"))
+
+        [rama] = ramas_remotas(self.origen)
+        self.assertEqual(git(self.origen, "rev-parse", "main"), git(self.origen, "rev-parse", f"{rama}~1"))
+
     def test_con_gh_abre_el_pr_de_la_rama(self) -> None:
         with mock.patch.object(propuesta.shutil, "which", return_value="gh"), \
              mock.patch.object(propuesta, "abrir_pr", return_value="https://example.com/pr/1") as abrir:

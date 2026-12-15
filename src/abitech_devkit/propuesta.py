@@ -25,11 +25,15 @@ def git(carpeta: Path, *argumentos: str) -> str:
 
 
 def rama_principal(repositorio: Path) -> str:
+    """`origin/HEAD`, o la que el remoto declara si el clon no la registró."""
     salida = git_en(repositorio, "symbolic-ref", "--short", "refs/remotes/origin/HEAD")
-    if salida.returncode != 0:
-        raise SystemExit(f"{repositorio}: origin no dice cuál es su rama principal; "
-                         "corra `git remote set-head origin --auto`.")
-    return salida.stdout.strip()
+    if salida.returncode == 0:
+        return salida.stdout.strip()
+    remoto = git_en(repositorio, "ls-remote", "--symref", "origin", "HEAD").stdout
+    for linea in remoto.splitlines():
+        if linea.startswith("ref: refs/heads/") and linea.endswith("\tHEAD"):
+            return "origin/" + linea.removeprefix("ref: refs/heads/").removesuffix("\tHEAD")
+    raise SystemExit(f"{repositorio}: origin no dice cuál es su rama principal.")
 
 
 def abrir_pr(repositorio: Path, rama: str, titulo: str, cuerpo: str) -> str:
