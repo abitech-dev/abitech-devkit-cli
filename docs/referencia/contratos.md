@@ -27,7 +27,7 @@ Prioridad entre capas:
 - Biblioteca y perfiles, por archivo. El central pisa al pack, y un pack
   anterior en `paquetes` pisa a uno posterior.
 - Base, por entrada de `rutas`. Sale entera de la primera capa que la
-  tiene.
+  tiene: el central, el `global/` de cada organización y luego los packs.
 
 Errores al cargar:
 

@@ -9,6 +9,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 - `devkit join <ruta>` anota en `machine.toml` el repositorio clonado como
   central y dice qué proyectos esperan su carpeta.
+- El `global/` de cada organización es capa de la base, entre el central
+  y los packs: una skill de una organización vive en su repositorio.
 
 ### Cambiado
 

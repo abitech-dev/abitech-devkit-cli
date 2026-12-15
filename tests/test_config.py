@@ -57,6 +57,33 @@ class OrganizacionesTest(unittest.TestCase):
             self.cargar()
         self.assertIn("erp", str(error.exception))
 
+    def cargar_desde_el_central(self) -> dict:
+        escribir_json(self.archivo, self.datos)
+        self.addCleanup(config.fijar_raiz, config.RAIZ)
+        config.fijar_raiz(self.central)
+        with redirect_stderr(io.StringIO()):
+            return config.cargar()
+
+    def test_la_base_de_una_organizacion_va_entre_el_central_y_los_packs(self) -> None:
+        self.cargar_desde_el_central()
+
+        self.assertEqual([self.central.resolve() / "global", self.organizacion.resolve() / "global"],
+                         config.capas("global"))
+
+    def test_una_pieza_de_la_base_que_solo_tiene_la_organizacion_se_toma_de_ella(self) -> None:
+        skill = self.organizacion / "global" / "skills" / "propia" / "SKILL.md"
+        skill.parent.mkdir(parents=True)
+        skill.write_text("# Propia\n", encoding="utf-8")
+
+        self.cargar_desde_el_central()
+
+        self.assertEqual(self.organizacion.resolve() / "global", config.ubicar("global", "skills/propia"))
+
+    def test_la_biblioteca_de_una_organizacion_no_es_capa(self) -> None:
+        self.cargar_desde_el_central()
+
+        self.assertEqual([self.central.resolve() / "library"], config.capas("library"))
+
     def test_omite_la_organizacion_que_no_esta_en_la_maquina(self) -> None:
         self.datos["organizaciones"]["ausente"] = "../ausente-devkit-config"
         salida = io.StringIO()

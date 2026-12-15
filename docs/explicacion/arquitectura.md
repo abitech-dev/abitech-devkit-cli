@@ -47,7 +47,9 @@ El contenido puede venir de packs, paquetes de Python que registran una
 carpeta con la misma forma que el central. El central va por encima: una
 organización suma piezas privadas o reemplaza las del pack sin tocarlo.
 Las piezas que no nombran clientes se publican en un pack; lo privado se
-queda en el central.
+queda en el central. Lo de una sola organización va en el `global/` de su
+repositorio, entre el central y los packs, y llega a quien la usa sola o
+junto al central.
 
 ## Núcleo y adaptadores
 
