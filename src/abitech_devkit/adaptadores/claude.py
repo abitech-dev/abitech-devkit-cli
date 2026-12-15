@@ -14,12 +14,37 @@ import tempfile
 from pathlib import Path
 
 from abitech_devkit import config
-from abitech_devkit.biblioteca import (adoptado, casos_de_la_biblioteca, de_la_pieza, escribir_bloqueo, eleccion,
-                                       errores_del_proyecto, huella, indice, piezas_de)
+from abitech_devkit.biblioteca import (
+    adoptado,
+    casos_de_la_biblioteca,
+    de_la_pieza,
+    eleccion,
+    errores_del_proyecto,
+    escribir_bloqueo,
+    huella,
+    indice,
+    piezas_de,
+)
 from abitech_devkit.config import escribir_json, expandir, leer_json
-from abitech_devkit.fs import (IGNORADOS, archivos, diferencias, disco, escribir_texto, espejar, leer_texto,
-                               mismo_contenido)
-from abitech_devkit.git import es_de_wsl, excluir_de_git, ignorados, incluir_en_git, partes_de_wsl, ruta_en_wsl, versionados
+from abitech_devkit.fs import (
+    IGNORADOS,
+    archivos,
+    diferencias,
+    disco,
+    escribir_texto,
+    espejar,
+    leer_texto,
+    mismo_contenido,
+)
+from abitech_devkit.git import (
+    es_de_wsl,
+    excluir_de_git,
+    ignorados,
+    incluir_en_git,
+    partes_de_wsl,
+    ruta_en_wsl,
+    versionados,
+)
 
 NOMBRE = "claude"
 API_VERSION = 1
@@ -482,8 +507,8 @@ def validar(configuracion: dict, etiqueta: str) -> bool:
     comando = [sys.executable, str(validador), str(destino), "--tope", str(config.TOPE_DE_TOKENS)]
     if entrada.get("muestras"):
         comando += ["--costo", *entrada["muestras"]]
-    salida = subprocess.run(comando, capture_output=True, text=True, encoding="utf-8")
-    lineas = [l for l in salida.stdout.splitlines() if l.strip() and not l.startswith("     ")]
+    salida = subprocess.run(comando, capture_output=True, text=True, encoding="utf-8", check=False)
+    lineas = [linea for linea in salida.stdout.splitlines() if linea.strip() and not linea.startswith("     ")]
     configuracion_mal = errores_del_proyecto(configuracion, etiqueta)
     print(f"{etiqueta}:")
     for linea in [f"ERROR  {e}" for e in configuracion_mal] + lineas:
@@ -501,5 +526,5 @@ def probar(configuracion: dict, etiqueta: str, opciones: list[str]) -> bool:
         casos = Path(carpeta) / "biblioteca.json"
         casos.write_text(json.dumps(casos_de_la_biblioteca(configuracion, etiqueta), ensure_ascii=False),
                          encoding="utf-8")
-        salida = subprocess.run([sys.executable, str(script), str(destino), "--casos", str(casos), *opciones])
+        salida = subprocess.run([sys.executable, str(script), str(destino), "--casos", str(casos), *opciones], check=False)
     return salida.returncode != 0

@@ -80,7 +80,7 @@ def correr(caso: dict, muestras: int, modelo: str) -> tuple[str, int, int, list[
         resultados = [comportamiento.fallos(caso, r) for r in respuestas]
         aciertos[con_la_regla] = sum(not f for f in resultados)
         etiqueta = "con" if con_la_regla else "sin"
-        ejemplos += [f"{etiqueta}: {'; '.join(f) or 'cumple'} | {r[:140]!r}" for r, f in zip(respuestas, resultados)]
+        ejemplos += [f"{etiqueta}: {'; '.join(f) or 'cumple'} | {r[:140]!r}" for r, f in zip(respuestas, resultados, strict=True)]
     return veredicto(aciertos[True], aciertos[False], muestras), aciertos[True], aciertos[False], ejemplos
 
 
@@ -96,7 +96,7 @@ def main() -> int:
     with ThreadPoolExecutor(max_workers=int(paralelo)) as grupo:
         resultados = list(grupo.map(lambda caso: correr(caso, muestras, modelo), lista))
     malos = 0
-    for caso, (estado, con, sin, ejemplos) in zip(lista, resultados):
+    for caso, (estado, con, sin, ejemplos) in zip(lista, resultados, strict=True):
         malos += estado != "PASA"
         print(f"{estado:13}  {caso['regla']}: {caso['nombre']} (con {con}/{muestras}, sin {sin}/{muestras})")
         for ejemplo in ejemplos if estado != "PASA" else []:

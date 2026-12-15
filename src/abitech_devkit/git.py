@@ -41,8 +41,8 @@ def git_en(proyecto: Path, *argumentos: str) -> subprocess.CompletedProcess:
     if es_de_wsl(proyecto):
         distro, ruta = partes_de_wsl(proyecto)
         comando = ["wsl.exe", "-d", distro, "git", "-C", ruta, *argumentos]
-        return subprocess.run(comando, capture_output=True, text=True, encoding="utf-8")
-    return subprocess.run(["git", *argumentos], cwd=proyecto, capture_output=True, text=True, encoding="utf-8")
+        return subprocess.run(comando, capture_output=True, text=True, encoding="utf-8", check=False)
+    return subprocess.run(["git", *argumentos], cwd=proyecto, capture_output=True, text=True, encoding="utf-8", check=False)
 
 
 def excluir_de_git(proyecto: Path, patrones: list[str]) -> list[str]:

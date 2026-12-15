@@ -9,6 +9,7 @@ import os
 import shutil
 import subprocess
 from collections.abc import Iterator
+from collections.abc import Set as AbstractSet
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -61,7 +62,7 @@ class Disco:
                 vacia.rmdir()
 
     def ejecutar(self, comando: list[str]) -> None:
-        subprocess.run(comando, capture_output=True)
+        subprocess.run(comando, capture_output=True, check=False)
 
     def hacer_ejecutable(self, ruta: Path) -> None:
         """En Windows no hay bit de ejecución y `chmod` no hace nada."""
@@ -100,9 +101,10 @@ class DiscoSimulado(Disco):
         clave = self.clave(ruta)
         if clave not in self.escrituras:
             return ruta.read_bytes()
-        if self.escrituras[clave] is None:
+        datos = self.escrituras[clave]
+        if datos is None:
             raise FileNotFoundError(ruta)
-        return self.escrituras[clave]
+        return datos
 
     def escribir(self, ruta: Path, datos: bytes) -> None:
         self.escrituras[self.clave(ruta)] = datos
@@ -185,7 +187,7 @@ def escribir_texto(ruta: Path, texto: str) -> None:
     disco().escribir(ruta, texto.encode("utf-8"))
 
 
-def archivos(base: Path, rutas: list[str], fuera: set[str] = frozenset()) -> set[str]:
+def archivos(base: Path, rutas: list[str], fuera: AbstractSet[str] = frozenset()) -> set[str]:
     """Rutas relativas de los archivos administrados bajo `base`."""
     actual, encontrados = disco(), set()
     for ruta in rutas:
@@ -208,7 +210,7 @@ def mismo_contenido(uno: Path, otro: Path) -> bool:
     return contenido(uno) == contenido(otro)
 
 
-def diferencias(origen: Path, destino: Path, rutas: list[str], fuera: set[str] = frozenset()) -> dict:
+def diferencias(origen: Path, destino: Path, rutas: list[str], fuera: AbstractSet[str] = frozenset()) -> dict:
     en_origen, en_destino = archivos(origen, rutas, fuera), archivos(destino, rutas, fuera)
     distintos = [r for r in sorted(en_origen & en_destino)
                  if not mismo_contenido(origen / r, destino / r)]
@@ -217,7 +219,7 @@ def diferencias(origen: Path, destino: Path, rutas: list[str], fuera: set[str] =
             "distintos": distintos}
 
 
-def espejar(origen: Path, destino: Path, rutas: list[str], fuera: set[str] = frozenset()) -> int:
+def espejar(origen: Path, destino: Path, rutas: list[str], fuera: AbstractSet[str] = frozenset()) -> int:
     """Deja `destino` igual a `origen` dentro de las rutas administradas."""
     actual, cambios = disco(), diferencias(origen, destino, rutas, fuera)
     for relativa in cambios["solo en el destino"]:

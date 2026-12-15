@@ -57,7 +57,7 @@ def carpeta_del_perfil(usuario: Path, perfil: str | None) -> Path:
 
 def code(*argumentos: str) -> subprocess.CompletedProcess:
     ejecutable = shutil.which("code") or sys.exit("Falta la CLI `code` en el PATH.")
-    return subprocess.run([ejecutable, *argumentos], capture_output=True, text=True, encoding="utf-8")
+    return subprocess.run([ejecutable, *argumentos], capture_output=True, text=True, encoding="utf-8", check=False)
 
 
 def escribir_json(ruta: Path, datos: dict | list) -> None:

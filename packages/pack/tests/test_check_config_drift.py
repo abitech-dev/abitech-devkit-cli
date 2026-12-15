@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src/abitech_devkit_pack/global/hooks"))
-import check_config_drift  # noqa: E402
+import check_config_drift
 
 CON_DIFERENCIAS = "eliseactas (privado): 2 diferencias\n  distintos: .claude/rules/project/a.md\n"
 

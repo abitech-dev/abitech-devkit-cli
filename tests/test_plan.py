@@ -119,7 +119,7 @@ class PlanTest(Central):
                 self.assertEqual(cambiados, previsto)
 
     def test_el_plan_del_compartido_lleva_los_hooks_de_la_base(self) -> None:
-        cambios = dict((ruta, operacion) for operacion, ruta in self.calcular(self.configuracion()))
+        cambios = {ruta: operacion for operacion, ruta in self.calcular(self.configuracion())}
 
         self.assertEqual("crear", cambios[self.proyecto / ".claude/settings.json"])
         self.assertEqual("crear", cambios[self.proyecto / ".claude/hooks/check_comments.py"])

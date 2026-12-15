@@ -25,7 +25,7 @@ def leer_perfil(nombre: str, cadena: tuple[str, ...] = ()) -> dict:
     if not disco().existe(ruta):
         raise ValueError(f"el perfil «{nombre}» no existe en profiles/")
     perfil = leer_json(ruta)
-    reunido = {"reglas": set(), "skills": set(), "practicas": set()}
+    reunido: dict[str, set[str]] = {"reglas": set(), "skills": set(), "practicas": set()}
     for padre in perfil.get("extends", []):
         for clave, valores in leer_perfil(padre, (*cadena, nombre)).items():
             reunido[clave] |= set(valores)

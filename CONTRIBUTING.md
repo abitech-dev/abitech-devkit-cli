@@ -15,6 +15,8 @@ uv sync
 uv run python -m unittest discover -s tests
 uv run python -m unittest discover -s packages/vscode/tests
 uv run python -m unittest discover -s packages/pack/tests
+uvx ruff@0.17.7 check
+uvx mypy@2.4.1
 uvx skillsaw@0.23.0 lint .
 ```
 
@@ -41,7 +43,8 @@ uvx --from mkdocs-material==9.8.2 mkdocs serve --strict
   `tests/test_privacidad.py` lo comprueba.
 
 La integración continua corre las pruebas en Linux, Windows y macOS con
-Python 3.11 a 3.14, busca secretos con Gitleaks, audita las dependencias con
+Python 3.11 a 3.14, revisa el código con ruff y los tipos con mypy, busca
+secretos con Gitleaks, audita las dependencias con
 pip-audit, valida la base y la biblioteca del pack y construye las tres
 distribuciones con `twine check --strict`. El flujo de documentación compila
 el sitio con `mkdocs build --strict` y, en `main`, lo publica en GitHub Pages.

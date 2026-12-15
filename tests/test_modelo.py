@@ -1,9 +1,9 @@
 import unittest
 
+from test_agents_md import Repositorio, escribir
+
 from abitech_devkit import modelo
 from abitech_devkit.modelo import Regla
-
-from test_agents_md import Repositorio, escribir
 
 
 class ReglaTest(Repositorio):

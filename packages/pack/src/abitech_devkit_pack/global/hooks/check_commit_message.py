@@ -44,7 +44,7 @@ def tramos_de_commit(comando: str) -> list[str]:
     dos commits no presta el mensaje del segundo al primero."""
     cortes = list(COMMIT.finditer(comando))
     finales = [m.start() for m in cortes[1:]] + [len(comando)]
-    return [comando[m.end():fin] for m, fin in zip(cortes, finales)]
+    return [comando[m.end():fin] for m, fin in zip(cortes, finales, strict=False)]
 
 
 def extraer_mensaje(tramo: str) -> str | None:

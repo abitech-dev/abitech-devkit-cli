@@ -15,7 +15,7 @@ VARIABLE_DE_NOMBRES = "DEVKIT_NOMBRES_PRIVADOS"
 
 def publicados() -> list[Path]:
     salida = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard"],
-                            cwd=RAIZ, capture_output=True, text=True, encoding="utf-8")
+                            cwd=RAIZ, capture_output=True, text=True, encoding="utf-8", check=False)
     nombres = salida.stdout.splitlines() if salida.returncode == 0 else []
     return [RAIZ / n for n in nombres if (RAIZ / n).is_file() and n != "LICENSE" and not n.endswith("/LICENSE")]
 

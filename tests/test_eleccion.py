@@ -4,8 +4,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from abitech_devkit import biblioteca, config  # noqa: E402
-from abitech_devkit.adaptadores import claude  # noqa: E402
+from abitech_devkit import biblioteca, config
+from abitech_devkit.adaptadores import claude
 
 
 def escribir(ruta: Path, texto: str = "x") -> None:

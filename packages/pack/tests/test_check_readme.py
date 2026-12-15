@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src/abitech_devkit_pack/global/skills/preparing-repositories/scripts"))
-import check_readme  # noqa: E402
+import check_readme
 
 BUENO = """# Nodo SSH API
 

@@ -36,7 +36,7 @@ def main():
 
     escala_media, duracion_defecto, total = 0, 0, 0
     escala_pelicula = 0
-    for ruta, ini, cuerpo, fin in todas:
+    for ruta, _ini, cuerpo, _fin in todas:
         tipo = ruta[-1]
         if tipo == b"mdhd":
             version = datos[cuerpo]
@@ -60,7 +60,7 @@ def main():
                 pos += por_muestra
 
     segundos = total / escala_media
-    for ruta, ini, cuerpo, fin in todas:
+    for ruta, _ini, cuerpo, _fin in todas:
         tipo = ruta[-1]
         version = datos[cuerpo] if tipo in (b"mvhd", b"tkhd", b"mdhd", b"mehd") else 0
         valor = {b"mvhd": round(segundos * escala_pelicula), b"tkhd": round(segundos * escala_pelicula),

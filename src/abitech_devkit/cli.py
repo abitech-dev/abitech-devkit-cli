@@ -17,8 +17,18 @@ import sys
 from contextlib import redirect_stdout
 from pathlib import Path
 
-from abitech_devkit import (__version__, adaptadores, biblioteca, config, fs, maquina, migracion, paquetes, plan,
-                            propuesta)
+from abitech_devkit import (
+    __version__,
+    adaptadores,
+    biblioteca,
+    config,
+    fs,
+    maquina,
+    migracion,
+    paquetes,
+    plan,
+    propuesta,
+)
 from abitech_devkit.adaptadores import claude
 
 # Verbo en inglés, alias en español y acción que entienden los adaptadores.
@@ -207,7 +217,7 @@ def version_de(programa: str) -> str:
     ruta = shutil.which(programa)
     if not ruta:
         return "no instalado"
-    salida = subprocess.run([ruta, "--version"], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    salida = subprocess.run([ruta, "--version"], capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
     return (salida.stdout or salida.stderr).strip().splitlines()[0] if salida.returncode == 0 else ruta
 
 
@@ -274,7 +284,9 @@ def main(argv: list[str] | None = None) -> int:
             for error in generales:
                 print(f"  ERROR  {error}")
         proyectos = [t for t in objetivos(configuracion, argumentos.objetivo) if t != "global"]
-        return 1 if any([claude.validar(configuracion, p) for p in proyectos]) or generales else 0
+        # Valida todos; un generador cortaría en el primero que falla.
+        fallidos = [claude.validar(configuracion, p) for p in proyectos]
+        return 1 if any(fallidos) or generales else 0
     if verbo != "migrate":
         exigir_configuracion_valida(configuracion, argumentos.objetivo)
     if verbo == "plan":

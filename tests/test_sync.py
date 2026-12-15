@@ -5,9 +5,12 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest import mock
 
-from abitech_devkit import biblioteca, config  # noqa: E402
-from abitech_devkit import adaptadores  # noqa: E402
-from abitech_devkit.adaptadores import claude  # noqa: E402
+from abitech_devkit import (
+    adaptadores,
+    biblioteca,
+    config,
+)
+from abitech_devkit.adaptadores import claude
 
 
 def escribir(ruta: Path, texto: str = "x") -> None:

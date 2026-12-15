@@ -1,11 +1,9 @@
-import tempfile
 import unittest
-from pathlib import Path
-
-from abitech_devkit import biblioteca, config, esquema
-from abitech_devkit.config import escribir_json, escribir_toml
 
 from test_eleccion import Biblioteca
+
+from abitech_devkit import biblioteca, esquema
+from abitech_devkit.config import escribir_json, escribir_toml
 
 LISTA = {"type": "array", "items": {"type": "string", "pattern": "^[a-z]+$"}, "uniqueItems": True, "minItems": 1}
 PROYECTO = {"type": "object", "additionalProperties": False, "required": ["modo"],

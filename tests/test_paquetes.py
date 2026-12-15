@@ -9,10 +9,10 @@ from pathlib import Path
 from types import ModuleType
 from unittest import mock
 
+from test_eleccion import escribir
+
 from abitech_devkit import biblioteca, config, esquema, modelo, paquetes
 from abitech_devkit.adaptadores import claude
-
-from test_eleccion import escribir
 
 GRUPO = "devkit.packs"
 
