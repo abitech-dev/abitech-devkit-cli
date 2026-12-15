@@ -5,6 +5,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+## [0.5.0] - 2026-12-15
+
 ### Añadido
 
 - `devkit join <ruta>` anota en `machine.toml` el repositorio clonado como
@@ -216,7 +218,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 - El hook `commit-msg` y el `AGENTS.md` generados llevan la marca de
   `devkit`; los de la versión anterior se reconocen y se actualizan.
 
-[Sin publicar]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.4.0...HEAD
+[Sin publicar]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.2.0a11...v0.2.0
