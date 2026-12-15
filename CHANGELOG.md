@@ -5,6 +5,15 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Corregido
+
+- El hook de comentarios acepta `TODO(TICKET-123): acción`, las directivas
+  de herramientas (`# type: ignore`, `// eslint-disable…`, `# -*- coding`)
+  y el selector `*` de CSS fuera de un `/* */`; una muletilla se busca como
+  palabra entera, así «incorrectamente» no cuenta como «correctamente».
+- El hook de commits acepta `feat(api)!:` y el pie `Signed-off-by`, y
+  revisa `git -C <ruta> commit` y el commit en un comando de varias líneas.
+
 ## [0.5.1] - 2026-12-15
 
 ### Corregido
