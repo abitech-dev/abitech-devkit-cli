@@ -107,6 +107,25 @@ class EjecucionTest(unittest.TestCase):
 
         self.assertIn("Ningún proyecto tiene su destino en", str(error.exception))
 
+    def test_pull_con_pr_pide_un_proyecto(self) -> None:
+        for objetivo in ("todo", "global"):
+            with self.subTest(objetivo=objetivo), self.assertRaises(SystemExit) as error:
+                cli.main(["--central", str(self.central), "pull", objetivo, "--pr"])
+
+            self.assertIn("pull --pr pide un proyecto", str(error.exception))
+
+    def test_pull_con_pr_lo_hace_la_propuesta(self) -> None:
+        proyecto = Path(tempfile.mkdtemp())
+        (self.central / "devkit.json").write_text(json.dumps({
+            "global": {"destino": str(Path(tempfile.mkdtemp())), "rutas": []},
+            "projects": {"demo": {"modo": "privado", "destino": str(proyecto)}},
+        }), encoding="utf-8")
+
+        with mock.patch.object(cli.propuesta, "proponer", return_value=0) as proponer:
+            codigo = cli.main(["--central", str(self.central), "pull", "demo", "--pr"])
+
+        self.assertEqual((0, "demo"), (codigo, proponer.call_args.args[1]))
+
     def test_un_proyecto_sin_destino_en_esta_maquina_lo_explica(self) -> None:
         with self.assertRaises(SystemExit) as error:
             cli.main(["--central", str(self.central), "estado", "suelto"])

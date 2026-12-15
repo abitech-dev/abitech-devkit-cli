@@ -17,7 +17,7 @@ import sys
 from contextlib import redirect_stdout
 from pathlib import Path
 
-from abitech_devkit import __version__, adaptadores, biblioteca, config, fs, maquina, migracion, plan
+from abitech_devkit import __version__, adaptadores, biblioteca, config, fs, maquina, migracion, plan, propuesta
 from abitech_devkit.adaptadores import claude
 
 # Verbo en inglés, alias en español y acción que entienden los adaptadores.
@@ -46,6 +46,9 @@ def construir_parser() -> argparse.ArgumentParser:
         elif verbo != "migrate":
             sub.add_argument("objetivo", nargs="?", default="todo",
                              help="global, un proyecto, . (el de la carpeta actual) o todo")
+        if verbo == "pull":
+            sub.add_argument("--pr", action="store_true",
+                             help="guarda en una rama nueva sacada de main y abre su PR")
         if verbo in ("apply", "migrate"):
             sub.add_argument("--si", action="store_true", help="aplica el plan sin preguntar")
     verbos.add_parser("doctor", help="versiones y rutas que necesita el motor")
@@ -237,4 +240,10 @@ def main(argv: list[str] | None = None) -> int:
         return aplicar(argumentos.objetivo, configuracion, argumentos.si)
     if verbo == "migrate":
         return migrar(configuracion, datos_de_maquina, argumentos.si)
+    if verbo == "pull" and argumentos.pr:
+        if argumentos.objetivo in ("todo", "global"):
+            sys.exit("pull --pr pide un proyecto.")
+        objetivos(configuracion, argumentos.objetivo)
+        return propuesta.proponer(configuracion, argumentos.objetivo,
+                                  lambda en_copia: sincronizar(verbo, argumentos.objetivo, en_copia))
     return sincronizar(verbo, argumentos.objetivo, configuracion)

@@ -5,6 +5,11 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Añadido
+
+- `devkit pull <proyecto> --pr` guarda lo editado en una rama nueva sacada
+  de la rama principal y abre su PR, sin tocar la rama en uso.
+
 ## [0.3.0] - 2026-12-14
 
 ### Añadido
