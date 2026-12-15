@@ -5,6 +5,17 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Añadido
+
+- `devkit join <ruta>` anota en `machine.toml` el repositorio clonado como
+  central y dice qué proyectos esperan su carpeta.
+
+### Cambiado
+
+- Un repositorio es central si su `devkit.toml` tiene `[global]`, aunque
+  no tenga carpeta `global/`. Así uno de organización funciona solo, con
+  la base de su pack.
+
 ## [0.4.0] - 2026-12-15
 
 ### Añadido

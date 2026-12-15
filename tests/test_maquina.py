@@ -77,6 +77,66 @@ class CentralTest(unittest.TestCase):
 
         self.assertIn("machine.toml", str(error.exception))
 
+    def test_un_repositorio_con_global_y_sin_carpeta_global_es_central(self) -> None:
+        escribir(self.raiz / "devkit.toml", 'paquetes = ["abitech"]\n\n[global]\ndestino = "~/.claude"\n')
+
+        self.assertTrue(maquina.es_central(self.raiz))
+
+    def test_un_repositorio_de_organizacion_sin_global_no_es_central(self) -> None:
+        escribir(self.raiz / "devkit.toml", '[proyectos.demo]\nmodo = "privado"\n')
+        (self.raiz / "global").mkdir()
+
+        self.assertFalse(maquina.es_central(self.raiz))
+
+
+class UnirTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.raiz = Path(tempfile.mkdtemp())
+        self.central = central_en(self.raiz / "central")
+        self.archivo = self.raiz / "config" / "devkit" / "machine.toml"
+
+    def test_sin_machine_toml_lo_crea_con_el_central(self) -> None:
+        maquina.unir(self.central, self.archivo)
+
+        self.assertEqual(self.central.resolve(), maquina.expandir(maquina.leer(self.archivo)["central"]))
+
+    def test_conserva_lo_que_ya_tenia_la_maquina(self) -> None:
+        escribir(self.archivo, '# Carpetas de esta máquina.\n\n[destinos]\ndemo = "C:/demo"\n')
+
+        maquina.unir(self.central, self.archivo)
+
+        texto = self.archivo.read_text(encoding="utf-8")
+        self.assertIn("# Carpetas de esta máquina.", texto)
+        self.assertEqual({"demo": "C:/demo"}, maquina.leer(self.archivo)["destinos"])
+        self.assertEqual(self.central.resolve(), maquina.expandir(maquina.leer(self.archivo)["central"]))
+
+    def test_el_mismo_central_no_cambia_el_archivo(self) -> None:
+        maquina.unir(self.central, self.archivo)
+        antes = self.archivo.read_text(encoding="utf-8")
+
+        maquina.unir(self.central, self.archivo)
+
+        self.assertEqual(antes, self.archivo.read_text(encoding="utf-8"))
+
+    def test_otro_central_se_rechaza_sin_escribir(self) -> None:
+        escribir(self.archivo, 'central = "C:/otro"\n')
+
+        with self.assertRaises(SystemExit) as error:
+            maquina.unir(self.central, self.archivo)
+
+        self.assertIn("C:/otro", str(error.exception))
+        self.assertEqual('central = "C:/otro"\n', self.archivo.read_text(encoding="utf-8"))
+
+    def test_un_repositorio_sin_global_se_rechaza(self) -> None:
+        organizacion = self.raiz / "organizacion"
+        escribir(organizacion / "devkit.toml", '[proyectos.demo]\nmodo = "privado"\n')
+
+        with self.assertRaises(SystemExit) as error:
+            maquina.unir(organizacion, self.archivo)
+
+        self.assertIn("[global]", str(error.exception))
+        self.assertFalse(self.archivo.exists())
+
 
 class RutasDeLaMaquinaTest(unittest.TestCase):
     def setUp(self) -> None:

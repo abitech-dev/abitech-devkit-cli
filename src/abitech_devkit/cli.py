@@ -52,6 +52,8 @@ def construir_parser() -> argparse.ArgumentParser:
         if verbo in ("apply", "migrate"):
             sub.add_argument("--si", action="store_true", help="aplica el plan sin preguntar")
     verbos.add_parser("doctor", help="versiones y rutas que necesita el motor")
+    unir = verbos.add_parser("join", aliases=["unir"], help="anota en machine.toml el repositorio central (alias: unir)")
+    unir.add_argument("ruta", help="carpeta donde clonó el repositorio de su organización")
     return parser
 
 
@@ -206,6 +208,21 @@ def doctor(indicada: str | None) -> int:
     return 1 if fallos else 0
 
 
+def unirse(ruta: str) -> int:
+    """Anota el central y dice qué proyectos esperan su carpeta en esta máquina."""
+    archivo, central = maquina.ruta(), maquina.expandir(ruta)
+    maquina.unir(central, archivo)
+    print(f"join: esta máquina usa {central} (en {archivo}).")
+    config.fijar_raiz(central)
+    sin_destino = config.cargar(maquina.leer())["sin_destino"]
+    if sin_destino:
+        print(f"Proyectos sin carpeta en esta máquina: {', '.join(sin_destino)}.")
+        print(f"Anote en {archivo} la de cada uno que tenga clonado, por ejemplo:")
+        print(f'  [destinos]\n  {sin_destino[0]} = "~/dev/{sin_destino[0]}"')
+    print("Luego traiga la configuración con `devkit apply global` y `devkit apply <proyecto>`.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     for salida in (sys.stdout, sys.stderr):
         if hasattr(salida, "reconfigure"):
@@ -214,6 +231,8 @@ def main(argv: list[str] | None = None) -> int:
     verbo = verbo_canonico(argumentos.verbo)
     if verbo == "doctor":
         return doctor(argumentos.central)
+    if verbo in ("join", "unir"):
+        return unirse(argumentos.ruta)
     datos_de_maquina = maquina.leer()
     config.fijar_raiz(maquina.ubicar_central(datos_de_maquina, Path.cwd(), argumentos.central))
     configuracion = config.cargar(datos_de_maquina)
