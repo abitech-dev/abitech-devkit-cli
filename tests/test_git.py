@@ -1,3 +1,4 @@
+import os
 import subprocess
 import tempfile
 import unittest
@@ -6,6 +7,8 @@ from pathlib import Path
 from abitech_devkit import git  # noqa: E402
 
 VERIFICADOR = Path("C:/dev/central/global/hooks/check_commit_message.py")
+VERIFICADOR_DEL_PACK = (Path(__file__).resolve().parents[1]
+                        / "packages/pack/src/abitech_devkit_pack/global/hooks/check_commit_message.py")
 
 
 def repositorio() -> Path:
@@ -35,6 +38,25 @@ class HookCommitMsgTest(unittest.TestCase):
         self.assertIn(git.MARCA_DEL_HOOK, texto)
         self.assertIn('check_commit_message.py" --archivo', texto)
         self.assertNotIn("\r\n", texto)
+
+    @unittest.skipIf(os.name == "nt", "Windows no tiene bit de ejecución")
+    def test_el_hook_queda_ejecutable(self) -> None:
+        raiz = repositorio()
+        git.instalar_commit_msg(raiz, VERIFICADOR)
+
+        self.assertTrue(os.access(self.hook(raiz), os.X_OK))
+
+    def test_git_corre_el_hook_en_cada_commit(self) -> None:
+        raiz = repositorio()
+        git.instalar_commit_msg(raiz, VERIFICADOR_DEL_PACK)
+
+        def commit(mensaje: str) -> int:
+            comando = ["git", "-c", "user.name=Prueba", "-c", "user.email=prueba@ejemplo.pe",
+                       "commit", "-q", "--allow-empty", "-m", mensaje]
+            return subprocess.run(comando, cwd=raiz, capture_output=True).returncode
+
+        self.assertNotEqual(0, commit("arreglos varios."))
+        self.assertEqual(0, commit("feat(citas): anotar la fecha del centro"))
 
     def test_reinstalar_no_cambia_nada(self) -> None:
         raiz = repositorio()

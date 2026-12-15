@@ -13,6 +13,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   palabra entera, así «incorrectamente» no cuenta como «correctamente».
 - El hook de commits acepta `feat(api)!:` y el pie `Signed-off-by`, y
   revisa `git -C <ruta> commit` y el commit en un comando de varias líneas.
+- El hook `commit-msg` que instala `apply` queda ejecutable y usa `python3`
+  si no hay `python`: en Linux y macOS git lo ignoraba.
 
 ## [0.5.1] - 2026-12-15
 

@@ -63,6 +63,10 @@ class Disco:
     def ejecutar(self, comando: list[str]) -> None:
         subprocess.run(comando, capture_output=True)
 
+    def hacer_ejecutable(self, ruta: Path) -> None:
+        """En Windows no hay bit de ejecución y `chmod` no hace nada."""
+        ruta.chmod(ruta.stat().st_mode | 0o111)
+
 
 class DiscoSimulado(Disco):
     """Lee del disco real con las escrituras propias encima; no escribe nada.
@@ -137,6 +141,9 @@ class DiscoSimulado(Disco):
 
     def ejecutar(self, comando: list[str]) -> None:
         self.comandos.append(comando)
+
+    def hacer_ejecutable(self, ruta: Path) -> None:
+        pass
 
     def cambios(self) -> list[tuple[str, Path]]:
         """Crear, cambiar o borrar por archivo, sin contar el fin de línea."""

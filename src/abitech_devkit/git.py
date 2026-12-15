@@ -8,6 +8,16 @@ from abitech_devkit.fs import disco, escribir_texto
 # Identifica el hook que instala el motor; uno sin la marca es del proyecto.
 MARCA_DEL_HOOK = "# Instalado por devkit (devkit apply)."
 MARCAS_ANTERIORES = ("# Instalado por abitech-devkit-config (sync.py restaurar).",)
+# Linux y macOS suelen traer solo `python3`; en Windows, `python3` puede ser
+# el atajo de la Microsoft Store que no ejecuta nada.
+HOOK_COMMIT_MSG = """#!/bin/sh
+{marca}
+for python in python python3; do
+  command -v "$python" >/dev/null 2>&1 && exec "$python" "{script}" --archivo "$1"
+done
+echo "commit-msg: falta Python para revisar el mensaje." >&2
+exit 1
+"""
 
 
 def es_de_wsl(ruta: Path) -> bool:
@@ -85,7 +95,7 @@ def instalar_commit_msg(proyecto: Path, verificador: Path) -> str:
         return "omitido: usa core.hooksPath"
     hook = (proyecto / git_en(proyecto, "rev-parse", "--git-path", "hooks/commit-msg").stdout.strip()).resolve()
     script = ruta_en_wsl(verificador) if es_de_wsl(proyecto) else verificador.as_posix()
-    texto = f'#!/bin/sh\n{MARCA_DEL_HOOK}\nexec python "{script}" --archivo "$1"\n'
+    texto = HOOK_COMMIT_MSG.format(marca=MARCA_DEL_HOOK, script=script)
     if disco().existe(hook):
         actual = disco().leer(hook).decode("utf-8", errors="ignore").replace("\r\n", "\n")
         if not any(marca in actual for marca in (MARCA_DEL_HOOK, *MARCAS_ANTERIORES)):
@@ -96,4 +106,6 @@ def instalar_commit_msg(proyecto: Path, verificador: Path) -> str:
     if es_de_wsl(proyecto):
         distro, ruta = partes_de_wsl(hook)
         disco().ejecutar(["wsl.exe", "-d", distro, "chmod", "+x", ruta])
+    else:
+        disco().hacer_ejecutable(hook)
     return "instalado"
