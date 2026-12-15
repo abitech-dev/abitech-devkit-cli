@@ -37,7 +37,7 @@ agentes = ["claude", "agents-md"]
 | --- | --- | --- |
 | `paquetes` | lista de nombres | packs que se usan, de mayor a menor prioridad; solo cuenta el del central |
 | `global` | tabla | la base global; un repositorio con `[global]` es central, también uno de organización |
-| `organizaciones` | tabla nombre → ruta | repositorios de organización con sus proyectos; ruta relativa a este repositorio |
+| `organizaciones` | tabla nombre → ruta | repositorios de organización con sus proyectos y su `global/`; ruta relativa a este repositorio |
 | `proyectos` | tabla nombre → tabla | cada proyecto, por su nombre |
 
 ## `[global]`

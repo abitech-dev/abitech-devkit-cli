@@ -3,7 +3,8 @@
 El motor no vive dentro del repositorio central: la CLI lo ubica y llama a
 `fijar_raiz()` antes de leer nada. Cada carpeta de contenido (`global`,
 `library`, `profiles`, `agents`) se busca primero en el central y luego en
-los packs de `paquetes`, en su orden.
+los packs de `paquetes`, en su orden. `global` se busca además en cada
+organización, entre el central y los packs.
 """
 
 import json
@@ -19,6 +20,7 @@ from abitech_devkit.fs import disco, escribir_texto, leer_texto
 
 RAIZ = GLOBAL = BIBLIOTECA = PERFILES = AGENTES = Path()
 PAQUETES: list[Path] = []
+ORGANIZACIONES: list[Path] = []
 # Lo que pesan las reglas al tocar una muestra; pasarlo es error (core/08).
 TOPE_DE_TOKENS = 20_000
 CONFIGURACION, CONFIGURACION_ANTERIOR = "devkit.toml", "devkit.json"
@@ -28,8 +30,8 @@ ANCHO_DE_LISTA = 60
 
 
 def fijar_raiz(raiz: Path) -> None:
-    global RAIZ, GLOBAL, BIBLIOTECA, PERFILES, AGENTES, PAQUETES
-    RAIZ, PAQUETES = raiz.resolve(), []
+    global RAIZ, GLOBAL, BIBLIOTECA, PERFILES, AGENTES, PAQUETES, ORGANIZACIONES
+    RAIZ, PAQUETES, ORGANIZACIONES = raiz.resolve(), [], []
     GLOBAL = RAIZ / "global"
     BIBLIOTECA = RAIZ / "library"
     PERFILES = RAIZ / "profiles"
@@ -43,7 +45,8 @@ fijar_raiz(Path.cwd())
 def capas(carpeta: str) -> list[Path]:
     """La carpeta de contenido del central y la de cada pack, de mayor a menor prioridad."""
     propia = {"global": GLOBAL, "library": BIBLIOTECA, "profiles": PERFILES, "agents": AGENTES}[carpeta]
-    return [propia, *(paquete / carpeta for paquete in PAQUETES)]
+    de_organizaciones = [raiz / "global" for raiz in ORGANIZACIONES] if carpeta == "global" else []
+    return [propia, *de_organizaciones, *(paquete / carpeta for paquete in PAQUETES)]
 
 
 def ubicar(carpeta: str, relativa: str) -> Path:
@@ -75,17 +78,18 @@ def leer_repositorio(repositorio: Path) -> dict | None:
 def cargar(maquina: dict | None = None) -> dict:
     """La configuración con los proyectos de cada organización y las rutas de esta máquina."""
     maquina = maquina or {}
-    global PAQUETES
+    global PAQUETES, ORGANIZACIONES
     configuracion = leer_repositorio(RAIZ)
     if configuracion is None:
         raise SystemExit(f"{RAIZ} no tiene {CONFIGURACION}.")
-    PAQUETES = paquetes.raices(configuracion.get("paquetes", []))
+    PAQUETES, ORGANIZACIONES = paquetes.raices(configuracion.get("paquetes", [])), []
     carpetas = {etiqueta: RAIZ / "projects" / etiqueta for etiqueta in configuracion["projects"]}
     for nombre, raiz in organizaciones(configuracion, maquina).items():
         datos = leer_repositorio(raiz)
         if datos is None:
             print(f"organización {nombre}: no está en {raiz}; se omite.")
             continue
+        ORGANIZACIONES.append(raiz)
         for etiqueta, entrada in datos["projects"].items():
             if etiqueta in configuracion["projects"]:
                 raise SystemExit(f"Proyecto repetido: {etiqueta} (organización {nombre})")
