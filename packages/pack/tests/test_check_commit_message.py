@@ -53,5 +53,32 @@ class MensajeDeGitTest(unittest.TestCase):
             self.assertEqual(0, check_commit_message.revisar_archivo(self.escribir(texto)), texto)
 
 
+class AsuntoYPiesTest(unittest.TestCase):
+    def test_el_cambio_incompatible_con_exclamacion_pasa(self) -> None:
+        self.assertEqual([], check_commit_message.revisar("feat(api)!: quitar la ruta de clientes"))
+
+    def test_la_firma_del_autor_es_un_pie(self) -> None:
+        mensaje = f"{ASUNTO}\n\nSigned-off-by: Ana Pérez <ana@ejemplo.pe>"
+
+        self.assertEqual([], check_commit_message.revisar(mensaje))
+
+
+class ComandoDeCommitTest(unittest.TestCase):
+    def mensajes(self, comando: str) -> list[str | None]:
+        return [check_commit_message.extraer_mensaje(t) for t in check_commit_message.tramos_de_commit(comando)]
+
+    def test_con_la_ruta_del_repositorio(self) -> None:
+        self.assertEqual(["arreglos."], self.mensajes('git -C "C:/repos/app" commit -m "arreglos."'))
+
+    def test_en_un_comando_de_varias_lineas(self) -> None:
+        self.assertEqual(["arreglos."], self.mensajes("cd app\ngit commit -m 'arreglos.'"))
+
+    def test_dentro_de_un_bloque_de_powershell(self) -> None:
+        self.assertEqual(["arreglos."], self.mensajes("git add .; if ($?) { git commit -m 'arreglos.' }"))
+
+    def test_un_commit_citado_en_un_mensaje_no_cuenta(self) -> None:
+        self.assertEqual([], self.mensajes("echo 'usa git commit para guardar'"))
+
+
 if __name__ == "__main__":
     unittest.main()

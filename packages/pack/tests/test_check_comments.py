@@ -1,4 +1,5 @@
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -37,6 +38,46 @@ class BloquesDeComentariosTest(unittest.TestCase):
         lineas = ["// Uno.", "// Dos.", "// Tres.", "const a = 1;"]
 
         self.assertEqual(1, len(self.avisos("modulo.ts", lineas)))
+
+
+class MotivoDeLineaTest(unittest.TestCase):
+    def motivo(self, nombre: str, linea: str) -> str | None:
+        marcas = check_comments.marcas_de(Path(nombre).suffix, nombre)
+        texto = check_comments.texto_de_comentario(linea, marcas)
+        return check_comments.motivo_de_linea(linea, texto or "", "", marcas, [])
+
+    def test_el_todo_con_referencia_admite_los_dos_puntos(self) -> None:
+        self.assertIsNone(self.motivo("a.py", "# TODO(TICKET-123): validar el RUC."))
+
+    def test_las_directivas_de_herramientas_no_son_prosa(self) -> None:
+        directivas = [
+            ("a.py", "# -*- coding: utf-8 -*-"),
+            ("a.py", "# type: ignore[import]"),
+            ("a.py", "# pylint: disable=too-many-locals"),
+            ("a.yml", "# yaml-language-server: $schema=./esquema.json"),
+            ("a.ts", "// @ts-expect-error: la librería no trae tipos."),
+            ("a.ts", "// eslint-disable-next-line no-console"),
+        ]
+        for nombre, linea in directivas:
+            self.assertIsNone(self.motivo(nombre, linea), linea)
+
+    def test_una_muletilla_se_busca_como_palabra_entera(self) -> None:
+        self.assertIsNone(self.motivo("a.py", "# Un RUC escrito incorrectamente se rechaza."))
+        self.assertEqual("muletilla «simplemente»", self.motivo("a.py", "# Simplemente se rechaza."))
+
+
+class SelectorUniversalCssTest(unittest.TestCase):
+    def test_el_asterisco_fuera_de_un_bloque_no_abre_comentario(self) -> None:
+        archivo = Path(tempfile.mkdtemp()) / "estilos.css"
+        archivo.write_text("* {\n  margin: 0;\n}\n* > p:hover { color: red; }\n", encoding="utf-8")
+
+        self.assertEqual([], check_comments.avisos_de(archivo, {1, 2, 3, 4}, []))
+
+    def test_el_asterisco_dentro_de_un_bloque_sigue_siendo_comentario(self) -> None:
+        archivo = Path(tempfile.mkdtemp()) / "estilos.css"
+        archivo.write_text("/*\n * Simplemente el reinicio.\n */\n", encoding="utf-8")
+
+        self.assertEqual([(2, "muletilla «simplemente»")], check_comments.avisos_de(archivo, {1, 2, 3}, []))
 
 
 if __name__ == "__main__":
