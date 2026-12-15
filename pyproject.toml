@@ -52,3 +52,14 @@ abitechdev-devkit-pack = { workspace = true }
 
 [dependency-groups]
 dev = ["abitechdev-devkit-vscode", "abitechdev-devkit-pack"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "C4", "PLW1510", "RUF100"]
+
+[tool.mypy]
+python_version = "3.11"
+files = ["src"]
