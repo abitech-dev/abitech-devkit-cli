@@ -256,6 +256,17 @@ class EjecucionTest(unittest.TestCase):
 
         self.assertEqual((0, "global: sin cambios\n"), (codigo, salida.getvalue()))
 
+    def test_apply_a_un_destino_que_no_existe_dice_que_lo_omite(self) -> None:
+        home = self.con_una_regla()
+        home.rmdir()
+
+        codigo, salida = self.aplicar("--si")
+
+        self.assertEqual(0, codigo)
+        self.assertIn(f"global: el destino {config.expandir(str(home))} no existe; se omite.", salida)
+        self.assertNotIn("sin cambios", salida)
+        self.assertFalse(home.exists())
+
     def test_los_avisos_de_stderr_salen_en_utf8(self) -> None:
         with redirect_stdout(io.StringIO()), mock.patch.object(cli.sys, "stderr") as error:
             cli.main(["--central", str(self.central), "doctor"])
