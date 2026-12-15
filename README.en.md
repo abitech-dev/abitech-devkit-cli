@@ -62,6 +62,17 @@ each project, what belongs there, and brings back what was edited there.
   </tr>
 </table>
 
+## Measured results
+
+| Measure | With devkit | Without devkit |
+| --- | --- | --- |
+| Answers that follow the rule's convention | **94%** | 8% |
+| Rule tokens per touched file, median | **10.5k** | 30.7k |
+
+Measured over 600 Claude Code sessions, with 60 cases from 42 library
+rules, and over 89 files in 22 real projects. Method, limits and how to
+reproduce it (in Spanish) in [Resultados medidos](https://abitech-dev.github.io/abitech-devkit-cli/explicacion/resultados/).
+
 ## Quick start
 
 ```bash

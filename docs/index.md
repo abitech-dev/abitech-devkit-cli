@@ -132,5 +132,6 @@ Trae lo editado al repositorio.
 
     - [:octicons-arrow-right-24: Arquitectura](explicacion/arquitectura.md)
     - [:octicons-arrow-right-24: Modos privado y compartido](explicacion/modos.md)
+    - [:octicons-arrow-right-24: Resultados medidos](explicacion/resultados.md)
 
 </div>
