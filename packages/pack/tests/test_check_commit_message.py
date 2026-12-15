@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src/abitech_devkit_pack/global/hooks"))
-import check_commit_message  # noqa: E402
+import check_commit_message
 
 ASUNTO = "feat(citas): anotar la fecha que da el centro"
 

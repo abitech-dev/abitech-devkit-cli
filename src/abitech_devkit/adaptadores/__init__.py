@@ -45,7 +45,7 @@ def avisos(configuracion: dict, etiqueta: str) -> list[str]:
     """Lo de la base que un agente activo no carga, para no omitirlo en silencio."""
     lineas = []
     for agente in activos(configuracion, etiqueta):
-        capacidades, faltan = modulo(agente).CAPACIDADES, {}
+        capacidades, faltan = modulo(agente).CAPACIDADES, dict[str, list[str]]()
         for ruta in configuracion["global"]["rutas"]:
             capacidad = PIEZAS.get(ruta.split("/", 1)[0])
             if capacidad and capacidad not in capacidades:

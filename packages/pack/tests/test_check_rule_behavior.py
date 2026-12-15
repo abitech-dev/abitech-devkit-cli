@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src/abitech_devkit_pack/global/skills/configuring-ai-setup/scripts"))
-import check_rule_behavior  # noqa: E402
+import check_rule_behavior
 
 
 class MayoriaTest(unittest.TestCase):

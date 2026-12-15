@@ -11,6 +11,7 @@ no se toca.
 
 import os
 from pathlib import Path
+from typing import cast
 
 from abitech_devkit.config import escribir_json, expandir, leer_json
 from abitech_devkit.fs import contenido, disco, leer_texto
@@ -52,7 +53,7 @@ def documento(cuerpos: list[str], indexadas: dict[str, Regla]) -> str:
     return "\n\n".join(partes) + "\n"
 
 
-def archivos_de_skills(modelo: Modelo, carpeta: Path) -> dict[Path, Path]:
+def archivos_de_skills(modelo: Modelo, carpeta: Path) -> dict[Path, Path | str]:
     return {carpeta / skill.nombre / relativa: origen
             for skill in modelo.skills for relativa, origen in skill.archivos.items()}
 
@@ -90,12 +91,12 @@ def plan_proyecto(configuracion: dict, etiqueta: str) -> dict[Path, Path | str]:
 
 
 def agents_md_global(configuracion: dict) -> str:
-    return plan_global(configuracion)[home_codex() / "AGENTS.md"]
+    return cast(str, plan_global(configuracion)[home_codex() / "AGENTS.md"])
 
 
 def agents_md_proyecto(configuracion: dict, etiqueta: str) -> str:
     destino = expandir(configuracion["projects"][etiqueta]["destino"])
-    return plan_proyecto(configuracion, etiqueta)[destino / "AGENTS.md"]
+    return cast(str, plan_proyecto(configuracion, etiqueta)[destino / "AGENTS.md"])
 
 
 def deseado(origen: Path | str) -> bytes:

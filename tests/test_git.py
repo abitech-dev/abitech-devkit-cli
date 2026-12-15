@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from abitech_devkit import git  # noqa: E402
+from abitech_devkit import git
 
 VERIFICADOR = Path("C:/dev/central/global/hooks/check_commit_message.py")
 VERIFICADOR_DEL_PACK = (Path(__file__).resolve().parents[1]
@@ -53,7 +53,7 @@ class HookCommitMsgTest(unittest.TestCase):
         def commit(mensaje: str) -> int:
             comando = ["git", "-c", "user.name=Prueba", "-c", "user.email=prueba@ejemplo.pe",
                        "commit", "-q", "--allow-empty", "-m", mensaje]
-            return subprocess.run(comando, cwd=raiz, capture_output=True).returncode
+            return subprocess.run(comando, cwd=raiz, capture_output=True, check=False).returncode
 
         self.assertNotEqual(0, commit("arreglos varios."))
         self.assertEqual(0, commit("feat(citas): anotar la fecha del centro"))

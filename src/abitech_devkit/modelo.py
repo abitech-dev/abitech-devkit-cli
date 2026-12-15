@@ -49,7 +49,7 @@ def partir(texto: str) -> tuple[list[str], str]:
     if not texto.startswith("---\n"):
         return [], texto
     _, cabecera, cuerpo = texto.split("---\n", 2)
-    rutas = [l.strip()[2:].strip().strip("\"'") for l in cabecera.splitlines() if l.strip().startswith("- ")]
+    rutas = [linea.strip()[2:].strip().strip("\"'") for linea in cabecera.splitlines() if linea.strip().startswith("- ")]
     return rutas, cuerpo.lstrip("\n")
 
 

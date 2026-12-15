@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src/abitech_devkit_pack/global/skills/configuring-ai-setup/scripts"))
-import validate  # noqa: E402
+import validate
 
 CORE = "# 00. Conducta\n\nDIRECTIVA: directa.\n"
 

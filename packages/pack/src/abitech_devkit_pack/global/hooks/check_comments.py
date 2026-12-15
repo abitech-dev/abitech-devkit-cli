@@ -94,7 +94,7 @@ def texto_de_comentario(linea: str, marcas: list[str]) -> str | None:
 def lineas_anadidas(archivo: Path, total: int) -> list[int]:
     """Líneas añadidas respecto a HEAD; un archivo fuera de git va entero."""
     diff = subprocess.run(["git", "diff", "HEAD", "-U0", "--", str(archivo)], cwd=archivo.parent,
-                          capture_output=True, text=True, encoding="utf-8", errors="ignore")
+                          capture_output=True, text=True, encoding="utf-8", errors="ignore", check=False)
     if diff.returncode != 0:
         return list(range(1, total + 1))
     anadidas, cursor = [], 0
@@ -109,7 +109,7 @@ def lineas_anadidas(archivo: Path, total: int) -> list[int]:
         return anadidas
     # Git no distingue en su salida un archivo sin cambios de uno sin seguir.
     seguido = subprocess.run(["git", "ls-files", "--error-unmatch", "--", str(archivo)], cwd=archivo.parent,
-                             capture_output=True, text=True)
+                             capture_output=True, text=True, check=False)
     return [] if seguido.returncode == 0 else list(range(1, total + 1))
 
 
@@ -118,8 +118,8 @@ def frases_del_proyecto() -> list[str]:
     archivo = raiz / ".claude" / "hooks" / "comment-phrases.txt"
     if not archivo.exists():
         return []
-    lineas = [l.strip() for l in archivo.read_text(encoding="utf-8").splitlines()]
-    return [l for l in lineas if l and not l.startswith("#")]
+    lineas = [linea.strip() for linea in archivo.read_text(encoding="utf-8").splitlines()]
+    return [linea for linea in lineas if linea and not linea.startswith("#")]
 
 
 def raices(texto: str) -> set[str]:
