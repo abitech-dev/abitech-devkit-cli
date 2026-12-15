@@ -25,7 +25,7 @@ error si se nombra.
 | `status` | `estado` | `[objetivo]` | diferencias entre el repositorio y cada destino, por agente | hay diferencias |
 | `plan` | `planificar` | `[objetivo]` | lo que `apply` crearía, cambiaría o borraría, sin escribir | hay cambios |
 | `apply` | `restaurar` | `[objetivo] [--si]` | muestra el plan y, confirmado o con `--si`, copia la versión guardada al destino | no se confirmó |
-| `pull` | `guardar` | `[objetivo]` | trae al repositorio lo editado en el destino | — |
+| `pull` | `guardar` | `[objetivo] [--pr]` | trae al repositorio lo editado en el destino; con `--pr`, en una rama nueva con su PR | `--pr` no pudo terminar |
 | `check` | `validar` | `[objetivo]` | validador y costo de contexto de cada proyecto, con sus `muestras` | algún proyecto no pasa |
 | `test` | `probar` | `<proyecto> [opciones…]` | casos de comportamiento de las reglas; las opciones van al probador | algún caso falla |
 | `migrate` | `migrar` | `[--si]` | pasa `devkit.json` y los `devkit.lock.json` a `devkit.toml` y `devkit.lock` | no se confirmó |
@@ -38,6 +38,12 @@ error si se nombra.
 - `apply` en un proyecto instala además el hook `commit-msg` de git, si el
   central o un pack traen `hooks/check_commit_message.py`. Respeta un
   `commit-msg` propio y `core.hooksPath`.
+- `pull <proyecto> --pr` guarda en una copia aparte (`git worktree`) sacada
+  de la rama principal de `origin`, hace el commit, sube la rama
+  `devkit/guardar-<proyecto>-<fecha>` y abre el PR con `gh`, si está
+  instalado. No toca la rama ni los archivos de la central en uso. Se
+  detiene sin escribir si el guardado caería fuera de esa central, como una
+  pieza de un pack, y no admite una central dentro de WSL.
 - `check` y `test` llaman a los scripts de la skill `configuring-ai-setup`
   instalada en la base global, que trae el pack de abitech. El tope de
   costo de `check` es de 20 000 tokens.

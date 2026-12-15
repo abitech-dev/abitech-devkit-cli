@@ -1,0 +1,124 @@
+import io
+import subprocess
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+from unittest import mock
+
+from abitech_devkit import propuesta
+from abitech_devkit.fs import escribir_texto
+
+REGLA = ".claude/rules/project/demo.md"
+
+
+def git(carpeta: Path, *argumentos: str) -> str:
+    salida = subprocess.run(["git", *argumentos], cwd=carpeta, capture_output=True, text=True, check=True)
+    return salida.stdout.strip()
+
+
+def central_con_origen() -> tuple[Path, Path]:
+    """Una central clonada de su origen, en una rama de trabajo distinta de main."""
+    origen = Path(tempfile.mkdtemp()) / "origen.git"
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(origen)], check=True)
+    central = Path(tempfile.mkdtemp()) / "central"
+    central.mkdir()
+    git(central, "init", "-q", "-b", "main")
+    git(central, "config", "user.email", "prueba@example.com")
+    git(central, "config", "user.name", "Prueba")
+    (central / "projects/demo/.claude/rules/project").mkdir(parents=True)
+    (central / "projects/demo" / REGLA).write_text("original\n", encoding="utf-8")
+    git(central, "add", "-A")
+    git(central, "commit", "-q", "-m", "inicio")
+    git(central, "remote", "add", "origin", str(origen))
+    git(central, "push", "-q", "-u", "origin", "main")
+    git(central, "remote", "set-head", "origin", "main")
+    git(central, "switch", "-q", "-c", "trabajo")
+    (central / "otro.md").write_text("en curso\n", encoding="utf-8")
+    git(central, "add", "-A")
+    git(central, "commit", "-q", "-m", "trabajo en curso")
+    return central, origen
+
+
+def configuracion(central: Path) -> dict:
+    return {"projects": {"demo": {"modo": "privado"}}, "carpetas": {"demo": central / "projects/demo"}}
+
+
+def guardar_con(texto: str, fuera: Path | None = None):
+    def guardar(conf: dict) -> None:
+        escribir_texto(conf["carpetas"]["demo"] / REGLA, texto)
+        if fuera:
+            escribir_texto(fuera, texto)
+    return guardar
+
+
+def ramas_remotas(origen: Path) -> list[str]:
+    return [r for r in git(origen, "branch", "--format=%(refname:short)").splitlines() if r != "main"]
+
+
+class ProponerTest(unittest.TestCase):
+    def setUp(self) -> None:
+        sin_gh = mock.patch.object(propuesta.shutil, "which", return_value=None)
+        sin_gh.start()
+        self.addCleanup(sin_gh.stop)
+        self.central, self.origen = central_con_origen()
+
+    def proponer(self, guardar) -> str:
+        salida = io.StringIO()
+        with redirect_stdout(salida):
+            propuesta.proponer(configuracion(self.central), "demo", guardar)
+        return salida.getvalue()
+
+    def test_sube_lo_editado_en_una_rama_sacada_de_main(self) -> None:
+        salida = self.proponer(guardar_con("editado\n"))
+
+        [rama] = ramas_remotas(self.origen)
+        self.assertEqual("editado", git(self.origen, "show", f"{rama}:projects/demo/{REGLA}"))
+        self.assertEqual(git(self.origen, "rev-parse", "main"), git(self.origen, "rev-parse", f"{rama}~1"))
+        self.assertIn(rama, salida)
+
+    def test_no_toca_la_rama_ni_los_archivos_de_la_central(self) -> None:
+        self.proponer(guardar_con("editado\n"))
+
+        self.assertEqual("trabajo", git(self.central, "rev-parse", "--abbrev-ref", "HEAD"))
+        self.assertEqual("", git(self.central, "status", "--short"))
+        self.assertEqual("original\n", (self.central / "projects/demo" / REGLA).read_text(encoding="utf-8"))
+        self.assertEqual(1, len(git(self.central, "worktree", "list").splitlines()))
+
+    def test_sin_cambios_respecto_de_main_no_sube_nada(self) -> None:
+        salida = self.proponer(guardar_con("original\n"))
+
+        self.assertEqual([], ramas_remotas(self.origen))
+        self.assertIn("ya está guardado", salida)
+
+    def test_lo_que_caeria_fuera_de_la_central_detiene_sin_subir(self) -> None:
+        fuera = Path(tempfile.mkdtemp()) / "biblioteca/regla.md"
+
+        with self.assertRaises(SystemExit) as error:
+            self.proponer(guardar_con("editado\n", fuera))
+
+        self.assertIn("fuera de", str(error.exception))
+        self.assertFalse(fuera.exists())
+        self.assertEqual([], ramas_remotas(self.origen))
+        self.assertEqual(1, len(git(self.central, "worktree", "list").splitlines()))
+
+    def test_sin_origin_head_pregunta_la_rama_principal_al_remoto(self) -> None:
+        git(self.central, "remote", "set-head", "origin", "--delete")
+
+        self.proponer(guardar_con("editado\n"))
+
+        [rama] = ramas_remotas(self.origen)
+        self.assertEqual(git(self.origen, "rev-parse", "main"), git(self.origen, "rev-parse", f"{rama}~1"))
+
+    def test_con_gh_abre_el_pr_de_la_rama(self) -> None:
+        with mock.patch.object(propuesta.shutil, "which", return_value="gh"), \
+             mock.patch.object(propuesta, "abrir_pr", return_value="https://example.com/pr/1") as abrir:
+            salida = self.proponer(guardar_con("editado\n"))
+
+        [rama] = ramas_remotas(self.origen)
+        self.assertEqual(rama, abrir.call_args.args[1])
+        self.assertIn("https://example.com/pr/1", salida)
+
+
+if __name__ == "__main__":
+    unittest.main()
