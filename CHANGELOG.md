@@ -5,6 +5,13 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Cambiado
+
+- El central suma las `rutas`, `rutas_personales` y `plugins_personales`
+  del `[global]` de cada organización presente. Así no nombra una skill que
+  solo trae una organización ni propone borrarla donde esa organización no
+  está.
+
 ### Corregido
 
 - El hook de comentarios acepta `TODO(TICKET-123): acción`, las directivas
