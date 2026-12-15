@@ -7,7 +7,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest import mock
 
-from abitech_devkit import adaptadores, cli, config, maquina
+from abitech_devkit import adaptadores, cli, config, maquina, paquetes
 
 
 def enlazar(carpeta: Path, enlace: Path) -> None:
@@ -340,6 +340,47 @@ class ConfiguracionInvalidaTest(unittest.TestCase):
             codigo = cli.main(["--central", str(self.central), "plan", "global"])
 
         self.assertEqual(0, codigo)
+
+
+class PullSobreUnPackTest(unittest.TestCase):
+    """`pull` no escribe en un pack instalado: la próxima versión lo pisaría."""
+
+    def setUp(self) -> None:
+        self.central = Path(tempfile.mkdtemp()) / "central"
+        self.pack, self.home = Path(tempfile.mkdtemp()) / "pack", Path(tempfile.mkdtemp())
+        (self.central / "global").mkdir(parents=True)
+        (self.pack / "global/rules").mkdir(parents=True)
+        (self.pack / "global/rules/a.md").write_text("del pack\n", encoding="utf-8")
+        (self.home / "rules").mkdir()
+        (self.home / "rules/a.md").write_text("editada\n", encoding="utf-8")
+        (self.central / "devkit.toml").write_text(
+            f'paquetes = ["falso"]\n\n[global]\ndestino = "{self.home.as_posix()}"\nrutas = ["rules/a.md"]\n',
+            encoding="utf-8")
+        for parche in (mock.patch.dict(os.environ, {maquina.VARIABLE_DEL_CENTRAL: "",
+                                                    "XDG_CONFIG_HOME": str(self.central)}),
+                       mock.patch.object(paquetes, "raices", return_value=[self.pack])):
+            parche.start()
+            self.addCleanup(parche.stop)
+        self.addCleanup(config.fijar_raiz, config.RAIZ)
+
+    def pull(self) -> int:
+        with redirect_stdout(io.StringIO()):
+            return cli.main(["--central", str(self.central), "pull", "global"])
+
+    def test_se_detiene_sin_tocar_el_pack_instalado(self) -> None:
+        with mock.patch.object(paquetes, "es_copia_instalada", return_value=True):
+            with self.assertRaises(SystemExit) as error:
+                self.pull()
+
+        self.assertIn("rules", str(error.exception.code))
+        self.assertIn("a.md", str(error.exception.code))
+        self.assertEqual("del pack\n", (self.pack / "global/rules/a.md").read_text(encoding="utf-8"))
+
+    def test_guarda_en_un_pack_editable(self) -> None:
+        with mock.patch.object(paquetes, "es_copia_instalada", return_value=False):
+            self.assertEqual(0, self.pull())
+
+        self.assertEqual("editada\n", (self.pack / "global/rules/a.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

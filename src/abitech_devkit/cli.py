@@ -17,7 +17,8 @@ import sys
 from contextlib import redirect_stdout
 from pathlib import Path
 
-from abitech_devkit import __version__, adaptadores, biblioteca, config, fs, maquina, migracion, plan, propuesta
+from abitech_devkit import (__version__, adaptadores, biblioteca, config, fs, maquina, migracion, paquetes, plan,
+                            propuesta)
 from abitech_devkit.adaptadores import claude
 
 # Verbo en inglés, alias en español y acción que entienden los adaptadores.
@@ -178,8 +179,25 @@ def migrar(configuracion: dict, datos_de_maquina: dict, sin_preguntar: bool) -> 
     return 0
 
 
+def exigir_packs_editables(configuracion: dict, nombre: str) -> None:
+    """Detiene `pull` si escribiría en un pack instalado, que la próxima
+    versión pisaría."""
+    instalados = [raiz for raiz in config.PAQUETES if paquetes.es_copia_instalada(raiz)]
+    if not instalados:
+        return
+    pisadas = [ruta for etiqueta in objetivos(configuracion, nombre)
+               for _, ruta in plan.guardados(configuracion, etiqueta)
+               if any(ruta.resolve().is_relative_to(raiz.resolve()) for raiz in instalados)]
+    if pisadas:
+        sys.exit("pull escribiría en un pack instalado, y su próxima versión lo pisaría:\n"
+                 + "\n".join(f"  {ruta}" for ruta in pisadas)
+                 + "\nInstale el pack en modo editable desde su repositorio; nada se escribió.")
+
+
 def sincronizar(verbo: str, nombre: str, configuracion: dict) -> int:
     accion = VERBOS[verbo][0]
+    if accion == "guardar":
+        exigir_packs_editables(configuracion, nombre)
     quedan = [adaptadores.modulo(agente).ejecutar(accion, etiqueta, configuracion)
               for etiqueta in objetivos(configuracion, nombre) for agente in adaptadores.activos(configuracion, etiqueta)]
     return 1 if any(quedan) else 0
