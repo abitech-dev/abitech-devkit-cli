@@ -263,7 +263,7 @@ class EjecucionTest(unittest.TestCase):
         codigo, salida = self.aplicar("--si")
 
         self.assertEqual(0, codigo)
-        self.assertIn(f"global: el destino {home} no existe; se omite.", salida)
+        self.assertIn(f"global: el destino {config.expandir(str(home))} no existe; se omite.", salida)
         self.assertNotIn("sin cambios", salida)
         self.assertFalse(home.exists())
 
