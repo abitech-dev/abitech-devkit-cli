@@ -21,6 +21,7 @@ from abitech_devkit.fs import disco, escribir_texto, leer_texto
 RAIZ = GLOBAL = BIBLIOTECA = PERFILES = AGENTES = Path()
 PAQUETES: list[Path] = []
 ORGANIZACIONES: list[Path] = []
+LISTAS_DE_LA_BASE = ("rutas", "rutas_personales", "plugins_personales")
 # Las pone `cargar`; no vienen de `devkit.toml`.
 CALCULADAS = ("projects", "carpetas", "sin_destino")
 # Lo que pesan las reglas al tocar una muestra; pasarlo es error (core/08).
@@ -92,6 +93,7 @@ def cargar(maquina: dict | None = None) -> dict:
             print(f"organización {nombre}: no está en {raiz}; se omite.")
             continue
         ORGANIZACIONES.append(raiz)
+        sumar_base(configuracion["global"], datos.get("global", {}))
         for etiqueta, entrada in datos["projects"].items():
             if etiqueta in configuracion["projects"]:
                 raise SystemExit(f"Proyecto repetido: {etiqueta} (organización {nombre})")
@@ -100,6 +102,15 @@ def cargar(maquina: dict | None = None) -> dict:
     configuracion["carpetas"] = carpetas
     configuracion["sin_destino"] = maquina_local.aplicar(configuracion, maquina)
     return configuracion
+
+
+def sumar_base(propia: dict, de_la_organizacion: dict) -> None:
+    """Lo que la base de una organización suma a la del central; así el central
+    no nombra una pieza que solo trae una organización."""
+    for clave in LISTAS_DE_LA_BASE:
+        suma = propia.get(clave, []) + de_la_organizacion.get(clave, [])
+        if suma:
+            propia[clave] = list(dict.fromkeys(suma))
 
 
 def organizaciones(configuracion: dict, maquina: dict) -> dict[str, Path]:

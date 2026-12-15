@@ -84,6 +84,19 @@ class OrganizacionesTest(unittest.TestCase):
 
         self.assertEqual([self.central.resolve() / "library"], config.capas("library"))
 
+    def test_suma_las_rutas_de_la_base_de_cada_organizacion(self) -> None:
+        escribir_json(self.organizacion / "devkit.json", {
+            "global": {"destino": "~", "rutas": ["hooks", "skills/propia"], "rutas_personales": ["skills/propia"],
+                       "plugins_personales": ["diagramas@acme"]},
+            "projects": {"erp": {"destino": "C:/erp", "modo": "privado"}}})
+        self.datos["global"]["rutas"] = ["hooks"]
+
+        base = self.cargar()["global"]
+
+        self.assertEqual(["hooks", "skills/propia"], base["rutas"])
+        self.assertEqual(["skills/propia"], base["rutas_personales"])
+        self.assertEqual(["diagramas@acme"], base["plugins_personales"])
+
     def test_omite_la_organizacion_que_no_esta_en_la_maquina(self) -> None:
         self.datos["organizaciones"]["ausente"] = "../ausente-devkit-config"
         salida = io.StringIO()

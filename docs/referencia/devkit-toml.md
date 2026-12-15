@@ -52,6 +52,11 @@ agentes = ["claude", "agents-md"]
 | `agentes` | lista | no | adaptadores de toda la máquina; por defecto, `["claude"]` |
 | `espejos` | lista de rutas | no | otras carpetas globales que reciben la misma base; van en [machine.toml](machine-toml.md) |
 
+El central suma a sus `rutas`, `rutas_personales` y `plugins_personales`
+los del `[global]` de cada organización presente en la máquina. Una skill
+que solo trae una organización se declara en su repositorio, no en el
+central.
+
 ## `[proyectos.<nombre>]`
 
 | Clave | Tipo | Obligatoria | Qué es |
@@ -67,8 +72,8 @@ agentes = ["claude", "agents-md"]
 
 Lo que lleva un proyecto es la unión de sus perfiles, más `mas`, menos
 `menos`. Un nombre de `mas` que es a la vez regla y skill cuenta como
-regla. Un nombre que no está en la biblioteca detiene `status`, `plan`,
-`apply` y `pull` antes de escribir.
+regla. Un error en la configuración del objetivo detiene `status`, `plan`,
+`apply` y `pull` antes de escribir; ver [Comandos](comandos.md).
 
 ## Rutas
 
