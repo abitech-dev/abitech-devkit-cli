@@ -45,6 +45,14 @@ def calcular(configuracion: dict, etiqueta: str) -> list[tuple[str, Path]]:
     return disco.cambios()
 
 
+def guardados(configuracion: dict, etiqueta: str) -> list[tuple[str, Path]]:
+    """Cada archivo que `guardar` crearía, cambiaría o borraría en el repositorio."""
+    with fs.simulado() as disco, redirect_stdout(io.StringIO()):
+        for agente in adaptadores.activos(configuracion, etiqueta):
+            adaptadores.modulo(agente).ejecutar("guardar", etiqueta, configuracion)
+    return disco.cambios()
+
+
 def destino_de(configuracion: dict, etiqueta: str) -> Path:
     entrada = configuracion["global"] if etiqueta == "global" else configuracion["projects"][etiqueta]
     return config.expandir(entrada["destino"])

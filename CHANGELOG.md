@@ -19,6 +19,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   antes de escribir: un `modo` mal escrito ya no se aplica como privado y un
   perfil que no existe se informa sin traza. `check` informa una tabla
   desconocida en la raíz.
+- `pull` no escribe dentro de un pack instalado desde PyPI: lo editado se
+  perdía al actualizarlo. Con el pack editable guarda como siempre.
 
 ## [0.5.1] - 2026-12-15
 

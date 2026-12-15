@@ -53,6 +53,9 @@ error si se nombra.
   como un `modo` mal escrito o una tabla desconocida, un perfil que no
   existe o algo en `mas` o `menos` que no está en la biblioteca. El error
   de otro proyecto no los detiene; `check` lo informa.
+- `pull` se detiene sin escribir si guardaría algo dentro de un pack
+  instalado desde PyPI, porque su próxima versión lo pisaría. Para editar
+  un pack se instala en modo editable desde su repositorio.
 - `check` muestra también los errores que no son de un proyecto, como una
   regla de `library/tech/` sin familia o un perfil que nombra una regla
   inexistente.

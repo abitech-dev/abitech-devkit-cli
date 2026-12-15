@@ -1,5 +1,6 @@
 import io
 import sys
+import sysconfig
 import tempfile
 import unittest
 from contextlib import redirect_stdout
@@ -186,6 +187,14 @@ class CapasTest(unittest.TestCase):
 
     def test_el_hook_de_commits_sale_de_la_capa_que_lo_tiene(self) -> None:
         self.assertEqual(self.pack / "global", config.ubicar("global", "hooks/check_commit_message.py"))
+
+
+class CopiaInstaladaTest(unittest.TestCase):
+    def test_un_pack_bajo_site_packages_es_copia_instalada(self) -> None:
+        self.assertTrue(paquetes.es_copia_instalada(Path(sysconfig.get_paths()["purelib"]) / "pack/x"))
+
+    def test_un_pack_editable_vive_fuera_de_site_packages(self) -> None:
+        self.assertFalse(paquetes.es_copia_instalada(Path(tempfile.mkdtemp())))
 
 
 if __name__ == "__main__":

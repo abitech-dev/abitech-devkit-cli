@@ -11,6 +11,7 @@ Solo se usan los packs que `paquetes` declara: sus hooks corren en la
 máquina. Las carpetas del repositorio central van por encima de los packs.
 """
 
+import sysconfig
 from importlib.metadata import EntryPoint, entry_points
 from pathlib import Path
 
@@ -46,6 +47,13 @@ def raiz(nombre: str, punto: EntryPoint) -> Path:
         raise SystemExit(f"El pack {nombre} cumple la versión {cargado.API_VERSION} del contrato y este "
                          f"devkit admite la {API_VERSION}; instale una versión de {origen} o de devkit que coincida.")
     return Path(cargado.RAIZ)
+
+
+def es_copia_instalada(raiz: Path) -> bool:
+    """Un pack bajo site-packages lo reemplaza la próxima versión; uno
+    instalado en modo editable vive en su repositorio."""
+    instalaciones = {Path(sysconfig.get_paths()[clave]).resolve() for clave in ("purelib", "platlib")}
+    return any(raiz.resolve().is_relative_to(carpeta) for carpeta in instalaciones)
 
 
 def raices(nombres: list[str]) -> list[Path]:
