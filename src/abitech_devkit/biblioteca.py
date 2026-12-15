@@ -118,7 +118,7 @@ def piezas_de(configuracion: dict, etiqueta: str) -> list[str]:
 def revisar(configuracion: dict) -> list[str]:
     """Errores de la configuración: esquemas, nombres, perfiles y el catálogo."""
     reunido, mapa = catalogo(), indice()
-    de_la_organizacion = {c: v for c, v in configuracion.items() if c in ("global", "organizaciones", "paquetes")}
+    de_la_organizacion = {c: v for c, v in configuracion.items() if c not in config.CALCULADAS}
     errores = esquema.validar(de_la_organizacion, esquema.cargar("devkit"), config.CONFIGURACION)
     errores += esquema.validar(reunido, esquema.cargar("catalogo"), "catálogo")
     errores += revisar_bloqueos(configuracion)

@@ -15,6 +15,10 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   revisa `git -C <ruta> commit` y el commit en un comando de varias líneas.
 - El hook `commit-msg` que instala `apply` queda ejecutable y usa `python3`
   si no hay `python`: en Linux y macOS git lo ignoraba.
+- `status`, `plan`, `apply` y `pull` validan `devkit.toml` contra el esquema
+  antes de escribir: un `modo` mal escrito ya no se aplica como privado y un
+  perfil que no existe se informa sin traza. `check` informa una tabla
+  desconocida en la raíz.
 
 ## [0.5.1] - 2026-12-15
 

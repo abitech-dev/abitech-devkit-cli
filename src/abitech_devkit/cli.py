@@ -92,10 +92,13 @@ def proyecto_de_la_carpeta(configuracion: dict, carpeta: Path) -> str:
     return max(dentro, key=lambda par: len(par[0].parts))[1]
 
 
-def revisar_nombres(configuracion: dict, nombre: str) -> None:
-    """Detiene el verbo antes de escribir si un proyecto pide algo que no existe."""
-    errores = [error for etiqueta in objetivos(configuracion, nombre) if etiqueta != "global"
-               for error in biblioteca.nombres_desconocidos(configuracion, etiqueta)]
+def exigir_configuracion_valida(configuracion: dict, nombre: str) -> None:
+    """Detiene el verbo antes de escribir si la configuración del objetivo
+    tiene errores; los de otro proyecto no lo detienen."""
+    elegidos = set(objetivos(configuracion, nombre))
+    ajenos = tuple(prefijo for etiqueta in configuracion["projects"] if etiqueta not in elegidos
+                   for prefijo in (f"{etiqueta}: ", f"{etiqueta}."))
+    errores = [error for error in biblioteca.revisar(configuracion) if not error.startswith(ajenos)]
     if errores:
         sys.exit("\n".join(errores) + "\nCorríjalo en devkit.toml; nada se escribió.")
 
@@ -255,7 +258,7 @@ def main(argv: list[str] | None = None) -> int:
         proyectos = [t for t in objetivos(configuracion, argumentos.objetivo) if t != "global"]
         return 1 if any([claude.validar(configuracion, p) for p in proyectos]) or generales else 0
     if verbo != "migrate":
-        revisar_nombres(configuracion, argumentos.objetivo)
+        exigir_configuracion_valida(configuracion, argumentos.objetivo)
     if verbo == "plan":
         return planificar(argumentos.objetivo, configuracion)
     if verbo == "apply":

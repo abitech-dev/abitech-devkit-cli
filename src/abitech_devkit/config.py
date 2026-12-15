@@ -21,6 +21,8 @@ from abitech_devkit.fs import disco, escribir_texto, leer_texto
 RAIZ = GLOBAL = BIBLIOTECA = PERFILES = AGENTES = Path()
 PAQUETES: list[Path] = []
 ORGANIZACIONES: list[Path] = []
+# Las pone `cargar`; no vienen de `devkit.toml`.
+CALCULADAS = ("projects", "carpetas", "sin_destino")
 # Lo que pesan las reglas al tocar una muestra; pasarlo es error (core/08).
 TOPE_DE_TOKENS = 20_000
 CONFIGURACION, CONFIGURACION_ANTERIOR = "devkit.toml", "devkit.json"

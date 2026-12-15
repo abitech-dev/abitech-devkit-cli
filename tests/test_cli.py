@@ -292,5 +292,55 @@ class EjecucionTest(unittest.TestCase):
         self.assertIn(f"central  {self.central.resolve()} ok", salida.getvalue())
 
 
+class ConfiguracionInvalidaTest(unittest.TestCase):
+    """Un error de devkit.toml detiene el verbo antes de escribir."""
+
+    def setUp(self) -> None:
+        self.central = Path(tempfile.mkdtemp()) / "central"
+        self.destino = Path(tempfile.mkdtemp())
+        (self.central / "global").mkdir(parents=True)
+        entorno = mock.patch.dict(os.environ, {maquina.VARIABLE_DEL_CENTRAL: "", "XDG_CONFIG_HOME": str(self.central)})
+        entorno.start()
+        self.addCleanup(entorno.stop)
+        self.addCleanup(config.fijar_raiz, config.RAIZ)
+
+    def escribir(self, proyectos: str, extra: str = "") -> None:
+        destino, proyecto = self.destino.as_posix(), Path(tempfile.mkdtemp()).as_posix()
+        proyectos = proyectos.replace("modo =", f'destino = "{proyecto}"\nmodo =')
+        (self.central / "devkit.toml").write_text(
+            f'{extra}[global]\ndestino = "{destino}"\nrutas = []\n\n{proyectos}', encoding="utf-8")
+
+    def detener(self, *argumentos: str) -> str:
+        with self.assertRaises(SystemExit) as error, redirect_stdout(io.StringIO()):
+            cli.main(["--central", str(self.central), *argumentos])
+        return str(error.exception.code)
+
+    def test_un_modo_mal_escrito_no_se_aplica_como_privado(self) -> None:
+        self.escribir('[proyectos.demo]\nmodo = "publico"\n')
+
+        mensaje = self.detener("apply", "demo", "--si")
+
+        self.assertIn("demo.modo: «publico» no es privado ni compartido", mensaje)
+        self.assertEqual([], list(self.destino.iterdir()))
+
+    def test_un_perfil_que_no_existe_se_informa_sin_traza(self) -> None:
+        self.escribir('[proyectos.demo]\nmodo = "privado"\nextends = ["nada"]\n')
+
+        self.assertIn("demo: el perfil «nada» no existe en profiles/", self.detener("plan", "demo"))
+
+    def test_una_tabla_desconocida_detiene_el_verbo(self) -> None:
+        self.escribir('[proyectos.demo]\nmodo = "privado"\n', extra="[globla]\n\n")
+
+        self.assertIn("devkit.toml: clave desconocida «globla»", self.detener("plan", "global"))
+
+    def test_el_error_de_otro_proyecto_no_detiene_este(self) -> None:
+        self.escribir('[proyectos.demo]\nmodo = "privado"\n\n[proyectos.roto]\nmodo = "publico"\n')
+
+        with redirect_stdout(io.StringIO()):
+            codigo = cli.main(["--central", str(self.central), "plan", "global"])
+
+        self.assertEqual(0, codigo)
+
+
 if __name__ == "__main__":
     unittest.main()

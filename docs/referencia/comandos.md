@@ -48,8 +48,11 @@ error si se nombra.
 - `check` y `test` llaman a los scripts de la skill `configuring-ai-setup`
   instalada en la base global, que trae el pack de abitech. El tope de
   costo de `check` es de 20 000 tokens.
-- `status`, `plan`, `apply` y `pull` se detienen sin escribir si un
-  proyecto pide en `mas` o `menos` algo que no está en la biblioteca.
+- `status`, `plan`, `apply` y `pull` se detienen sin escribir ante un
+  error de `devkit.toml` que toque al objetivo: un valor fuera del esquema,
+  como un `modo` mal escrito o una tabla desconocida, un perfil que no
+  existe o algo en `mas` o `menos` que no está en la biblioteca. El error
+  de otro proyecto no los detiene; `check` lo informa.
 - `check` muestra también los errores que no son de un proyecto, como una
   regla de `library/tech/` sin familia o un perfil que nombra una regla
   inexistente.
