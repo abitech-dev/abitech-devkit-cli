@@ -67,7 +67,7 @@ que se editó allí.
 
 | Medida | Con devkit | Sin devkit |
 | --- | --- | --- |
-| Respuestas que siguen la convención de la regla | **94 %** | 8 % |
+| Respuestas que siguen la convención de la regla | **96 %** | 6 % |
 | Tokens de reglas por archivo tocado, mediana | **10,5k** | 30,7k |
 
 Medido en 600 sesiones de Claude Code, con 60 casos de 42 reglas de la
