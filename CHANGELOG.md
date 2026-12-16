@@ -5,6 +5,16 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Agregado
+
+- `check` sin objetivo revisa la configuración de los proyectos sin destino
+  en esta máquina, y marca como error el `destino` de un proyecto o los
+  `espejos` de `[global]` en un `devkit.toml` versionado. Una organización
+  con `[global]` y `paquetes` se valida sola con `devkit --central . check`,
+  sin leer el central.
+- El adaptador `agents-md` valida en `check` que el `AGENTS.md` de cada
+  proyecto quepa en los 32 KiB que lee Codex.
+
 ### Cambiado
 
 - `devkit` sale con 2 ante un error (`devkit.toml` inválido, destino

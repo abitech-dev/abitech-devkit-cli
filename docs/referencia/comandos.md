@@ -66,7 +66,14 @@ diferencias» (1) de «no se pudo mirar» (2).
   un pack se instala en modo editable desde su repositorio.
 - `check` muestra también los errores que no son de un proyecto, como una
   regla de `library/tech/` sin familia o un perfil que nombra una regla
-  inexistente.
+  inexistente, y una ruta de una máquina en un `devkit.toml` versionado: el
+  `destino` de un proyecto o los `espejos` de `[global]`.
+- `check` sin objetivo revisa además la configuración de los proyectos sin
+  destino en esta máquina. Así una integración continua sin
+  `machine.toml`, como la de una organización con su `[global]` y sus
+  `paquetes`, valida el repositorio solo con `devkit --central . check`.
+- Con el agente `agents-md`, `check` exige que el `AGENTS.md` de cada
+  proyecto quepa en los 32 KiB que lee Codex.
 - `join` escribe solo la clave `central` de [machine.toml](machine-toml.md)
   y conserva el resto del archivo. No cambia un central ya anotado: eso se
   hace a mano.
