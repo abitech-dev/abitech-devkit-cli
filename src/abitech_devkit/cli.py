@@ -30,7 +30,6 @@ from abitech_devkit import (
     plan,
     propuesta,
 )
-from abitech_devkit.adaptadores import claude
 from abitech_devkit.errores import DevkitError
 
 # Verbo en inglés, alias en español y acción que entienden los adaptadores.
@@ -216,6 +215,26 @@ def sincronizar(verbo: str, nombre: str, configuracion: dict) -> int:
     return 1 if any(quedan) else 0
 
 
+def validar(configuracion: dict, etiqueta: str) -> bool:
+    """Los errores de configuración del proyecto y los que halla cada agente."""
+    errores = biblioteca.errores_del_proyecto(configuracion, etiqueta)
+    print(f"{etiqueta}:")
+    for error in errores:
+        print(f"  ERROR  {error}")
+    # Corre cada agente aunque otro ya haya fallado.
+    fallidos = [validador(configuracion, etiqueta) for validador in adaptadores.funciones(configuracion, etiqueta, "validar")]
+    return bool(errores) or any(fallidos)
+
+
+def probar(configuracion: dict, etiqueta: str, opciones: list[str]) -> int:
+    probadores = adaptadores.funciones(configuracion, etiqueta, "probar")
+    if not probadores:
+        raise DevkitError(f"ningún agente de {etiqueta} sabe probar reglas; "
+                          f"agentes activos: {', '.join(adaptadores.activos(configuracion, etiqueta))}.")
+    fallidos = [probador(configuracion, etiqueta, opciones) for probador in probadores]
+    return 1 if any(fallidos) else 0
+
+
 def version_de(programa: str) -> str:
     ruta = shutil.which(programa)
     if not ruta:
@@ -291,7 +310,7 @@ def ejecutar_verbo(argumentos: argparse.Namespace) -> int:
         if argumentos.objetivo in ("todo", "global"):
             raise DevkitError("test pide un proyecto.")
         objetivos(configuracion, argumentos.objetivo)
-        return 1 if claude.probar(configuracion, argumentos.objetivo, argumentos.opciones) else 0
+        return probar(configuracion, argumentos.objetivo, argumentos.opciones)
     if verbo == "check":
         generales = biblioteca.errores_generales(configuracion)
         if generales:
@@ -300,7 +319,7 @@ def ejecutar_verbo(argumentos: argparse.Namespace) -> int:
                 print(f"  ERROR  {error}")
         proyectos = [t for t in objetivos(configuracion, argumentos.objetivo) if t != "global"]
         # Valida todos; un generador cortaría en el primero que falla.
-        fallidos = [claude.validar(configuracion, p) for p in proyectos]
+        fallidos = [validar(configuracion, p) for p in proyectos]
         return 1 if any(fallidos) or generales else 0
     if verbo != "migrate":
         exigir_configuracion_valida(configuracion, argumentos.objetivo)

@@ -19,7 +19,6 @@ from abitech_devkit.biblioteca import (
     casos_de_la_biblioteca,
     de_la_pieza,
     eleccion,
-    errores_del_proyecto,
     escribir_bloqueo,
     huella,
     indice,
@@ -518,11 +517,9 @@ def validar(configuracion: dict, etiqueta: str) -> bool:
         comando += ["--costo", *entrada["muestras"]]
     salida = subprocess.run(comando, capture_output=True, text=True, encoding="utf-8", check=False)
     lineas = [linea for linea in salida.stdout.splitlines() if linea.strip() and not linea.startswith("     ")]
-    configuracion_mal = errores_del_proyecto(configuracion, etiqueta)
-    print(f"{etiqueta}:")
-    for linea in [f"ERROR  {e}" for e in configuracion_mal] + lineas:
+    for linea in lineas:
         print(f"  {linea.strip()}")
-    return salida.returncode != 0 or bool(configuracion_mal)
+    return salida.returncode != 0
 
 
 def probar(configuracion: dict, etiqueta: str, opciones: list[str]) -> bool:

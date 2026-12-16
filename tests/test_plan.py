@@ -125,7 +125,8 @@ class Central(unittest.TestCase):
         self.addCleanup(mock.patch.stopall)
 
     def configuracion(self, **proyecto) -> dict:
-        return {"global": {"destino": str(self.home / ".claude"), "rutas": ["rules/core", "hooks"]},
+        return {"global": {"destino": str(self.home / ".claude"), "rutas": ["rules/core", "hooks"],
+                           "verificador_de_commits": "hooks/check_commit_message.py"},
                 "projects": {"demo": {"destino": str(self.proyecto), "modo": "compartido", "mas": ["laravel"],
                                       **proyecto}},
                 "contexto": config.Contexto(self.central)}
@@ -166,7 +167,20 @@ class PlanTest(Central):
         self.assertEqual("crear", cambios[self.proyecto / ".claude/hooks/check_comments.py"])
         self.assertEqual("cambiar", cambios[self.central / "projects/demo/.claude/settings.json"])
 
-    def test_sin_verificador_de_commits_no_instala_el_hook(self) -> None:
+    def test_instala_el_verificador_de_commits_que_declara_la_base(self) -> None:
+        rutas = {ruta for _, ruta in self.calcular(self.configuracion())}
+
+        self.assertIn(self.proyecto / ".git/hooks/commit-msg", rutas)
+
+    def test_sin_verificador_declarado_no_instala_el_hook(self) -> None:
+        configuracion = self.configuracion()
+        del configuracion["global"]["verificador_de_commits"]
+
+        rutas = {ruta for _, ruta in self.calcular(configuracion)}
+
+        self.assertNotIn(self.proyecto / ".git/hooks/commit-msg", rutas)
+
+    def test_sin_el_archivo_del_verificador_no_instala_el_hook(self) -> None:
         (self.central / "global/hooks/check_commit_message.py").unlink()
 
         rutas = {ruta for _, ruta in self.calcular(self.configuracion())}

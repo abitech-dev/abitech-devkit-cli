@@ -10,6 +10,12 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 - `devkit` sale con 2 ante un error (`devkit.toml` inválido, destino
   desconocido, central sin encontrar, fallo de `pull --pr` o de `join`) y
   deja el 1 para «hay diferencias» o «hay hallazgos». El motivo va a stderr.
+- `apply` instala el hook `commit-msg` de git solo si `[global]` declara
+  `verificador_de_commits`, como `"hooks/check_commit_message.py"`. El
+  motor ya no supone el nombre del verificador de abitech.
+- `check` y `test` corren el `validar` y el `probar` de cada agente activo,
+  dos funciones opcionales del contrato de adaptadores; `test` sin un
+  agente que sepa probar sale con 2.
 - Para quien importa el motor: `config.cargar(central, maquina)` recibe el
   central y deja en la configuración su `Contexto` (central, organizaciones
   y packs). `fijar_raiz()` y las rutas globales de `config` ya no existen.

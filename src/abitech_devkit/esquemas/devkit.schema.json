@@ -34,6 +34,10 @@
             "type": "string"
           }
         },
+        "verificador_de_commits": {
+          "description": "Script de global/ que el hook commit-msg de git corre con --archivo.",
+          "type": "string"
+        },
         "rutas_personales": {
           "description": "Rutas de la base que se quedan en ~/.claude y no se copian a los proyectos compartidos.",
           "type": "array",

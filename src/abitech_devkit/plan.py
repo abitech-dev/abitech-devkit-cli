@@ -14,8 +14,8 @@ from abitech_devkit import adaptadores, config, fs, git
 def instalar_hook_de_commits(configuracion: dict, etiqueta: str) -> None:
     """La norma de commits la revisa git, sea cual sea el agente."""
     destino = config.expandir(configuracion["projects"][etiqueta]["destino"])
-    if fs.disco().existe(destino):
-        hook = "hooks/check_commit_message.py"
+    hook = configuracion["global"].get("verificador_de_commits")
+    if hook and fs.disco().existe(destino):
         verificador = configuracion["contexto"].ubicar("global", hook) / hook
         if not fs.disco().existe(verificador):
             print(f"{etiqueta}: hook commit-msg omitido; ni el central ni un pack traen {hook}")

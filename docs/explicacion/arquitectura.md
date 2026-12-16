@@ -72,8 +72,8 @@ parte en dos.
 ## Lo que no depende de un agente
 
 La norma de commits la revisa el hook `commit-msg` de git que instala
-`apply`. Un hook de agente avisa solo a ese agente; git ve todo commit,
-sea quien sea el autor.
+`apply` con el `verificador_de_commits` del central. Un hook de agente
+avisa solo a ese agente; git ve todo commit, sea quien sea el autor.
 
 ## Qué cambia entre máquinas
 
