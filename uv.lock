@@ -11,7 +11,7 @@ members = [
 
 [[package]]
 name = "abitechdev-devkit"
-version = "0.6.0"
+version = "0.7.0"
 source = { editable = "." }
 
 [package.dev-dependencies]
@@ -30,10 +30,10 @@ dev = [
 
 [[package]]
 name = "abitechdev-devkit-pack"
-version = "0.6.0"
+version = "0.7.0"
 source = { editable = "packages/pack" }
 
 [[package]]
 name = "abitechdev-devkit-vscode"
-version = "0.6.0"
+version = "0.7.0"
 source = { editable = "packages/vscode" }
