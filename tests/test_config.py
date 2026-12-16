@@ -42,7 +42,7 @@ class OrganizacionesTest(unittest.TestCase):
         self.assertEqual(config.carpeta_del_proyecto(configuracion, "erp"),
                          self.organizacion.resolve() / "projects" / "erp")
         self.assertEqual(config.carpeta_del_proyecto(configuracion, "propio"),
-                         self.central / "projects" / "propio")
+                         self.central.resolve() / "projects" / "propio")
 
     def test_el_bloqueo_vive_junto_al_proyecto_de_la_organizacion(self) -> None:
         configuracion = self.cargar()
