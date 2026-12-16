@@ -63,6 +63,17 @@ que se editó allí.
   </tr>
 </table>
 
+## Resultados medidos
+
+| Medida | Con devkit | Sin devkit |
+| --- | --- | --- |
+| Respuestas que siguen la convención de la regla | **94 %** | 8 % |
+| Tokens de reglas por archivo tocado, mediana | **10,5k** | 30,7k |
+
+Medido en 600 sesiones de Claude Code, con 60 casos de 42 reglas de la
+biblioteca, y en 89 archivos de 22 proyectos reales. Método, límites y cómo
+reproducirlo en [Resultados medidos](https://abitech-dev.github.io/abitech-devkit-cli/explicacion/resultados/).
+
 ## Inicio rápido
 
 ```bash
