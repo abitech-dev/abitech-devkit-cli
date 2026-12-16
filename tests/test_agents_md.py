@@ -31,11 +31,7 @@ class Repositorio(unittest.TestCase):
                  '---\npaths:\n  - "app/Citas/**"\n---\n\n# Citas\n')
         self.proyecto.mkdir()
         subprocess.run(["git", "init", "-q"], cwd=self.proyecto, check=True)
-        for parche in (mock.patch.object(config, "BIBLIOTECA", biblioteca),
-                       mock.patch.object(config, "PERFILES", self.raiz / "profiles"),
-                       mock.patch.object(config, "GLOBAL", self.raiz / "global"),
-                       mock.patch.object(config, "RAIZ", self.raiz),
-                       mock.patch.object(agents_md, "home_codex", lambda: self.home / ".codex"),
+        for parche in (mock.patch.object(agents_md, "home_codex", lambda: self.home / ".codex"),
                        mock.patch.object(agents_md, "home_agentes", lambda: self.home / ".agents")):
             parche.start()
         self.addCleanup(mock.patch.stopall)
@@ -44,7 +40,8 @@ class Repositorio(unittest.TestCase):
     def configuracion(self, **proyecto) -> dict:
         return {"global": {"destino": str(self.home / ".claude"), "rutas": ["rules/core", "skills/testing-changes"]},
                 "projects": {"demo": {"destino": str(self.proyecto), "modo": "privado",
-                                      "mas": ["laravel", "creating-laravel-endpoints"], **proyecto}}}
+                                      "mas": ["laravel", "creating-laravel-endpoints"], **proyecto}},
+                "contexto": config.Contexto(self.raiz)}
 
 
 class AgentsDelProyectoTest(Repositorio):

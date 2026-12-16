@@ -4,7 +4,6 @@ import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
-from unittest import mock
 
 from abitech_devkit import biblioteca, config
 from abitech_devkit.errores import DevkitError
@@ -29,8 +28,8 @@ class OrganizacionesTest(unittest.TestCase):
 
     def cargar(self) -> dict:
         escribir_json(self.archivo, self.datos)
-        with mock.patch.object(config, "RAIZ", self.central), redirect_stderr(io.StringIO()):
-            return config.cargar()
+        with redirect_stderr(io.StringIO()):
+            return config.cargar(self.central)
 
     def test_suma_los_proyectos_de_cada_organizacion(self) -> None:
         configuracion = self.cargar()
@@ -43,7 +42,7 @@ class OrganizacionesTest(unittest.TestCase):
         self.assertEqual(config.carpeta_del_proyecto(configuracion, "erp"),
                          self.organizacion.resolve() / "projects" / "erp")
         self.assertEqual(config.carpeta_del_proyecto(configuracion, "propio"),
-                         self.central / "projects" / "propio")
+                         self.central.resolve() / "projects" / "propio")
 
     def test_el_bloqueo_vive_junto_al_proyecto_de_la_organizacion(self) -> None:
         configuracion = self.cargar()
@@ -58,32 +57,30 @@ class OrganizacionesTest(unittest.TestCase):
             self.cargar()
         self.assertIn("erp", str(error.exception))
 
-    def cargar_desde_el_central(self) -> dict:
+    def cargar_desde_el_central(self) -> config.Contexto:
         escribir_json(self.archivo, self.datos)
-        self.addCleanup(config.fijar_raiz, config.RAIZ)
-        config.fijar_raiz(self.central)
         with redirect_stderr(io.StringIO()):
-            return config.cargar()
+            return config.cargar(self.central)["contexto"]
 
     def test_la_base_de_una_organizacion_va_entre_el_central_y_los_packs(self) -> None:
-        self.cargar_desde_el_central()
+        contexto = self.cargar_desde_el_central()
 
         self.assertEqual([self.central.resolve() / "global", self.organizacion.resolve() / "global"],
-                         config.capas("global"))
+                         contexto.capas("global"))
 
     def test_una_pieza_de_la_base_que_solo_tiene_la_organizacion_se_toma_de_ella(self) -> None:
         skill = self.organizacion / "global" / "skills" / "propia" / "SKILL.md"
         skill.parent.mkdir(parents=True)
         skill.write_text("# Propia\n", encoding="utf-8")
 
-        self.cargar_desde_el_central()
+        contexto = self.cargar_desde_el_central()
 
-        self.assertEqual(self.organizacion.resolve() / "global", config.ubicar("global", "skills/propia"))
+        self.assertEqual(self.organizacion.resolve() / "global", contexto.ubicar("global", "skills/propia"))
 
     def test_la_biblioteca_de_una_organizacion_no_es_capa(self) -> None:
-        self.cargar_desde_el_central()
+        contexto = self.cargar_desde_el_central()
 
-        self.assertEqual([self.central.resolve() / "library"], config.capas("library"))
+        self.assertEqual([self.central.resolve() / "library"], contexto.capas("library"))
 
     def test_suma_las_rutas_de_la_base_de_cada_organizacion(self) -> None:
         escribir_json(self.organizacion / "devkit.json", {

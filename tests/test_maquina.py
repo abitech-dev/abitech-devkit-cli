@@ -149,9 +149,8 @@ class RutasDeLaMaquinaTest(unittest.TestCase):
 
     def cargar(self, datos_de_maquina: dict) -> tuple[dict, str]:
         salida = io.StringIO()
-        with mock.patch.object(config, "RAIZ", self.central), redirect_stdout(salida), \
-                redirect_stderr(io.StringIO()):
-            return config.cargar(datos_de_maquina), salida.getvalue()
+        with redirect_stdout(salida), redirect_stderr(io.StringIO()):
+            return config.cargar(self.central, datos_de_maquina), salida.getvalue()
 
     def test_la_maquina_pisa_destinos_y_espejos(self) -> None:
         configuracion, _ = self.cargar({"destinos": {"fijo": "D:/otro", "suelto": "D:/suelto"},

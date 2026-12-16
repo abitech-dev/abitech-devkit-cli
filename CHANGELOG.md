@@ -10,6 +10,9 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 - `devkit` sale con 2 ante un error (`devkit.toml` inválido, destino
   desconocido, central sin encontrar, fallo de `pull --pr` o de `join`) y
   deja el 1 para «hay diferencias» o «hay hallazgos». El motivo va a stderr.
+- Para quien importa el motor: `config.cargar(central, maquina)` recibe el
+  central y deja en la configuración su `Contexto` (central, organizaciones
+  y packs). `fijar_raiz()` y las rutas globales de `config` ya no existen.
 
 ### Corregido
 
@@ -19,6 +22,9 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   disco falla, el anterior queda entero.
 - El aviso de desfase al abrir sesión detecta también las diferencias de
   `AGENTS.md` (`proyecto (agents-md): N diferencias`).
+- `pull --pr` de un proyecto del central propone también lo editado en una
+  regla o una skill de la biblioteca, guardado en su familia dentro de la
+  rama.
 
 ## [0.6.0] - 2026-12-15
 

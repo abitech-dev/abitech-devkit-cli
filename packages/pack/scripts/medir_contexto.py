@@ -60,9 +60,8 @@ def resumir(filas: list[Muestra]) -> dict[str, float]:
 
 def main() -> int:
     datos = maquina.leer()
-    config.fijar_raiz(maquina.ubicar_central(datos, Path.cwd()))
     with redirect_stdout(io.StringIO()):
-        configuracion = config.cargar(datos)
+        configuracion = config.cargar(maquina.ubicar_central(datos, Path.cwd()), datos)
     filas = muestras_de(configuracion)
     if not filas:
         print("Ningún proyecto clonado declara muestras.")

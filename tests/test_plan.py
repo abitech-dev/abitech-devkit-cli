@@ -119,12 +119,7 @@ class Central(unittest.TestCase):
         self.proyecto.mkdir()
         (self.home / ".claude").mkdir(parents=True)
         subprocess.run(["git", "init", "-q"], cwd=self.proyecto, check=True)
-        for parche in (mock.patch.object(config, "RAIZ", self.central),
-                       mock.patch.object(config, "GLOBAL", self.central / "global"),
-                       mock.patch.object(config, "BIBLIOTECA", self.central / "library"),
-                       mock.patch.object(config, "PERFILES", self.central / "profiles"),
-                       mock.patch.object(config, "AGENTES", self.central / "agents"),
-                       mock.patch.object(agents_md, "home_codex", lambda: self.home / ".codex"),
+        for parche in (mock.patch.object(agents_md, "home_codex", lambda: self.home / ".codex"),
                        mock.patch.object(agents_md, "home_agentes", lambda: self.home / ".agents")):
             parche.start()
         self.addCleanup(mock.patch.stopall)
@@ -132,7 +127,8 @@ class Central(unittest.TestCase):
     def configuracion(self, **proyecto) -> dict:
         return {"global": {"destino": str(self.home / ".claude"), "rutas": ["rules/core", "hooks"]},
                 "projects": {"demo": {"destino": str(self.proyecto), "modo": "compartido", "mas": ["laravel"],
-                                      **proyecto}}}
+                                      **proyecto}},
+                "contexto": config.Contexto(self.central)}
 
     def calcular(self, configuracion: dict, etiqueta: str = "demo") -> list[tuple[str, Path]]:
         with redirect_stdout(io.StringIO()):

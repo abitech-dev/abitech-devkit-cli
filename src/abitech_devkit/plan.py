@@ -16,7 +16,7 @@ def instalar_hook_de_commits(configuracion: dict, etiqueta: str) -> None:
     destino = config.expandir(configuracion["projects"][etiqueta]["destino"])
     if fs.disco().existe(destino):
         hook = "hooks/check_commit_message.py"
-        verificador = config.ubicar("global", hook) / hook
+        verificador = configuracion["contexto"].ubicar("global", hook) / hook
         if not fs.disco().existe(verificador):
             print(f"{etiqueta}: hook commit-msg omitido; ni el central ni un pack traen {hook}")
             return

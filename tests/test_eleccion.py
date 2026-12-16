@@ -2,7 +2,6 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from unittest import mock
 
 from abitech_devkit import biblioteca, config
 from abitech_devkit.adaptadores import claude
@@ -31,17 +30,11 @@ class Biblioteca(unittest.TestCase):
             "extends": ["laravel-base"], "reglas": ["inertia", "vue", "blade"],
             "skills": ["creating-laravel-endpoints"]})
         self.proyecto.mkdir()
-        self.parches = [mock.patch.object(config, "BIBLIOTECA", self.biblioteca),
-                        mock.patch.object(config, "PERFILES", self.perfiles),
-                        mock.patch.object(config, "GLOBAL", self.raiz / "global"),
-                        mock.patch.object(config, "RAIZ", self.raiz)]
-        for parche in self.parches:
-            parche.start()
-        self.addCleanup(mock.patch.stopall)
 
     def configuracion(self, **proyecto) -> dict:
         return {"global": {"destino": str(self.raiz / "home"), "rutas": []},
-                "projects": {"demo": {"destino": str(self.proyecto), "modo": "privado", **proyecto}}}
+                "projects": {"demo": {"destino": str(self.proyecto), "modo": "privado", **proyecto}},
+                "contexto": config.Contexto(self.raiz)}
 
 
 class ResolverEleccionTest(Biblioteca):

@@ -1,7 +1,7 @@
 """Rutas del repositorio central y de los packs, y lectura de `devkit.toml`.
 
-El motor no vive dentro del repositorio central: la CLI lo ubica y llama a
-`fijar_raiz()` antes de leer nada. Cada carpeta de contenido (`global`,
+El motor no vive dentro del repositorio central: la CLI lo ubica y `cargar`
+deja en la configuración su `Contexto`. Cada carpeta de contenido (`global`,
 `library`, `profiles`, `agents`) se busca primero en el central y luego en
 los packs de `paquetes`, en su orden. `global` se busca además en cada
 organización, entre el central y los packs.
@@ -12,6 +12,7 @@ import os
 import re
 import sys
 import tomllib
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from abitech_devkit import maquina as maquina_local
@@ -19,12 +20,9 @@ from abitech_devkit import paquetes
 from abitech_devkit.errores import DevkitError
 from abitech_devkit.fs import disco, escribir_texto, leer_texto
 
-RAIZ = GLOBAL = BIBLIOTECA = PERFILES = AGENTES = Path()
-PAQUETES: list[Path] = []
-ORGANIZACIONES: list[Path] = []
 LISTAS_DE_LA_BASE = ("rutas", "rutas_personales", "plugins_personales")
 # Las pone `cargar`; no vienen de `devkit.toml`.
-CALCULADAS = ("projects", "carpetas", "sin_destino")
+CALCULADAS = ("projects", "carpetas", "sin_destino", "contexto")
 # Lo que pesan las reglas al tocar una muestra; pasarlo es error (core/08).
 TOPE_DE_TOKENS = 20_000
 CONFIGURACION, CONFIGURACION_ANTERIOR = "devkit.toml", "devkit.json"
@@ -33,30 +31,38 @@ CLAVE_SIMPLE = re.compile(r"^[A-Za-z0-9_-]+$")
 ANCHO_DE_LISTA = 60
 
 
-def fijar_raiz(raiz: Path) -> None:
-    global RAIZ, GLOBAL, BIBLIOTECA, PERFILES, AGENTES, PAQUETES, ORGANIZACIONES
-    RAIZ, PAQUETES, ORGANIZACIONES = raiz.resolve(), [], []
-    GLOBAL = RAIZ / "global"
-    BIBLIOTECA = RAIZ / "library"
-    PERFILES = RAIZ / "profiles"
-    # Lo propio de cada agente (ajustes, subagentes), una carpeta por agente.
-    AGENTES = RAIZ / "agents"
+@dataclass(frozen=True)
+class Contexto:
+    """El central, las organizaciones y los packs de los que se lee el contenido.
 
+    `agents/` guarda lo propio de cada agente (ajustes, subagentes).
+    """
 
-fijar_raiz(Path.cwd())
+    raiz: Path
+    organizaciones: tuple[Path, ...] = ()
+    paquetes: tuple[Path, ...] = ()
 
+    @property
+    def biblioteca(self) -> Path:
+        return self.raiz / "library"
 
-def capas(carpeta: str) -> list[Path]:
-    """La carpeta de contenido del central y la de cada pack, de mayor a menor prioridad."""
-    propia = {"global": GLOBAL, "library": BIBLIOTECA, "profiles": PERFILES, "agents": AGENTES}[carpeta]
-    de_organizaciones = [raiz / "global" for raiz in ORGANIZACIONES] if carpeta == "global" else []
-    return [propia, *de_organizaciones, *(paquete / carpeta for paquete in PAQUETES)]
+    def capas(self, carpeta: str) -> list[Path]:
+        """La carpeta de contenido del central y la de cada pack, de mayor a menor prioridad."""
+        de_organizaciones = [raiz / "global" for raiz in self.organizaciones] if carpeta == "global" else []
+        return [self.raiz / carpeta, *de_organizaciones, *(paquete / carpeta for paquete in self.paquetes)]
 
+    def ubicar(self, carpeta: str, relativa: str) -> Path:
+        """La primera capa que tiene `relativa`; si ninguna, la del central."""
+        todas = self.capas(carpeta)
+        return next((capa for capa in todas if disco().existe(capa / relativa)), todas[0])
 
-def ubicar(carpeta: str, relativa: str) -> Path:
-    """La primera capa que tiene `relativa`; si ninguna, la del central."""
-    todas = capas(carpeta)
-    return next((capa for capa in todas if disco().existe(capa / relativa)), todas[0])
+    def trasladado(self, repositorio: Path, copia: Path) -> "Contexto":
+        """El mismo contexto con lo que vive en `repositorio` leído desde su `copia`."""
+        def en_copia(raiz: Path) -> Path:
+            return copia / raiz.relative_to(repositorio) if raiz.is_relative_to(repositorio) else raiz
+        return replace(self, raiz=en_copia(self.raiz),
+                       organizaciones=tuple(map(en_copia, self.organizaciones)),
+                       paquetes=tuple(map(en_copia, self.paquetes)))
 
 
 def es_migrado(repositorio: Path) -> bool:
@@ -79,21 +85,20 @@ def leer_repositorio(repositorio: Path) -> dict | None:
     return datos
 
 
-def cargar(maquina: dict | None = None) -> dict:
+def cargar(central: Path, maquina: dict | None = None) -> dict:
     """La configuración con los proyectos de cada organización y las rutas de esta máquina."""
-    maquina = maquina or {}
-    global PAQUETES, ORGANIZACIONES
-    configuracion = leer_repositorio(RAIZ)
+    maquina, central = maquina or {}, central.resolve()
+    configuracion = leer_repositorio(central)
     if configuracion is None:
-        raise DevkitError(f"{RAIZ} no tiene {CONFIGURACION}.")
-    PAQUETES, ORGANIZACIONES = paquetes.raices(configuracion.get("paquetes", [])), []
-    carpetas = {etiqueta: RAIZ / "projects" / etiqueta for etiqueta in configuracion["projects"]}
-    for nombre, raiz in organizaciones(configuracion, maquina).items():
+        raise DevkitError(f"{central} no tiene {CONFIGURACION}.")
+    carpetas = {etiqueta: central / "projects" / etiqueta for etiqueta in configuracion["projects"]}
+    presentes = []
+    for nombre, raiz in organizaciones(central, configuracion, maquina).items():
         datos = leer_repositorio(raiz)
         if datos is None:
             print(f"organización {nombre}: no está en {raiz}; se omite.")
             continue
-        ORGANIZACIONES.append(raiz)
+        presentes.append(raiz)
         sumar_base(configuracion["global"], datos.get("global", {}))
         for etiqueta, entrada in datos["projects"].items():
             if etiqueta in configuracion["projects"]:
@@ -101,6 +106,8 @@ def cargar(maquina: dict | None = None) -> dict:
             configuracion["projects"][etiqueta] = entrada
             carpetas[etiqueta] = raiz / "projects" / etiqueta
     configuracion["carpetas"] = carpetas
+    configuracion["contexto"] = Contexto(central, tuple(presentes),
+                                         tuple(paquetes.raices(configuracion.get("paquetes", []))))
     configuracion["sin_destino"] = maquina_local.aplicar(configuracion, maquina)
     return configuracion
 
@@ -114,15 +121,16 @@ def sumar_base(propia: dict, de_la_organizacion: dict) -> None:
             propia[clave] = list(dict.fromkeys(suma))
 
 
-def organizaciones(configuracion: dict, maquina: dict) -> dict[str, Path]:
+def organizaciones(central: Path, configuracion: dict, maquina: dict) -> dict[str, Path]:
     """La carpeta de cada organización; la de `machine.toml` pisa la declarada."""
     rutas = {**configuracion.get("organizaciones", {}), **maquina.get("organizaciones", {})}
-    return {nombre: (RAIZ / ruta).resolve() for nombre, ruta in rutas.items()}
+    return {nombre: (central / ruta).resolve() for nombre, ruta in rutas.items()}
 
 
 def carpeta_del_proyecto(configuracion: dict, etiqueta: str) -> Path:
     """Dónde se guarda el proyecto: el repositorio de su organización."""
-    return configuracion.get("carpetas", {}).get(etiqueta, RAIZ / "projects" / etiqueta)
+    carpetas = configuracion.get("carpetas", {})
+    return carpetas[etiqueta] if etiqueta in carpetas else configuracion["contexto"].raiz / "projects" / etiqueta
 
 
 def expandir(ruta: str) -> Path:

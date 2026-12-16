@@ -86,22 +86,20 @@ class DeclaracionTest(Registro):
         carpeta = Path(tempfile.mkdtemp())
         self.central, self.pack = carpeta / "central", carpeta / "pack"
         self.registrar(pack("base", self.pack))
-        self.addCleanup(config.fijar_raiz, config.RAIZ)
 
-    def cargar(self, cabecera: str) -> dict:
+    def cargar(self, cabecera: str) -> config.Contexto:
         escribir(self.central / "devkit.toml", f'{cabecera}\n[global]\ndestino = "~"\nrutas = []\n')
-        config.fijar_raiz(self.central)
-        return config.cargar()
+        return config.cargar(self.central)["contexto"]
 
     def test_cargar_pone_los_packs_declarados_tras_el_central(self) -> None:
-        self.cargar('paquetes = ["base"]')
+        contexto = self.cargar('paquetes = ["base"]')
 
-        self.assertEqual([self.central.resolve() / "library", self.pack / "library"], config.capas("library"))
+        self.assertEqual([self.central.resolve() / "library", self.pack / "library"], contexto.capas("library"))
 
     def test_sin_paquetes_solo_cuenta_el_central(self) -> None:
-        self.cargar("")
+        contexto = self.cargar("")
 
-        self.assertEqual([self.central.resolve() / "global"], config.capas("global"))
+        self.assertEqual([self.central.resolve() / "global"], contexto.capas("global"))
 
     def test_el_esquema_admite_paquetes_y_rechaza_un_nombre_invalido(self) -> None:
         errores = esquema.validar({"paquetes": ["base", "Mal Nombre"]}, esquema.cargar("devkit"), "devkit.toml")
@@ -128,26 +126,20 @@ class CapasTest(unittest.TestCase):
         escribir(self.central / "library/tech/backend/vue.md", "vue del central")
         config.escribir_json(self.pack / "library/catalog.json", {"tech/vue": {"requiere": ["tech/laravel"]}})
         config.escribir_json(self.pack / "profiles/web.json", {"reglas": ["laravel", "vue"]})
-        for parche in (mock.patch.object(config, "RAIZ", self.central),
-                       mock.patch.object(config, "GLOBAL", self.central / "global"),
-                       mock.patch.object(config, "BIBLIOTECA", self.central / "library"),
-                       mock.patch.object(config, "PERFILES", self.central / "profiles"),
-                       mock.patch.object(config, "AGENTES", self.central / "agents"),
-                       mock.patch.object(config, "PAQUETES", [self.pack])):
-            parche.start()
-        self.addCleanup(mock.patch.stopall)
+        self.contexto = config.Contexto(self.central, paquetes=(self.pack,))
         self.configuracion = {
             "global": {"destino": str(self.home), "rutas": ["rules/core", "skills/privada", "settings.json"],
                        "claves_de_ajustes": ["permissions"]},
-            "projects": {"demo": {"destino": str(self.proyecto), "modo": "privado", "extends": ["web"]}}}
+            "projects": {"demo": {"destino": str(self.proyecto), "modo": "privado", "extends": ["web"]}},
+            "contexto": self.contexto}
 
     def test_la_biblioteca_junta_el_pack_y_el_central(self) -> None:
-        mapa = biblioteca.indice()
+        mapa = biblioteca.indice(self.contexto)
 
         self.assertEqual(self.pack / "library/tech/backend/laravel.md", mapa["tech/laravel.md"])
 
     def test_la_pieza_del_central_pisa_la_del_pack(self) -> None:
-        self.assertEqual(self.central / "library/tech/backend/vue.md", biblioteca.indice()["tech/vue.md"])
+        self.assertEqual(self.central / "library/tech/backend/vue.md", biblioteca.indice(self.contexto)["tech/vue.md"])
 
     def test_un_perfil_del_pack_se_hereda(self) -> None:
         self.assertEqual(["laravel", "vue"], biblioteca.eleccion(self.configuracion, "demo")["reglas"])
@@ -178,7 +170,7 @@ class CapasTest(unittest.TestCase):
 
     def test_una_regla_nueva_de_un_proyecto_se_guarda_en_el_central(self) -> None:
         self.assertEqual(self.central / "library/tech/nueva.md",
-                         claude.ruta_nueva_en_la_biblioteca("rules/tech/nueva.md"))
+                         claude.ruta_nueva_en_la_biblioteca(self.contexto, "rules/tech/nueva.md"))
 
     def test_el_modelo_de_la_base_lee_de_cada_capa(self) -> None:
         base = modelo.de_la_base(self.configuracion)
@@ -187,7 +179,7 @@ class CapasTest(unittest.TestCase):
         self.assertEqual(["privada"], [s.nombre for s in base.skills])
 
     def test_el_hook_de_commits_sale_de_la_capa_que_lo_tiene(self) -> None:
-        self.assertEqual(self.pack / "global", config.ubicar("global", "hooks/check_commit_message.py"))
+        self.assertEqual(self.pack / "global", self.contexto.ubicar("global", "hooks/check_commit_message.py"))
 
 
 class CopiaInstaladaTest(unittest.TestCase):

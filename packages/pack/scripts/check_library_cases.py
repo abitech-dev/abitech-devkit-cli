@@ -24,8 +24,8 @@ from abitech_devkit.adaptadores.claude import en_claude
 from abitech_devkit.biblioteca import indice
 from abitech_devkit.config import leer_json
 
-config.fijar_raiz(Path(__file__).resolve().parent.parent / "src/abitech_devkit_pack")
-sys.path.insert(0, str(config.GLOBAL / "skills/configuring-ai-setup/scripts"))
+CONTEXTO = config.Contexto(Path(__file__).resolve().parent.parent / "src/abitech_devkit_pack")
+sys.path.insert(0, str(CONTEXTO.raiz / "global/skills/configuring-ai-setup/scripts"))
 import check_rule_behavior as comportamiento  # noqa: E402
 
 
@@ -40,7 +40,7 @@ def requeridas(pieza: str, catalogo: dict, vistas: frozenset[str] = frozenset())
 
 def armar_caja(caja: Path, caso: dict, con_la_regla: bool) -> None:
     """Un proyecto mínimo con lo que la regla requiere, sus archivos y, si toca, la regla."""
-    mapa, catalogo = indice(), leer_json(config.BIBLIOTECA / "catalog.json")
+    mapa, catalogo = indice(CONTEXTO), leer_json(CONTEXTO.biblioteca / "catalog.json")
     propia = caso["regla"]
     piezas = requeridas(propia, catalogo) | ({propia} if con_la_regla else set())
     for pieza in piezas:
@@ -62,7 +62,7 @@ def veredicto(con: int, sin: int, muestras: int) -> str:
 
 def casos() -> list[dict]:
     lista = []
-    for archivo in sorted(config.BIBLIOTECA.rglob("*.cases.json")):
+    for archivo in sorted(CONTEXTO.biblioteca.rglob("*.cases.json")):
         lista += json.loads(archivo.read_text(encoding="utf-8"))
     return lista
 

@@ -23,7 +23,7 @@ class CajaTest(unittest.TestCase):
         escribir(self.biblioteca / "tech/frontend/tanstack-query.md", "query")
         config.escribir_json(self.biblioteca / "catalog.json",
                            {"tech/react": {"requiere": ["tech/skeleton", "tech/tanstack-query"]}})
-        parche = mock.patch.object(config, "BIBLIOTECA", self.biblioteca)
+        parche = mock.patch.object(check_library_cases, "CONTEXTO", config.Contexto(self.biblioteca.parent))
         parche.start()
         self.addCleanup(parche.stop)
         self.caso = {"regla": "tech/react", "nombre": "x", "archivos": {"src/App.tsx": "export {}"}}
