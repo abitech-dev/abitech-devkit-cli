@@ -150,11 +150,50 @@ class EjecucionTest(unittest.TestCase):
         self.assertIn("no tiene destino en esta máquina", mensaje)
 
     def test_validar_todo_omite_los_proyectos_sin_destino(self) -> None:
-        with mock.patch.object(cli.claude, "validar", return_value=False) as validar:
+        validador = mock.Mock(spec=["validar"], validar=mock.Mock(return_value=False))
+        with mock.patch.object(adaptadores, "modulo", return_value=validador):
             codigo = cli.main(["--central", str(self.central), "check"])
 
         self.assertEqual(0, codigo)
-        validar.assert_not_called()
+        validador.validar.assert_not_called()
+
+    def con_dos_agentes(self) -> None:
+        """`demo` con destino, servido por `claude` y `agents-md`."""
+        (self.central / "devkit.json").write_text(json.dumps({
+            "global": {"destino": str(Path(tempfile.mkdtemp())), "rutas": [], "agentes": ["claude", "agents-md"]},
+            "projects": {"demo": {"modo": "privado", "destino": str(Path(tempfile.mkdtemp()))}},
+        }), encoding="utf-8")
+
+    def test_check_valida_con_cada_agente_activo_que_sabe_validar(self) -> None:
+        self.con_dos_agentes()
+        validador = mock.Mock(spec=["validar"], validar=mock.Mock(return_value=True))
+        modulos = {"claude": validador, "agents-md": mock.Mock(spec=[])}
+
+        with mock.patch.object(adaptadores, "modulo", side_effect=modulos.__getitem__), \
+                redirect_stdout(io.StringIO()):
+            codigo = cli.main(["--central", str(self.central), "check", "demo"])
+
+        self.assertEqual(1, codigo)
+        validador.validar.assert_called_once()
+
+    def test_test_prueba_con_cada_agente_activo_que_sabe_probar(self) -> None:
+        self.con_dos_agentes()
+        probador = mock.Mock(spec=["probar"], probar=mock.Mock(return_value=False))
+        modulos = {"claude": mock.Mock(spec=[]), "agents-md": probador}
+
+        with mock.patch.object(adaptadores, "modulo", side_effect=modulos.__getitem__):
+            codigo = cli.main(["--central", str(self.central), "test", "demo", "--muestras", "3"])
+
+        self.assertEqual(0, codigo)
+        self.assertEqual(["--muestras", "3"], probador.probar.call_args.args[2])
+
+    def test_test_sin_un_agente_que_sepa_probar_lo_explica(self) -> None:
+        self.con_dos_agentes()
+
+        with mock.patch.object(adaptadores, "modulo", return_value=mock.Mock(spec=[])):
+            mensaje = error_de(["--central", str(self.central), "test", "demo"])
+
+        self.assertIn("ningún agente de demo sabe probar", mensaje)
 
     def con_un_nombre_desconocido(self) -> Path:
         """Un proyecto que pide `tech/python` en lugar de `python`."""

@@ -48,6 +48,7 @@ agentes = ["claude", "agents-md"]
 | `rutas` | lista | sí | rutas de `global/` que se instalan, archivo o carpeta |
 | `rutas_personales` | lista | no | rutas de `rutas` que se quedan en el destino global y no se copian a los proyectos compartidos |
 | `claves_de_ajustes` | lista | no | claves de `settings.json` que se guardan en `agents/claude/settings.json` y se restauran |
+| `verificador_de_commits` | ruta | no | script de `global/` que el hook `commit-msg` de git corre con `--archivo <mensaje>`, como `hooks/check_commit_message.py`; sin ella, `apply` no instala el hook |
 | `plugins_personales` | lista `plugin@mercado` | no | plugins habilitados en el destino global que no se copian a los proyectos compartidos |
 | `agentes` | lista | no | adaptadores de toda la máquina; por defecto, `["claude"]` |
 | `espejos` | lista de rutas | no | otras carpetas globales que reciben la misma base; van en [machine.toml](machine-toml.md) |

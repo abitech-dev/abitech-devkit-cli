@@ -137,7 +137,6 @@ Repite el plan y termina con:
 ```text title="Salida"
 global: 1 archivos restaurados
 mi-app: 0 archivos restaurados; biblioteca copiada (1 cambios); CLAUDE.local.md actualizado; excluido de git: /CLAUDE.md, /CLAUDE.local.md, /.claude/
-mi-app: hook commit-msg omitido; ni el central ni un pack traen hooks/check_commit_message.py
 ```
 
 !!! info "Qué quedó escrito"
@@ -149,7 +148,8 @@ mi-app: hook commit-msg omitido; ni el central ni un pack traen hooks/check_comm
       git por `.git/info/exclude` porque el proyecto es privado.
     - `devkit-config/devkit.lock` guarda la huella de la regla adoptada.
 
-    El hook de commits llega con el pack de abitech; sin él, se omite.
+    Sin `verificador_de_commits` en `[global]`, `apply` no instala el hook
+    `commit-msg` de git.
 
 `devkit status` ya no muestra diferencias.
 

@@ -11,12 +11,17 @@ points* `devkit.adaptadores`, con el nombre del agente. Declara este contrato.
                   `estado` halló diferencias. Lee y escribe por `fs.disco()`.
     retirar(etiqueta, configuracion)
                   opcional; quita lo suyo cuando el destino deja el agente.
+    validar(configuracion, etiqueta) -> bool
+                  opcional; `check` lo corre y True es que halló errores.
+    probar(configuracion, etiqueta, opciones) -> bool
+                  opcional; `test` lo corre y True es que falló un caso.
 
 El motor rechaza un adaptador de otra `API_VERSION` o que no cumple el
 contrato. Los agentes de cada destino se declaran con `agentes` en `devkit.toml`: el
 proyecto hereda los de `global` y puede cambiarlos.
 """
 
+from collections.abc import Callable
 from importlib.metadata import EntryPoint, entry_points
 from types import ModuleType
 
@@ -36,6 +41,12 @@ def activos(configuracion: dict, etiqueta: str) -> list[str]:
     if etiqueta == "global":
         return de_la_base
     return configuracion["projects"][etiqueta].get("agentes", de_la_base)
+
+
+def funciones(configuracion: dict, etiqueta: str, nombre: str) -> list[Callable[..., bool]]:
+    """La función opcional `nombre` de cada agente activo que la declara."""
+    return [funcion for agente in activos(configuracion, etiqueta)
+            if (funcion := getattr(modulo(agente), nombre, None))]
 
 
 def inactivos(configuracion: dict, etiqueta: str) -> list[str]:

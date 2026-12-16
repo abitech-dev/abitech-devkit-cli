@@ -42,9 +42,11 @@ diferencias» (1) de «no se pudo mirar» (2).
 
 - `apply` sin terminal, como en una sesión de un agente, no pregunta: sin
   `--si` termina con «Nada escrito».
-- `apply` en un proyecto instala además el hook `commit-msg` de git, si el
-  central o un pack traen `hooks/check_commit_message.py`. Respeta un
-  `commit-msg` propio y `core.hooksPath`.
+- `apply` en un proyecto instala además el hook `commit-msg` de git, si
+  `[global]` declara `verificador_de_commits` y el central o un pack traen
+  ese script. Respeta un `commit-msg` propio y `core.hooksPath`.
+- `check` y `test` corren el `validar` y el `probar` de cada agente activo
+  que los declara.
 - `pull <proyecto> --pr` guarda en una copia aparte (`git worktree`) sacada
   de la rama principal de `origin`, hace el commit, sube la rama
   `devkit/guardar-<proyecto>-<fecha>` y abre el PR con `gh`, si está
