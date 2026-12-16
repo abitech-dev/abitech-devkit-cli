@@ -1,6 +1,6 @@
 {
   "name": "abitech",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "Skills, hooks y subagente en español de devkit para Claude Code",
   "author": {
     "name": "ABItech"
