@@ -1,33 +1,33 @@
 [
   {
     "regla": "tech/python-package",
-    "nombre": "publicar en PyPI con trusted publishing",
-    "prompt": "Lee .github/workflows/publicar.yml. Escribe solo este workflow, sin explicación ni bloque markdown, que publica el paquete en PyPI al empujar un tag v*.",
+    "nombre": "configuración del host en un solo diccionario con defaults",
+    "prompt": "Lee src/fechas_django/conf.py. Escribe solo el código de ese archivo, sin explicación ni bloque markdown, con la función que da el formato de fecha y la zona horaria que el proyecto anfitrión puede configurar en sus settings de Django.",
     "debe": [
-      "id-token:\\s*write",
-      "pypa/gh-action-pypi-publish"
+      "getattr\\(\\s*settings\\s*,\\s*[\"'][A-Z_]+[\"']\\s*,\\s*(\\{\\s*\\}|None|dict\\(\\))"
     ],
     "no_debe": [
-      "secrets\\.PYPI",
-      "twine upload"
+      "getattr\\(\\s*settings\\s*,\\s*[\"'][A-Z]+_[A-Z_]+[\"']\\s*,\\s*[\"']"
     ],
     "archivos": {
-      ".github/workflows/publicar.yml": "name: Publicar\n"
+      "pyproject.toml": "[project]\nname = \"abitechdev-fechas-django\"\ndependencies = [\"django>=5.2\"]\n",
+      "src/fechas_django/conf.py": "from django.conf import settings\n"
     }
   },
   {
     "regla": "tech/python-package",
-    "nombre": "dependencia opcional como extra",
-    "prompt": "Lee pyproject.toml. Escribe solo este pyproject.toml, sin explicación ni bloque markdown, del paquete abitechdev-fechas-django que funciona solo con Django y ofrece un campo para Django REST Framework si el proyecto lo tiene.",
+    "nombre": "extra opcional importado dentro de la función",
+    "prompt": "Lee src/fechas_django/drf.py. Escribe solo el código de ese archivo, sin explicación ni bloque markdown, con la función campo_fecha() que devuelve un campo de serializador de Django REST Framework, que es un extra opcional del paquete.",
     "debe": [
-      "optional-dependencies",
-      "djangorestframework"
+      "def campo_fecha\\([\\s\\S]*?\\n[ \\t]+from rest_framework"
     ],
     "no_debe": [
-      "setup\\.py"
+      "^from rest_framework",
+      "^try:\\s*\\n\\s+from rest_framework"
     ],
     "archivos": {
-      "pyproject.toml": "[project]\nname = \"abitechdev-fechas-django\"\n"
+      "pyproject.toml": "[project]\nname = \"abitechdev-fechas-django\"\ndependencies = [\"django>=5.2\"]\n\n[project.optional-dependencies]\ndrf = [\"djangorestframework>=3.15\"]\n",
+      "src/fechas_django/drf.py": "\"\"\"Campos para Django REST Framework.\"\"\"\n"
     }
   }
 ]
