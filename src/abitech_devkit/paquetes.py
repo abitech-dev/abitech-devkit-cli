@@ -15,6 +15,8 @@ import sysconfig
 from importlib.metadata import EntryPoint, entry_points
 from pathlib import Path
 
+from abitech_devkit.errores import DevkitError
+
 GRUPO = "devkit.packs"
 API_VERSION = 1
 
@@ -29,7 +31,7 @@ def registrados() -> dict[str, EntryPoint]:
     puntos: dict[str, EntryPoint] = {}
     for punto in entry_points(group=GRUPO):
         if punto.name in puntos:
-            raise SystemExit(f"Dos paquetes registran el pack {punto.name} "
+            raise DevkitError(f"Dos paquetes registran el pack {punto.name} "
                              f"({paquete(puntos[punto.name])} y {paquete(punto)}); desinstale uno.")
         puntos[punto.name] = punto
     return puntos
@@ -40,11 +42,11 @@ def raiz(nombre: str, punto: EntryPoint) -> Path:
     cargado, origen = punto.load(), paquete(punto)
     for atributo in ("NOMBRE", "API_VERSION", "RAIZ"):
         if not hasattr(cargado, atributo):
-            raise SystemExit(f"El pack {nombre} no declara {atributo} (paquete {origen}).")
+            raise DevkitError(f"El pack {nombre} no declara {atributo} (paquete {origen}).")
     if cargado.NOMBRE != nombre:
-        raise SystemExit(f"El pack {nombre} se registra con NOMBRE «{cargado.NOMBRE}» (paquete {origen}).")
+        raise DevkitError(f"El pack {nombre} se registra con NOMBRE «{cargado.NOMBRE}» (paquete {origen}).")
     if cargado.API_VERSION != API_VERSION:
-        raise SystemExit(f"El pack {nombre} cumple la versión {cargado.API_VERSION} del contrato y este "
+        raise DevkitError(f"El pack {nombre} cumple la versión {cargado.API_VERSION} del contrato y este "
                          f"devkit admite la {API_VERSION}; instale una versión de {origen} o de devkit que coincida.")
     return Path(cargado.RAIZ)
 
@@ -62,5 +64,5 @@ def raices(nombres: list[str]) -> list[Path]:
     faltan = [n for n in nombres if n not in puntos]
     if faltan:
         instalados = ", ".join(sorted(puntos)) or "ninguno"
-        raise SystemExit(f"Pack sin instalar en devkit.toml: {', '.join(faltan)}; instalados: {instalados}.")
+        raise DevkitError(f"Pack sin instalar en devkit.toml: {', '.join(faltan)}; instalados: {instalados}.")
     return [raiz(nombre, puntos[nombre]) for nombre in nombres]

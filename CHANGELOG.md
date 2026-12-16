@@ -5,12 +5,20 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Cambiado
+
+- `devkit` sale con 2 ante un error (`devkit.toml` inválido, destino
+  desconocido, central sin encontrar, fallo de `pull --pr` o de `join`) y
+  deja el 1 para «hay diferencias» o «hay hallazgos». El motivo va a stderr.
+
 ### Corregido
 
 - `apply`, `pull` y `join` escriben cada archivo en un temporal y lo ponen
   en su lugar de una vez. Quien lo lee a la vez, como Claude Code con
   `settings.json`, ve el anterior o el nuevo, nunca uno a medias; si el
   disco falla, el anterior queda entero.
+- El aviso de desfase al abrir sesión detecta también las diferencias de
+  `AGENTS.md` (`proyecto (agents-md): N diferencias`).
 
 ## [0.6.0] - 2026-12-15
 

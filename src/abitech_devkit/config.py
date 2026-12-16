@@ -16,6 +16,7 @@ from pathlib import Path
 
 from abitech_devkit import maquina as maquina_local
 from abitech_devkit import paquetes
+from abitech_devkit.errores import DevkitError
 from abitech_devkit.fs import disco, escribir_texto, leer_texto
 
 RAIZ = GLOBAL = BIBLIOTECA = PERFILES = AGENTES = Path()
@@ -84,7 +85,7 @@ def cargar(maquina: dict | None = None) -> dict:
     global PAQUETES, ORGANIZACIONES
     configuracion = leer_repositorio(RAIZ)
     if configuracion is None:
-        raise SystemExit(f"{RAIZ} no tiene {CONFIGURACION}.")
+        raise DevkitError(f"{RAIZ} no tiene {CONFIGURACION}.")
     PAQUETES, ORGANIZACIONES = paquetes.raices(configuracion.get("paquetes", [])), []
     carpetas = {etiqueta: RAIZ / "projects" / etiqueta for etiqueta in configuracion["projects"]}
     for nombre, raiz in organizaciones(configuracion, maquina).items():
@@ -96,7 +97,7 @@ def cargar(maquina: dict | None = None) -> dict:
         sumar_base(configuracion["global"], datos.get("global", {}))
         for etiqueta, entrada in datos["projects"].items():
             if etiqueta in configuracion["projects"]:
-                raise SystemExit(f"Proyecto repetido: {etiqueta} (organización {nombre})")
+                raise DevkitError(f"Proyecto repetido: {etiqueta} (organización {nombre})")
             configuracion["projects"][etiqueta] = entrada
             carpetas[etiqueta] = raiz / "projects" / etiqueta
     configuracion["carpetas"] = carpetas

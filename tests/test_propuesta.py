@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest import mock
 
 from abitech_devkit import propuesta
+from abitech_devkit.errores import DevkitError
 from abitech_devkit.fs import escribir_texto
 
 REGLA = ".claude/rules/project/demo.md"
@@ -94,7 +95,7 @@ class ProponerTest(unittest.TestCase):
     def test_lo_que_caeria_fuera_de_la_central_detiene_sin_subir(self) -> None:
         fuera = Path(tempfile.mkdtemp()) / "biblioteca/regla.md"
 
-        with self.assertRaises(SystemExit) as error:
+        with self.assertRaises(DevkitError) as error:
             self.proponer(guardar_con("editado\n", fuera))
 
         self.assertIn("fuera de", str(error.exception))

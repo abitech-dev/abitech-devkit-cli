@@ -5,6 +5,7 @@ from types import ModuleType
 from unittest import mock
 
 from abitech_devkit import adaptadores
+from abitech_devkit.errores import DevkitError
 
 GRUPO = "devkit.adaptadores"
 
@@ -39,7 +40,7 @@ class DescubrimientoTest(unittest.TestCase):
     def test_rechaza_un_plugin_de_otra_version_del_contrato(self) -> None:
         self.registrar(adaptador("cursor", API_VERSION=2))
 
-        with self.assertRaises(SystemExit) as error:
+        with self.assertRaises(DevkitError) as error:
             adaptadores.modulo("cursor")
 
         self.assertIn("cursor cumple la versión 2 del contrato y este devkit admite la 1", str(error.exception))
@@ -47,29 +48,29 @@ class DescubrimientoTest(unittest.TestCase):
     def test_rechaza_un_plugin_sin_capacidades(self) -> None:
         self.registrar(adaptador("cursor", CAPACIDADES=None))
 
-        with self.assertRaisesRegex(SystemExit, "cursor no declara CAPACIDADES"):
+        with self.assertRaisesRegex(DevkitError, "cursor no declara CAPACIDADES"):
             adaptadores.modulo("cursor")
 
     def test_rechaza_una_capacidad_que_el_motor_no_conoce(self) -> None:
         self.registrar(adaptador("cursor", CAPACIDADES=frozenset({"telepatia"})))
 
-        with self.assertRaisesRegex(SystemExit, "cursor declara capacidades desconocidas: telepatia"):
+        with self.assertRaisesRegex(DevkitError, "cursor declara capacidades desconocidas: telepatia"):
             adaptadores.modulo("cursor")
 
     def test_rechaza_un_nombre_que_no_coincide_con_el_registro(self) -> None:
         self.registrar(EntryPoint(name="cursor", value=adaptador("otro").value, group=GRUPO))
 
-        with self.assertRaisesRegex(SystemExit, "cursor se registra con NOMBRE «otro»"):
+        with self.assertRaisesRegex(DevkitError, "cursor se registra con NOMBRE «otro»"):
             adaptadores.modulo("cursor")
 
     def test_dos_paquetes_con_el_mismo_adaptador_chocan(self) -> None:
         self.registrar(adaptador("cursor"), adaptador("cursor"))
 
-        with self.assertRaisesRegex(SystemExit, "registran el adaptador cursor"):
+        with self.assertRaisesRegex(DevkitError, "registran el adaptador cursor"):
             adaptadores.instalados()
 
     def test_un_agente_sin_adaptador_lista_los_instalados(self) -> None:
-        with self.assertRaises(SystemExit) as error:
+        with self.assertRaises(DevkitError) as error:
             adaptadores.modulo("cursor")
 
         self.assertIn("cursor", str(error.exception))

@@ -8,6 +8,7 @@ from pathlib import Path
 from unittest import mock
 
 from abitech_devkit import config, maquina
+from abitech_devkit.errores import DevkitError
 
 
 def escribir(ruta: Path, texto: str) -> None:
@@ -66,13 +67,13 @@ class CentralTest(unittest.TestCase):
         self.assertEqual(central.resolve(), maquina.ubicar_central({}, adentro))
 
     def test_una_ruta_que_no_es_central_se_rechaza(self) -> None:
-        with self.assertRaises(SystemExit) as error:
+        with self.assertRaises(DevkitError) as error:
             maquina.ubicar_central({"central": str(self.raiz)}, self.raiz)
 
         self.assertIn("no es un repositorio central", str(error.exception))
 
     def test_sin_nada_dice_como_indicarlo(self) -> None:
-        with self.assertRaises(SystemExit) as error:
+        with self.assertRaises(DevkitError) as error:
             maquina.ubicar_central({}, self.raiz)
 
         self.assertIn("machine.toml", str(error.exception))
@@ -121,7 +122,7 @@ class UnirTest(unittest.TestCase):
     def test_otro_central_se_rechaza_sin_escribir(self) -> None:
         escribir(self.archivo, 'central = "C:/otro"\n')
 
-        with self.assertRaises(SystemExit) as error:
+        with self.assertRaises(DevkitError) as error:
             maquina.unir(self.central, self.archivo)
 
         self.assertIn("C:/otro", str(error.exception))
@@ -131,7 +132,7 @@ class UnirTest(unittest.TestCase):
         organizacion = self.raiz / "organizacion"
         escribir(organizacion / "devkit.toml", '[proyectos.demo]\nmodo = "privado"\n')
 
-        with self.assertRaises(SystemExit) as error:
+        with self.assertRaises(DevkitError) as error:
             maquina.unir(organizacion, self.archivo)
 
         self.assertIn("[global]", str(error.exception))

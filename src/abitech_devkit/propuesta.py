@@ -14,13 +14,14 @@ from datetime import datetime
 from pathlib import Path
 
 from abitech_devkit import config, fs
+from abitech_devkit.errores import DevkitError
 from abitech_devkit.git import es_de_wsl, git_en
 
 
 def git(carpeta: Path, *argumentos: str) -> str:
     salida = git_en(carpeta, *argumentos)
     if salida.returncode != 0:
-        raise SystemExit(f"git {' '.join(argumentos)}: {salida.stderr.strip()}")
+        raise DevkitError(f"git {' '.join(argumentos)}: {salida.stderr.strip()}")
     return salida.stdout.strip()
 
 
@@ -33,7 +34,7 @@ def rama_principal(repositorio: Path) -> str:
     for linea in remoto.splitlines():
         if linea.startswith("ref: refs/heads/") and linea.endswith("\tHEAD"):
             return "origin/" + linea.removeprefix("ref: refs/heads/").removesuffix("\tHEAD")
-    raise SystemExit(f"{repositorio}: origin no dice cuál es su rama principal.")
+    raise DevkitError(f"{repositorio}: origin no dice cuál es su rama principal.")
 
 
 def abrir_pr(repositorio: Path, rama: str, titulo: str, cuerpo: str) -> str:
@@ -51,7 +52,7 @@ def dentro(ruta: Path, carpeta: Path) -> bool:
 def proponer(configuracion: dict, etiqueta: str, guardar: Callable[[dict], object]) -> int:
     carpeta = config.carpeta_del_proyecto(configuracion, etiqueta)
     if es_de_wsl(carpeta):
-        raise SystemExit("pull --pr no admite una central dentro de WSL; use pull sin --pr.")
+        raise DevkitError("pull --pr no admite una central dentro de WSL; use pull sin --pr.")
     repositorio = Path(git(carpeta, "rev-parse", "--show-toplevel")).resolve()
     git(repositorio, "fetch", "-q", "origin")
     base = rama_principal(repositorio)
@@ -66,7 +67,7 @@ def proponer(configuracion: dict, etiqueta: str, guardar: Callable[[dict], objec
             guardar(en_copia)
         fuera = [ruta.as_posix() for _, ruta in simulado.cambios() if not dentro(ruta, copia)]
         if fuera:
-            raise SystemExit(f"{etiqueta}: pull --pr guarda solo dentro de {repositorio.as_posix()}, y esto "
+            raise DevkitError(f"{etiqueta}: pull --pr guarda solo dentro de {repositorio.as_posix()}, y esto "
                              f"caería fuera de ella: {', '.join(fuera)}. Use pull sin --pr.")
         guardar(en_copia)
         git(copia, "add", "-A")

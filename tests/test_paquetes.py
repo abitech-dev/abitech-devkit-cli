@@ -13,6 +13,7 @@ from test_eleccion import escribir
 
 from abitech_devkit import biblioteca, config, esquema, modelo, paquetes
 from abitech_devkit.adaptadores import claude
+from abitech_devkit.errores import DevkitError
 
 GRUPO = "devkit.packs"
 
@@ -52,31 +53,31 @@ class DescubrimientoDePacksTest(Registro):
     def test_un_pack_declarado_y_no_instalado_lista_los_instalados(self) -> None:
         self.registrar(pack("base", self.raiz))
 
-        with self.assertRaisesRegex(SystemExit, "otro.*base"):
+        with self.assertRaisesRegex(DevkitError, "otro.*base"):
             paquetes.raices(["otro"])
 
     def test_rechaza_un_pack_de_otra_version_del_contrato(self) -> None:
         self.registrar(pack("base", self.raiz, API_VERSION=2))
 
-        with self.assertRaisesRegex(SystemExit, "versión 2"):
+        with self.assertRaisesRegex(DevkitError, "versión 2"):
             paquetes.raices(["base"])
 
     def test_rechaza_un_pack_sin_raiz(self) -> None:
         self.registrar(pack("base", self.raiz, RAIZ=None))
 
-        with self.assertRaisesRegex(SystemExit, "RAIZ"):
+        with self.assertRaisesRegex(DevkitError, "RAIZ"):
             paquetes.raices(["base"])
 
     def test_rechaza_un_nombre_que_no_coincide_con_el_registro(self) -> None:
         self.registrar(pack("base", self.raiz, NOMBRE="otro"))
 
-        with self.assertRaisesRegex(SystemExit, "otro"):
+        with self.assertRaisesRegex(DevkitError, "otro"):
             paquetes.raices(["base"])
 
     def test_dos_paquetes_con_el_mismo_pack_chocan(self) -> None:
         self.registrar(pack("base", self.raiz), pack("base", self.raiz))
 
-        with self.assertRaisesRegex(SystemExit, "Dos paquetes"):
+        with self.assertRaisesRegex(DevkitError, "Dos paquetes"):
             paquetes.raices(["base"])
 
 
