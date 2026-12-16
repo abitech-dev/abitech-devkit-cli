@@ -10,7 +10,7 @@ Medido el 2026-12-15 con `abitechdev-devkit` y `abitechdev-devkit-pack`
 
 | Medida | Con `devkit` | Sin `devkit` |
 | --- | --- | --- |
-| Respuestas que cumplen la convención de la regla | **94 %** (282 de 300) | 8 % (24 de 300) |
+| Respuestas que cumplen la convención de la regla | **96 %** (287 de 300) | 6 % (17 de 300) |
 | Reglas cargadas al tocar un archivo, en bytes | **33 %** | 100 %, un `CLAUDE.md` con todo |
 | Tokens de reglas por archivo tocado, mediana | **10,5k** | 30,7k |
 
@@ -26,10 +26,13 @@ los patrones que la respuesta debe tener o no tener.
   5 con la regla y no lo hace sin ella. El que cumple igual sin la regla
   no prueba nada y se marca «no discrimina».
 - **Resultado.** 60 casos de 42 reglas, 600 sesiones. Con la regla
-  cumplen 282 de 300 respuestas; sin ella, 24 de 300. 57 casos distinguen
-  su regla. Los tres restantes son uno de `tech/channels`, que cumple 2
-  de 5 con la regla, y dos de `tech/python-package`, que el modelo ya
-  cumple sin ella.
+  cumplen 287 de 300 respuestas; sin ella, 17 de 300. Los 60 casos
+  distinguen su regla.
+- **Casos corregidos.** En la primera corrida, tres casos no distinguían
+  su regla. El de `tech/channels` rechazaba `close(code=self.CODIGO)`,
+  que es lo que pide la regla. Los dos de `tech/python-package` pedían lo
+  que el modelo ya hace sin ella. Se corrigieron y se volvieron a correr
+  aparte el mismo día; el total los cuenta con su resultado nuevo.
 - **Límite.** Mide si la respuesta sigue la convención, no si el código
   funciona. Un modelo mayor que Haiku sigue más convenciones sin ayuda,
   así que la diferencia puede ser menor con él.

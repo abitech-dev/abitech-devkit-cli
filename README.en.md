@@ -66,7 +66,7 @@ each project, what belongs there, and brings back what was edited there.
 
 | Measure | With devkit | Without devkit |
 | --- | --- | --- |
-| Answers that follow the rule's convention | **94%** | 8% |
+| Answers that follow the rule's convention | **96%** | 6% |
 | Rule tokens per touched file, median | **10.5k** | 30.7k |
 
 Measured over 600 Claude Code sessions, with 60 cases from 42 library
