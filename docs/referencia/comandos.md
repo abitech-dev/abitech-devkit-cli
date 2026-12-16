@@ -25,12 +25,18 @@ error si se nombra.
 | `status` | `estado` | `[objetivo]` | diferencias entre el repositorio y cada destino, por agente | hay diferencias |
 | `plan` | `planificar` | `[objetivo]` | lo que `apply` crearía, cambiaría o borraría, sin escribir | hay cambios |
 | `apply` | `restaurar` | `[objetivo] [--si]` | muestra el plan y, confirmado o con `--si`, copia la versión guardada al destino | no se confirmó |
-| `pull` | `guardar` | `[objetivo] [--pr]` | trae al repositorio lo editado en el destino; con `--pr`, en una rama nueva con su PR | `--pr` no pudo terminar |
+| `pull` | `guardar` | `[objetivo] [--pr]` | trae al repositorio lo editado en el destino; con `--pr`, en una rama nueva con su PR | — |
 | `check` | `validar` | `[objetivo]` | validador y costo de contexto de cada proyecto, con sus `muestras` | algún proyecto no pasa |
 | `test` | `probar` | `<proyecto> [opciones…]` | casos de comportamiento de las reglas; las opciones van al probador | algún caso falla |
 | `migrate` | `migrar` | `[--si]` | pasa `devkit.json` y los `devkit.lock.json` a `devkit.toml` y `devkit.lock` | no se confirmó |
 | `doctor` | | | versiones y rutas que necesita el motor | falta Python 3.11, git o el central |
-| `join` | `unir` | `<ruta>` | anota el repositorio clonado como central de esta máquina y lista los proyectos sin carpeta | la ruta no tiene `[global]` o la máquina ya usa otro central |
+| `join` | `unir` | `<ruta>` | anota el repositorio clonado como central de esta máquina y lista los proyectos sin carpeta | — |
+
+Todo verbo sale con 0 cuando no hay nada que señalar y con 2 ante un
+error: `devkit.toml` inválido, un destino desconocido, el central sin
+encontrar, un fallo de `pull --pr` o de `join`, o un uso incorrecto de los
+argumentos. El motivo va a stderr. Así, un script o un hook distingue «hay
+diferencias» (1) de «no se pudo mirar» (2).
 
 ## Detalles
 

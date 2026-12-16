@@ -10,6 +10,7 @@ import os
 import tomllib
 from pathlib import Path
 
+from abitech_devkit.errores import DevkitError
 from abitech_devkit.fs import escribir_atomico
 
 VARIABLE_DEL_CENTRAL = "DEVKIT_CENTRAL"
@@ -57,12 +58,12 @@ def ubicar_central(maquina: dict, desde: Path, indicada: str | None = None) -> P
         if candidata:
             carpeta = expandir(candidata)
             if not es_central(carpeta):
-                raise SystemExit(no_es_central(carpeta))
+                raise DevkitError(no_es_central(carpeta))
             return carpeta
     for carpeta in (desde.resolve(), *desde.resolve().parents):
         if es_central(carpeta):
             return carpeta
-    raise SystemExit(f"No se encuentra el repositorio central. Clónelo y súmelo con `devkit join <ruta>`, "
+    raise DevkitError(f"No se encuentra el repositorio central. Clónelo y súmelo con `devkit join <ruta>`, "
                      f"que lo anota en {ruta()}, o indíquelo con {VARIABLE_DEL_CENTRAL} o --central.")
 
 
@@ -70,12 +71,12 @@ def unir(central: Path, archivo: Path) -> None:
     """Anota el central en `machine.toml` sin tocar el resto del archivo."""
     central = central.resolve()
     if not es_central(central):
-        raise SystemExit(no_es_central(central))
+        raise DevkitError(no_es_central(central))
     actual = leer(archivo).get("central")
     if actual and expandir(actual) == central:
         return
     if actual:
-        raise SystemExit(f"Esta máquina ya usa {actual} como central. Cámbielo en {archivo} "
+        raise DevkitError(f"Esta máquina ya usa {actual} como central. Cámbielo en {archivo} "
                          f"si quiere usar {central}.")
     previo = archivo.read_text(encoding="utf-8") if archivo.exists() else ""
     # Una clave suelta va antes de toda tabla; al inicio siempre es válida.

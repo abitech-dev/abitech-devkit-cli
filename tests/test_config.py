@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest import mock
 
 from abitech_devkit import biblioteca, config
+from abitech_devkit.errores import DevkitError
 
 
 def escribir_json(ruta: Path, datos: dict) -> None:
@@ -53,7 +54,7 @@ class OrganizacionesTest(unittest.TestCase):
     def test_rechaza_un_proyecto_repetido_entre_organizaciones(self) -> None:
         self.datos["projects"]["erp"] = {"destino": "C:/otra", "modo": "privado"}
 
-        with self.assertRaises(SystemExit) as error:
+        with self.assertRaises(DevkitError) as error:
             self.cargar()
         self.assertIn("erp", str(error.exception))
 

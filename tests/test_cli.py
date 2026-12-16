@@ -3,7 +3,7 @@ import json
 import os
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
@@ -20,6 +20,16 @@ def enlazar(carpeta: Path, enlace: Path) -> None:
         import _winapi
 
         _winapi.CreateJunction(str(carpeta), str(enlace))
+
+
+def error_de(argumentos: list[str]) -> str:
+    """Corre `devkit` y devuelve lo que dijo en stderr; exige que salga con 2."""
+    errores = io.StringIO()
+    with redirect_stderr(errores), redirect_stdout(io.StringIO()):
+        codigo = cli.main(argumentos)
+    if codigo != 2:
+        raise AssertionError(f"devkit salió con {codigo}, no con 2")
+    return errores.getvalue()
 
 
 class VerbosTest(unittest.TestCase):
@@ -102,17 +112,16 @@ class EjecucionTest(unittest.TestCase):
     def test_el_punto_fuera_de_un_proyecto_lo_explica(self) -> None:
         self.en_la_carpeta(Path(tempfile.mkdtemp()))
 
-        with self.assertRaises(SystemExit) as error:
-            cli.main(["--central", str(self.central), "status", "."])
+        mensaje = error_de(["--central", str(self.central), "status", "."])
 
-        self.assertIn("Ningún proyecto tiene su destino en", str(error.exception))
+        self.assertIn("Ningún proyecto tiene su destino en", mensaje)
 
     def test_pull_con_pr_pide_un_proyecto(self) -> None:
         for objetivo in ("todo", "global"):
-            with self.subTest(objetivo=objetivo), self.assertRaises(SystemExit) as error:
-                cli.main(["--central", str(self.central), "pull", objetivo, "--pr"])
+            with self.subTest(objetivo=objetivo):
+                mensaje = error_de(["--central", str(self.central), "pull", objetivo, "--pr"])
 
-            self.assertIn("pull --pr pide un proyecto", str(error.exception))
+                self.assertIn("pull --pr pide un proyecto", mensaje)
 
     def test_pull_con_pr_lo_hace_la_propuesta(self) -> None:
         proyecto = Path(tempfile.mkdtemp())
@@ -127,16 +136,19 @@ class EjecucionTest(unittest.TestCase):
         self.assertEqual((0, "demo"), (codigo, proponer.call_args.args[1]))
 
     def test_un_proyecto_sin_destino_en_esta_maquina_lo_explica(self) -> None:
-        with self.assertRaises(SystemExit) as error:
-            cli.main(["--central", str(self.central), "estado", "suelto"])
+        mensaje = error_de(["--central", str(self.central), "estado", "suelto"])
 
-        self.assertIn("no tiene destino en esta máquina", str(error.exception))
+        self.assertIn("no tiene destino en esta máquina", mensaje)
+
+    def test_un_error_sale_con_2_y_lo_explica_en_stderr(self) -> None:
+        mensaje = error_de(["--central", str(self.central), "estado", "inexistente"])
+
+        self.assertIn("Destino desconocido: inexistente", mensaje)
 
     def test_probar_un_proyecto_sin_destino_lo_explica(self) -> None:
-        with self.assertRaises(SystemExit) as error:
-            cli.main(["--central", str(self.central), "probar", "suelto"])
+        mensaje = error_de(["--central", str(self.central), "probar", "suelto"])
 
-        self.assertIn("no tiene destino en esta máquina", str(error.exception))
+        self.assertIn("no tiene destino en esta máquina", mensaje)
 
     def test_validar_todo_omite_los_proyectos_sin_destino(self) -> None:
         with mock.patch.object(cli.claude, "validar", return_value=False) as validar:
@@ -160,10 +172,11 @@ class EjecucionTest(unittest.TestCase):
         proyecto = self.con_un_nombre_desconocido()
 
         for verbo in ("status", "plan", "apply"):
-            with self.subTest(verbo=verbo), self.assertRaises(SystemExit) as error, redirect_stdout(io.StringIO()):
-                cli.main(["--central", str(self.central), verbo, "demo", *(["--si"] if verbo == "apply" else [])])
+            with self.subTest(verbo=verbo):
+                mensaje = error_de(["--central", str(self.central), verbo, "demo",
+                                    *(["--si"] if verbo == "apply" else [])])
 
-            self.assertIn("«tech/python» no es una regla ni una skill", str(error.exception))
+                self.assertIn("«tech/python» no es una regla ni una skill", mensaje)
         self.assertEqual([], list(proyecto.iterdir()))
 
     def test_check_muestra_los_errores_que_no_son_de_un_proyecto(self) -> None:
@@ -311,9 +324,7 @@ class ConfiguracionInvalidaTest(unittest.TestCase):
             f'{extra}[global]\ndestino = "{destino}"\nrutas = []\n\n{proyectos}', encoding="utf-8")
 
     def detener(self, *argumentos: str) -> str:
-        with self.assertRaises(SystemExit) as error, redirect_stdout(io.StringIO()):
-            cli.main(["--central", str(self.central), *argumentos])
-        return str(error.exception.code)
+        return error_de(["--central", str(self.central), *argumentos])
 
     def test_un_modo_mal_escrito_no_se_aplica_como_privado(self) -> None:
         self.escribir('[proyectos.demo]\nmodo = "publico"\n')
@@ -369,11 +380,10 @@ class PullSobreUnPackTest(unittest.TestCase):
 
     def test_se_detiene_sin_tocar_el_pack_instalado(self) -> None:
         with mock.patch.object(paquetes, "es_copia_instalada", return_value=True):
-            with self.assertRaises(SystemExit) as error:
-                self.pull()
+            mensaje = error_de(["--central", str(self.central), "pull", "global"])
 
-        self.assertIn("rules", str(error.exception.code))
-        self.assertIn("a.md", str(error.exception.code))
+        self.assertIn("rules", mensaje)
+        self.assertIn("a.md", mensaje)
         self.assertEqual("del pack\n", (self.pack / "global/rules/a.md").read_text(encoding="utf-8"))
 
     def test_guarda_en_un_pack_editable(self) -> None:

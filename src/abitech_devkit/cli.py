@@ -14,6 +14,7 @@ import platform
 import shutil
 import subprocess
 import sys
+import traceback
 from contextlib import redirect_stdout
 from pathlib import Path
 
@@ -30,6 +31,7 @@ from abitech_devkit import (
     propuesta,
 )
 from abitech_devkit.adaptadores import claude
+from abitech_devkit.errores import DevkitError
 
 # Verbo en inglés, alias en español y acción que entienden los adaptadores.
 VERBOS = {
@@ -78,8 +80,8 @@ def objetivos(configuracion: dict, nombre: str) -> list[str]:
     elegidos = [t for t in todos if nombre in ("todo", t)]
     if not elegidos:
         if nombre in sin_destino:
-            sys.exit(f"{nombre} no tiene destino en esta máquina: añádalo en {maquina.ruta()} bajo [destinos].")
-        sys.exit(f"Destino desconocido: {nombre}. Opciones: todo, " + ", ".join(todos))
+            raise DevkitError(f"{nombre} no tiene destino en esta máquina: añádalo en {maquina.ruta()} bajo [destinos].")
+        raise DevkitError(f"Destino desconocido: {nombre}. Opciones: todo, " + ", ".join(todos))
     return elegidos
 
 
@@ -99,7 +101,7 @@ def proyecto_de_la_carpeta(configuracion: dict, carpeta: Path) -> str:
         dentro = [(r, e) for d, e in destinos if d.name.casefold() in nombres
                   and contiene(r := d.resolve(), real)]
     if not dentro:
-        sys.exit(f"Ningún proyecto tiene su destino en {carpeta}; indíquelo por su nombre.")
+        raise DevkitError(f"Ningún proyecto tiene su destino en {carpeta}; indíquelo por su nombre.")
     return max(dentro, key=lambda par: len(par[0].parts))[1]
 
 
@@ -111,7 +113,7 @@ def exigir_configuracion_valida(configuracion: dict, nombre: str) -> None:
                    for prefijo in (f"{etiqueta}: ", f"{etiqueta}."))
     errores = [error for error in biblioteca.revisar(configuracion) if not error.startswith(ajenos)]
     if errores:
-        sys.exit("\n".join(errores) + "\nCorríjalo en devkit.toml; nada se escribió.")
+        raise DevkitError("\n".join(errores) + "\nCorríjalo en devkit.toml; nada se escribió.")
 
 
 def imprimir_avisos(configuracion: dict, etiqueta: str) -> None:
@@ -199,7 +201,7 @@ def exigir_packs_editables(configuracion: dict, nombre: str) -> None:
                for _, ruta in plan.guardados(configuracion, etiqueta)
                if any(ruta.resolve().is_relative_to(raiz.resolve()) for raiz in instalados)]
     if pisadas:
-        sys.exit("pull escribiría en un pack instalado, y su próxima versión lo pisaría:\n"
+        raise DevkitError("pull escribiría en un pack instalado, y su próxima versión lo pisaría:\n"
                  + "\n".join(f"  {ruta}" for ruta in pisadas)
                  + "\nInstale el pack en modo editable desde su repositorio; nada se escribió.")
 
@@ -233,7 +235,7 @@ def doctor(indicada: str | None) -> int:
     try:
         central = maquina.ubicar_central(maquina.leer(), Path.cwd(), indicada)
         print(f"central  {central} ok")
-    except SystemExit as error:
+    except DevkitError as error:
         fallos += 1
         print(f"central  {error}")
     for programa in ("git", "claude", "uv"):
@@ -258,10 +260,23 @@ def unirse(ruta: str) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Sale con 0 si todo está en orden, 1 si hay diferencias o hallazgos y
+    2 ante un error, como argparse con un uso incorrecto."""
     for salida in (sys.stdout, sys.stderr):
         if hasattr(salida, "reconfigure"):
             salida.reconfigure(encoding="utf-8")
     argumentos = construir_parser().parse_args(argv)
+    try:
+        return ejecutar_verbo(argumentos)
+    except DevkitError as error:
+        print(error, file=sys.stderr)
+        return 2
+    except Exception:
+        traceback.print_exc()
+        return 2
+
+
+def ejecutar_verbo(argumentos: argparse.Namespace) -> int:
     verbo = verbo_canonico(argumentos.verbo)
     if verbo == "doctor":
         return doctor(argumentos.central)
@@ -274,7 +289,7 @@ def main(argv: list[str] | None = None) -> int:
         argumentos.objetivo = proyecto_de_la_carpeta(configuracion, Path.cwd())
     if verbo == "test":
         if argumentos.objetivo in ("todo", "global"):
-            sys.exit("test pide un proyecto.")
+            raise DevkitError("test pide un proyecto.")
         objetivos(configuracion, argumentos.objetivo)
         return 1 if claude.probar(configuracion, argumentos.objetivo, argumentos.opciones) else 0
     if verbo == "check":
@@ -297,7 +312,7 @@ def main(argv: list[str] | None = None) -> int:
         return migrar(configuracion, datos_de_maquina, argumentos.si)
     if verbo == "pull" and argumentos.pr:
         if argumentos.objetivo in ("todo", "global"):
-            sys.exit("pull --pr pide un proyecto.")
+            raise DevkitError("pull --pr pide un proyecto.")
         objetivos(configuracion, argumentos.objetivo)
         return propuesta.proponer(configuracion, argumentos.objetivo,
                                   lambda en_copia: sincronizar(verbo, argumentos.objetivo, en_copia))

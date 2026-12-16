@@ -20,6 +20,8 @@ proyecto hereda los de `global` y puede cambiarlos.
 from importlib.metadata import EntryPoint, entry_points
 from types import ModuleType
 
+from abitech_devkit.errores import DevkitError
+
 GRUPO = "devkit.adaptadores"
 API_VERSION = 1
 POR_DEFECTO = ["claude"]
@@ -68,7 +70,7 @@ def registrados() -> dict[str, EntryPoint]:
     puntos: dict[str, EntryPoint] = {}
     for punto in entry_points(group=GRUPO):
         if punto.name in puntos:
-            raise SystemExit(f"Dos paquetes registran el adaptador {punto.name} "
+            raise DevkitError(f"Dos paquetes registran el adaptador {punto.name} "
                              f"({paquete(puntos[punto.name])} y {paquete(punto)}); desinstale uno.")
         puntos[punto.name] = punto
     return puntos
@@ -81,15 +83,15 @@ def instalados() -> list[str]:
 def validar_contrato(nombre: str, cargado: ModuleType, origen: str) -> None:
     for atributo in ("NOMBRE", "API_VERSION", "CAPACIDADES", "ejecutar"):
         if not hasattr(cargado, atributo):
-            raise SystemExit(f"El adaptador {nombre} no declara {atributo} (paquete {origen}).")
+            raise DevkitError(f"El adaptador {nombre} no declara {atributo} (paquete {origen}).")
     if cargado.NOMBRE != nombre:
-        raise SystemExit(f"El adaptador {nombre} se registra con NOMBRE «{cargado.NOMBRE}» (paquete {origen}).")
+        raise DevkitError(f"El adaptador {nombre} se registra con NOMBRE «{cargado.NOMBRE}» (paquete {origen}).")
     if cargado.API_VERSION != API_VERSION:
-        raise SystemExit(f"El adaptador {nombre} cumple la versión {cargado.API_VERSION} del contrato y este "
+        raise DevkitError(f"El adaptador {nombre} cumple la versión {cargado.API_VERSION} del contrato y este "
                          f"devkit admite la {API_VERSION}; instale una versión de {origen} o de devkit que coincida.")
     desconocidas = sorted(set(cargado.CAPACIDADES) - CAPACIDADES)
     if desconocidas:
-        raise SystemExit(f"El adaptador {nombre} declara capacidades desconocidas: {', '.join(desconocidas)} "
+        raise DevkitError(f"El adaptador {nombre} declara capacidades desconocidas: {', '.join(desconocidas)} "
                          f"(paquete {origen}).")
 
 
@@ -97,7 +99,7 @@ def modulo(nombre: str) -> ModuleType:
     """El adaptador instalado con ese nombre, tras revisar su contrato."""
     puntos = registrados()
     if nombre not in puntos:
-        raise SystemExit(f"Agente sin adaptador en devkit.toml: {nombre}; instalados: {', '.join(sorted(puntos))}.")
+        raise DevkitError(f"Agente sin adaptador en devkit.toml: {nombre}; instalados: {', '.join(sorted(puntos))}.")
     cargado = puntos[nombre].load()
     validar_contrato(nombre, cargado, paquete(puntos[nombre]))
     return cargado

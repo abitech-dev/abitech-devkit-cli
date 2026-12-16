@@ -23,6 +23,11 @@ class ResumenTest(unittest.TestCase):
 
         self.assertEqual(("demo", "1"), check_config_drift.resumen(salida))
 
+    def test_lee_las_diferencias_de_agents_md(self) -> None:
+        salida = "demo (compartido): sin diferencias\ndemo (agents-md): 3 diferencias\n"
+
+        self.assertEqual(("demo", "3"), check_config_drift.resumen(salida))
+
     def test_sin_resumen_no_hay_aviso(self) -> None:
         self.assertIsNone(check_config_drift.resumen("demo (privado): sin diferencias\n"))
 
