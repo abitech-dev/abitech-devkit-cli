@@ -60,7 +60,6 @@ class EjecucionTest(unittest.TestCase):
         entorno = mock.patch.dict(os.environ, {maquina.VARIABLE_DEL_CENTRAL: "", "XDG_CONFIG_HOME": str(self.central)})
         entorno.start()
         self.addCleanup(entorno.stop)
-        self.addCleanup(config.fijar_raiz, config.RAIZ)
 
     def test_status_recorre_los_destinos_con_el_verbo_del_adaptador(self) -> None:
         llamadas = []
@@ -315,7 +314,6 @@ class ConfiguracionInvalidaTest(unittest.TestCase):
         entorno = mock.patch.dict(os.environ, {maquina.VARIABLE_DEL_CENTRAL: "", "XDG_CONFIG_HOME": str(self.central)})
         entorno.start()
         self.addCleanup(entorno.stop)
-        self.addCleanup(config.fijar_raiz, config.RAIZ)
 
     def escribir(self, proyectos: str, extra: str = "") -> None:
         destino, proyecto = self.destino.as_posix(), Path(tempfile.mkdtemp()).as_posix()
@@ -372,7 +370,6 @@ class PullSobreUnPackTest(unittest.TestCase):
                        mock.patch.object(paquetes, "raices", return_value=[self.pack])):
             parche.start()
             self.addCleanup(parche.stop)
-        self.addCleanup(config.fijar_raiz, config.RAIZ)
 
     def pull(self) -> int:
         with redirect_stdout(io.StringIO()):

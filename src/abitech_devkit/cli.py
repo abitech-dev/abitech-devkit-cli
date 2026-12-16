@@ -176,17 +176,18 @@ def aplicar(nombre: str, configuracion: dict, sin_preguntar: bool) -> int:
 
 def migrar(configuracion: dict, datos_de_maquina: dict, sin_preguntar: bool) -> int:
     """Muestra qué archivos cambia la migración y la hace tras confirmarla."""
+    central = configuracion["contexto"].raiz
     with fs.simulado() as simulado, redirect_stdout(io.StringIO()):
-        migracion.migrar(config.RAIZ, configuracion, datos_de_maquina)
+        migracion.migrar(central, configuracion, datos_de_maquina)
     cambios = simulado.cambios()
     print(f"migrate: {f'{len(cambios)} cambios' if cambios else 'sin cambios'}")
     for operacion, ruta in cambios:
-        print(f"  {operacion}: {plan.mostrada(ruta, config.RAIZ.parent)}")
+        print(f"  {operacion}: {plan.mostrada(ruta, central.parent)}")
     if not cambios:
         return 0
     if not confirmar(sin_preguntar):
         return 1
-    migracion.migrar(config.RAIZ, configuracion, datos_de_maquina)
+    migracion.migrar(central, configuracion, datos_de_maquina)
     print("migrate: hecho; confirme los cambios en cada repositorio.")
     return 0
 
@@ -194,7 +195,7 @@ def migrar(configuracion: dict, datos_de_maquina: dict, sin_preguntar: bool) -> 
 def exigir_packs_editables(configuracion: dict, nombre: str) -> None:
     """Detiene `pull` si escribiría en un pack instalado, que la próxima
     versión pisaría."""
-    instalados = [raiz for raiz in config.PAQUETES if paquetes.es_copia_instalada(raiz)]
+    instalados = [raiz for raiz in configuracion["contexto"].paquetes if paquetes.es_copia_instalada(raiz)]
     if not instalados:
         return
     pisadas = [ruta for etiqueta in objetivos(configuracion, nombre)
@@ -249,8 +250,7 @@ def unirse(ruta: str) -> int:
     archivo, central = maquina.ruta(), maquina.expandir(ruta)
     maquina.unir(central, archivo)
     print(f"join: esta máquina usa {central} (en {archivo}).")
-    config.fijar_raiz(central)
-    sin_destino = config.cargar(maquina.leer())["sin_destino"]
+    sin_destino = config.cargar(central, maquina.leer())["sin_destino"]
     if sin_destino:
         print(f"Proyectos sin carpeta en esta máquina: {', '.join(sin_destino)}.")
         print(f"Anote en {archivo} la de cada uno que tenga clonado, por ejemplo:")
@@ -283,8 +283,8 @@ def ejecutar_verbo(argumentos: argparse.Namespace) -> int:
     if verbo in ("join", "unir"):
         return unirse(argumentos.ruta)
     datos_de_maquina = maquina.leer()
-    config.fijar_raiz(maquina.ubicar_central(datos_de_maquina, Path.cwd(), argumentos.central))
-    configuracion = config.cargar(datos_de_maquina)
+    central = maquina.ubicar_central(datos_de_maquina, Path.cwd(), argumentos.central)
+    configuracion = config.cargar(central, datos_de_maquina)
     if getattr(argumentos, "objetivo", None) == ".":
         argumentos.objetivo = proyecto_de_la_carpeta(configuracion, Path.cwd())
     if verbo == "test":

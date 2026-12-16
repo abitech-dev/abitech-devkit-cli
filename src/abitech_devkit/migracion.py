@@ -40,5 +40,5 @@ def migrar_repositorio(repositorio: Path) -> None:
 
 def migrar(central: Path, configuracion: dict, maquina: dict | None = None) -> None:
     """Migra el central y cada organización que esté en esta máquina."""
-    for repositorio in (central, *config.organizaciones(configuracion, maquina or {}).values()):
+    for repositorio in (central, *config.organizaciones(central, configuracion, maquina or {}).values()):
         migrar_repositorio(repositorio)

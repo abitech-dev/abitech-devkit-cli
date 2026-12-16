@@ -1,4 +1,5 @@
 import io
+import os
 import subprocess
 import tempfile
 import unittest
@@ -6,7 +7,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest import mock
 
-from abitech_devkit import propuesta
+from abitech_devkit import cli, config, maquina, propuesta
 from abitech_devkit.errores import DevkitError
 from abitech_devkit.fs import escribir_texto
 
@@ -42,7 +43,8 @@ def central_con_origen() -> tuple[Path, Path]:
 
 
 def configuracion(central: Path) -> dict:
-    return {"projects": {"demo": {"modo": "privado"}}, "carpetas": {"demo": central / "projects/demo"}}
+    return {"projects": {"demo": {"modo": "privado"}}, "carpetas": {"demo": central / "projects/demo"},
+            "contexto": config.Contexto(central.resolve())}
 
 
 def guardar_con(texto: str, fuera: Path | None = None):
@@ -119,6 +121,44 @@ class ProponerTest(unittest.TestCase):
         [rama] = ramas_remotas(self.origen)
         self.assertEqual(rama, abrir.call_args.args[1])
         self.assertIn("https://example.com/pr/1", salida)
+
+
+class PullPrDeLaBibliotecaTest(unittest.TestCase):
+    """`pull --pr` de un proyecto del central guarda la biblioteca en la copia."""
+
+    def setUp(self) -> None:
+        self.central, self.origen = central_con_origen()
+        self.destino, home = Path(tempfile.mkdtemp()), Path(tempfile.mkdtemp())
+        git(self.destino, "init", "-q")
+        (self.central / "library/tech/backend").mkdir(parents=True)
+        (self.central / "library/tech/backend/laravel.md").write_text("laravel\n", encoding="utf-8")
+        (self.central / "devkit.toml").write_text(
+            f'[global]\ndestino = "{home.as_posix()}"\nrutas = []\n\n'
+            f'[proyectos.demo]\ndestino = "{self.destino.as_posix()}"\nmodo = "privado"\nmas = ["laravel"]\n',
+            encoding="utf-8")
+        for parche in (mock.patch.dict(os.environ, {maquina.VARIABLE_DEL_CENTRAL: "",
+                                                    "XDG_CONFIG_HOME": str(home)}),
+                       mock.patch.object(propuesta.shutil, "which", return_value=None)):
+            parche.start()
+            self.addCleanup(parche.stop)
+        self.devkit("apply", "demo", "--si")
+        git(self.central, "switch", "-q", "main")
+        git(self.central, "add", "-A")
+        git(self.central, "commit", "-q", "-m", "biblioteca")
+        git(self.central, "push", "-q", "origin", "main")
+
+    def devkit(self, *argumentos: str) -> int:
+        with redirect_stdout(io.StringIO()):
+            return cli.main(["--central", str(self.central), *argumentos])
+
+    def test_propone_la_regla_editada_en_su_familia(self) -> None:
+        (self.destino / ".claude/rules/tech/laravel.md").write_text("editada\n", encoding="utf-8")
+
+        self.assertEqual(0, self.devkit("pull", "demo", "--pr"))
+
+        [rama] = ramas_remotas(self.origen)
+        self.assertEqual("editada", git(self.origen, "show", f"{rama}:library/tech/backend/laravel.md"))
+        self.assertEqual("laravel\n", (self.central / "library/tech/backend/laravel.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

@@ -62,17 +62,14 @@ class Repositorios(unittest.TestCase):
         escribir_json(self.central / "projects/propio/devkit.lock.json", {"biblioteca": {"tech/laravel.md": "a1"}})
         escribir_json(self.organizacion / "projects/ajeno/devkit.lock.json", {"biblioteca": {"tech/octane.md": "b2"}})
         escribir(self.organizacion / "projects/ajeno/CLAUDE.md", "# Ajeno\n")
-        parche = mock.patch.object(config, "RAIZ", self.central)
-        parche.start()
-        self.addCleanup(parche.stop)
 
     def cargar(self) -> dict:
         with redirect_stderr(io.StringIO()):
-            return config.cargar()
+            return config.cargar(self.central)
 
     def migrar(self) -> None:
         with redirect_stdout(io.StringIO()):
-            migracion.migrar(config.RAIZ, self.cargar())
+            migracion.migrar(self.central, self.cargar())
 
 
 class CargaTest(Repositorios):
@@ -88,7 +85,7 @@ class CargaTest(Repositorios):
         aviso = io.StringIO()
 
         with redirect_stderr(aviso):
-            configuracion = config.cargar()
+            configuracion = config.cargar(self.central)
 
         self.assertEqual(["propio", "ajeno"], list(configuracion["projects"]))
         self.assertIn("devkit migrate", aviso.getvalue())
@@ -141,9 +138,7 @@ class BloqueoTest(Repositorios):
         (self.central / "library/tech/backend").mkdir(parents=True)
         (self.central / "library/tech/backend/octane.md").write_text("octane", encoding="utf-8")
 
-        with mock.patch.object(config, "BIBLIOTECA", self.central / "library"), \
-                mock.patch.object(config, "PERFILES", self.central / "profiles"):
-            biblioteca.escribir_bloqueo(configuracion, "ajeno")
+        biblioteca.escribir_bloqueo(configuracion, "ajeno")
 
         bloqueo = tomllib.loads((self.organizacion / "devkit.lock").read_text(encoding="utf-8"))
         self.assertEqual(["tech/octane.md"], list(bloqueo["proyectos"]["ajeno"]["biblioteca"]))
@@ -164,7 +159,6 @@ class MigrarDesdeLaCliTest(Repositorios):
                                                "XDG_CONFIG_HOME": str(self.central / "sin-maquina")})
         entorno.start()
         self.addCleanup(entorno.stop)
-        self.addCleanup(config.fijar_raiz, config.RAIZ)
 
     def migrar_desde_la_cli(self, *opciones: str) -> tuple[int, str]:
         salida = io.StringIO()

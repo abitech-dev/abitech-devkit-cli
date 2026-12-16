@@ -17,24 +17,24 @@ BLOQUEO, BLOQUEO_ANTERIOR = "devkit.lock", "devkit.lock.json"
 CABECERA_DEL_BLOQUEO = "# Generado por devkit apply: la huella de cada pieza adoptada. No se edita."
 
 
-def leer_perfil(nombre: str, cadena: tuple[str, ...] = ()) -> dict:
+def leer_perfil(contexto: config.Contexto, nombre: str, cadena: tuple[str, ...] = ()) -> dict:
     """Reglas, skills y prácticas de un perfil, con lo que hereda por `extends`."""
     if nombre in cadena:
         raise ValueError(f"ciclo entre perfiles: {' → '.join((*cadena, nombre))}")
-    ruta = config.ubicar("profiles", f"{nombre}.json") / f"{nombre}.json"
+    ruta = contexto.ubicar("profiles", f"{nombre}.json") / f"{nombre}.json"
     if not disco().existe(ruta):
         raise ValueError(f"el perfil «{nombre}» no existe en profiles/")
     perfil = leer_json(ruta)
     reunido: dict[str, set[str]] = {"reglas": set(), "skills": set(), "practicas": set()}
     for padre in perfil.get("extends", []):
-        for clave, valores in leer_perfil(padre, (*cadena, nombre)).items():
+        for clave, valores in leer_perfil(contexto, padre, (*cadena, nombre)).items():
             reunido[clave] |= set(valores)
     for clave in reunido:
         reunido[clave] |= set(perfil.get(clave, []))
     return reunido
 
 
-def indice() -> dict[str, Path]:
+def indice(contexto: config.Contexto) -> dict[str, Path]:
     """Cada archivo de la biblioteca con su clave neutra (`tech/django.md`).
 
     La familia (`tech/backend/`) ordena la biblioteca; la clave es plana, así
@@ -42,7 +42,7 @@ def indice() -> dict[str, Path]:
     del central pisa la del pack.
     """
     mapa: dict[str, Path] = {}
-    for capa in reversed(config.capas("library")):
+    for capa in reversed(contexto.capas("library")):
         mapa |= indice_de(capa)
     return mapa
 
@@ -62,18 +62,18 @@ def indice_de(biblioteca: Path) -> dict[str, Path]:
     return mapa
 
 
-def catalogo() -> dict:
+def catalogo(contexto: config.Contexto) -> dict:
     """El catálogo de cada capa; una entrada del central pisa la del pack."""
     reunido: dict = {}
-    for capa in reversed(config.capas("library")):
+    for capa in reversed(contexto.capas("library")):
         reunido |= leer_json(capa / "catalog.json")
     return reunido
 
 
-def perfiles() -> dict[str, Path]:
+def perfiles(contexto: config.Contexto) -> dict[str, Path]:
     """Cada perfil por su nombre, de la primera capa que lo tiene."""
     reunidos: dict[str, Path] = {}
-    for capa in reversed(config.capas("profiles")):
+    for capa in reversed(contexto.capas("profiles")):
         reunidos |= {perfil.stem: perfil for perfil in sorted(capa.glob("*.json"))}
     return dict(sorted(reunidos.items()))
 
@@ -83,12 +83,12 @@ def de_la_pieza(mapa: dict[str, Path], piezas: list[str]) -> dict[str, Path]:
     return {r: a for r, a in mapa.items() if any(r == p or r.startswith(f"{p}/") for p in piezas)}
 
 
-def es_regla(nombre: str) -> bool:
-    return f"tech/{nombre}.md" in indice()
+def es_regla(nombre: str, mapa: dict[str, Path]) -> bool:
+    return f"tech/{nombre}.md" in mapa
 
 
-def es_skill(nombre: str) -> bool:
-    return any(r.startswith(f"skills/{nombre}/") for r in indice())
+def es_skill(nombre: str, mapa: dict[str, Path]) -> bool:
+    return any(r.startswith(f"skills/{nombre}/") for r in mapa)
 
 
 def eleccion(configuracion: dict, etiqueta: str) -> dict:
@@ -96,11 +96,13 @@ def eleccion(configuracion: dict, etiqueta: str) -> dict:
     entrada = configuracion["projects"][etiqueta]
     reunido = {"reglas": set(), "skills": set(),
                "practicas": set(entrada.get("practicas", []))}
+    contexto = configuracion["contexto"]
     for perfil in entrada.get("extends", []):
-        for clave, valores in leer_perfil(perfil).items():
+        for clave, valores in leer_perfil(contexto, perfil).items():
             reunido[clave] |= valores
+    mapa = indice(contexto) if entrada.get("mas") else {}
     for nombre in entrada.get("mas", []):
-        reunido["skills" if es_skill(nombre) and not es_regla(nombre) else "reglas"].add(nombre)
+        reunido["skills" if es_skill(nombre, mapa) and not es_regla(nombre, mapa) else "reglas"].add(nombre)
     for nombre in entrada.get("menos", []):
         reunido["reglas"].discard(nombre)
         reunido["skills"].discard(nombre)
@@ -117,7 +119,8 @@ def piezas_de(configuracion: dict, etiqueta: str) -> list[str]:
 
 def revisar(configuracion: dict) -> list[str]:
     """Errores de la configuración: esquemas, nombres, perfiles y el catálogo."""
-    reunido, mapa = catalogo(), indice()
+    contexto = configuracion["contexto"]
+    reunido, mapa = catalogo(contexto), indice(contexto)
     de_la_organizacion = {c: v for c, v in configuracion.items() if c not in config.CALCULADAS}
     errores = esquema.validar(de_la_organizacion, esquema.cargar("devkit"), config.CONFIGURACION)
     errores += esquema.validar(reunido, esquema.cargar("catalogo"), "catálogo")
@@ -148,10 +151,10 @@ def revisar(configuracion: dict) -> list[str]:
         for pieza in sorted({identificador, *datos.get("requiere", []), *datos.get("choca_con", [])}):
             if f"{pieza}.md" not in mapa:
                 errores.append(f"catálogo: {pieza} no existe")
-    for capa in config.capas("library"):
+    for capa in contexto.capas("library"):
         for suelta in sorted((capa / "tech").glob("*.md")):
             errores.append(f"biblioteca: tech/{suelta.name} no tiene familia")
-    for nombre, perfil in perfiles().items():
+    for nombre, perfil in perfiles(contexto).items():
         datos = leer_json(perfil)
         errores += esquema.validar(datos, esquema.cargar("perfil"), f"perfil {nombre}")
         errores += [f"perfil {nombre}: «{r}» no es una regla de la biblioteca"
@@ -163,10 +166,10 @@ def revisar(configuracion: dict) -> list[str]:
 
 def nombres_desconocidos(configuracion: dict, etiqueta: str) -> list[str]:
     """Lo de `mas` y `menos` que no está en la biblioteca, como `tech/python` por `python`."""
-    entrada = configuracion["projects"][etiqueta]
+    entrada, mapa = configuracion["projects"][etiqueta], indice(configuracion["contexto"])
     return [f"{etiqueta}: «{nombre}» no es una regla ni una skill de la biblioteca"
             for nombre in entrada.get("mas", []) + entrada.get("menos", [])
-            if not es_regla(nombre) and not es_skill(nombre)]
+            if not es_regla(nombre, mapa) and not es_skill(nombre, mapa)]
 
 
 def errores_generales(configuracion: dict) -> list[str]:
@@ -219,7 +222,7 @@ def adoptado(configuracion: dict, etiqueta: str) -> dict[str, str]:
 
 def escribir_bloqueo(configuracion: dict, etiqueta: str) -> None:
     """Huella de cada pieza de la biblioteca que el proyecto adoptó."""
-    mapa = indice()
+    mapa = indice(configuracion["contexto"])
     huellas = {pieza: huella(list(suyos.values())) for pieza in piezas_de(configuracion, etiqueta)
                if (suyos := de_la_pieza(mapa, [pieza]))}
     ruta = ruta_del_bloqueo(configuracion, etiqueta)
@@ -233,7 +236,7 @@ def escribir_bloqueo(configuracion: dict, etiqueta: str) -> None:
 
 def casos_de_la_biblioteca(configuracion: dict, etiqueta: str) -> list[dict]:
     """Casos de comportamiento de las reglas elegidas; viven junto a cada una."""
-    mapa, casos = indice(), []
+    mapa, casos = indice(configuracion["contexto"]), []
     for pieza in piezas_de(configuracion, etiqueta):
         if pieza in mapa and (archivo := mapa[pieza].with_suffix(".cases.json")).exists():
             casos += json.loads(archivo.read_text(encoding="utf-8"))

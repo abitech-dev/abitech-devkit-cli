@@ -73,26 +73,26 @@ def en_claude(clave: str) -> str:
     return f"{DESTINOS_DE_LA_BIBLIOTECA[carpeta]}/{resto}"
 
 
-def ruta_nueva_en_la_biblioteca(relativa: str) -> Path:
+def ruta_nueva_en_la_biblioteca(contexto: config.Contexto, relativa: str) -> Path:
     """Dónde guardar lo que aún no existe; una regla nueva queda sin familia."""
     for carpeta, destino in DESTINOS_DE_LA_BIBLIOTECA.items():
         if relativa.startswith(f"{destino}/"):
-            return config.BIBLIOTECA / carpeta / relativa.removeprefix(f"{destino}/")
+            return contexto.biblioteca / carpeta / relativa.removeprefix(f"{destino}/")
     raise ValueError(f"{relativa} no es una ruta de la biblioteca")
 
 
-def origen_de(ruta: str) -> Path:
+def origen_de(contexto: config.Contexto, ruta: str) -> Path:
     """La carpeta que guarda esa ruta de la base, en el central o en un pack."""
     if ruta in PROPIAS_DE_CLAUDE:
-        return config.ubicar("agents", f"claude/{ruta}") / "claude"
-    return config.ubicar("global", ruta)
+        return contexto.ubicar("agents", f"claude/{ruta}") / "claude"
+    return contexto.ubicar("global", ruta)
 
 
-def por_origen(rutas: list[str]) -> dict[Path, list[str]]:
+def por_origen(contexto: config.Contexto, rutas: list[str]) -> dict[Path, list[str]]:
     """Las rutas de la base agrupadas por la carpeta del repositorio que las guarda."""
     grupos: dict[Path, list[str]] = {}
     for ruta in rutas:
-        grupos.setdefault(origen_de(ruta), []).append(ruta)
+        grupos.setdefault(origen_de(contexto, ruta), []).append(ruta)
     return grupos
 
 
@@ -107,9 +107,10 @@ def ruta_para_hooks(destino: Path) -> str:
 
 def ajustes_globales(configuracion: dict, sentido: str, destino: Path | None = None) -> bool:
     """Solo las claves administradas de `settings.json` (permisos, hooks)."""
+    contexto = configuracion["contexto"]
     entrada, destino = configuracion["global"], destino or home_global(configuracion)
     claves, home = entrada.get("claves_de_ajustes", []), ruta_para_hooks(destino)
-    guardados_ruta, vivos_ruta = origen_de("settings.json") / "settings.json", destino / "settings.json"
+    guardados_ruta, vivos_ruta = origen_de(contexto, "settings.json") / "settings.json", destino / "settings.json"
     vivos, guardados = leer_json(vivos_ruta), leer_json(guardados_ruta)
     if sentido == "guardar":
         nuevo = json.loads(json.dumps({c: vivos[c] for c in claves if c in vivos}).replace(home, MARCA_HOME))
@@ -137,26 +138,28 @@ def rutas_del_equipo(configuracion: dict) -> list[str]:
 
 def base_para_proyecto(configuracion: dict) -> set[str]:
     """Archivos de la base global que un proyecto compartido lleva copiados."""
-    return {f".claude/{r}" for origen, rutas in por_origen(rutas_del_equipo(configuracion)).items()
+    contexto = configuracion["contexto"]
+    return {f".claude/{r}" for origen, rutas in por_origen(contexto, rutas_del_equipo(configuracion)).items()
             for r in archivos(origen, rutas)}
 
 
 def copiar_base(configuracion: dict, proyecto: Path) -> int:
     """Modo compartido: copia literal de la base y hooks con ruta del proyecto."""
+    contexto = configuracion["contexto"]
     cambios = 0
     rutas_globales = rutas_del_equipo(configuracion)
     # `rules/tech/` reúne la base y la biblioteca; el espejo no toca la biblioteca.
-    de_la_biblioteca_en_claude = {en_claude(r) for r in indice()}
+    de_la_biblioteca_en_claude = {en_claude(r) for r in indice(contexto)}
     for ruta in rutas_globales:
         if ruta == "hooks":
-            for script in archivos(origen_de("hooks"), ["hooks"]):
+            for script in archivos(origen_de(contexto, "hooks"), ["hooks"]):
                 copia = proyecto / ".claude" / script
-                if not disco().existe(copia) or not mismo_contenido(origen_de("hooks") / script, copia):
-                    disco().copiar(origen_de("hooks") / script, copia)
+                if not disco().existe(copia) or not mismo_contenido(origen_de(contexto, "hooks") / script, copia):
+                    disco().copiar(origen_de(contexto, "hooks") / script, copia)
                     cambios += 1
-        elif disco().existe(origen_de(ruta) / ruta):
-            cambios += espejar(origen_de(ruta), proyecto / ".claude", [ruta], de_la_biblioteca_en_claude)
-    base = json.loads(json.dumps(leer_json(origen_de("settings.json") / "settings.json"))
+        elif disco().existe(origen_de(contexto, ruta) / ruta):
+            cambios += espejar(origen_de(contexto, ruta), proyecto / ".claude", [ruta], de_la_biblioteca_en_claude)
+    base = json.loads(json.dumps(leer_json(origen_de(contexto, "settings.json") / "settings.json"))
                       .replace(f"{MARCA_HOME}/hooks/", "${CLAUDE_PROJECT_DIR}/.claude/hooks/"))
     # Un plugin personal se queda en ~/.claude; el equipo no lo recibe.
     for plugin in configuracion["global"].get("plugins_personales", []):
@@ -226,9 +229,9 @@ def ignorados_del_compartido(proyecto: Path) -> list[str]:
     return sorted({"/".join(ruta.split("/")[:2]) for ruta in fuera})
 
 
-def sin_hooks_de_la_base(hooks: dict) -> dict:
+def sin_hooks_de_la_base(contexto: config.Contexto, hooks: dict) -> dict:
     """Los hooks propios del proyecto, sin los que llaman a un script de la base."""
-    scripts = {Path(r).name for r in archivos(origen_de("hooks"), ["hooks"])}
+    scripts = {Path(r).name for r in archivos(origen_de(contexto, "hooks"), ["hooks"])}
 
     def es_de_la_base(hook: dict) -> bool:
         return any(Path(str(arg)).name in scripts for arg in hook.get("args", []))
@@ -255,6 +258,7 @@ def quitar_carpetas_vacias(carpeta: Path, tope: Path) -> None:
 
 def quitar_base(configuracion: dict, proyecto: Path) -> int:
     """Modo privado: sin copias de la base; actúa la global."""
+    contexto = configuracion["contexto"]
     cambios = 0
     for relativa in base_para_proyecto(configuracion):
         copia = proyecto / relativa
@@ -269,7 +273,7 @@ def quitar_base(configuracion: dict, proyecto: Path) -> int:
         antes = json.dumps(ajustes, sort_keys=True)
         for clave in claves:
             if clave == "hooks" and ajustes.get("hooks"):
-                ajustes["hooks"] = sin_hooks_de_la_base(ajustes["hooks"])
+                ajustes["hooks"] = sin_hooks_de_la_base(contexto, ajustes["hooks"])
                 if not ajustes["hooks"]:
                     ajustes.pop("hooks")
             else:
@@ -300,18 +304,20 @@ def escribir_eleccion(configuracion: dict, etiqueta: str, proyecto: Path) -> Non
 
 def de_la_biblioteca(configuracion: dict, proyecto: Path) -> set[str]:
     """Archivos del proyecto que son copia de la biblioteca o deberían serlo."""
+    contexto = configuracion["contexto"]
     tecnicas = archivos(proyecto, [".claude/rules/tech", ".claude/rules/practices"]) - base_para_proyecto(configuracion)
-    skills = {f".claude/{en_claude(r)}" for r in indice() if r.startswith("skills/")}
+    skills = {f".claude/{en_claude(r)}" for r in indice(contexto) if r.startswith("skills/")}
     return tecnicas | {r for r in archivos(proyecto, [".claude/skills"]) if r in skills}
 
 
 def sincronizar_biblioteca(configuracion: dict, etiqueta: str, proyecto: Path, accion: str) -> list[str]:
     """Estado, guardado o copia de la parte de la biblioteca de un proyecto."""
+    contexto = configuracion["contexto"]
     elegidas = piezas_de(configuracion, etiqueta)
     # Cada pieza elegida con su ruta en `.claude/`; las comparaciones van en rutas.
     piezas = {en_claude(e): e for e in elegidas}
     claude = proyecto / ".claude"
-    elegidos = de_la_pieza(indice(), elegidas)
+    elegidos = de_la_pieza(indice(contexto), elegidas)
     en_destino = {en_claude(clave): archivo for clave, archivo in elegidos.items()}
     en_proyecto = archivos(claude, list(piezas))
     cambios = {"solo en la biblioteca": sorted(set(en_destino) - en_proyecto),
@@ -346,7 +352,7 @@ def sincronizar_biblioteca(configuracion: dict, etiqueta: str, proyecto: Path, a
         antiguas = [r for r in cambios["distintos"] if not adoptada(r)]
         nuevos = cambios["solo en el proyecto"] + [r for r in cambios["distintos"] if r not in antiguas]
         for relativa in nuevos:
-            destino = en_destino.get(relativa) or ruta_nueva_en_la_biblioteca(relativa)
+            destino = en_destino.get(relativa) or ruta_nueva_en_la_biblioteca(contexto, relativa)
             disco().copiar(claude / relativa, destino)
         mensajes = [f"biblioteca: {len(nuevos)} archivos guardados"] if nuevos else []
         return mensajes + [f"ATENCIÓN: {r} difiere de la biblioteca sin haberla adoptado; no se guarda"
@@ -370,10 +376,11 @@ def sincronizar_biblioteca(configuracion: dict, etiqueta: str, proyecto: Path, a
 
 def base_desfasada(configuracion: dict, proyecto: Path) -> list[str]:
     """Copias de la base en un proyecto compartido que `restaurar` cambiaría."""
-    fuera = {en_claude(r) for r in indice()}
+    contexto = configuracion["contexto"]
+    fuera = {en_claude(r) for r in indice(contexto)}
     lineas = []
     for ruta in rutas_del_equipo(configuracion):
-        cambios = diferencias(origen_de(ruta), proyecto / ".claude", [ruta], fuera)
+        cambios = diferencias(origen_de(contexto, ruta), proyecto / ".claude", [ruta], fuera)
         # Los hooks propios del proyecto conviven con los de la base.
         if ruta == "hooks":
             cambios.pop("solo en el destino")
@@ -384,7 +391,8 @@ def base_desfasada(configuracion: dict, proyecto: Path) -> list[str]:
 
 def sincronizar_espejos(accion: str, configuracion: dict) -> bool:
     """Otros `~/.claude` de la máquina, como el de WSL; solo reciben la base."""
-    grupos, quedan = por_origen(configuracion["global"]["rutas"]), False
+    contexto = configuracion["contexto"]
+    grupos, quedan = por_origen(contexto, configuracion["global"]["rutas"]), False
     for espejo in (expandir(ruta) for ruta in configuracion["global"].get("espejos", [])):
         if not disco().existe(espejo):
             print(f"global en {espejo.as_posix()}: no existe; se omite.")
@@ -412,9 +420,10 @@ def ejecutar(accion: str, etiqueta: str, configuracion: dict) -> bool:
 
 
 def ejecutar_en_destino(accion: str, etiqueta: str, configuracion: dict) -> bool:
+    contexto = configuracion["contexto"]
     if etiqueta == "global":
         destino, fuera = home_global(configuracion), set()
-        grupos = por_origen(configuracion["global"]["rutas"])
+        grupos = por_origen(contexto, configuracion["global"]["rutas"])
     else:
         entrada = configuracion["projects"][etiqueta]
         destino, guardado = expandir(entrada["destino"]), config.carpeta_del_proyecto(configuracion, etiqueta)
@@ -425,7 +434,7 @@ def ejecutar_en_destino(accion: str, etiqueta: str, configuracion: dict) -> bool
     if etiqueta != "global":
         fuera = (base_para_proyecto(configuracion) | {".claude/settings.local.json", ELECCION}
                  | de_la_biblioteca(configuracion, destino))
-        fuera |= {f".claude/{en_claude(r)}" for r in indice()}
+        fuera |= {f".claude/{en_claude(r)}" for r in indice(contexto)}
 
     if accion == "estado":
         cambios: dict[str, list[str]] = {}

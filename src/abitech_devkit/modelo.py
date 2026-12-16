@@ -70,7 +70,7 @@ def de_la_base(configuracion: dict) -> Modelo:
     """Las reglas y skills de `global` que lista `rutas`."""
     reglas, skills = [], {}
     for ruta in configuracion["global"]["rutas"]:
-        capa = config.ubicar("global", ruta)
+        capa = configuracion["contexto"].ubicar("global", ruta)
         for archivo in de_la_carpeta(capa / ruta):
             relativa = archivo.relative_to(capa).as_posix()
             if relativa.startswith("skills/"):
@@ -84,7 +84,7 @@ def del_proyecto(configuracion: dict, etiqueta: str) -> Modelo:
     """Lo que el proyecto eligió de la biblioteca más sus reglas, skills y `CLAUDE.md`."""
     guardado = config.carpeta_del_proyecto(configuracion, etiqueta)
     reglas, skills = [], {}
-    for clave, archivo in de_la_pieza(indice(), piezas_de(configuracion, etiqueta)).items():
+    for clave, archivo in de_la_pieza(indice(configuracion["contexto"]), piezas_de(configuracion, etiqueta)).items():
         if clave.startswith("skills/"):
             skills[clave.removeprefix("skills/")] = archivo
         else:

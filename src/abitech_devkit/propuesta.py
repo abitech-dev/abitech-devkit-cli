@@ -62,7 +62,8 @@ def proponer(configuracion: dict, etiqueta: str, guardar: Callable[[dict], objec
     confirmado = subido = False
     try:
         carpetas = {**configuracion["carpetas"], etiqueta: copia / carpeta.resolve().relative_to(repositorio)}
-        en_copia = {**configuracion, "carpetas": carpetas}
+        en_copia = {**configuracion, "carpetas": carpetas,
+                    "contexto": configuracion["contexto"].trasladado(repositorio, copia)}
         with fs.simulado() as simulado, redirect_stdout(io.StringIO()):
             guardar(en_copia)
         fuera = [ruta.as_posix() for _, ruta in simulado.cambios() if not dentro(ruta, copia)]
