@@ -216,13 +216,18 @@ def sincronizar(verbo: str, nombre: str, configuracion: dict) -> int:
 
 
 def validar(configuracion: dict, etiqueta: str) -> bool:
-    """Los errores de configuración del proyecto y los que halla cada agente."""
+    """Los errores de configuración del proyecto y los que halla cada agente.
+    De un proyecto sin destino en esta máquina, solo su configuración."""
     errores = biblioteca.errores_del_proyecto(configuracion, etiqueta)
-    print(f"{etiqueta}:")
+    con_destino = etiqueta not in configuracion["sin_destino"]
+    if not con_destino and not errores:
+        return False
+    print(f"{etiqueta}:" if con_destino else f"{etiqueta} (sin destino en esta máquina):")
     for error in errores:
         print(f"  ERROR  {error}")
+    validadores = adaptadores.funciones(configuracion, etiqueta, "validar") if con_destino else []
     # Corre cada agente aunque otro ya haya fallado.
-    fallidos = [validador(configuracion, etiqueta) for validador in adaptadores.funciones(configuracion, etiqueta, "validar")]
+    fallidos = [validador(configuracion, etiqueta) for validador in validadores]
     return bool(errores) or any(fallidos)
 
 
@@ -312,12 +317,13 @@ def ejecutar_verbo(argumentos: argparse.Namespace) -> int:
         objetivos(configuracion, argumentos.objetivo)
         return probar(configuracion, argumentos.objetivo, argumentos.opciones)
     if verbo == "check":
-        generales = biblioteca.errores_generales(configuracion)
+        generales = biblioteca.errores_generales(configuracion) + config.rutas_de_maquina(configuracion["contexto"])
         if generales:
             print("configuración:")
             for error in generales:
                 print(f"  ERROR  {error}")
         proyectos = [t for t in objetivos(configuracion, argumentos.objetivo) if t != "global"]
+        proyectos += configuracion["sin_destino"] if argumentos.objetivo == "todo" else []
         # Valida todos; un generador cortaría en el primero que falla.
         fallidos = [validar(configuracion, p) for p in proyectos]
         return 1 if any(fallidos) or generales else 0

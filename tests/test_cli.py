@@ -157,6 +157,34 @@ class EjecucionTest(unittest.TestCase):
         self.assertEqual(0, codigo)
         validador.validar.assert_not_called()
 
+    def test_check_informa_los_errores_de_un_proyecto_sin_destino(self) -> None:
+        (self.central / "devkit.json").write_text(json.dumps({
+            "global": {"destino": str(Path(tempfile.mkdtemp())), "rutas": []},
+            "projects": {"suelto": {"modo": "privado", "mas": ["nada"]}},
+        }), encoding="utf-8")
+        salida = io.StringIO()
+
+        with redirect_stdout(salida):
+            codigo = cli.main(["--central", str(self.central), "check"])
+
+        self.assertEqual(1, codigo)
+        self.assertIn("suelto (sin destino en esta máquina):", salida.getvalue())
+        self.assertIn("«nada» no es una regla ni una skill", salida.getvalue())
+
+    def test_check_rechaza_las_rutas_de_una_maquina_en_devkit_toml(self) -> None:
+        (self.central / "devkit.json").write_text(json.dumps({
+            "global": {"destino": "~/.claude", "rutas": [], "espejos": ["//wsl/home"]},
+            "projects": {"suelto": {"modo": "privado", "destino": "C:/dev/suelto"}},
+        }), encoding="utf-8")
+        salida = io.StringIO()
+
+        with mock.patch.object(adaptadores, "modulo", return_value=mock.Mock(spec=[])), redirect_stdout(salida):
+            codigo = cli.main(["--central", str(self.central), "check"])
+
+        self.assertEqual(1, codigo)
+        self.assertIn("proyectos.suelto.destino es de una máquina; va en machine.toml", salida.getvalue())
+        self.assertIn("global.espejos es de una máquina; va en machine.toml", salida.getvalue())
+
     def con_dos_agentes(self) -> None:
         """`demo` con destino, servido por `claude` y `agents-md`."""
         (self.central / "devkit.json").write_text(json.dumps({

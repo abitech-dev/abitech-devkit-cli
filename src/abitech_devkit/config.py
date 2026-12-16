@@ -112,6 +112,19 @@ def cargar(central: Path, maquina: dict | None = None) -> dict:
     return configuracion
 
 
+def rutas_de_maquina(contexto: Contexto) -> list[str]:
+    """Lo de un `devkit.toml` versionado que es de una sola máquina."""
+    errores = []
+    for repositorio in (contexto.raiz, *contexto.organizaciones):
+        datos = leer_repositorio(repositorio) or {"projects": {}}
+        archivo = repositorio / (CONFIGURACION if es_migrado(repositorio) else CONFIGURACION_ANTERIOR)
+        errores += [f"{archivo}: proyectos.{etiqueta}.destino es de una máquina; va en machine.toml"
+                    for etiqueta, entrada in datos["projects"].items() if "destino" in entrada]
+        if "espejos" in datos.get("global", {}):
+            errores.append(f"{archivo}: global.espejos es de una máquina; va en machine.toml")
+    return errores
+
+
 def sumar_base(propia: dict, de_la_organizacion: dict) -> None:
     """Lo que la base de una organización suma a la del central; así el central
     no nombra una pieza que solo trae una organización."""

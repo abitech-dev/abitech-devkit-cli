@@ -63,7 +63,7 @@ central.
 | Clave | Tipo | Obligatoria | Qué es |
 | --- | --- | --- | --- |
 | `modo` | `privado` o `compartido` | sí | ver [Modos](../explicacion/modos.md) |
-| `destino` | ruta | no | carpeta del proyecto; cada máquina la fija en [machine.toml](machine-toml.md) |
+| `destino` | ruta | no | carpeta del proyecto; cada máquina la fija en [machine.toml](machine-toml.md), y `check` la marca como error aquí |
 | `extends` | lista | no | perfiles de `profiles/` que hereda |
 | `practicas` | lista | no | prácticas de `library/practices/`, como `branching/trunk-based` |
 | `mas` | lista | no | reglas o skills de la biblioteca que se suman, por nombre: `python`, no `tech/python` |

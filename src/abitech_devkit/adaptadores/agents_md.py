@@ -26,6 +26,8 @@ MARCA = "<!-- Generado por devkit desde la configuración central; no se edita a
 MARCAS_ANTERIORES = ("<!-- Generado por sync.py desde abitech-devkit-config; no se edita aquí. -->",)
 MANIFIESTO = ".devkit-instalado.json"
 EXCLUIDAS_DE_GIT = ["AGENTS.md", ".agents/"]
+# Codex deja de leer el AGENTS.md al pasar de 32 KiB (`project_doc_max_bytes`).
+TOPE_DE_CODEX = 32 * 1024
 AVISO_DEL_INDICE = ("Estas reglas no se cargan solas. Antes de crear o editar un archivo que "
                     "coincida con un patrón, lea la regla que tiene al lado.")
 
@@ -97,6 +99,15 @@ def agents_md_global(configuracion: dict) -> str:
 def agents_md_proyecto(configuracion: dict, etiqueta: str) -> str:
     destino = expandir(configuracion["projects"][etiqueta]["destino"])
     return cast(str, plan_proyecto(configuracion, etiqueta)[destino / "AGENTS.md"])
+
+
+def validar(configuracion: dict, etiqueta: str) -> bool:
+    """El `AGENTS.md` del proyecto cabe entero en lo que Codex lee."""
+    tamano = len(agents_md_proyecto(configuracion, etiqueta).encode("utf-8"))
+    if tamano <= TOPE_DE_CODEX:
+        return False
+    print(f"  ERROR  AGENTS.md pesa {tamano} bytes y Codex lee hasta {TOPE_DE_CODEX}; recorte CLAUDE.md o las reglas.")
+    return True
 
 
 def deseado(origen: Path | str) -> bytes:
