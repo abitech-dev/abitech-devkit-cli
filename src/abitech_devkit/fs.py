@@ -8,7 +8,8 @@ correr `restaurar` ahí da el plan sin tocar nada.
 import os
 import shutil
 import subprocess
-from collections.abc import Iterator
+import uuid
+from collections.abc import Callable, Iterator
 from collections.abc import Set as AbstractSet
 from contextlib import contextmanager
 from pathlib import Path
@@ -32,12 +33,10 @@ class Disco:
         return ruta.read_bytes()
 
     def escribir(self, ruta: Path, datos: bytes) -> None:
-        ruta.parent.mkdir(parents=True, exist_ok=True)
-        ruta.write_bytes(datos)
+        escribir_atomico(ruta, datos)
 
     def copiar(self, origen: Path, destino: Path) -> None:
-        destino.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(origen, destino)
+        reemplazar(destino, lambda temporal: shutil.copy2(origen, temporal))
 
     def borrar(self, ruta: Path) -> None:
         ruta.unlink()
@@ -160,6 +159,35 @@ class DiscoSimulado(Disco):
             if operacion:
                 lista.append((operacion, ruta))
         return lista
+
+
+def reemplazar(ruta: Path, llenar: Callable[[Path], object]) -> None:
+    """Llena un temporal junto a `ruta` y lo pone en su lugar de una vez.
+
+    Quien lee `ruta` a la vez ve el archivo anterior o el nuevo, nunca uno a
+    medias; si algo falla, el anterior queda intacto.
+    """
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    temporal = ruta.with_name(f".{ruta.name}.{uuid.uuid4().hex}.tmp")
+    try:
+        llenar(temporal)
+        with temporal.open("rb+") as archivo:
+            os.fsync(archivo.fileno())
+        os.replace(temporal, ruta)
+    except BaseException:
+        temporal.unlink(missing_ok=True)
+        raise
+
+
+def escribir_atomico(ruta: Path, datos: bytes) -> None:
+    """Escribe `datos` en `ruta` con `reemplazar()`, con los permisos que ya tenía."""
+
+    def llenar(temporal: Path) -> None:
+        temporal.write_bytes(datos)
+        if ruta.exists():
+            shutil.copymode(ruta, temporal)
+
+    reemplazar(ruta, llenar)
 
 
 _actual: Disco = Disco()

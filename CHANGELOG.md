@@ -5,6 +5,13 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Corregido
+
+- `apply`, `pull` y `join` escriben cada archivo en un temporal y lo ponen
+  en su lugar de una vez. Quien lo lee a la vez, como Claude Code con
+  `settings.json`, ve el anterior o el nuevo, nunca uno a medias; si el
+  disco falla, el anterior queda entero.
+
 ## [0.6.0] - 2026-12-15
 
 ### Cambiado

@@ -10,6 +10,8 @@ import os
 import tomllib
 from pathlib import Path
 
+from abitech_devkit.fs import escribir_atomico
+
 VARIABLE_DEL_CENTRAL = "DEVKIT_CENTRAL"
 
 
@@ -78,8 +80,7 @@ def unir(central: Path, archivo: Path) -> None:
     previo = archivo.read_text(encoding="utf-8") if archivo.exists() else ""
     # Una clave suelta va antes de toda tabla; al inicio siempre es válida.
     linea = f"central = {json.dumps(central.as_posix(), ensure_ascii=False)}\n"
-    archivo.parent.mkdir(parents=True, exist_ok=True)
-    archivo.write_text(linea + (f"\n{previo}" if previo else ""), encoding="utf-8")
+    escribir_atomico(archivo, (linea + (f"\n{previo}" if previo else "")).encode("utf-8"))
 
 
 def aplicar(configuracion: dict, maquina: dict) -> list[str]:

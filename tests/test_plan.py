@@ -1,4 +1,5 @@
 import io
+import os
 import subprocess
 import tempfile
 import unittest
@@ -53,6 +54,50 @@ class DiscoSimuladoTest(unittest.TestCase):
             fs.disco().borrar(self.raiz / "temporal.txt")
 
         self.assertEqual([], disco.cambios())
+
+
+class DiscoTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.raiz = Path(tempfile.mkdtemp())
+        self.ajustes = self.raiz / "settings.json"
+        escribir(self.ajustes, "previo")
+
+    def test_si_el_disco_falla_al_escribir_queda_el_archivo_anterior(self) -> None:
+        with mock.patch("os.fsync", side_effect=OSError("disco lleno")), self.assertRaises(OSError):
+            fs.disco().escribir(self.ajustes, b"nuevo")
+
+        self.assertEqual("previo", self.ajustes.read_text(encoding="utf-8"))
+        self.assertEqual([self.ajustes], list(self.raiz.iterdir()))
+
+    def test_si_el_disco_falla_al_copiar_queda_el_archivo_anterior(self) -> None:
+        origen = self.raiz / "origen" / "settings.json"
+        escribir(origen, "nuevo")
+
+        with mock.patch("os.fsync", side_effect=OSError("disco lleno")), self.assertRaises(OSError):
+            fs.disco().copiar(origen, self.ajustes)
+
+        self.assertEqual("previo", self.ajustes.read_text(encoding="utf-8"))
+        self.assertEqual({self.ajustes, origen.parent}, set(self.raiz.iterdir()))
+
+    def test_escribir_y_copiar_no_dejan_temporales(self) -> None:
+        origen = self.raiz / "origen.txt"
+        escribir(origen, "copia")
+
+        fs.disco().escribir(self.ajustes, b"nuevo")
+        fs.disco().copiar(origen, self.raiz / "sub" / "copia.txt")
+
+        self.assertEqual("nuevo", self.ajustes.read_text(encoding="utf-8"))
+        self.assertEqual("copia", (self.raiz / "sub" / "copia.txt").read_text(encoding="utf-8"))
+        self.assertEqual({self.ajustes, origen, self.raiz / "sub"}, set(self.raiz.iterdir()))
+        self.assertEqual([self.raiz / "sub" / "copia.txt"], list((self.raiz / "sub").iterdir()))
+
+    @unittest.skipIf(os.name == "nt", "Windows no tiene bits de permiso")
+    def test_reescribir_conserva_los_permisos_del_archivo(self) -> None:
+        self.ajustes.chmod(0o755)
+
+        fs.disco().escribir(self.ajustes, b"nuevo")
+
+        self.assertEqual(0o755, self.ajustes.stat().st_mode & 0o777)
 
 
 class Central(unittest.TestCase):
