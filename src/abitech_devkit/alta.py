@@ -1,0 +1,57 @@
+"""Alta de un proyecto en el repositorio de configuración y en esta máquina."""
+
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+from abitech_devkit import biblioteca, config, maquina
+from abitech_devkit.errores import DevkitError
+from abitech_devkit.fs import disco, escribir_texto, leer_texto
+
+PLANTILLA = Path("projects/_plantilla/CLAUDE.md")
+
+
+def exigir_piezas(contexto: config.Contexto, perfil: str | None, mas: list[str]) -> None:
+    """El perfil y cada pieza de `mas` existen en alguna capa."""
+    if perfil and perfil not in biblioteca.perfiles(contexto):
+        raise DevkitError(f"El perfil «{perfil}» no existe en profiles/.")
+    mapa = biblioteca.indice(contexto)
+    for pieza in mas:
+        if not biblioteca.es_regla(pieza, mapa) and not biblioteca.es_skill(pieza, mapa):
+            raise DevkitError(f"«{pieza}» no es una regla ni una skill de la biblioteca.")
+
+
+def bloque(nombre: str, entrada: dict[str, Any]) -> str:
+    """La tabla del proyecto en TOML, con las claves en el orden de la referencia."""
+    clave = nombre if re.fullmatch(r"[A-Za-z0-9_-]+", nombre) else json.dumps(nombre, ensure_ascii=False)
+    lineas = [f"[proyectos.{clave}]"]
+    lineas += [f"{c} = {json.dumps(entrada[c], ensure_ascii=False)}" for c in ("modo", "extends", "mas") if c in entrada]
+    return "\n".join(lineas) + "\n"
+
+
+def declarar(central: Path, nombre: str, entrada: dict[str, Any]) -> None:
+    """Agrega el proyecto al final de `devkit.toml`, sin tocar lo demás."""
+    archivo = central / config.CONFIGURACION
+    texto = leer_texto(archivo)
+    escribir_texto(archivo, texto.rstrip("\n") + "\n\n" + bloque(nombre, entrada))
+
+
+def copiar_plantilla(central: Path, nombre: str) -> bool:
+    """El `CLAUDE.md` de partida, si el repositorio tiene plantilla y el proyecto aún no."""
+    origen, destino = central / PLANTILLA, central / "projects" / nombre / "CLAUDE.md"
+    if not disco().existe(origen) or disco().existe(destino):
+        return False
+    escribir_texto(destino, leer_texto(origen))
+    return True
+
+
+def exigir_destino_libre(nombre: str, carpeta: Path) -> bool:
+    """Si la máquina ya anota otra carpeta para ese nombre, se detiene.
+    Devuelve si falta anotarla."""
+    anotada = maquina.leer().get("destinos", {}).get(nombre)
+    if anotada is None:
+        return True
+    if maquina.expandir(anotada) != carpeta:
+        raise DevkitError(f"Esta máquina ya anota {nombre} en {anotada}.")
+    return False

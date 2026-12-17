@@ -98,14 +98,19 @@ def sumar_organizacion(repositorio: Path, archivo: Path) -> None:
     nombre = nombre_de_organizacion(repositorio)
     if nombre in actuales:
         raise DevkitError(f"Esta máquina ya tiene la organización {nombre} en {actuales[nombre]}.")
-    clave = nombre if re.fullmatch(r"[A-Za-z0-9_-]+", nombre) else json.dumps(nombre, ensure_ascii=False)
-    linea = f"{clave} = {json.dumps(repositorio.as_posix(), ensure_ascii=False)}\n"
+    anotar(archivo, "organizaciones", nombre, repositorio.as_posix())
+
+
+def anotar(archivo: Path, tabla: str, clave: str, valor: str) -> None:
+    """Agrega `clave = valor` a una tabla de `machine.toml` sin tocar lo demás."""
+    clave = clave if re.fullmatch(r"[A-Za-z0-9_-]+", clave) else json.dumps(clave, ensure_ascii=False)
+    linea = f"{clave} = {json.dumps(valor, ensure_ascii=False)}\n"
     texto = archivo.read_text(encoding="utf-8") if archivo.exists() else ""
-    tabla = re.search(r"^\[organizaciones\][ \t]*\r?\n", texto, re.MULTILINE)
-    if tabla:
-        texto = texto[:tabla.end()] + linea + texto[tabla.end():]
+    encabezado = re.search(rf"^\[{re.escape(tabla)}\][ \t]*\r?\n", texto, re.MULTILINE)
+    if encabezado:
+        texto = texto[:encabezado.end()] + linea + texto[encabezado.end():]
     else:
-        texto = texto.rstrip("\n") + ("\n\n" if texto else "") + "[organizaciones]\n" + linea
+        texto = texto.rstrip("\n") + ("\n\n" if texto else "") + f"[{tabla}]\n" + linea
     escribir_atomico(archivo, texto.encode("utf-8"))
 
 

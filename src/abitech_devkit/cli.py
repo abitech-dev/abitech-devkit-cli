@@ -21,6 +21,7 @@ from typing import Any, cast
 from abitech_devkit import (
     __version__,
     adaptadores,
+    alta,
     biblioteca,
     config,
     deteccion,
@@ -70,6 +71,12 @@ def construir_parser() -> argparse.ArgumentParser:
     init.add_argument("ruta", help="carpeta nueva, por ejemplo acme-devkit-config")
     detect = verbos.add_parser("detect", help="reglas de la biblioteca que corresponden a un proyecto")
     detect.add_argument("ruta", nargs="?", default=".", help="carpeta del proyecto; por defecto, la actual")
+    add = verbos.add_parser("add", help="declara un proyecto y anota su carpeta en esta máquina")
+    add.add_argument("ruta", nargs="?", default=".", help="carpeta del proyecto; por defecto, la actual")
+    add.add_argument("--nombre", help="nombre en devkit.toml; por defecto, el de la carpeta")
+    add.add_argument("--perfil", help="perfil que hereda; sin él ni --mas, el que propone detect")
+    add.add_argument("--mas", nargs="+", default=[], help="reglas o skills que suma al perfil")
+    add.add_argument("--modo", choices=("privado", "compartido"), default="privado")
     return parser
 
 
@@ -274,25 +281,66 @@ def unirse(ruta: str) -> int:
     return 0
 
 
-def detectar(configuracion: dict[str, Any], ruta: str) -> int:
-    """Propone la entrada de `devkit.toml` del proyecto según sus archivos."""
+def carpeta_de(ruta: str) -> Path:
     carpeta = maquina.expandir(ruta)
     if not carpeta.is_dir():
         raise DevkitError(f"{carpeta} no es una carpeta.")
-    contexto = configuracion["contexto"]
+    return carpeta
+
+
+def propuesta_impresa(contexto: config.Contexto, carpeta: Path) -> deteccion.Propuesta | None:
+    """Dice qué detecta en la carpeta y devuelve la propuesta, o nada."""
     detectadas = deteccion.reglas_detectadas(contexto, carpeta)
     if not detectadas:
         print(f"{carpeta.name}: no detecta ninguna regla de la biblioteca.")
-        return 1
-    propuesta = deteccion.propuesta(contexto, detectadas)
+        return None
     lista = ", ".join(detectadas[:-1]) + f" y {detectadas[-1]}" if len(detectadas) > 1 else detectadas[0]
     print(f"{carpeta.name}: detecta {lista}.")
+    return deteccion.propuesta(contexto, detectadas)
+
+
+def entrada_de(propuesta: deteccion.Propuesta | None, modo: str = "privado") -> dict[str, Any]:
+    entrada: dict[str, Any] = {"modo": modo}
+    if propuesta and propuesta.perfil:
+        entrada["extends"] = [propuesta.perfil]
+    if propuesta and propuesta.mas:
+        entrada["mas"] = propuesta.mas
+    return entrada
+
+
+def detectar(configuracion: dict[str, Any], ruta: str) -> int:
+    """Propone la entrada de `devkit.toml` del proyecto según sus archivos."""
+    carpeta = carpeta_de(ruta)
+    propuesta = propuesta_impresa(configuracion["contexto"], carpeta)
+    if propuesta is None:
+        return 1
     print("Entrada propuesta para devkit.toml:\n")
-    print(f'[proyectos.{carpeta.name}]\nmodo = "privado"')
-    if propuesta.perfil:
-        print(f"extends = {json.dumps([propuesta.perfil])}")
-    if propuesta.mas:
-        print(f"mas = {json.dumps(propuesta.mas)}")
+    print(alta.bloque(carpeta.name, entrada_de(propuesta)), end="")
+    return 0
+
+
+def agregar(configuracion: dict[str, Any], argumentos: argparse.Namespace) -> int:
+    """Declara el proyecto con lo indicado o, si no se indica nada, con lo detectado."""
+    carpeta, contexto = carpeta_de(argumentos.ruta), configuracion["contexto"]
+    nombre = argumentos.nombre or carpeta.name
+    if nombre in configuracion["projects"]:
+        raise DevkitError(f"{nombre} ya está en la configuración de esta máquina.")
+    propuesta: deteccion.Propuesta | None = deteccion.Propuesta(argumentos.perfil, sorted(argumentos.mas))
+    if not (argumentos.perfil or argumentos.mas):
+        propuesta = propuesta_impresa(contexto, carpeta)
+    entrada = entrada_de(propuesta, argumentos.modo)
+    alta.exigir_piezas(contexto, entrada.get("extends", [None])[0], entrada.get("mas", []))
+    falta_anotar = alta.exigir_destino_libre(nombre, carpeta)
+    central = contexto.raiz
+    alta.declarar(central, nombre, entrada)
+    alta.copiar_plantilla(central, nombre)
+    if falta_anotar:
+        maquina.anotar(maquina.ruta(), "destinos", nombre, carpeta.as_posix())
+    reglas = "sin reglas de la biblioteca" if len(entrada) == 1 else "con " + " y ".join(
+        f"{clave} {json.dumps(entrada[clave])}" for clave in ("extends", "mas") if clave in entrada)
+    print(f"add: {nombre} queda en {central / config.CONFIGURACION}, {reglas}.")
+    print(f"Su carpeta queda anotada en {maquina.ruta()}.")
+    print(f"Luego `devkit apply {nombre}` copia sus reglas y `devkit check {nombre}` las valida.")
     return 0
 
 
@@ -336,6 +384,8 @@ def ejecutar_verbo(argumentos: argparse.Namespace) -> int:
     configuracion = config.cargar(central, datos_de_maquina)
     if verbo == "detect":
         return detectar(configuracion, argumentos.ruta)
+    if verbo == "add":
+        return agregar(configuracion, argumentos)
     if getattr(argumentos, "objetivo", None) == ".":
         argumentos.objetivo = proyecto_de_la_carpeta(configuracion, Path.cwd())
     if verbo == "test":
