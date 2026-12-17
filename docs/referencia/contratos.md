@@ -30,6 +30,35 @@ Prioridad entre capas:
 - Un archivo que solo está en el destino pertenece a la primera capa que
   tiene su entrada de `rutas`; `pull` lo guarda allí.
 
+### catalog.json
+
+Cada clave es una pieza de la biblioteca (`tech/laravel`,
+`practices/release/tag`). Una entrada del central pisa la del pack.
+
+| Clave | Tipo | Qué es |
+| --- | --- | --- |
+| `requiere` | lista de piezas | piezas que deben acompañarla |
+| `choca_con` | lista de piezas | piezas incompatibles |
+| `sirve_para` | texto | cuándo conviene, en una frase |
+| `detectar` | lista de señales | lo que la detecta en un proyecto; basta una señal |
+
+Una señal exige todo lo que nombra:
+
+| Clave | Qué comprueba |
+| --- | --- |
+| `archivo` | un archivo con ese patrón glob desde la raíz del proyecto, sin `**` |
+| `dependencia` | ese paquete en el `composer.json`, `package.json` o `pyproject.toml` del patrón |
+| `contiene` | ese texto dentro del archivo |
+
+```json
+"tech/laravel": {
+  "detectar": [{"archivo": "composer.json", "dependencia": "laravel/framework"}]
+},
+"tech/aspnet-core": {
+  "detectar": [{"archivo": "*/*.csproj", "contiene": "Microsoft.NET.Sdk.Web"}]
+}
+```
+
 Errores al cargar:
 
 | Mensaje | Causa |

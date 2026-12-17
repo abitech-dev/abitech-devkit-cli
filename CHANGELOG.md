@@ -5,6 +5,13 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Añadido
+
+- `devkit detect [ruta]` lista las reglas de la biblioteca que corresponden
+  a un proyecto y propone su entrada de `devkit.toml`, con el perfil que
+  mejor las cubre. Cada regla declara sus señales con `detectar` en
+  `catalog.json`.
+
 ## [0.9.1] - 2026-12-17
 
 ### Corregido

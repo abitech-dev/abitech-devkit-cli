@@ -30,6 +30,7 @@ error si se nombra.
 | `test` | `<proyecto> [opciones…]` | casos de comportamiento de las reglas; las opciones van al probador | algún caso falla |
 | `doctor` | | versiones y rutas que necesita el motor | falta Python 3.11, git o el central |
 | `join` | `<ruta>` | anota el repositorio clonado como principal de esta máquina o, si ya tiene uno, lo suma como otra organización; lista los proyectos sin carpeta | — |
+| `detect` | `[ruta]` | reglas de la biblioteca que detecta en la carpeta del proyecto y la entrada de `devkit.toml` que propone | no detecta ninguna |
 | `init` | `<ruta>` | crea en una carpeta nueva el repositorio de configuración de una organización, con git, y lo anota como `join` | — |
 
 Todo verbo sale con 0 cuando no hay nada que señalar y con 2 ante un
@@ -82,6 +83,10 @@ diferencias» (1) de «no se pudo mirar» (2).
   `projects/_plantilla/`, `requirements.txt` con la versión del motor, la
   CI que corre `devkit --central . check`, Dependabot y el README con su
   diagrama. Falta la licencia, que elige quien administra el repositorio.
+- `detect` lee las señales `detectar` del catálogo de cada capa
+  ([contratos](contratos.md#catalogjson)). Propone el perfil que cubre más
+  reglas detectadas sin traer una regla detectable que el proyecto no usa,
+  y suma en `mas` lo que el perfil no cubre. No escribe nada.
 - `doctor` informa también las versiones de `claude` y `uv`, sin exigirlas.
 
 ## Variables de entorno

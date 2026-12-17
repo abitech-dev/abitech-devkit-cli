@@ -31,6 +31,30 @@
       "sirve_para": {
         "type": "string",
         "description": "Cuándo conviene, en una frase"
+      },
+      "detectar": {
+        "type": "array",
+        "description": "Señales que la detectan en un proyecto; basta una",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["archivo"],
+          "properties": {
+            "archivo": {
+              "type": "string",
+              "pattern": "^(?!.*\\*\\*)[^/].*$",
+              "description": "Patrón glob desde la raíz del proyecto, sin **"
+            },
+            "dependencia": {
+              "type": "string",
+              "description": "Paquete declarado en ese composer.json, package.json o pyproject.toml"
+            },
+            "contiene": {
+              "type": "string",
+              "description": "Texto que debe aparecer en el archivo"
+            }
+          }
+        }
       }
     }
   }
