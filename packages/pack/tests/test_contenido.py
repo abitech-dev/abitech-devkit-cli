@@ -1,11 +1,12 @@
 """La biblioteca y los perfiles del pack, revisados con el motor."""
 
 import json
+import tempfile
 import unittest
 from importlib import resources
 from pathlib import Path
 
-from abitech_devkit import biblioteca, config
+from abitech_devkit import biblioteca, config, deteccion
 
 RAIZ = Path(__file__).resolve().parent.parent / "src/abitech_devkit_pack"
 
@@ -20,6 +21,44 @@ class CatalogoTest(unittest.TestCase):
         catalogo = config.leer_json(RAIZ / "library/catalog.json")
 
         self.assertIn("practices/branching/git-flow", catalogo["practices/branching/trunk-based"]["choca_con"])
+
+
+PYPROJECT = '[project]\nname = "x"\ndependencies = [{}]\n'
+TIPICOS = {
+    "laravel-inertia-vue": {"composer.json": {"require": {"laravel/framework": "^12", "inertiajs/inertia-laravel": "^2"}},
+                            "package.json": {"dependencies": {"vue": "^3"}}},
+    "laravel-package": {"composer.json": {"require": {"illuminate/support": "^12"},
+                                          "require-dev": {"orchestra/testbench": "^10"}}},
+    "django-api": {"pyproject.toml": PYPROJECT.format('"django>=5", "djangorestframework>=3"')},
+    "django-package": {"pyproject.toml": PYPROJECT.format('"django>=5"') + '\n[build-system]\nrequires = ["hatchling"]\n'},
+    "python-cli": {"pyproject.toml": PYPROJECT.format("")},
+    "react-spa": {"package.json": {"dependencies": {"react": "^19"}, "devDependencies": {
+        "typescript": "^5", "tailwindcss": "^4"}}},
+    "angular-spa": {"package.json": {"dependencies": {"@angular/core": "^20"}, "devDependencies": {"typescript": "^5"}}},
+    "astro-site": {"package.json": {"dependencies": {"astro": "^5", "tailwindcss": "^4"}}},
+    "aspnet-api": {"Api/Api.csproj": '<Project Sdk="Microsoft.NET.Sdk.Web"></Project>'},
+    "typescript-cli": {"package.json": {"files": ["dist"], "devDependencies": {"typescript": "^5"}}},
+}
+# Tienen las mismas reglas; detect elige el primero por nombre.
+IGUALES = {"typescript-package": "typescript-cli"}
+
+
+class DeteccionTest(unittest.TestCase):
+    def test_cada_perfil_se_propone_en_un_proyecto_tipico_de_su_stack(self) -> None:
+        contexto = config.Contexto(RAIZ)
+        self.assertEqual(sorted(f.stem for f in (RAIZ / "profiles").glob("*.json")), sorted([*TIPICOS, *IGUALES]))
+        for perfil, archivos in TIPICOS.items():
+            with self.subTest(perfil=perfil):
+                carpeta = Path(tempfile.mkdtemp())
+                for nombre, contenido in archivos.items():
+                    destino = carpeta / nombre
+                    destino.parent.mkdir(parents=True, exist_ok=True)
+                    texto = contenido if isinstance(contenido, str) else json.dumps(contenido)
+                    destino.write_text(texto, encoding="utf-8")
+
+                detectadas = deteccion.reglas_detectadas(contexto, carpeta)
+
+                self.assertEqual(perfil, deteccion.propuesta(contexto, detectadas).perfil, detectadas)
 
 
 class PerfilesDeVSCodeTest(unittest.TestCase):

@@ -10,11 +10,26 @@
     "requiere": [
       "tech/performance",
       "tech/web-security"
+    ],
+    "detectar": [
+      {
+        "archivo": "package.json",
+        "dependencia": "astro"
+      },
+      {
+        "archivo": "astro.config.*"
+      }
     ]
   },
   "tech/laravel-package": {
     "requiere": [
       "tech/laravel"
+    ],
+    "detectar": [
+      {
+        "archivo": "composer.json",
+        "dependencia": "orchestra/testbench"
+      }
     ]
   },
   "tech/performance": {
@@ -25,6 +40,12 @@
   "tech/react": {
     "requiere": [
       "tech/tanstack-query"
+    ],
+    "detectar": [
+      {
+        "archivo": "package.json",
+        "dependencia": "react"
+      }
     ]
   },
   "tech/seo": {
@@ -35,6 +56,166 @@
   "tech/tailwind": {
     "requiere": [
       "tech/accessibility"
+    ],
+    "detectar": [
+      {
+        "archivo": "package.json",
+        "dependencia": "tailwindcss"
+      }
+    ]
+  },
+  "tech/angular": {
+    "detectar": [
+      {
+        "archivo": "package.json",
+        "dependencia": "@angular/core"
+      }
+    ]
+  },
+  "tech/aspnet-core": {
+    "detectar": [
+      {
+        "archivo": "*.csproj",
+        "contiene": "Microsoft.NET.Sdk.Web"
+      },
+      {
+        "archivo": "*/*.csproj",
+        "contiene": "Microsoft.NET.Sdk.Web"
+      },
+      {
+        "archivo": "src/*/*.csproj",
+        "contiene": "Microsoft.NET.Sdk.Web"
+      }
+    ]
+  },
+  "tech/bruno-collections": {
+    "detectar": [
+      {
+        "archivo": "bruno.json"
+      },
+      {
+        "archivo": "*/bruno.json"
+      }
+    ]
+  },
+  "tech/channels": {
+    "detectar": [
+      {
+        "archivo": "pyproject.toml",
+        "dependencia": "channels"
+      },
+      {
+        "archivo": "requirements.txt",
+        "contiene": "channels"
+      }
+    ]
+  },
+  "tech/django": {
+    "detectar": [
+      {
+        "archivo": "pyproject.toml",
+        "dependencia": "django"
+      },
+      {
+        "archivo": "requirements.txt",
+        "contiene": "Django"
+      },
+      {
+        "archivo": "manage.py",
+        "contiene": "django"
+      }
+    ]
+  },
+  "tech/drf": {
+    "detectar": [
+      {
+        "archivo": "pyproject.toml",
+        "dependencia": "djangorestframework"
+      },
+      {
+        "archivo": "requirements.txt",
+        "contiene": "djangorestframework"
+      }
+    ]
+  },
+  "tech/inertia": {
+    "detectar": [
+      {
+        "archivo": "composer.json",
+        "dependencia": "inertiajs/inertia-laravel"
+      },
+      {
+        "archivo": "package.json",
+        "dependencia": "@inertiajs/vue3"
+      },
+      {
+        "archivo": "package.json",
+        "dependencia": "@inertiajs/react"
+      }
+    ]
+  },
+  "tech/laravel": {
+    "detectar": [
+      {
+        "archivo": "composer.json",
+        "dependencia": "laravel/framework"
+      },
+      {
+        "archivo": "composer.json",
+        "dependencia": "illuminate/support"
+      }
+    ]
+  },
+  "tech/npm-package": {
+    "detectar": [
+      {
+        "archivo": "package.json",
+        "contiene": "\"files\""
+      },
+      {
+        "archivo": "packages/*/package.json",
+        "contiene": "\"files\""
+      }
+    ]
+  },
+  "tech/octane": {
+    "detectar": [
+      {
+        "archivo": "composer.json",
+        "dependencia": "laravel/octane"
+      }
+    ]
+  },
+  "tech/python": {
+    "detectar": [
+      {
+        "archivo": "pyproject.toml"
+      },
+      {
+        "archivo": "requirements.txt"
+      },
+      {
+        "archivo": "setup.py"
+      }
+    ]
+  },
+  "tech/typescript": {
+    "detectar": [
+      {
+        "archivo": "package.json",
+        "dependencia": "typescript"
+      },
+      {
+        "archivo": "tsconfig.json"
+      }
+    ]
+  },
+  "tech/vue": {
+    "detectar": [
+      {
+        "archivo": "package.json",
+        "dependencia": "vue"
+      }
     ]
   },
   "practices/branching/trunk-based": {
@@ -153,6 +334,12 @@
   "tech/python-package": {
     "requiere": [
       "tech/python"
+    ],
+    "detectar": [
+      {
+        "archivo": "pyproject.toml",
+        "contiene": "[build-system]"
+      }
     ]
   }
 }
