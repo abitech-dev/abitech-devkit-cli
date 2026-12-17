@@ -7,6 +7,7 @@ Cada pieza tiene una clave neutra (`tech/django.md`, `practices/release/tag.md`,
 import hashlib
 import json
 from pathlib import Path
+from typing import Any, cast
 
 from abitech_devkit import config, esquema
 from abitech_devkit.config import escribir_toml, leer_json, leer_toml
@@ -17,7 +18,7 @@ BLOQUEO = "devkit.lock"
 CABECERA_DEL_BLOQUEO = "# Generado por devkit apply: la huella de cada pieza adoptada. No se edita."
 
 
-def leer_perfil(contexto: config.Contexto, nombre: str, cadena: tuple[str, ...] = ()) -> dict:
+def leer_perfil(contexto: config.Contexto, nombre: str, cadena: tuple[str, ...] = ()) -> dict[str, Any]:
     """Reglas, skills y prácticas de un perfil, con lo que hereda por `extends`."""
     if nombre in cadena:
         raise ValueError(f"ciclo entre perfiles: {' → '.join((*cadena, nombre))}")
@@ -62,9 +63,9 @@ def indice_de(biblioteca: Path) -> dict[str, Path]:
     return mapa
 
 
-def catalogo(contexto: config.Contexto) -> dict:
+def catalogo(contexto: config.Contexto) -> dict[str, Any]:
     """El catálogo de cada capa; una entrada del central pisa la del pack."""
-    reunido: dict = {}
+    reunido: dict[str, Any] = {}
     for capa in reversed(contexto.capas("library")):
         reunido |= leer_json(capa / "catalog.json")
     return reunido
@@ -91,7 +92,7 @@ def es_skill(nombre: str, mapa: dict[str, Path]) -> bool:
     return any(r.startswith(f"skills/{nombre}/") for r in mapa)
 
 
-def eleccion(configuracion: dict, etiqueta: str) -> dict:
+def eleccion(configuracion: dict[str, Any], etiqueta: str) -> dict[str, Any]:
     """Lo que lleva el proyecto: sus perfiles (`extends`) + `mas` − `menos`."""
     entrada = configuracion["projects"][etiqueta]
     reunido = {"reglas": set(), "skills": set(),
@@ -109,7 +110,7 @@ def eleccion(configuracion: dict, etiqueta: str) -> dict:
     return {clave: sorted(valores) for clave, valores in reunido.items()}
 
 
-def piezas_de(configuracion: dict, etiqueta: str) -> list[str]:
+def piezas_de(configuracion: dict[str, Any], etiqueta: str) -> list[str]:
     """Claves de la biblioteca que lleva el proyecto."""
     elegido = eleccion(configuracion, etiqueta)
     return ([f"tech/{nombre}.md" for nombre in elegido["reglas"]]
@@ -117,7 +118,7 @@ def piezas_de(configuracion: dict, etiqueta: str) -> list[str]:
             + [f"skills/{nombre}" for nombre in elegido["skills"]])
 
 
-def revisar(configuracion: dict) -> list[str]:
+def revisar(configuracion: dict[str, Any]) -> list[str]:
     """Errores de la configuración: esquemas, nombres, perfiles y el catálogo."""
     contexto = configuracion["contexto"]
     reunido, mapa = catalogo(contexto), indice(contexto)
@@ -164,7 +165,7 @@ def revisar(configuracion: dict) -> list[str]:
     return errores
 
 
-def nombres_desconocidos(configuracion: dict, etiqueta: str) -> list[str]:
+def nombres_desconocidos(configuracion: dict[str, Any], etiqueta: str) -> list[str]:
     """Lo de `mas` y `menos` que no está en la biblioteca, como `tech/python` por `python`."""
     entrada, mapa = configuracion["projects"][etiqueta], indice(configuracion["contexto"])
     return [f"{etiqueta}: «{nombre}» no es una regla ni una skill de la biblioteca"
@@ -172,13 +173,13 @@ def nombres_desconocidos(configuracion: dict, etiqueta: str) -> list[str]:
             if not es_regla(nombre, mapa) and not es_skill(nombre, mapa)]
 
 
-def errores_generales(configuracion: dict) -> list[str]:
+def errores_generales(configuracion: dict[str, Any]) -> list[str]:
     """Los errores de `revisar` que no son de un proyecto: biblioteca, catálogo y perfiles."""
     prefijos = tuple(p for e in configuracion["projects"] for p in (f"{e}: ", f"{e}."))
     return [error for error in revisar(configuracion) if not error.startswith(prefijos)]
 
 
-def errores_del_proyecto(configuracion: dict, etiqueta: str) -> list[str]:
+def errores_del_proyecto(configuracion: dict[str, Any], etiqueta: str) -> list[str]:
     """Los errores de `revisar` de un proyecto, sin su nombre delante."""
     propios = []
     for error in revisar(configuracion):
@@ -188,7 +189,7 @@ def errores_del_proyecto(configuracion: dict, etiqueta: str) -> list[str]:
     return propios
 
 
-def revisar_bloqueos(configuracion: dict) -> list[str]:
+def revisar_bloqueos(configuracion: dict[str, Any]) -> list[str]:
     """Cada `devkit.lock` contra su esquema."""
     rutas = {ruta_del_bloqueo(configuracion, etiqueta) for etiqueta in configuracion["projects"]}
     errores = []
@@ -205,18 +206,18 @@ def huella(archivos_de_la_pieza: list[Path]) -> str:
     return digesto.hexdigest()
 
 
-def ruta_del_bloqueo(configuracion: dict, etiqueta: str) -> Path:
+def ruta_del_bloqueo(configuracion: dict[str, Any], etiqueta: str) -> Path:
     """El `devkit.lock` del repositorio de la organización que guarda el proyecto."""
     return config.carpeta_del_proyecto(configuracion, etiqueta).parent.parent / BLOQUEO
 
 
-def adoptado(configuracion: dict, etiqueta: str) -> dict[str, str]:
+def adoptado(configuracion: dict[str, Any], etiqueta: str) -> dict[str, str]:
     """La huella de cada pieza de la biblioteca cuando el proyecto la adoptó."""
     ruta = ruta_del_bloqueo(configuracion, etiqueta)
-    return leer_toml(ruta).get("proyectos", {}).get(etiqueta, {}).get("biblioteca", {})
+    return cast(dict[str, str], leer_toml(ruta).get("proyectos", {}).get(etiqueta, {}).get("biblioteca", {}))
 
 
-def escribir_bloqueo(configuracion: dict, etiqueta: str) -> None:
+def escribir_bloqueo(configuracion: dict[str, Any], etiqueta: str) -> None:
     """Huella de cada pieza de la biblioteca que el proyecto adoptó."""
     mapa = indice(configuracion["contexto"])
     huellas = {pieza: huella(list(suyos.values())) for pieza in piezas_de(configuracion, etiqueta)
@@ -227,7 +228,7 @@ def escribir_bloqueo(configuracion: dict, etiqueta: str) -> None:
     escribir_toml(ruta, {"version": 1, "proyectos": dict(sorted(proyectos.items()))}, CABECERA_DEL_BLOQUEO)
 
 
-def casos_de_la_biblioteca(configuracion: dict, etiqueta: str) -> list[dict]:
+def casos_de_la_biblioteca(configuracion: dict[str, Any], etiqueta: str) -> list[dict[str, Any]]:
     """Casos de comportamiento de las reglas elegidas; viven junto a cada una."""
     mapa, casos = indice(configuracion["contexto"]), []
     for pieza in piezas_de(configuracion, etiqueta):

@@ -12,6 +12,7 @@ from collections.abc import Callable
 from contextlib import redirect_stdout
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 from abitech_devkit import config, fs
 from abitech_devkit.errores import DevkitError
@@ -49,7 +50,7 @@ def dentro(ruta: Path, carpeta: Path) -> bool:
     return carpeta.resolve() in ruta.resolve().parents
 
 
-def proponer(configuracion: dict, etiqueta: str, guardar: Callable[[dict], object]) -> int:
+def proponer(configuracion: dict[str, Any], etiqueta: str, guardar: Callable[[dict[str, Any]], object]) -> int:
     carpeta = config.carpeta_del_proyecto(configuracion, etiqueta)
     if es_de_wsl(carpeta):
         raise DevkitError("pull --pr no admite una central dentro de WSL; use pull sin --pr.")

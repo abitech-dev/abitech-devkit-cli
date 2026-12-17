@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from typing import Any
 
 from abitech_devkit import config
 from abitech_devkit.biblioteca import (
@@ -95,7 +96,7 @@ def por_origen(contexto: config.Contexto, rutas: list[str]) -> dict[Path, list[s
     return grupos
 
 
-def home_global(configuracion: dict) -> Path:
+def home_global(configuracion: dict[str, Any]) -> Path:
     return expandir(configuracion["global"]["destino"])
 
 
@@ -104,7 +105,7 @@ def ruta_para_hooks(destino: Path) -> str:
     return partes_de_wsl(destino)[1] if es_de_wsl(destino) else destino.as_posix()
 
 
-def ajustes_globales(configuracion: dict, sentido: str, destino: Path | None = None) -> bool:
+def ajustes_globales(configuracion: dict[str, Any], sentido: str, destino: Path | None = None) -> bool:
     """Solo las claves administradas de `settings.json` (permisos, hooks)."""
     contexto = configuracion["contexto"]
     entrada, destino = configuracion["global"], destino or home_global(configuracion)
@@ -129,20 +130,20 @@ def ajustes_globales(configuracion: dict, sentido: str, destino: Path | None = N
     return True
 
 
-def rutas_del_equipo(configuracion: dict) -> list[str]:
+def rutas_del_equipo(configuracion: dict[str, Any]) -> list[str]:
     """Las rutas de la base que un proyecto compartido copia; las personales se quedan en ~/.claude."""
     personales = set(configuracion["global"].get("rutas_personales", []))
     return [r for r in configuracion["global"]["rutas"] if r not in personales]
 
 
-def base_para_proyecto(configuracion: dict) -> set[str]:
+def base_para_proyecto(configuracion: dict[str, Any]) -> set[str]:
     """Archivos de la base global que un proyecto compartido lleva copiados."""
     contexto = configuracion["contexto"]
     return {f".claude/{r}" for origen, rutas in por_origen(contexto, rutas_del_equipo(configuracion)).items()
             for r in archivos(origen, rutas)}
 
 
-def copiar_base(configuracion: dict, proyecto: Path) -> int:
+def copiar_base(configuracion: dict[str, Any], proyecto: Path) -> int:
     """Modo compartido: copia literal de la base y hooks con ruta del proyecto."""
     contexto = configuracion["contexto"]
     cambios = 0
@@ -228,11 +229,11 @@ def ignorados_del_compartido(proyecto: Path) -> list[str]:
     return sorted({"/".join(ruta.split("/")[:2]) for ruta in fuera})
 
 
-def sin_hooks_de_la_base(contexto: config.Contexto, hooks: dict) -> dict:
+def sin_hooks_de_la_base(contexto: config.Contexto, hooks: dict[str, Any]) -> dict[str, Any]:
     """Los hooks propios del proyecto, sin los que llaman a un script de la base."""
     scripts = {Path(r).name for r in archivos(origen_de(contexto, "hooks"), ["hooks"])}
 
-    def es_de_la_base(hook: dict) -> bool:
+    def es_de_la_base(hook: dict[str, Any]) -> bool:
         return any(Path(str(arg)).name in scripts for arg in hook.get("args", []))
 
     propios = {}
@@ -255,7 +256,7 @@ def quitar_carpetas_vacias(carpeta: Path, tope: Path) -> None:
         carpeta = carpeta.parent
 
 
-def quitar_base(configuracion: dict, proyecto: Path) -> int:
+def quitar_base(configuracion: dict[str, Any], proyecto: Path) -> int:
     """Modo privado: sin copias de la base; actúa la global."""
     contexto = configuracion["contexto"]
     cambios = 0
@@ -283,7 +284,7 @@ def quitar_base(configuracion: dict, proyecto: Path) -> int:
     return cambios
 
 
-def escribir_eleccion(configuracion: dict, etiqueta: str, proyecto: Path) -> None:
+def escribir_eleccion(configuracion: dict[str, Any], etiqueta: str, proyecto: Path) -> None:
     """Las prácticas elegidas, visibles para la IA en toda sesión.
 
     Las reglas, skills y perfiles no se listan: lo suyo carga solo al tocar sus
@@ -301,7 +302,7 @@ def escribir_eleccion(configuracion: dict, etiqueta: str, proyecto: Path) -> Non
     escribir_texto(ruta, "\n".join(lineas))
 
 
-def de_la_biblioteca(configuracion: dict, proyecto: Path) -> set[str]:
+def de_la_biblioteca(configuracion: dict[str, Any], proyecto: Path) -> set[str]:
     """Archivos del proyecto que son copia de la biblioteca o deberían serlo."""
     contexto = configuracion["contexto"]
     tecnicas = archivos(proyecto, [".claude/rules/tech", ".claude/rules/practices"]) - base_para_proyecto(configuracion)
@@ -309,7 +310,7 @@ def de_la_biblioteca(configuracion: dict, proyecto: Path) -> set[str]:
     return tecnicas | {r for r in archivos(proyecto, [".claude/skills"]) if r in skills}
 
 
-def sincronizar_biblioteca(configuracion: dict, etiqueta: str, proyecto: Path, accion: str) -> list[str]:
+def sincronizar_biblioteca(configuracion: dict[str, Any], etiqueta: str, proyecto: Path, accion: str) -> list[str]:
     """Estado, guardado o copia de la parte de la biblioteca de un proyecto."""
     contexto = configuracion["contexto"]
     elegidas = piezas_de(configuracion, etiqueta)
@@ -373,7 +374,7 @@ def sincronizar_biblioteca(configuracion: dict, etiqueta: str, proyecto: Path, a
     return [f"biblioteca copiada ({total} cambios)"] if total else []
 
 
-def base_desfasada(configuracion: dict, proyecto: Path) -> list[str]:
+def base_desfasada(configuracion: dict[str, Any], proyecto: Path) -> list[str]:
     """Copias de la base en un proyecto compartido que `restaurar` cambiaría."""
     contexto = configuracion["contexto"]
     fuera = {en_claude(r) for r in indice(contexto)}
@@ -388,7 +389,7 @@ def base_desfasada(configuracion: dict, proyecto: Path) -> list[str]:
     return lineas
 
 
-def sincronizar_espejos(accion: str, configuracion: dict) -> bool:
+def sincronizar_espejos(accion: str, configuracion: dict[str, Any]) -> bool:
     """Otros `~/.claude` de la máquina, como el de WSL; solo reciben la base."""
     contexto = configuracion["contexto"]
     grupos, quedan = por_origen(contexto, configuracion["global"]["rutas"]), False
@@ -409,7 +410,7 @@ def sincronizar_espejos(accion: str, configuracion: dict) -> bool:
     return quedan
 
 
-def ejecutar(accion: str, etiqueta: str, configuracion: dict) -> bool:
+def ejecutar(accion: str, etiqueta: str, configuracion: dict[str, Any]) -> bool:
     """Devuelve True si quedan diferencias (solo para `estado`)."""
     quedan = ejecutar_en_destino(accion, etiqueta, configuracion)
     # Lo editado se guarda desde el destino principal; un espejo no se lee.
@@ -418,7 +419,7 @@ def ejecutar(accion: str, etiqueta: str, configuracion: dict) -> bool:
     return quedan
 
 
-def ejecutar_en_destino(accion: str, etiqueta: str, configuracion: dict) -> bool:
+def ejecutar_en_destino(accion: str, etiqueta: str, configuracion: dict[str, Any]) -> bool:
     contexto = configuracion["contexto"]
     if etiqueta == "global":
         destino, fuera = home_global(configuracion), set()
@@ -495,7 +496,7 @@ def ejecutar_en_destino(accion: str, etiqueta: str, configuracion: dict) -> bool
     return False
 
 
-def script_de_validacion(configuracion: dict, etiqueta: str, nombre: str) -> Path | None:
+def script_de_validacion(configuracion: dict[str, Any], etiqueta: str, nombre: str) -> Path | None:
     """El script de la skill `configuring-ai-setup` instalada en la base global."""
     script = home_global(configuracion) / "skills/configuring-ai-setup/scripts" / nombre
     if disco().existe(script):
@@ -505,7 +506,7 @@ def script_de_validacion(configuracion: dict, etiqueta: str, nombre: str) -> Pat
     return None
 
 
-def validar(configuracion: dict, etiqueta: str) -> bool:
+def validar(configuracion: dict[str, Any], etiqueta: str) -> bool:
     """Corre el validador en el proyecto con el costo de sus `muestras`."""
     entrada = configuracion["projects"][etiqueta]
     destino = expandir(entrada["destino"])
@@ -522,7 +523,7 @@ def validar(configuracion: dict, etiqueta: str) -> bool:
     return salida.returncode != 0
 
 
-def probar(configuracion: dict, etiqueta: str, opciones: list[str]) -> bool:
+def probar(configuracion: dict[str, Any], etiqueta: str, opciones: list[str]) -> bool:
     """Casos de la base, del proyecto y de su elección en la biblioteca."""
     destino = expandir(configuracion["projects"][etiqueta]["destino"])
     script = script_de_validacion(configuracion, etiqueta, "check_rule_behavior.py")

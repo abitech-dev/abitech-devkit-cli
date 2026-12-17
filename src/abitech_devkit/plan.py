@@ -7,11 +7,12 @@ Los adaptadores leen y escriben por `fs.disco()`. El plan corre el mismo
 import io
 from contextlib import redirect_stdout
 from pathlib import Path
+from typing import Any
 
 from abitech_devkit import adaptadores, config, fs, git
 
 
-def instalar_hook_de_commits(configuracion: dict, etiqueta: str) -> None:
+def instalar_hook_de_commits(configuracion: dict[str, Any], etiqueta: str) -> None:
     """La norma de commits la revisa git, sea cual sea el agente."""
     destino = config.expandir(configuracion["projects"][etiqueta]["destino"])
     hook = configuracion["global"].get("verificador_de_commits")
@@ -25,7 +26,7 @@ def instalar_hook_de_commits(configuracion: dict, etiqueta: str) -> None:
             print(f"{etiqueta}: hook commit-msg {estado}")
 
 
-def restaurar(configuracion: dict, etiqueta: str) -> None:
+def restaurar(configuracion: dict[str, Any], etiqueta: str) -> None:
     """Escribe en el destino lo de cada agente activo y retira lo de los inactivos."""
     for agente in adaptadores.activos(configuracion, etiqueta):
         adaptadores.modulo(agente).ejecutar("restaurar", etiqueta, configuracion)
@@ -37,7 +38,7 @@ def restaurar(configuracion: dict, etiqueta: str) -> None:
         instalar_hook_de_commits(configuracion, etiqueta)
 
 
-def calcular(configuracion: dict, etiqueta: str) -> list[tuple[str, Path]]:
+def calcular(configuracion: dict[str, Any], etiqueta: str) -> list[tuple[str, Path]]:
     """Cada archivo que `restaurar` crearía, cambiaría o borraría."""
     # Lo que narran los adaptadores describe escrituras que aquí no ocurren.
     with fs.simulado() as disco, redirect_stdout(io.StringIO()):
@@ -45,7 +46,7 @@ def calcular(configuracion: dict, etiqueta: str) -> list[tuple[str, Path]]:
     return disco.cambios()
 
 
-def guardados(configuracion: dict, etiqueta: str) -> list[tuple[str, Path]]:
+def guardados(configuracion: dict[str, Any], etiqueta: str) -> list[tuple[str, Path]]:
     """Cada archivo que `guardar` crearía, cambiaría o borraría en el repositorio."""
     with fs.simulado() as disco, redirect_stdout(io.StringIO()):
         for agente in adaptadores.activos(configuracion, etiqueta):
@@ -53,7 +54,7 @@ def guardados(configuracion: dict, etiqueta: str) -> list[tuple[str, Path]]:
     return disco.cambios()
 
 
-def destino_de(configuracion: dict, etiqueta: str) -> Path:
+def destino_de(configuracion: dict[str, Any], etiqueta: str) -> Path:
     entrada = configuracion["global"] if etiqueta == "global" else configuracion["projects"][etiqueta]
     return config.expandir(entrada["destino"])
 

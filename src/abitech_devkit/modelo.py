@@ -6,6 +6,7 @@ los subagentes siguen siendo propios del adaptador `claude`.
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from abitech_devkit import config
 from abitech_devkit.biblioteca import de_la_pieza, indice, piezas_de
@@ -66,7 +67,7 @@ def skills_de(archivos: dict[str, Path]) -> list[Skill]:
     return [Skill(nombre, suyos) for nombre, suyos in agrupados.items()]
 
 
-def de_la_base(configuracion: dict) -> Modelo:
+def de_la_base(configuracion: dict[str, Any]) -> Modelo:
     """Las reglas y skills de `global` que lista `rutas`."""
     reglas, skills = [], {}
     for ruta in configuracion["global"]["rutas"]:
@@ -80,7 +81,7 @@ def de_la_base(configuracion: dict) -> Modelo:
     return Modelo("", reglas, skills_de(skills))
 
 
-def del_proyecto(configuracion: dict, etiqueta: str) -> Modelo:
+def del_proyecto(configuracion: dict[str, Any], etiqueta: str) -> Modelo:
     """Lo que el proyecto eligió de la biblioteca más sus reglas, skills y `CLAUDE.md`."""
     guardado = config.carpeta_del_proyecto(configuracion, etiqueta)
     reglas, skills = [], {}

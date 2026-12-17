@@ -15,6 +15,7 @@ import subprocess
 import sys
 import traceback
 from pathlib import Path
+from typing import Any, cast
 
 from abitech_devkit import (
     __version__,
@@ -65,7 +66,7 @@ def construir_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def objetivos(configuracion: dict, nombre: str) -> list[str]:
+def objetivos(configuracion: dict[str, Any], nombre: str) -> list[str]:
     sin_destino = configuracion.get("sin_destino", [])
     todos = ["global", *[p for p in configuracion["projects"] if p not in sin_destino]]
     elegidos = [t for t in todos if nombre in ("todo", t)]
@@ -76,7 +77,7 @@ def objetivos(configuracion: dict, nombre: str) -> list[str]:
     return elegidos
 
 
-def proyecto_de_la_carpeta(configuracion: dict, carpeta: Path) -> str:
+def proyecto_de_la_carpeta(configuracion: dict[str, Any], carpeta: Path) -> str:
     """El proyecto cuyo destino contiene la carpeta; es el objetivo `.`."""
     def contiene(destino: Path, ruta: Path) -> bool:
         return destino == ruta or destino in ruta.parents
@@ -93,10 +94,10 @@ def proyecto_de_la_carpeta(configuracion: dict, carpeta: Path) -> str:
                   and contiene(r := d.resolve(), real)]
     if not dentro:
         raise DevkitError(f"Ningún proyecto tiene su destino en {carpeta}; indíquelo por su nombre.")
-    return max(dentro, key=lambda par: len(par[0].parts))[1]
+    return cast(str, max(dentro, key=lambda par: len(par[0].parts))[1])
 
 
-def exigir_configuracion_valida(configuracion: dict, nombre: str) -> None:
+def exigir_configuracion_valida(configuracion: dict[str, Any], nombre: str) -> None:
     """Detiene el verbo antes de escribir si la configuración del objetivo
     tiene errores; los de otro proyecto no lo detienen."""
     elegidos = set(objetivos(configuracion, nombre))
@@ -107,12 +108,12 @@ def exigir_configuracion_valida(configuracion: dict, nombre: str) -> None:
         raise DevkitError("\n".join(errores) + "\nCorríjalo en devkit.toml; nada se escribió.")
 
 
-def imprimir_avisos(configuracion: dict, etiqueta: str) -> None:
+def imprimir_avisos(configuracion: dict[str, Any], etiqueta: str) -> None:
     for aviso in adaptadores.avisos(configuracion, etiqueta):
         print(f"  aviso: {aviso}")
 
 
-def mostrar_planes(nombre: str, configuracion: dict) -> list[str]:
+def mostrar_planes(nombre: str, configuracion: dict[str, Any]) -> list[str]:
     """Imprime el plan de cada destino y devuelve los que tienen cambios."""
     con_cambios = []
     for etiqueta in objetivos(configuracion, nombre):
@@ -129,7 +130,7 @@ def mostrar_planes(nombre: str, configuracion: dict) -> list[str]:
     return con_cambios
 
 
-def planificar(nombre: str, configuracion: dict) -> int:
+def planificar(nombre: str, configuracion: dict[str, Any]) -> int:
     return 1 if mostrar_planes(nombre, configuracion) else 0
 
 
@@ -153,7 +154,7 @@ def confirmar(sin_preguntar: bool) -> bool:
     return False
 
 
-def aplicar(nombre: str, configuracion: dict, sin_preguntar: bool) -> int:
+def aplicar(nombre: str, configuracion: dict[str, Any], sin_preguntar: bool) -> int:
     """Muestra el plan y lo aplica tras confirmarlo; sin cambios no pregunta."""
     con_cambios = mostrar_planes(nombre, configuracion)
     if not con_cambios:
@@ -165,7 +166,7 @@ def aplicar(nombre: str, configuracion: dict, sin_preguntar: bool) -> int:
     return 0
 
 
-def exigir_packs_editables(configuracion: dict, nombre: str) -> None:
+def exigir_packs_editables(configuracion: dict[str, Any], nombre: str) -> None:
     """Detiene `pull` si escribiría en un pack instalado, que la próxima
     versión pisaría."""
     instalados = [raiz for raiz in configuracion["contexto"].paquetes if paquetes.es_copia_instalada(raiz)]
@@ -180,7 +181,7 @@ def exigir_packs_editables(configuracion: dict, nombre: str) -> None:
                  + "\nInstale el pack en modo editable desde su repositorio; nada se escribió.")
 
 
-def sincronizar(verbo: str, nombre: str, configuracion: dict) -> int:
+def sincronizar(verbo: str, nombre: str, configuracion: dict[str, Any]) -> int:
     accion = VERBOS[verbo][0]
     if accion == "guardar":
         exigir_packs_editables(configuracion, nombre)
@@ -189,7 +190,7 @@ def sincronizar(verbo: str, nombre: str, configuracion: dict) -> int:
     return 1 if any(quedan) else 0
 
 
-def validar(configuracion: dict, etiqueta: str) -> bool:
+def validar(configuracion: dict[str, Any], etiqueta: str) -> bool:
     """Los errores de configuración del proyecto y los que halla cada agente.
     De un proyecto sin destino en esta máquina, solo su configuración."""
     errores = biblioteca.errores_del_proyecto(configuracion, etiqueta)
@@ -205,7 +206,7 @@ def validar(configuracion: dict, etiqueta: str) -> bool:
     return bool(errores) or any(fallidos)
 
 
-def probar(configuracion: dict, etiqueta: str, opciones: list[str]) -> int:
+def probar(configuracion: dict[str, Any], etiqueta: str, opciones: list[str]) -> int:
     probadores = adaptadores.funciones(configuracion, etiqueta, "probar")
     if not probadores:
         raise DevkitError(f"ningún agente de {etiqueta} sabe probar reglas; "

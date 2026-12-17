@@ -35,7 +35,7 @@ def ruta_en_wsl(ruta: Path) -> str:
     return f"/mnt/{unidad.lower()}{resto}"
 
 
-def git_en(proyecto: Path, *argumentos: str) -> subprocess.CompletedProcess:
+def git_en(proyecto: Path, *argumentos: str) -> subprocess.CompletedProcess[str]:
     # El git de Windows rechaza un repo de WSL por dueño distinto; corre dentro.
     if es_de_wsl(proyecto):
         distro, ruta = partes_de_wsl(proyecto)

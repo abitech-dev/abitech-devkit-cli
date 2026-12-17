@@ -9,6 +9,7 @@ import json
 import os
 import tomllib
 from pathlib import Path
+from typing import Any
 
 from abitech_devkit.errores import DevkitError
 from abitech_devkit.fs import escribir_atomico
@@ -21,7 +22,7 @@ def ruta() -> Path:
     return Path(base) / "devkit" / "machine.toml"
 
 
-def leer(archivo: Path | None = None) -> dict:
+def leer(archivo: Path | None = None) -> dict[str, Any]:
     archivo = archivo or ruta()
     if not archivo.exists():
         return {}
@@ -33,7 +34,7 @@ def expandir(texto: str) -> Path:
     return Path(os.path.expanduser(texto)).resolve()
 
 
-def configuracion_de(carpeta: Path) -> dict:
+def configuracion_de(carpeta: Path) -> dict[str, Any]:
     """`devkit.toml` de la carpeta, o nada."""
     toml = carpeta / "devkit.toml"
     return tomllib.loads(toml.read_text(encoding="utf-8")) if toml.is_file() else {}
@@ -48,7 +49,7 @@ def no_es_central(carpeta: Path) -> str:
     return f"{carpeta} no es un repositorio central: a su devkit.toml le falta [global]."
 
 
-def ubicar_central(maquina: dict, desde: Path, indicada: str | None = None) -> Path:
+def ubicar_central(maquina: dict[str, Any], desde: Path, indicada: str | None = None) -> Path:
     """La opción `--central`, la variable de entorno, `machine.toml` o la carpeta actual."""
     for candidata in (indicada, os.environ.get(VARIABLE_DEL_CENTRAL), maquina.get("central")):
         if candidata:
@@ -80,7 +81,7 @@ def unir(central: Path, archivo: Path) -> None:
     escribir_atomico(archivo, (linea + (f"\n{previo}" if previo else "")).encode("utf-8"))
 
 
-def aplicar(configuracion: dict, maquina: dict) -> list[str]:
+def aplicar(configuracion: dict[str, Any], maquina: dict[str, Any]) -> list[str]:
     """Pisa las rutas de `devkit.toml` con las de esta máquina.
 
     Devuelve los proyectos sin destino, que siguen en la configuración para

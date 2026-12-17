@@ -24,6 +24,7 @@ proyecto hereda los de `global` y puede cambiarlos.
 from collections.abc import Callable
 from importlib.metadata import EntryPoint, entry_points
 from types import ModuleType
+from typing import Any, cast
 
 from abitech_devkit.errores import DevkitError
 
@@ -36,25 +37,25 @@ PIEZAS = {"rules": "reglas_por_ruta", "skills": "skills", "hooks": "hooks", "age
 NOMBRES = {"reglas_por_ruta": "reglas por ruta", "skills": "skills", "hooks": "hooks", "subagentes": "subagentes"}
 
 
-def activos(configuracion: dict, etiqueta: str) -> list[str]:
+def activos(configuracion: dict[str, Any], etiqueta: str) -> list[str]:
     de_la_base = configuracion["global"].get("agentes", POR_DEFECTO)
     if etiqueta == "global":
-        return de_la_base
-    return configuracion["projects"][etiqueta].get("agentes", de_la_base)
+        return cast(list[str], de_la_base)
+    return cast(list[str], configuracion["projects"][etiqueta].get("agentes", de_la_base))
 
 
-def funciones(configuracion: dict, etiqueta: str, nombre: str) -> list[Callable[..., bool]]:
+def funciones(configuracion: dict[str, Any], etiqueta: str, nombre: str) -> list[Callable[..., bool]]:
     """La función opcional `nombre` de cada agente activo que la declara."""
     return [funcion for agente in activos(configuracion, etiqueta)
             if (funcion := getattr(modulo(agente), nombre, None))]
 
 
-def inactivos(configuracion: dict, etiqueta: str) -> list[str]:
+def inactivos(configuracion: dict[str, Any], etiqueta: str) -> list[str]:
     """Los agentes instalados que el destino no usa; lo suyo se retira al restaurar."""
     return [a for a in instalados() if a not in activos(configuracion, etiqueta)]
 
 
-def avisos(configuracion: dict, etiqueta: str) -> list[str]:
+def avisos(configuracion: dict[str, Any], etiqueta: str) -> list[str]:
     """Lo de la base que un agente activo no carga, para no omitirlo en silencio."""
     lineas = []
     for agente in activos(configuracion, etiqueta):
@@ -113,4 +114,4 @@ def modulo(nombre: str) -> ModuleType:
         raise DevkitError(f"Agente sin adaptador en devkit.toml: {nombre}; instalados: {', '.join(sorted(puntos))}.")
     cargado = puntos[nombre].load()
     validar_contrato(nombre, cargado, paquete(puntos[nombre]))
-    return cargado
+    return cast(ModuleType, cargado)
