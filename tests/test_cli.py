@@ -32,18 +32,18 @@ def error_de(argumentos: list[str]) -> str:
 
 
 class VerbosTest(unittest.TestCase):
-    def test_el_alias_en_espanol_es_el_mismo_verbo(self) -> None:
-        for verbo, (alias, _) in cli.VERBOS.items():
-            self.assertEqual(verbo, cli.verbo_canonico(alias))
-            self.assertEqual(verbo, cli.verbo_canonico(verbo))
+    def test_los_alias_en_espanol_ya_no_son_verbos(self) -> None:
+        for alias in ("estado", "planificar", "guardar", "restaurar", "validar", "probar", "unir"):
+            with self.subTest(alias=alias), redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                cli.construir_parser().parse_args([alias, "demo"])
 
     def test_sin_objetivo_es_todo(self) -> None:
-        argumentos = cli.construir_parser().parse_args(["estado"])
+        argumentos = cli.construir_parser().parse_args(["status"])
 
         self.assertEqual("todo", argumentos.objetivo)
 
     def test_las_opciones_de_test_pasan_al_probador(self) -> None:
-        argumentos = cli.construir_parser().parse_args(["probar", "demo", "--muestras", "3"])
+        argumentos = cli.construir_parser().parse_args(["test", "demo", "--muestras", "3"])
 
         self.assertEqual(("demo", ["--muestras", "3"]), (argumentos.objetivo, argumentos.opciones))
 
@@ -134,17 +134,17 @@ class EjecucionTest(unittest.TestCase):
         self.assertEqual((0, "demo"), (codigo, proponer.call_args.args[1]))
 
     def test_un_proyecto_sin_destino_en_esta_maquina_lo_explica(self) -> None:
-        mensaje = error_de(["--central", str(self.central), "estado", "suelto"])
+        mensaje = error_de(["--central", str(self.central), "status", "suelto"])
 
         self.assertIn("no tiene destino en esta máquina", mensaje)
 
     def test_un_error_sale_con_2_y_lo_explica_en_stderr(self) -> None:
-        mensaje = error_de(["--central", str(self.central), "estado", "inexistente"])
+        mensaje = error_de(["--central", str(self.central), "status", "inexistente"])
 
         self.assertIn("Destino desconocido: inexistente", mensaje)
 
     def test_probar_un_proyecto_sin_destino_lo_explica(self) -> None:
-        mensaje = error_de(["--central", str(self.central), "probar", "suelto"])
+        mensaje = error_de(["--central", str(self.central), "test", "suelto"])
 
         self.assertIn("no tiene destino en esta máquina", mensaje)
 
@@ -330,7 +330,7 @@ class EjecucionTest(unittest.TestCase):
         salida = io.StringIO()
 
         with redirect_stdout(salida):
-            codigo = cli.main(["--central", str(self.central), "planificar"])
+            codigo = cli.main(["--central", str(self.central), "plan"])
 
         self.assertEqual((0, "global: sin cambios\n"), (codigo, salida.getvalue()))
 

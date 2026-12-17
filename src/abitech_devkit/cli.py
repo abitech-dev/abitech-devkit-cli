@@ -29,7 +29,7 @@ from abitech_devkit import (
 )
 from abitech_devkit.errores import DevkitError
 
-# Verbo en inglés, alias en español y acción que entienden los adaptadores.
+# Verbo, acción que entienden los adaptadores y ayuda.
 VERBOS = {
     "status": ("estado", "diferencias entre el repositorio y cada destino"),
     "plan": ("planificar", "lo que apply crearía, cambiaría o borraría, sin escribir"),
@@ -46,8 +46,8 @@ def construir_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"devkit {__version__}")
     parser.add_argument("--central", help="ruta del repositorio central; pisa la de machine.toml")
     verbos = parser.add_subparsers(dest="verbo", required=True, metavar="verbo")
-    for verbo, (alias, ayuda) in VERBOS.items():
-        sub = verbos.add_parser(verbo, aliases=[alias], help=f"{ayuda} (alias: {alias})")
+    for verbo, (_, ayuda) in VERBOS.items():
+        sub = verbos.add_parser(verbo, help=ayuda)
         if verbo == "test":
             sub.add_argument("objetivo", help="proyecto, o . para el de la carpeta actual")
             sub.add_argument("opciones", nargs=argparse.REMAINDER, help="se pasan al probador")
@@ -60,13 +60,9 @@ def construir_parser() -> argparse.ArgumentParser:
         if verbo == "apply":
             sub.add_argument("--si", action="store_true", help="aplica el plan sin preguntar")
     verbos.add_parser("doctor", help="versiones y rutas que necesita el motor")
-    unir = verbos.add_parser("join", aliases=["unir"], help="anota en machine.toml el repositorio central (alias: unir)")
-    unir.add_argument("ruta", help="carpeta donde clonó el repositorio de su organización")
+    join = verbos.add_parser("join", help="anota en machine.toml el repositorio central")
+    join.add_argument("ruta", help="carpeta donde clonó el repositorio de su organización")
     return parser
-
-
-def verbo_canonico(nombre: str) -> str:
-    return next((v for v, (alias, _) in VERBOS.items() if nombre in (v, alias)), nombre)
 
 
 def objetivos(configuracion: dict, nombre: str) -> list[str]:
@@ -279,10 +275,10 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def ejecutar_verbo(argumentos: argparse.Namespace) -> int:
-    verbo = verbo_canonico(argumentos.verbo)
+    verbo = argumentos.verbo
     if verbo == "doctor":
         return doctor(argumentos.central)
-    if verbo in ("join", "unir"):
+    if verbo == "join":
         return unirse(argumentos.ruta)
     datos_de_maquina = maquina.leer()
     central = maquina.ubicar_central(datos_de_maquina, Path.cwd(), argumentos.central)
