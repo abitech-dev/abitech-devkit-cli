@@ -5,6 +5,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+## [0.10.3] - 2026-12-17
+
 ### Corregido
 
 - `devkit detect` propone `python-package` solo si un workflow publica el
@@ -373,7 +375,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 - El hook `commit-msg` y el `AGENTS.md` generados llevan la marca de
   `devkit`; los de la versión anterior se reconocen y se actualizan.
 
-[Sin publicar]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.10.2...HEAD
+[Sin publicar]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.10.3...HEAD
+[0.10.3]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.10.2...v0.10.3
 [0.10.2]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.10.1...v0.10.2
 [0.10.1]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.9.1...v0.10.0
