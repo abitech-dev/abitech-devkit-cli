@@ -18,7 +18,7 @@ from typing import Any, cast
 from abitech_devkit import maquina as maquina_local
 from abitech_devkit import paquetes
 from abitech_devkit.errores import DevkitError
-from abitech_devkit.fs import disco, escribir_texto, leer_texto
+from abitech_devkit.fs import archivos, disco, escribir_texto, leer_texto
 
 LISTAS_DE_LA_BASE = ("rutas", "rutas_personales", "plugins_personales")
 # Las pone `cargar`; no vienen de `devkit.toml`.
@@ -57,6 +57,14 @@ class Contexto:
         """La primera capa que tiene `relativa`; si ninguna, la del central."""
         todas = self.capas(carpeta)
         return next((capa for capa in todas if disco().existe(capa / relativa)), todas[0])
+
+    def repartir(self, carpeta: str, ruta: str) -> dict[str, Path]:
+        """Cada archivo de `ruta` con la primera capa que lo tiene."""
+        duenos: dict[str, Path] = {}
+        for capa in self.capas(carpeta):
+            for relativa in archivos(capa, [ruta]):
+                duenos.setdefault(relativa, capa)
+        return duenos
 
     def trasladado(self, repositorio: Path, copia: Path) -> "Contexto":
         """El mismo contexto con lo que vive en `repositorio` leído desde su `copia`."""

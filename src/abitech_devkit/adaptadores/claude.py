@@ -63,7 +63,7 @@ MARCA_HOME = "{CLAUDE_HOME}"
 PUNTERO_LOCAL = "CLAUDE.local.md"
 INICIO_DEL_PUNTERO, FIN_DEL_PUNTERO = "<!-- devkit:inicio -->", "<!-- devkit:fin -->"
 # Lo propio de Claude Code vive en agents/claude/; el resto de la base, en global/.
-# Cada ruta sale entera de una capa: la del central o la del primer pack que la tiene.
+# Cada archivo sale de la primera capa que lo tiene: el central, una organización o un pack.
 PROPIAS_DE_CLAUDE = ("agents", "settings.json")
 
 
@@ -88,11 +88,19 @@ def origen_de(contexto: config.Contexto, ruta: str) -> Path:
     return contexto.ubicar("global", ruta)
 
 
-def por_origen(contexto: config.Contexto, rutas: list[str]) -> dict[Path, list[str]]:
-    """Las rutas de la base agrupadas por la carpeta del repositorio que las guarda."""
-    grupos: dict[Path, list[str]] = {}
+def por_origen(contexto: config.Contexto, rutas: list[str]) -> dict[Path, tuple[list[str], set[str]]]:
+    """Las rutas de cada capa y lo que otra capa le quita.
+    Lo que solo está en el destino pertenece a la primera capa que tiene la ruta."""
+    grupos: dict[Path, tuple[list[str], set[str]]] = {}
     for ruta in rutas:
-        grupos.setdefault(origen_de(contexto, ruta), []).append(ruta)
+        principal = origen_de(contexto, ruta)
+        grupos.setdefault(principal, ([], set()))[0].append(ruta)
+        if ruta in PROPIAS_DE_CLAUDE:
+            continue
+        for relativa, capa in sorted(contexto.repartir("global", ruta).items()):
+            if capa != principal:
+                grupos[principal][1].add(relativa)
+                grupos.setdefault(capa, ([], set()))[0].append(relativa)
     return grupos
 
 
@@ -139,8 +147,8 @@ def rutas_del_equipo(configuracion: dict[str, Any]) -> list[str]:
 def base_para_proyecto(configuracion: dict[str, Any]) -> set[str]:
     """Archivos de la base global que un proyecto compartido lleva copiados."""
     contexto = configuracion["contexto"]
-    return {f".claude/{r}" for origen, rutas in por_origen(contexto, rutas_del_equipo(configuracion)).items()
-            for r in archivos(origen, rutas)}
+    return {f".claude/{r}" for origen, (rutas, ajenos) in por_origen(contexto, rutas_del_equipo(configuracion)).items()
+            for r in archivos(origen, rutas, ajenos)}
 
 
 def copiar_base(configuracion: dict[str, Any], proyecto: Path) -> int:
@@ -151,14 +159,17 @@ def copiar_base(configuracion: dict[str, Any], proyecto: Path) -> int:
     # `rules/tech/` reúne la base y la biblioteca; el espejo no toca la biblioteca.
     de_la_biblioteca_en_claude = {en_claude(r) for r in indice(contexto)}
     for ruta in rutas_globales:
+        grupos = por_origen(contexto, [ruta])
         if ruta == "hooks":
-            for script in archivos(origen_de(contexto, "hooks"), ["hooks"]):
-                copia = proyecto / ".claude" / script
-                if not disco().existe(copia) or not mismo_contenido(origen_de(contexto, "hooks") / script, copia):
-                    disco().copiar(origen_de(contexto, "hooks") / script, copia)
-                    cambios += 1
+            for origen, (rutas, ajenos) in grupos.items():
+                for script in archivos(origen, rutas, ajenos):
+                    copia = proyecto / ".claude" / script
+                    if not disco().existe(copia) or not mismo_contenido(origen / script, copia):
+                        disco().copiar(origen / script, copia)
+                        cambios += 1
         elif disco().existe(origen_de(contexto, ruta) / ruta):
-            cambios += espejar(origen_de(contexto, ruta), proyecto / ".claude", [ruta], de_la_biblioteca_en_claude)
+            cambios += sum(espejar(origen, proyecto / ".claude", rutas, de_la_biblioteca_en_claude | ajenos)
+                           for origen, (rutas, ajenos) in grupos.items())
     base = json.loads(json.dumps(leer_json(origen_de(contexto, "settings.json") / "settings.json"))
                       .replace(f"{MARCA_HOME}/hooks/", "${CLAUDE_PROJECT_DIR}/.claude/hooks/"))
     # Un plugin personal se queda en ~/.claude; el equipo no lo recibe.
@@ -231,7 +242,8 @@ def ignorados_del_compartido(proyecto: Path) -> list[str]:
 
 def sin_hooks_de_la_base(contexto: config.Contexto, hooks: dict[str, Any]) -> dict[str, Any]:
     """Los hooks propios del proyecto, sin los que llaman a un script de la base."""
-    scripts = {Path(r).name for r in archivos(origen_de(contexto, "hooks"), ["hooks"])}
+    scripts = {Path(r).name for origen, (rutas, ajenos) in por_origen(contexto, ["hooks"]).items()
+               for r in archivos(origen, rutas, ajenos)}
 
     def es_de_la_base(hook: dict[str, Any]) -> bool:
         return any(Path(str(arg)).name in scripts for arg in hook.get("args", []))
@@ -380,7 +392,10 @@ def base_desfasada(configuracion: dict[str, Any], proyecto: Path) -> list[str]:
     fuera = {en_claude(r) for r in indice(contexto)}
     lineas = []
     for ruta in rutas_del_equipo(configuracion):
-        cambios = diferencias(origen_de(contexto, ruta), proyecto / ".claude", [ruta], fuera)
+        cambios: dict[str, list[str]] = {}
+        for origen, (rutas, ajenos) in por_origen(contexto, [ruta]).items():
+            for tipo, lista in diferencias(origen, proyecto / ".claude", rutas, fuera | ajenos).items():
+                cambios[tipo] = cambios.get(tipo, []) + lista
         # Los hooks propios del proyecto conviven con los de la base.
         if ruta == "hooks":
             cambios.pop("solo en el destino")
@@ -397,14 +412,14 @@ def sincronizar_espejos(accion: str, configuracion: dict[str, Any]) -> bool:
         if not disco().existe(espejo):
             print(f"global en {espejo.as_posix()}: no existe; se omite.")
         elif accion == "estado":
-            lineas = [f"{tipo.replace('origen', 'repositorio')}: {r}" for origen, rutas in grupos.items()
-                      for tipo, lista in diferencias(origen, espejo, rutas).items() for r in lista]
+            lineas = [f"{tipo.replace('origen', 'repositorio')}: {r}" for origen, (rutas, ajenos) in grupos.items()
+                      for tipo, lista in diferencias(origen, espejo, rutas, ajenos).items() for r in lista]
             print(f"global en {espejo.as_posix()}: {f'{len(lineas)} diferencias' if lineas else 'sin diferencias'}")
             for linea in lineas:
                 print(f"  {linea}")
             quedan = quedan or bool(lineas)
         else:
-            total = sum(espejar(origen, espejo, rutas) for origen, rutas in grupos.items())
+            total = sum(espejar(origen, espejo, rutas, ajenos) for origen, (rutas, ajenos) in grupos.items())
             ajustes = "; ajustes actualizados" if ajustes_globales(configuracion, "restaurar", espejo) else ""
             print(f"global en {espejo.as_posix()}: {total} archivos restaurados{ajustes}")
     return quedan
@@ -427,7 +442,7 @@ def ejecutar_en_destino(accion: str, etiqueta: str, configuracion: dict[str, Any
     else:
         entrada = configuracion["projects"][etiqueta]
         destino, guardado = expandir(entrada["destino"]), config.carpeta_del_proyecto(configuracion, etiqueta)
-        grupos = {guardado: RUTAS_DE_PROYECTO}
+        grupos = {guardado: (RUTAS_DE_PROYECTO, set())}
     if not disco().existe(destino):
         print(f"{etiqueta}: el destino {destino} no existe; se omite.")
         return False
@@ -438,8 +453,8 @@ def ejecutar_en_destino(accion: str, etiqueta: str, configuracion: dict[str, Any
 
     if accion == "estado":
         cambios: dict[str, list[str]] = {}
-        for origen, rutas in grupos.items():
-            for tipo, lista in diferencias(origen, destino, rutas, fuera).items():
+        for origen, (rutas, ajenos) in grupos.items():
+            for tipo, lista in diferencias(origen, destino, rutas, fuera | ajenos).items():
                 cambios[tipo] = cambios.get(tipo, []) + lista
         lineas = [f"{tipo.replace('origen', 'repositorio')}: {r}" for tipo, lista in cambios.items() for r in lista]
         if etiqueta != "global":
@@ -459,8 +474,8 @@ def ejecutar_en_destino(accion: str, etiqueta: str, configuracion: dict[str, Any
                 print(f"  ATENCIÓN: ignorado por git en un proyecto compartido: {ruta}")
         return total > 0
 
-    total = sum(espejar(*((destino, origen) if accion == "guardar" else (origen, destino)), rutas, fuera)
-                for origen, rutas in grupos.items())
+    total = sum(espejar(*((destino, origen) if accion == "guardar" else (origen, destino)), rutas, fuera | ajenos)
+                for origen, (rutas, ajenos) in grupos.items())
     extra = []
     if etiqueta == "global" and ajustes_globales(configuracion, accion):
         extra.append("ajustes actualizados")

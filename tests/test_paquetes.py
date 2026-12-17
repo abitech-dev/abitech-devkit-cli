@@ -196,6 +196,53 @@ class CapasTest(unittest.TestCase):
         self.assertEqual(["core/01.md"], [r.clave for r in base.reglas])
         self.assertEqual(["privada"], [s.nombre for s in base.skills])
 
+    def test_una_regla_del_central_no_tapa_las_demas_del_pack(self) -> None:
+        escribir(self.pack / "global/rules/core/02.md", "otra del pack")
+        escribir(self.central / "global/rules/core/01.md", "de la organización")
+
+        with redirect_stdout(io.StringIO()):
+            claude.ejecutar("restaurar", "global", self.configuracion)
+            quedan = claude.ejecutar("estado", "global", self.configuracion)
+
+        self.assertEqual("de la organización", (self.home / "rules/core/01.md").read_text(encoding="utf-8"))
+        self.assertEqual("otra del pack", (self.home / "rules/core/02.md").read_text(encoding="utf-8"))
+        self.assertFalse(quedan)
+
+    def test_guardar_devuelve_cada_archivo_a_la_capa_de_donde_salio(self) -> None:
+        escribir(self.pack / "global/rules/core/02.md", "otra del pack")
+        escribir(self.central / "global/rules/core/01.md", "de la organización")
+        with redirect_stdout(io.StringIO()):
+            claude.ejecutar("restaurar", "global", self.configuracion)
+            escribir(self.home / "rules/core/02.md", "editada")
+            escribir(self.home / "rules/core/03.md", "nueva")
+            claude.ejecutar("guardar", "global", self.configuracion)
+
+        self.assertEqual("editada", (self.pack / "global/rules/core/02.md").read_text(encoding="utf-8"))
+        self.assertEqual("nueva", (self.central / "global/rules/core/03.md").read_text(encoding="utf-8"))
+        self.assertFalse((self.central / "global/rules/core/02.md").exists())
+        self.assertEqual("del pack", (self.pack / "global/rules/core/01.md").read_text(encoding="utf-8"))
+
+    def test_el_modelo_de_la_base_junta_los_archivos_de_las_capas(self) -> None:
+        escribir(self.pack / "global/rules/core/02.md", "otra del pack")
+        escribir(self.central / "global/rules/core/01.md", "de la organización")
+
+        base = modelo.de_la_base(self.configuracion)
+
+        self.assertEqual({"core/01.md": "de la organización", "core/02.md": "otra del pack"},
+                         {r.clave: r.cuerpo for r in base.reglas})
+
+    def test_un_proyecto_compartido_recibe_la_base_de_todas_las_capas(self) -> None:
+        escribir(self.pack / "global/rules/core/02.md", "otra del pack")
+        escribir(self.central / "global/rules/core/01.md", "de la organización")
+        self.configuracion["projects"]["demo"]["modo"] = "compartido"
+
+        with redirect_stdout(io.StringIO()):
+            claude.copiar_base(self.configuracion, self.proyecto)
+
+        reglas = self.proyecto / ".claude/rules/core"
+        self.assertEqual(["01.md", "02.md"], sorted(p.name for p in reglas.iterdir()))
+        self.assertEqual([], claude.base_desfasada(self.configuracion, self.proyecto))
+
     def test_el_hook_de_commits_sale_de_la_capa_que_lo_tiene(self) -> None:
         self.assertEqual(self.pack / "global", self.contexto.ubicar("global", "hooks/check_commit_message.py"))
 
