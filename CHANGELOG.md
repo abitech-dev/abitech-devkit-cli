@@ -5,6 +5,13 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Corregido
+
+- `devkit detect` propone `python-package` solo si un workflow publica el
+  paquete (`gh-action-pypi-publish` o `uv publish`). Antes bastaba
+  `[build-system]` en `pyproject.toml`, que también tiene un CLI que no
+  se publica.
+
 ## [0.10.2] - 2026-12-17
 
 ### Corregido

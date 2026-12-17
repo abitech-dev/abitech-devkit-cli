@@ -337,8 +337,12 @@
     ],
     "detectar": [
       {
-        "archivo": "pyproject.toml",
-        "contiene": "[build-system]"
+        "archivo": ".github/workflows/*.yml",
+        "contiene": "pypa/gh-action-pypi-publish"
+      },
+      {
+        "archivo": ".github/workflows/*.yml",
+        "contiene": "uv publish"
       }
     ]
   }
