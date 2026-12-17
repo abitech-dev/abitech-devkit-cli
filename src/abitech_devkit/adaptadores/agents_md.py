@@ -23,7 +23,6 @@ API_VERSION = 1
 # Las reglas por ruta llegan como índice en `AGENTS.md`.
 CAPACIDADES = frozenset({"indice_de_reglas", "skills"})
 MARCA = "<!-- Generado por devkit desde la configuración central; no se edita aquí. -->"
-MARCAS_ANTERIORES = ("<!-- Generado por sync.py desde abitech-devkit-config; no se edita aquí. -->",)
 MANIFIESTO = ".devkit-instalado.json"
 EXCLUIDAS_DE_GIT = ["AGENTS.md", ".agents/"]
 # Codex deja de leer el AGENTS.md al pasar de 32 KiB (`project_doc_max_bytes`).
@@ -117,7 +116,7 @@ def deseado(origen: Path | str) -> bytes:
 def es_ajeno(destino: Path, instalados: set[str]) -> bool:
     """Un `AGENTS.md` que no generó el motor es del equipo."""
     return (destino.name == "AGENTS.md" and disco().existe(destino) and destino.as_posix() not in instalados
-            and not any(marca in leer(destino) for marca in (MARCA, *MARCAS_ANTERIORES)))
+            and MARCA not in leer(destino))
 
 
 def borrar(archivo: Path, tope: Path) -> int:

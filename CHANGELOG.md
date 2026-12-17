@@ -11,6 +11,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   que aún tenga `devkit.json` recibe un error que indica convertirlo con
   `uvx abitechdev-devkit==0.7.0 migrate`, la última versión que lo lee.
 - La regla `core/06` ya no carga al tocar `devkit.json`.
+- Las marcas de `sync.py`. Un `AGENTS.md` o un hook `commit-msg` que aún
+  las lleve se trata como del proyecto y `apply` no lo reemplaza.
 
 ## [0.7.0] - 2026-12-16
 

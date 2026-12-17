@@ -97,12 +97,13 @@ class AgentsDelProyectoTest(Repositorio):
 
         self.assertEqual("# Del equipo\n", (self.proyecto / "AGENTS.md").read_text(encoding="utf-8"))
 
-    def test_reemplaza_el_agents_md_que_genero_la_version_anterior(self) -> None:
-        escribir(self.proyecto / "AGENTS.md", agents_md.MARCAS_ANTERIORES[0] + "\nviejo")
+    def test_un_agents_md_con_la_marca_de_sync_py_es_ajeno(self) -> None:
+        viejo = "<!-- Generado por sync.py desde abitech-devkit-config; no se edita aquí. -->\nviejo"
+        escribir(self.proyecto / "AGENTS.md", viejo)
 
         agents_md.ejecutar("restaurar", "demo", self.configuracion())
 
-        self.assertTrue((self.proyecto / "AGENTS.md").read_text(encoding="utf-8").startswith(agents_md.MARCA))
+        self.assertEqual(viejo, (self.proyecto / "AGENTS.md").read_text(encoding="utf-8"))
 
     def test_retirar_quita_lo_generado_y_deja_lo_ajeno(self) -> None:
         agents_md.ejecutar("restaurar", "demo", self.configuracion())

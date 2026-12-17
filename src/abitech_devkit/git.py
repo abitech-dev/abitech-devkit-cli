@@ -7,7 +7,6 @@ from abitech_devkit.fs import disco, escribir_texto
 
 # Identifica el hook que instala el motor; uno sin la marca es del proyecto.
 MARCA_DEL_HOOK = "# Instalado por devkit (devkit apply)."
-MARCAS_ANTERIORES = ("# Instalado por abitech-devkit-config (sync.py restaurar).",)
 # Linux y macOS suelen traer solo `python3`; en Windows, `python3` puede ser
 # el atajo de la Microsoft Store que no ejecuta nada.
 HOOK_COMMIT_MSG = """#!/bin/sh
@@ -98,7 +97,7 @@ def instalar_commit_msg(proyecto: Path, verificador: Path) -> str:
     texto = HOOK_COMMIT_MSG.format(marca=MARCA_DEL_HOOK, script=script)
     if disco().existe(hook):
         actual = disco().leer(hook).decode("utf-8", errors="ignore").replace("\r\n", "\n")
-        if not any(marca in actual for marca in (MARCA_DEL_HOOK, *MARCAS_ANTERIORES)):
+        if MARCA_DEL_HOOK not in actual:
             return "omitido: el proyecto ya tiene commit-msg"
         if actual == texto:
             return "al día"
