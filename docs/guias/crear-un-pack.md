@@ -95,12 +95,10 @@ mi-app: 2 cambios
 
 ## Qué gana el central
 
-- En la biblioteca y los perfiles, un archivo del central con la misma
-  clave pisa el del pack.
-- En la base, cada entrada de `rutas` sale entera de la primera capa que
-  la tiene. Si el central tiene `global/rules/core/`, la
-  `rules/core/commits.md` del pack no llega; para sumarla, póngala bajo
-  otra ruta, como `rules/equipo`, y añádala a `rutas`.
+- Un archivo del central con la misma ruta pisa el del pack, en la base,
+  la biblioteca y los perfiles. Los demás archivos del pack siguen
+  llegando: `global/rules/core/commits.md` en el central reemplaza solo
+  esa regla.
 
 ## Problemas frecuentes
 

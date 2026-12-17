@@ -5,6 +5,12 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Corregido
+
+- Una regla en el `global/` del central o de una organización reemplaza
+  solo esa regla del pack. Antes tapaba toda la carpeta, y `apply` borraba
+  las demás reglas del pack.
+
 ## [0.9.0] - 2026-12-17
 
 ### Añadido

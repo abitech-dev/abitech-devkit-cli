@@ -24,10 +24,11 @@ del pack en `paquetes`.
 
 Prioridad entre capas:
 
-- Biblioteca y perfiles, por archivo. El central pisa al pack, y un pack
-  anterior en `paquetes` pisa a uno posterior.
-- Base, por entrada de `rutas`. Sale entera de la primera capa que la
-  tiene: el central, el `global/` de cada organización y luego los packs.
+- Por archivo, en la base, la biblioteca y los perfiles. El central pisa
+  al pack, y un pack anterior en `paquetes` pisa a uno posterior. En la
+  base, el `global/` de cada organización va entre el central y los packs.
+- Un archivo que solo está en el destino pertenece a la primera capa que
+  tiene su entrada de `rutas`; `pull` lo guarda allí.
 
 Errores al cargar:
 
