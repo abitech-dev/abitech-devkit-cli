@@ -8,6 +8,7 @@ import json
 import re
 from functools import cache
 from importlib import resources
+from typing import Any, cast
 
 NOMBRES = ("devkit", "devkit-lock", "perfil", "catalogo")
 ANOTACIONES = {"$schema", "$id", "title", "description"}
@@ -18,13 +19,13 @@ TIPOS = {"object": (dict, "un objeto"), "array": (list, "una lista"), "string": 
 
 
 @cache
-def cargar(nombre: str) -> dict:
+def cargar(nombre: str) -> dict[str, Any]:
     """El esquema `<nombre>.schema.json` que viaja con el motor."""
     texto = resources.files("abitech_devkit").joinpath(f"esquemas/{nombre}.schema.json").read_text("utf-8")
-    return json.loads(texto)
+    return cast(dict[str, Any], json.loads(texto))
 
 
-def palabras_desconocidas(esquema: dict) -> list[str]:
+def palabras_desconocidas(esquema: dict[str, Any]) -> list[str]:
     """Palabras del esquema, a cualquier profundidad, que el validador no sabe aplicar."""
     halladas = sorted(set(esquema) - PALABRAS)
     hijos = [*esquema.get("properties", {}).values(), esquema.get("items"), esquema.get("additionalProperties")]
@@ -39,14 +40,14 @@ def es_del_tipo(valor: object, tipo: str) -> bool:
     return isinstance(valor, clase) and not (clase is int and isinstance(valor, bool))
 
 
-def validar(valor: object, esquema: dict, ruta: str) -> list[str]:
+def validar(valor: object, esquema: dict[str, Any], ruta: str) -> list[str]:
     """Errores de `valor` contra `esquema`, cada uno con la ruta del dato."""
     if desconocidas := palabras_desconocidas(esquema):
         raise ValueError(f"el esquema usa palabras que el validador no aplica: {', '.join(desconocidas)}")
     return errores_de(valor, esquema, ruta)
 
 
-def errores_de(valor: object, esquema: dict, ruta: str) -> list[str]:
+def errores_de(valor: object, esquema: dict[str, Any], ruta: str) -> list[str]:
     if "type" in esquema and not es_del_tipo(valor, esquema["type"]):
         return [f"{ruta}: debe ser {TIPOS[esquema['type']][1]}"]
     if "const" in esquema and valor != esquema["const"]:
@@ -64,7 +65,7 @@ def errores_de(valor: object, esquema: dict, ruta: str) -> list[str]:
     return []
 
 
-def validar_objeto(valor: dict, esquema: dict, ruta: str) -> list[str]:
+def validar_objeto(valor: dict[str, Any], esquema: dict[str, Any], ruta: str) -> list[str]:
     propiedades, adicionales = esquema.get("properties", {}), esquema.get("additionalProperties", True)
     errores = [f"{ruta}: falta «{clave}»" for clave in esquema.get("required", []) if clave not in valor]
     for clave, dato in valor.items():
@@ -77,7 +78,7 @@ def validar_objeto(valor: dict, esquema: dict, ruta: str) -> list[str]:
     return errores
 
 
-def validar_lista(valor: list, esquema: dict, ruta: str) -> list[str]:
+def validar_lista(valor: list[Any], esquema: dict[str, Any], ruta: str) -> list[str]:
     errores = []
     if len(valor) < esquema.get("minItems", 0):
         minimo = esquema["minItems"]
@@ -86,7 +87,7 @@ def validar_lista(valor: list, esquema: dict, ruta: str) -> list[str]:
         for posicion, dato in enumerate(valor):
             errores += errores_de(dato, esquema["items"], f"{ruta}[{posicion}]")
     if esquema.get("uniqueItems"):
-        vistos: list = []
+        vistos: list[Any] = []
         for dato in valor:
             if dato in vistos:
                 errores.append(f"{ruta}: repite «{dato}»")

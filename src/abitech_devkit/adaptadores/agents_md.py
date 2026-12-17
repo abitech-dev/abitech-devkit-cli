@@ -11,7 +11,7 @@ no se toca.
 
 import os
 from pathlib import Path
-from typing import cast
+from typing import Any, cast
 
 from abitech_devkit.config import escribir_json, expandir, leer_json
 from abitech_devkit.fs import contenido, disco, leer_texto
@@ -59,7 +59,7 @@ def archivos_de_skills(modelo: Modelo, carpeta: Path) -> dict[Path, Path | str]:
             for skill in modelo.skills for relativa, origen in skill.archivos.items()}
 
 
-def plan_global(configuracion: dict) -> dict[Path, Path | str]:
+def plan_global(configuracion: dict[str, Any]) -> dict[Path, Path | str]:
     """Cada archivo de `~/.codex` y `~/.agents` con su origen o su texto.
 
     Las reglas sin `paths` van dentro de `AGENTS.md`; las demás, al índice.
@@ -77,7 +77,7 @@ def plan_global(configuracion: dict) -> dict[Path, Path | str]:
     return plan
 
 
-def plan_proyecto(configuracion: dict, etiqueta: str) -> dict[Path, Path | str]:
+def plan_proyecto(configuracion: dict[str, Any], etiqueta: str) -> dict[Path, Path | str]:
     """Cada archivo de `AGENTS.md` y `.agents/` del proyecto con su origen o su texto.
 
     Todas sus reglas van al índice; `AGENTS.md` lleva su `CLAUDE.md`.
@@ -91,16 +91,16 @@ def plan_proyecto(configuracion: dict, etiqueta: str) -> dict[Path, Path | str]:
     return plan
 
 
-def agents_md_global(configuracion: dict) -> str:
+def agents_md_global(configuracion: dict[str, Any]) -> str:
     return cast(str, plan_global(configuracion)[home_codex() / "AGENTS.md"])
 
 
-def agents_md_proyecto(configuracion: dict, etiqueta: str) -> str:
+def agents_md_proyecto(configuracion: dict[str, Any], etiqueta: str) -> str:
     destino = expandir(configuracion["projects"][etiqueta]["destino"])
     return cast(str, plan_proyecto(configuracion, etiqueta)[destino / "AGENTS.md"])
 
 
-def validar(configuracion: dict, etiqueta: str) -> bool:
+def validar(configuracion: dict[str, Any], etiqueta: str) -> bool:
     """El `AGENTS.md` del proyecto cabe entero en lo que Codex lee."""
     tamano = len(agents_md_proyecto(configuracion, etiqueta).encode("utf-8"))
     if tamano <= TOPE_DE_CODEX:
@@ -156,7 +156,7 @@ def aplicar(plan: dict[Path, Path | str], registro: Path, tope: Path) -> tuple[i
     return cambios, omitidos
 
 
-def ubicacion(configuracion: dict, etiqueta: str) -> tuple[Path, Path]:
+def ubicacion(configuracion: dict[str, Any], etiqueta: str) -> tuple[Path, Path]:
     """El manifiesto del destino y la carpeta de la que no se borra nada."""
     if etiqueta == "global":
         return home_agentes() / MANIFIESTO, home_agentes().parent
@@ -164,7 +164,7 @@ def ubicacion(configuracion: dict, etiqueta: str) -> tuple[Path, Path]:
     return destino / ".agents" / MANIFIESTO, destino
 
 
-def ejecutar(accion: str, etiqueta: str, configuracion: dict) -> bool:
+def ejecutar(accion: str, etiqueta: str, configuracion: dict[str, Any]) -> bool:
     """Devuelve True si `estado` halló diferencias; `guardar` no aplica."""
     registro, tope = ubicacion(configuracion, etiqueta)
     if not disco().existe(tope):
@@ -191,7 +191,7 @@ def ejecutar(accion: str, etiqueta: str, configuracion: dict) -> bool:
     return False
 
 
-def retirar(etiqueta: str, configuracion: dict) -> None:
+def retirar(etiqueta: str, configuracion: dict[str, Any]) -> None:
     """Quita lo que generó el motor cuando el destino deja de usar `AGENTS.md`."""
     registro, tope = ubicacion(configuracion, etiqueta)
     if not disco().existe(registro):

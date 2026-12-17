@@ -13,6 +13,7 @@ import re
 import tomllib
 from dataclasses import dataclass, replace
 from pathlib import Path
+from typing import Any, cast
 
 from abitech_devkit import maquina as maquina_local
 from abitech_devkit import paquetes
@@ -66,7 +67,7 @@ class Contexto:
                        paquetes=tuple(map(en_copia, self.paquetes)))
 
 
-def leer_repositorio(repositorio: Path) -> dict | None:
+def leer_repositorio(repositorio: Path) -> dict[str, Any] | None:
     """`devkit.toml` del repositorio, o nada si no lo tiene."""
     if disco().existe(repositorio / CONFIGURACION):
         datos = leer_toml(repositorio / CONFIGURACION)
@@ -78,7 +79,7 @@ def leer_repositorio(repositorio: Path) -> dict | None:
     return None
 
 
-def cargar(central: Path, maquina: dict | None = None) -> dict:
+def cargar(central: Path, maquina: dict[str, Any] | None = None) -> dict[str, Any]:
     """La configuración con los proyectos de cada organización y las rutas de esta máquina."""
     maquina, central = maquina or {}, central.resolve()
     configuracion = leer_repositorio(central)
@@ -118,7 +119,7 @@ def rutas_de_maquina(contexto: Contexto) -> list[str]:
     return errores
 
 
-def sumar_base(propia: dict, de_la_organizacion: dict) -> None:
+def sumar_base(propia: dict[str, Any], de_la_organizacion: dict[str, Any]) -> None:
     """Lo que la base de una organización suma a la del central; así el central
     no nombra una pieza que solo trae una organización."""
     for clave in LISTAS_DE_LA_BASE:
@@ -127,31 +128,31 @@ def sumar_base(propia: dict, de_la_organizacion: dict) -> None:
             propia[clave] = list(dict.fromkeys(suma))
 
 
-def organizaciones(central: Path, configuracion: dict, maquina: dict) -> dict[str, Path]:
+def organizaciones(central: Path, configuracion: dict[str, Any], maquina: dict[str, Any]) -> dict[str, Path]:
     """La carpeta de cada organización; la de `machine.toml` pisa la declarada."""
     rutas = {**configuracion.get("organizaciones", {}), **maquina.get("organizaciones", {})}
     return {nombre: (central / ruta).resolve() for nombre, ruta in rutas.items()}
 
 
-def carpeta_del_proyecto(configuracion: dict, etiqueta: str) -> Path:
+def carpeta_del_proyecto(configuracion: dict[str, Any], etiqueta: str) -> Path:
     """Dónde se guarda el proyecto: el repositorio de su organización."""
     carpetas = configuracion.get("carpetas", {})
-    return carpetas[etiqueta] if etiqueta in carpetas else configuracion["contexto"].raiz / "projects" / etiqueta
+    return cast(Path, carpetas[etiqueta] if etiqueta in carpetas else configuracion["contexto"].raiz / "projects" / etiqueta)
 
 
 def expandir(ruta: str) -> Path:
     return Path(os.path.expanduser(ruta)).resolve()
 
 
-def leer_json(ruta: Path) -> dict:
+def leer_json(ruta: Path) -> dict[str, Any]:
     return json.loads(leer_texto(ruta)) if disco().existe(ruta) else {}
 
 
-def escribir_json(ruta: Path, datos: dict) -> None:
+def escribir_json(ruta: Path, datos: dict[str, Any]) -> None:
     escribir_texto(ruta, json.dumps(datos, indent=2, ensure_ascii=False) + "\n")
 
 
-def leer_toml(ruta: Path) -> dict:
+def leer_toml(ruta: Path) -> dict[str, Any]:
     return tomllib.loads(leer_texto(ruta)) if disco().existe(ruta) else {}
 
 
@@ -174,7 +175,7 @@ def valor_toml(valor: object) -> str:
     raise TypeError(f"valor sin forma en TOML: {valor!r}")
 
 
-def a_toml(datos: dict, ruta: tuple[str, ...] = ()) -> str:
+def a_toml(datos: dict[str, Any], ruta: tuple[str, ...] = ()) -> str:
     """El texto TOML de `datos`, con una tabla por cada diccionario anidado."""
     valores = [(c, v) for c, v in datos.items() if not isinstance(v, dict)]
     tablas = [(c, v) for c, v in datos.items() if isinstance(v, dict)]
@@ -187,5 +188,5 @@ def a_toml(datos: dict, ruta: tuple[str, ...] = ()) -> str:
     return "\n".join(b for b in bloques if b)
 
 
-def escribir_toml(ruta: Path, datos: dict, cabecera: str) -> None:
+def escribir_toml(ruta: Path, datos: dict[str, Any], cabecera: str) -> None:
     escribir_texto(ruta, f"{cabecera}\n\n{a_toml(datos)}")

@@ -13,6 +13,7 @@ from collections.abc import Callable, Iterator
 from collections.abc import Set as AbstractSet
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Any
 
 IGNORADOS = {"__pycache__", ".DS_Store", "Thumbs.db"}
 
@@ -238,7 +239,7 @@ def mismo_contenido(uno: Path, otro: Path) -> bool:
     return contenido(uno) == contenido(otro)
 
 
-def diferencias(origen: Path, destino: Path, rutas: list[str], fuera: AbstractSet[str] = frozenset()) -> dict:
+def diferencias(origen: Path, destino: Path, rutas: list[str], fuera: AbstractSet[str] = frozenset()) -> dict[str, Any]:
     en_origen, en_destino = archivos(origen, rutas, fuera), archivos(destino, rutas, fuera)
     distintos = [r for r in sorted(en_origen & en_destino)
                  if not mismo_contenido(origen / r, destino / r)]
