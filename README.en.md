@@ -119,8 +119,10 @@ devkit pull my-app     # brings edits back to the repository
 | `doctor` | checks the machine's versions and paths |
 | `init` | creates an organization's configuration repository |
 | `join` | registers an organization's repository on this machine |
+| `detect` | proposes a project's rules from its stack |
+| `add` | declares a project and registers its folder on this machine |
 
-Each verb acts on `global`, a project or `todo` (all), which is the
+The first seven act on `global`, a project or `todo` (all), which is the
 default, and `test` needs a project. Details are in the [command reference](https://abitech-dev.github.io/abitech-devkit-cli/referencia/comandos/) (Spanish).
 
 ### Configuration

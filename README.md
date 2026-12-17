@@ -119,8 +119,10 @@ devkit pull mi-app     # trae lo editado al repositorio
 | `doctor` | revisa versiones y rutas de la máquina |
 | `init` | crea el repositorio de configuración de una organización |
 | `join` | anota en la máquina el repositorio de una organización |
+| `detect` | propone las reglas de un proyecto según su stack |
+| `add` | declara un proyecto y anota su carpeta en la máquina |
 
-Cada verbo actúa sobre `global`, un proyecto o `todo`, que es el valor por
+Los siete primeros actúan sobre `global`, un proyecto o `todo`, que es el valor por
 defecto, y `test` pide un proyecto. El detalle figura en la [referencia de comandos](https://abitech-dev.github.io/abitech-devkit-cli/referencia/comandos/).
 
 ### Configuración

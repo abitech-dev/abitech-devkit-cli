@@ -78,7 +78,7 @@ devkit apply global --si
 Muestra el plan y termina con:
 
 ```text title="Salida"
-global: 37 archivos restaurados; ajustes actualizados
+global: 38 archivos restaurados; ajustes actualizados
 ```
 
 `claude-global/` tiene ahora las reglas `core/` y `tech/`, los hooks y
@@ -90,22 +90,49 @@ Un proyecto de Python con una función y su prueba:
 
 ```bash
 mkdir -p mi-app/tests && git -C mi-app init -q
+printf '[project]\nname = "mi-app"\nversion = "0.1.0"\n' > mi-app/pyproject.toml
 printf 'def saludar(nombre: str) -> str:\n    return f"Hola, {nombre}"\n' > mi-app/app.py
 printf 'from app import saludar\n\n\ndef test_saludar() -> None:\n    assert saludar("Ana") == "Hola, Ana"\n' > mi-app/tests/test_app.py
 ```
 
-Se declara en `devkit.toml` con el perfil de su stack, recibe la
-plantilla y se anota su carpeta en esta máquina:
+`detect` lee sus manifiestos y propone el perfil de su stack:
 
 ```bash
-cat >> acme-devkit-config/devkit.toml <<'EOF'
+devkit detect mi-app
+```
+
+```text title="Salida"
+mi-app: detecta python.
+Entrada propuesta para devkit.toml:
 
 [proyectos.mi-app]
 modo = "privado"
 extends = ["python-cli"]
-EOF
-cp -r acme-devkit-config/projects/_plantilla acme-devkit-config/projects/mi-app
-echo "mi-app = \"$HOME/prueba-org/mi-app\"" >> xdg/devkit/machine.toml
+```
+
+`add` declara esa entrada en `devkit.toml`, copia la plantilla y anota
+la carpeta del proyecto en esta máquina:
+
+```bash
+devkit add mi-app
+```
+
+```text title="Salida"
+mi-app: detecta python.
+add: mi-app queda en <carpeta>/acme-devkit-config/devkit.toml, con extends ["python-cli"].
+Su carpeta queda anotada en <carpeta>/xdg/devkit/machine.toml.
+Luego `devkit apply mi-app` copia sus reglas y `devkit check mi-app` las valida.
+```
+
+!!! tip "Con el agente"
+
+    En una sesión de Claude Code abierta en el proyecto, la skill
+    `adding-projects` hace este paso conversando. Basta con pedir
+    «agrega este proyecto a devkit».
+
+`status` muestra lo que falta copiar:
+
+```bash
 devkit status mi-app
 ```
 

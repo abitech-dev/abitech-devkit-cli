@@ -82,6 +82,13 @@ Después anota la carpeta de cada proyecto clonado en
 mi-app = "~/dev/mi-app"
 ```
 
+Un proyecto que aún no figura en la configuración se da de alta desde su
+carpeta. `devkit detect` propone las reglas de su stack y `devkit add` lo
+declara y anota su carpeta. En Claude Code, al abrir sesión en un
+repositorio sin configuración, el hook de inicio sugiere pedir al agente
+«agrega este proyecto a devkit», y la skill `adding-projects` conduce el
+alta. Luego el cambio del repositorio de configuración se sube en un PR.
+
 ## 4. Trabajar para varias organizaciones
 
 Quien trabaja para otra organización clona su repositorio y vuelve a
