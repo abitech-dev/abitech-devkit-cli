@@ -23,6 +23,7 @@ from abitech_devkit import (
     biblioteca,
     config,
     fs,
+    inicio,
     maquina,
     paquetes,
     plan,
@@ -63,6 +64,8 @@ def construir_parser() -> argparse.ArgumentParser:
     verbos.add_parser("doctor", help="versiones y rutas que necesita el motor")
     join = verbos.add_parser("join", help="anota en machine.toml el repositorio central")
     join.add_argument("ruta", help="carpeta donde clonó el repositorio de su organización")
+    init = verbos.add_parser("init", help="crea el repositorio de configuración de una organización")
+    init.add_argument("ruta", help="carpeta nueva, por ejemplo acme-devkit-config")
     return parser
 
 
@@ -267,6 +270,16 @@ def unirse(ruta: str) -> int:
     return 0
 
 
+def iniciar(ruta: str) -> int:
+    """Crea el repositorio con git y lo anota en esta máquina."""
+    repositorio = maquina.expandir(ruta)
+    inicio.crear(repositorio)
+    subprocess.run(["git", "init", "--quiet", "--initial-branch=main", str(repositorio)], check=True)
+    print(f"init: {repositorio} lleva devkit.toml, la plantilla de proyecto, la CI y el README.")
+    print("Faltan la licencia, el primer commit y el remoto en GitHub.")
+    return unirse(str(repositorio))
+
+
 def main(argv: list[str] | None = None) -> int:
     """Sale con 0 si todo está en orden, 1 si hay diferencias o hallazgos y
     2 ante un error, como argparse con un uso incorrecto."""
@@ -290,6 +303,8 @@ def ejecutar_verbo(argumentos: argparse.Namespace) -> int:
         return doctor(argumentos.central)
     if verbo == "join":
         return unirse(argumentos.ruta)
+    if verbo == "init":
+        return iniciar(argumentos.ruta)
     datos_de_maquina = maquina.leer()
     central = maquina.ubicar_central(datos_de_maquina, Path.cwd(), argumentos.central)
     configuracion = config.cargar(central, datos_de_maquina)
