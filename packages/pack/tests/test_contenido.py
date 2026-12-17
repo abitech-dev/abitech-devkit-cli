@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from importlib import resources
 from pathlib import Path
+from typing import Any
 
 from abitech_devkit import biblioteca, config, deteccion
 
@@ -24,13 +25,15 @@ class CatalogoTest(unittest.TestCase):
 
 
 PYPROJECT = '[project]\nname = "x"\ndependencies = [{}]\n'
+PUBLICA = "steps:\n  - uses: pypa/gh-action-pypi-publish@v1\n"
 TIPICOS = {
     "laravel-inertia-vue": {"composer.json": {"require": {"laravel/framework": "^12", "inertiajs/inertia-laravel": "^2"}},
                             "package.json": {"dependencies": {"vue": "^3"}}},
     "laravel-package": {"composer.json": {"require": {"illuminate/support": "^12"},
                                           "require-dev": {"orchestra/testbench": "^10"}}},
     "django-api": {"pyproject.toml": PYPROJECT.format('"django>=5", "djangorestframework>=3"')},
-    "django-package": {"pyproject.toml": PYPROJECT.format('"django>=5"') + '\n[build-system]\nrequires = ["hatchling"]\n'},
+    "django-package": {"pyproject.toml": PYPROJECT.format('"django>=5"') + '\n[build-system]\nrequires = ["hatchling"]\n',
+                       ".github/workflows/release.yml": PUBLICA},
     "python-cli": {"pyproject.toml": PYPROJECT.format("")},
     "react-spa": {"package.json": {"dependencies": {"react": "^19"}, "devDependencies": {
         "typescript": "^5", "tailwindcss": "^4"}}},
@@ -43,22 +46,39 @@ TIPICOS = {
 IGUALES = {"typescript-package": "typescript-cli"}
 
 
+def proyecto(archivos: dict[str, Any]) -> Path:
+    carpeta = Path(tempfile.mkdtemp())
+    for nombre, contenido in archivos.items():
+        destino = carpeta / nombre
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        texto = contenido if isinstance(contenido, str) else json.dumps(contenido)
+        destino.write_text(texto, encoding="utf-8")
+    return carpeta
+
+
 class DeteccionTest(unittest.TestCase):
     def test_cada_perfil_se_propone_en_un_proyecto_tipico_de_su_stack(self) -> None:
         contexto = config.Contexto(RAIZ)
         self.assertEqual(sorted(f.stem for f in (RAIZ / "profiles").glob("*.json")), sorted([*TIPICOS, *IGUALES]))
         for perfil, archivos in TIPICOS.items():
             with self.subTest(perfil=perfil):
-                carpeta = Path(tempfile.mkdtemp())
-                for nombre, contenido in archivos.items():
-                    destino = carpeta / nombre
-                    destino.parent.mkdir(parents=True, exist_ok=True)
-                    texto = contenido if isinstance(contenido, str) else json.dumps(contenido)
-                    destino.write_text(texto, encoding="utf-8")
-
-                detectadas = deteccion.reglas_detectadas(contexto, carpeta)
+                detectadas = deteccion.reglas_detectadas(contexto, proyecto(archivos))
 
                 self.assertEqual(perfil, deteccion.propuesta(contexto, detectadas).perfil, detectadas)
+
+    def test_python_package_pide_un_workflow_que_publique(self) -> None:
+        contexto = config.Contexto(RAIZ)
+        construible = {"pyproject.toml": PYPROJECT.format("") + '\n[build-system]\nrequires = ["uv_build"]\n'}
+        casos = {
+            "sin workflow": (construible, False),
+            "con la acción de PyPI": ({**construible, ".github/workflows/release.yml": PUBLICA}, True),
+            "con uv publish": ({**construible, ".github/workflows/release.yml": "run: uv publish\n"}, True),
+        }
+        for caso, (archivos, publica) in casos.items():
+            with self.subTest(caso=caso):
+                detectadas = deteccion.reglas_detectadas(contexto, proyecto(archivos))
+
+                self.assertEqual(publica, "python-package" in detectadas, detectadas)
 
 
 class PerfilesDeVSCodeTest(unittest.TestCase):
