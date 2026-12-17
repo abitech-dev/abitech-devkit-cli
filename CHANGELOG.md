@@ -5,6 +5,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+## [0.10.0] - 2026-12-17
+
 ### Añadido
 
 - `devkit detect [ruta]` lista las reglas de la biblioteca que corresponden
@@ -348,7 +350,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 - El hook `commit-msg` y el `AGENTS.md` generados llevan la marca de
   `devkit`; los de la versión anterior se reconocen y se actualizan.
 
-[Sin publicar]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.9.1...HEAD
+[Sin publicar]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.7.0...v0.8.0
