@@ -20,6 +20,12 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 - Al abrir sesión en un repositorio git que no figura en la configuración,
   el hook de inicio sugiere darlo de alta.
 
+### Corregido
+
+- `devkit check` busca las reglas citadas en el destino global de la
+  máquina. Antes las buscaba en `~/.claude` aunque `machine.toml` llevara
+  la base a otra carpeta.
+
 ## [0.9.1] - 2026-12-17
 
 ### Corregido
