@@ -361,6 +361,22 @@ class EjecucionTest(unittest.TestCase):
         self.assertEqual(self.central.resolve(), maquina.expandir(maquina.leer()["central"]))
         self.assertIn("suelto", salida.getvalue())
 
+    def test_join_de_otra_organizacion_la_suma_a_la_maquina(self) -> None:
+        organizacion = self.central.parent / "acme-devkit-config"
+        config.escribir_toml(organizacion / "devkit.toml", {"proyectos": {"erp": {"modo": "privado"}}}, "")
+        cli.main(["join", str(self.central)])
+        salida = io.StringIO()
+
+        with redirect_stdout(salida):
+            codigo = cli.main(["join", str(organizacion)])
+
+        self.assertEqual(0, codigo)
+        datos = maquina.leer()
+        self.assertEqual(self.central.resolve(), maquina.expandir(datos["central"]))
+        self.assertEqual(organizacion.resolve(), maquina.expandir(datos["organizaciones"]["acme"]))
+        self.assertIn("acme", salida.getvalue())
+        self.assertIn("erp", salida.getvalue())
+
     def test_doctor_dice_donde_esta_el_central(self) -> None:
         salida = io.StringIO()
 
