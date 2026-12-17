@@ -1,4 +1,6 @@
 import io
+import os
+import shutil
 import tempfile
 import unittest
 from contextlib import redirect_stdout
@@ -436,6 +438,35 @@ class PasoAPrivadoTest(unittest.TestCase):
         quedan = claude.ejecutar("estado", "demo", configuracion)
 
         self.assertFalse(quedan)
+
+
+VALIDADOR = (Path(__file__).resolve().parent.parent
+             / "packages/pack/src/abitech_devkit_pack/global/skills/configuring-ai-setup/scripts/validate.py")
+
+
+class ValidarContraLaBaseTest(unittest.TestCase):
+    """El validador resuelve las referencias en el destino global de la máquina."""
+
+    def test_una_referencia_a_la_base_del_destino_global_no_es_error(self) -> None:
+        raiz = Path(tempfile.mkdtemp())
+        home = raiz / "claude-global"
+        scripts = home / "skills/configuring-ai-setup/scripts"
+        scripts.mkdir(parents=True)
+        shutil.copy(VALIDADOR, scripts / "validate.py")
+        escribir(home / "rules/tech/testing.md", "# Pruebas\n")
+        escribir(raiz / "proyecto/.claude/rules/tech/python-testing.md",
+                 '---\npaths:\n  - "**/*.py"\n---\n\n# Pruebas\n\nAmplía `tech/testing.md`.\n')
+        escribir(raiz / "proyecto/app.py", "")
+        (raiz / "central/global").mkdir(parents=True)
+        configuracion = {"global": {"destino": str(home), "rutas": []},
+                         "projects": {"demo": {"destino": str(raiz / "proyecto"), "modo": "privado"}},
+                         "contexto": config.Contexto(raiz / "central")}
+        vacio = str(raiz / "home")
+        salida = io.StringIO()
+        with redirect_stdout(salida), mock.patch.dict(os.environ, {"HOME": vacio, "USERPROFILE": vacio}):
+            claude.validar(configuracion, "demo")
+
+        self.assertNotIn("que no existe", salida.getvalue())
 
 
 class SinSkillDeValidacionTest(unittest.TestCase):

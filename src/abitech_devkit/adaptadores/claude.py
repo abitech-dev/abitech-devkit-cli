@@ -528,7 +528,8 @@ def validar(configuracion: dict[str, Any], etiqueta: str) -> bool:
     validador = script_de_validacion(configuracion, etiqueta, "validate.py")
     if validador is None:
         return True
-    comando = [sys.executable, str(validador), str(destino), "--tope", str(config.TOPE_DE_TOKENS)]
+    comando = [sys.executable, str(validador), str(destino), "--base", str(home_global(configuracion)),
+               "--tope", str(config.TOPE_DE_TOKENS)]
     if entrada.get("muestras"):
         comando += ["--costo", *entrada["muestras"]]
     salida = subprocess.run(comando, capture_output=True, text=True, encoding="utf-8", check=False)
