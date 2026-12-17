@@ -1,5 +1,4 @@
 import io
-import json
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -9,9 +8,8 @@ from abitech_devkit import biblioteca, config
 from abitech_devkit.errores import DevkitError
 
 
-def escribir_json(ruta: Path, datos: dict) -> None:
-    ruta.parent.mkdir(parents=True, exist_ok=True)
-    ruta.write_text(json.dumps(datos), encoding="utf-8")
+def escribir_configuracion(carpeta: Path, datos: dict) -> None:
+    config.escribir_toml(carpeta / config.CONFIGURACION, datos, "")
 
 
 class OrganizacionesTest(unittest.TestCase):
@@ -19,15 +17,14 @@ class OrganizacionesTest(unittest.TestCase):
         carpeta = Path(tempfile.mkdtemp())
         self.central = carpeta / "central"
         self.organizacion = carpeta / "acme-devkit-config"
-        escribir_json(self.organizacion / "devkit.json",
-                      {"projects": {"erp": {"destino": "C:/erp", "modo": "privado"}}})
-        self.archivo = self.central / "devkit.json"
+        escribir_configuracion(self.organizacion,
+                               {"proyectos": {"erp": {"destino": "C:/erp", "modo": "privado"}}})
         self.datos = {"global": {"destino": "~", "rutas": []},
                       "organizaciones": {"acme": "../acme-devkit-config"},
-                      "projects": {"propio": {"destino": "C:/propio", "modo": "privado"}}}
+                      "proyectos": {"propio": {"destino": "C:/propio", "modo": "privado"}}}
 
     def cargar(self) -> dict:
-        escribir_json(self.archivo, self.datos)
+        escribir_configuracion(self.central, self.datos)
         with redirect_stderr(io.StringIO()):
             return config.cargar(self.central)
 
@@ -48,17 +45,17 @@ class OrganizacionesTest(unittest.TestCase):
         configuracion = self.cargar()
 
         self.assertEqual(biblioteca.ruta_del_bloqueo(configuracion, "erp"),
-                         self.organizacion.resolve() / "projects" / "erp" / "devkit.lock.json")
+                         self.organizacion.resolve() / "devkit.lock")
 
     def test_rechaza_un_proyecto_repetido_entre_organizaciones(self) -> None:
-        self.datos["projects"]["erp"] = {"destino": "C:/otra", "modo": "privado"}
+        self.datos["proyectos"]["erp"] = {"destino": "C:/otra", "modo": "privado"}
 
         with self.assertRaises(DevkitError) as error:
             self.cargar()
         self.assertIn("erp", str(error.exception))
 
     def cargar_desde_el_central(self) -> config.Contexto:
-        escribir_json(self.archivo, self.datos)
+        escribir_configuracion(self.central, self.datos)
         with redirect_stderr(io.StringIO()):
             return config.cargar(self.central)["contexto"]
 
@@ -83,10 +80,10 @@ class OrganizacionesTest(unittest.TestCase):
         self.assertEqual([self.central.resolve() / "library"], contexto.capas("library"))
 
     def test_suma_las_rutas_de_la_base_de_cada_organizacion(self) -> None:
-        escribir_json(self.organizacion / "devkit.json", {
+        escribir_configuracion(self.organizacion, {
             "global": {"destino": "~", "rutas": ["hooks", "skills/propia"], "rutas_personales": ["skills/propia"],
                        "plugins_personales": ["diagramas@acme"]},
-            "projects": {"erp": {"destino": "C:/erp", "modo": "privado"}}})
+            "proyectos": {"erp": {"destino": "C:/erp", "modo": "privado"}}})
         self.datos["global"]["rutas"] = ["hooks"]
 
         base = self.cargar()["global"]

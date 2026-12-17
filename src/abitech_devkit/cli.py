@@ -8,14 +8,12 @@ adaptador lo escribe en el formato de su agente.
 """
 
 import argparse
-import io
 import os
 import platform
 import shutil
 import subprocess
 import sys
 import traceback
-from contextlib import redirect_stdout
 from pathlib import Path
 
 from abitech_devkit import (
@@ -25,7 +23,6 @@ from abitech_devkit import (
     config,
     fs,
     maquina,
-    migracion,
     paquetes,
     plan,
     propuesta,
@@ -40,7 +37,6 @@ VERBOS = {
     "apply": ("restaurar", "copia la versión guardada al destino"),
     "check": ("validar", "validador y costo de contexto de cada proyecto"),
     "test": ("probar", "casos de comportamiento de un proyecto"),
-    "migrate": ("migrar", "pasa devkit.json y los devkit.lock.json a TOML"),
 }
 PYTHON_MINIMO = (3, 11)
 
@@ -55,13 +51,13 @@ def construir_parser() -> argparse.ArgumentParser:
         if verbo == "test":
             sub.add_argument("objetivo", help="proyecto, o . para el de la carpeta actual")
             sub.add_argument("opciones", nargs=argparse.REMAINDER, help="se pasan al probador")
-        elif verbo != "migrate":
+        else:
             sub.add_argument("objetivo", nargs="?", default="todo",
                              help="global, un proyecto, . (el de la carpeta actual) o todo")
         if verbo == "pull":
             sub.add_argument("--pr", action="store_true",
                              help="guarda en una rama nueva sacada de main y abre su PR")
-        if verbo in ("apply", "migrate"):
+        if verbo == "apply":
             sub.add_argument("--si", action="store_true", help="aplica el plan sin preguntar")
     verbos.add_parser("doctor", help="versiones y rutas que necesita el motor")
     unir = verbos.add_parser("join", aliases=["unir"], help="anota en machine.toml el repositorio central (alias: unir)")
@@ -170,24 +166,6 @@ def aplicar(nombre: str, configuracion: dict, sin_preguntar: bool) -> int:
         return 1
     for etiqueta in con_cambios:
         plan.restaurar(configuracion, etiqueta)
-    return 0
-
-
-def migrar(configuracion: dict, datos_de_maquina: dict, sin_preguntar: bool) -> int:
-    """Muestra qué archivos cambia la migración y la hace tras confirmarla."""
-    central = configuracion["contexto"].raiz
-    with fs.simulado() as simulado, redirect_stdout(io.StringIO()):
-        migracion.migrar(central, configuracion, datos_de_maquina)
-    cambios = simulado.cambios()
-    print(f"migrate: {f'{len(cambios)} cambios' if cambios else 'sin cambios'}")
-    for operacion, ruta in cambios:
-        print(f"  {operacion}: {plan.mostrada(ruta, central.parent)}")
-    if not cambios:
-        return 0
-    if not confirmar(sin_preguntar):
-        return 1
-    migracion.migrar(central, configuracion, datos_de_maquina)
-    print("migrate: hecho; confirme los cambios en cada repositorio.")
     return 0
 
 
@@ -327,14 +305,11 @@ def ejecutar_verbo(argumentos: argparse.Namespace) -> int:
         # Valida todos; un generador cortaría en el primero que falla.
         fallidos = [validar(configuracion, p) for p in proyectos]
         return 1 if any(fallidos) or generales else 0
-    if verbo != "migrate":
-        exigir_configuracion_valida(configuracion, argumentos.objetivo)
+    exigir_configuracion_valida(configuracion, argumentos.objetivo)
     if verbo == "plan":
         return planificar(argumentos.objetivo, configuracion)
     if verbo == "apply":
         return aplicar(argumentos.objetivo, configuracion, argumentos.si)
-    if verbo == "migrate":
-        return migrar(configuracion, datos_de_maquina, argumentos.si)
     if verbo == "pull" and argumentos.pr:
         if argumentos.objetivo in ("todo", "global"):
             raise DevkitError("pull --pr pide un proyecto.")

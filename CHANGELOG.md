@@ -5,9 +5,16 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Eliminado
+
+- `devkit.json`, los `devkit.lock.json` y el verbo `migrate`. Un repositorio
+  que aún tenga `devkit.json` recibe un error que indica convertirlo con
+  `uvx abitechdev-devkit==0.7.0 migrate`, la última versión que lo lee.
+- La regla `core/06` ya no carga al tocar `devkit.json`.
+
 ## [0.7.0] - 2026-12-16
 
-### Agregado
+### Añadido
 
 - `check` sin objetivo revisa la configuración de los proyectos sin destino
   en esta máquina, y marca como error el `destino` de un proyecto o los

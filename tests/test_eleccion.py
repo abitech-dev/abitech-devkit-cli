@@ -1,5 +1,5 @@
-import json
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -171,7 +171,7 @@ class EleccionVisibleYBloqueoTest(Biblioteca):
         self.restaurar(self.configuracion(practicas=["branching/trunk-based"]))
 
         texto = (self.proyecto / ".claude/rules/project/choices.md").read_text(encoding="utf-8")
-        for ajeno in ("sync.py", "devkit.json", "abitech-devkit-config"):
+        for ajeno in ("sync.py", "devkit.toml", "abitech-devkit-config"):
             self.assertNotIn(ajeno, texto)
 
     def test_un_perfil_sin_practicas_no_genera_eleccion(self) -> None:
@@ -205,8 +205,8 @@ class EleccionVisibleYBloqueoTest(Biblioteca):
     def test_estado_avisa_que_la_biblioteca_cambio_desde_que_se_adopto(self) -> None:
         configuracion = self.configuracion(extends=["laravel-base"])
         self.restaurar(configuracion)
-        bloqueo = json.loads((self.raiz / "projects/demo/devkit.lock.json").read_text(encoding="utf-8"))
-        self.assertIn("tech/laravel.md", bloqueo["biblioteca"])
+        bloqueo = tomllib.loads((self.raiz / "devkit.lock").read_text(encoding="utf-8"))
+        self.assertIn("tech/laravel.md", bloqueo["proyectos"]["demo"]["biblioteca"])
         escribir(self.biblioteca / "tech/backend/laravel.md", "versión nueva")
 
         avisos = claude.sincronizar_biblioteca(configuracion, "demo", self.proyecto, "estado")

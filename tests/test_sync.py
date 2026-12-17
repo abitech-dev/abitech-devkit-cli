@@ -298,7 +298,7 @@ class BibliotecaPorFamiliasTest(unittest.TestCase):
         self.assertEqual(biblioteca.huella([crlf]), biblioteca.huella([lf]))
 
     def test_el_json_se_escribe_con_lf(self) -> None:
-        ruta = self.proyecto / "devkit.lock.json"
+        ruta = self.proyecto / "settings.json"
 
         config.escribir_json(ruta, {"biblioteca": {"tech/laravel.md": "x"}})
 

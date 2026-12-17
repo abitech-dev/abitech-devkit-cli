@@ -10,7 +10,6 @@ organización, entre el central y los packs.
 import json
 import os
 import re
-import sys
 import tomllib
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -25,7 +24,9 @@ LISTAS_DE_LA_BASE = ("rutas", "rutas_personales", "plugins_personales")
 CALCULADAS = ("projects", "carpetas", "sin_destino", "contexto")
 # Lo que pesan las reglas al tocar una muestra; pasarlo es error (core/08).
 TOPE_DE_TOKENS = 20_000
-CONFIGURACION, CONFIGURACION_ANTERIOR = "devkit.toml", "devkit.json"
+CONFIGURACION = "devkit.toml"
+# La 0.7.0 es la última que lo lee y lo convierte con `migrate`.
+FORMATO_RETIRADO = "devkit.json"
 CLAVE_SIMPLE = re.compile(r"^[A-Za-z0-9_-]+$")
 # Una lista más larga que esto va un elemento por línea.
 ANCHO_DE_LISTA = 60
@@ -65,24 +66,16 @@ class Contexto:
                        paquetes=tuple(map(en_copia, self.paquetes)))
 
 
-def es_migrado(repositorio: Path) -> bool:
-    return disco().existe(repositorio / CONFIGURACION)
-
-
 def leer_repositorio(repositorio: Path) -> dict | None:
-    """`devkit.toml` del repositorio, o su `devkit.json` si aún no migró."""
-    if es_migrado(repositorio):
+    """`devkit.toml` del repositorio, o nada si no lo tiene."""
+    if disco().existe(repositorio / CONFIGURACION):
         datos = leer_toml(repositorio / CONFIGURACION)
         datos["projects"] = datos.pop("proyectos", {})
         return datos
-    if not disco().existe(repositorio / CONFIGURACION_ANTERIOR):
-        return None
-    print(f"{repositorio / CONFIGURACION_ANTERIOR}: formato anterior; pásela a TOML con `devkit migrate`.",
-          file=sys.stderr)
-    datos = leer_json(repositorio / CONFIGURACION_ANTERIOR)
-    datos.pop("$schema", None)
-    datos.setdefault("projects", {})
-    return datos
+    if disco().existe(repositorio / FORMATO_RETIRADO):
+        raise DevkitError(f"{repositorio / FORMATO_RETIRADO}: devkit ya no lee este formato. "
+                          f"Conviértalo a {CONFIGURACION} con `uvx abitechdev-devkit==0.7.0 migrate`.")
+    return None
 
 
 def cargar(central: Path, maquina: dict | None = None) -> dict:
@@ -117,7 +110,7 @@ def rutas_de_maquina(contexto: Contexto) -> list[str]:
     errores = []
     for repositorio in (contexto.raiz, *contexto.organizaciones):
         datos = leer_repositorio(repositorio) or {"projects": {}}
-        archivo = repositorio / (CONFIGURACION if es_migrado(repositorio) else CONFIGURACION_ANTERIOR)
+        archivo = repositorio / CONFIGURACION
         errores += [f"{archivo}: proyectos.{etiqueta}.destino es de una máquina; va en machine.toml"
                     for etiqueta, entrada in datos["projects"].items() if "destino" in entrada]
         if "espejos" in datos.get("global", {}):

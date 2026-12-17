@@ -9,11 +9,11 @@ import json
 from pathlib import Path
 
 from abitech_devkit import config, esquema
-from abitech_devkit.config import escribir_json, escribir_toml, leer_json, leer_toml
+from abitech_devkit.config import escribir_toml, leer_json, leer_toml
 from abitech_devkit.fs import IGNORADOS, contenido, disco
 
 CARPETAS = ("tech", "practices", "skills")
-BLOQUEO, BLOQUEO_ANTERIOR = "devkit.lock", "devkit.lock.json"
+BLOQUEO = "devkit.lock"
 CABECERA_DEL_BLOQUEO = "# Generado por devkit apply: la huella de cada pieza adoptada. No se edita."
 
 
@@ -189,10 +189,10 @@ def errores_del_proyecto(configuracion: dict, etiqueta: str) -> list[str]:
 
 
 def revisar_bloqueos(configuracion: dict) -> list[str]:
-    """Cada `devkit.lock` contra su esquema; el formato anterior no se revisa."""
+    """Cada `devkit.lock` contra su esquema."""
     rutas = {ruta_del_bloqueo(configuracion, etiqueta) for etiqueta in configuracion["projects"]}
     errores = []
-    for ruta in sorted(r for r in rutas if r.name == BLOQUEO and disco().existe(r)):
+    for ruta in sorted(r for r in rutas if disco().existe(r)):
         errores += esquema.validar(leer_toml(ruta), esquema.cargar("devkit-lock"), str(ruta))
     return errores
 
@@ -206,17 +206,13 @@ def huella(archivos_de_la_pieza: list[Path]) -> str:
 
 
 def ruta_del_bloqueo(configuracion: dict, etiqueta: str) -> Path:
-    """Un `devkit.lock` por organización; sin migrar, uno junto a cada proyecto."""
-    carpeta = config.carpeta_del_proyecto(configuracion, etiqueta)
-    repositorio = carpeta.parent.parent
-    return repositorio / BLOQUEO if config.es_migrado(repositorio) else carpeta / BLOQUEO_ANTERIOR
+    """El `devkit.lock` del repositorio de la organización que guarda el proyecto."""
+    return config.carpeta_del_proyecto(configuracion, etiqueta).parent.parent / BLOQUEO
 
 
 def adoptado(configuracion: dict, etiqueta: str) -> dict[str, str]:
     """La huella de cada pieza de la biblioteca cuando el proyecto la adoptó."""
     ruta = ruta_del_bloqueo(configuracion, etiqueta)
-    if ruta.name == BLOQUEO_ANTERIOR:
-        return leer_json(ruta).get("biblioteca", {})
     return leer_toml(ruta).get("proyectos", {}).get(etiqueta, {}).get("biblioteca", {})
 
 
@@ -226,9 +222,6 @@ def escribir_bloqueo(configuracion: dict, etiqueta: str) -> None:
     huellas = {pieza: huella(list(suyos.values())) for pieza in piezas_de(configuracion, etiqueta)
                if (suyos := de_la_pieza(mapa, [pieza]))}
     ruta = ruta_del_bloqueo(configuracion, etiqueta)
-    if ruta.name == BLOQUEO_ANTERIOR:
-        escribir_json(ruta, {"biblioteca": huellas})
-        return
     proyectos = leer_toml(ruta).get("proyectos", {})
     proyectos[etiqueta] = {"biblioteca": huellas}
     escribir_toml(ruta, {"version": 1, "proyectos": dict(sorted(proyectos.items()))}, CABECERA_DEL_BLOQUEO)
