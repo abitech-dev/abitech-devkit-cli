@@ -20,6 +20,8 @@ rutas = [
     "skills/preparing-repositories",
     "skills/adding-projects",
 ]
+# Se queda en ~/.claude; los proyectos compartidos no la copian.
+rutas_personales = ["skills/adding-projects"]
 claves_de_ajustes = [
     "permissions",
     "hooks",

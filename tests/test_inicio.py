@@ -53,6 +53,14 @@ class InitTest(unittest.TestCase):
         self.assertTrue((self.repositorio / ".github" / "workflows" / "ci.yml").is_file())
         self.assertTrue((self.repositorio / "projects" / "_plantilla" / "CLAUDE.md").is_file())
 
+    def test_adding_projects_se_queda_fuera_de_los_proyectos(self) -> None:
+        self.devkit("init", str(self.repositorio))
+
+        base = config.leer_toml(self.repositorio / "devkit.toml")["global"]
+
+        self.assertIn("skills/adding-projects", base["rutas"])
+        self.assertIn("skills/adding-projects", base["rutas_personales"])
+
     def test_anota_el_repositorio_como_principal_de_la_maquina(self) -> None:
         codigo, _ = self.devkit("init", str(self.repositorio))
 

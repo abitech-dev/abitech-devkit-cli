@@ -5,6 +5,11 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Cambiado
+
+- `devkit init` declara la skill `adding-projects` en `rutas_personales`.
+  Se queda en `~/.claude` y los proyectos compartidos no la copian.
+
 ## [0.10.0] - 2026-12-17
 
 ### Añadido
