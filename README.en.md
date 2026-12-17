@@ -75,17 +75,27 @@ reproduce it (in Spanish) in [Resultados medidos](https://abitech-dev.github.io/
 
 ## Quick start
 
-```bash
-uv tool install abitechdev-devkit
-devkit doctor
-```
-
-With the central repository given, `status` lists what differs in each
-target:
+A new organization creates its configuration repository, with the common
+rules of the abitech pack:
 
 ```bash
-devkit --central ~/dev/devkit-config status
+uv tool install abitechdev-devkit --with abitechdev-devkit-pack
+devkit init ~/dev/acme-devkit-config
+devkit apply global
 ```
+
+Someone joining an organization that already has one clones its
+repository:
+
+```bash
+git clone <repository url> acme-devkit-config
+uv tool install abitechdev-devkit --with-requirements acme-devkit-config/requirements.txt
+devkit join acme-devkit-config
+devkit apply global
+```
+
+The full walkthrough is in the [tutorial](https://abitech-dev.github.io/abitech-devkit-cli/tutoriales/primera-organizacion/)
+and how to roll it out to a team, in the [adoption guide](https://abitech-dev.github.io/abitech-devkit-cli/guias/adoptar-devkit/) (Spanish).
 
 ## Usage
 
@@ -98,15 +108,17 @@ devkit apply my-app    # copies the saved version
 devkit pull my-app     # brings edits back to the repository
 ```
 
-| Verb | Spanish alias | Purpose |
-| --- | --- | --- |
-| `status` | `estado` | differences between the central repository and each target |
-| `plan` | `planificar` | what `apply` would create, change or delete |
-| `apply` | `restaurar` | applies the plan, after confirming or with `--si` |
-| `pull` | `guardar` | brings what was edited in the target back to the repository |
-| `check` | `validar` | validates the rules and measures their context cost |
-| `test` | `probar` | runs the rules' behavior cases |
-| `doctor` | | checks the machine's versions and paths |
+| Verb | Purpose |
+| --- | --- |
+| `status` | differences between the central repository and each target |
+| `plan` | what `apply` would create, change or delete |
+| `apply` | applies the plan, after confirming or with `--si` |
+| `pull` | brings what was edited in the target back to the repository |
+| `check` | validates the rules and measures their context cost |
+| `test` | runs the rules' behavior cases |
+| `doctor` | checks the machine's versions and paths |
+| `init` | creates an organization's configuration repository |
+| `join` | registers an organization's repository on this machine |
 
 Each verb acts on `global`, a project or `todo` (all), which is the
 default, and `test` needs a project. Details are in the [command reference](https://abitech-dev.github.io/abitech-devkit-cli/referencia/comandos/) (Spanish).
@@ -158,6 +170,7 @@ another contract version with a message that names the package.
 | I want to… | Document (Spanish) |
 | --- | --- |
 | Learn to use it, with tutorial, guides and reference | [Documentation site](https://abitech-dev.github.io/abitech-devkit-cli/) |
+| Roll it out to my team or organization | [Adopting devkit](https://abitech-dev.github.io/abitech-devkit-cli/guias/adoptar-devkit/) (Spanish) |
 | Use the Spanish base and library | [packages/pack](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/pack/README.en.md) |
 | Install the VS Code profiles | [packages/vscode](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/vscode/README.md) |
 | Know why it is released this way | [ADR 0002](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/docs/decisiones/0002-publicar-en-pypi.md) |

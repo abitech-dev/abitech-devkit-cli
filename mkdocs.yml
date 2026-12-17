@@ -100,8 +100,10 @@ validation:
 nav:
   - Inicio: index.md
   - Tutorial:
+      - Configuración de una organización: tutoriales/primera-organizacion.md
       - Primer repositorio central: tutoriales/primer-repositorio-central.md
   - Guías:
+      - Adoptar devkit en una organización: guias/adoptar-devkit.md
       - Usar AGENTS.md con otros agentes: guias/usar-agents-md.md
       - Crear un pack de contenido: guias/crear-un-pack.md
       - Escribir un adaptador: guias/escribir-un-adaptador.md

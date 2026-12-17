@@ -12,7 +12,9 @@ corresponde. Lo editado en un destino vuelve al repositorio con `pull`.
 
 | Quiero… | Documento |
 | --- | --- |
-| Probarlo de cero en diez minutos | [Primer repositorio central](tutoriales/primer-repositorio-central.md) |
+| Crear la configuración de mi organización | [Configuración de una organización](tutoriales/primera-organizacion.md) |
+| Llevarlo a mi equipo | [Adoptar devkit en una organización](guias/adoptar-devkit.md) |
+| Entender el motor sin el pack, de cero | [Primer repositorio central](tutoriales/primer-repositorio-central.md) |
 | Que Codex, Cursor o Copilot lean las mismas reglas | [Usar AGENTS.md con otros agentes](guias/usar-agents-md.md) |
 | Repartir mis reglas y skills como paquete | [Crear un pack de contenido](guias/crear-un-pack.md) |
 | Llevar la configuración a otro agente | [Escribir un adaptador](guias/escribir-un-adaptador.md) |

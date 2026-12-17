@@ -16,7 +16,7 @@ hide:
 <code>devkit</code> lleva a cada agente y a cada proyecto solo lo suyo, y
 trae de vuelta lo que se edita allí.</p>
 
-[Empezar en 10 minutos :material-arrow-right:](tutoriales/primer-repositorio-central.md){ .md-button .md-button--primary }
+[Empezar en 15 minutos :material-arrow-right:](tutoriales/primera-organizacion.md){ .md-button .md-button--primary }
 [Ver en GitHub :fontawesome-brands-github:](https://github.com/abitech-dev/abitech-devkit-cli){ .md-button }
 
 </div>
@@ -104,14 +104,14 @@ Trae lo editado al repositorio.
 
     ---
 
-    Un repositorio central de cero, con una regla que va y vuelve.
-
-    [:octicons-arrow-right-24: Primer repositorio central](tutoriales/primer-repositorio-central.md)
+    - [:octicons-arrow-right-24: Configuración de una organización](tutoriales/primera-organizacion.md)
+    - [:octicons-arrow-right-24: Primer repositorio central](tutoriales/primer-repositorio-central.md)
 
 -   :material-hammer-wrench:{ .lg } __Lograr una tarea__
 
     ---
 
+    - [:octicons-arrow-right-24: Adoptar devkit en una organización](guias/adoptar-devkit.md)
     - [:octicons-arrow-right-24: Usar AGENTS.md con otros agentes](guias/usar-agents-md.md)
     - [:octicons-arrow-right-24: Crear un pack de contenido](guias/crear-un-pack.md)
     - [:octicons-arrow-right-24: Escribir un adaptador](guias/escribir-un-adaptador.md)

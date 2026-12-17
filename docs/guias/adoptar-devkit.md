@@ -1,0 +1,130 @@
+# Adoptar devkit en una organización
+
+Para quien lleva devkit a su equipo. Cubre el repositorio de la
+organización, cómo tomar las reglas comunes, la llegada de cada
+desarrollador y las preferencias personales que devkit respeta.
+
+!!! note "Requisitos"
+
+    - [uv](https://docs.astral.sh/uv/), git y una cuenta de GitHub o de
+      otro servidor de git para el equipo.
+    - Haber seguido el [tutorial](../tutoriales/primera-organizacion.md)
+      ayuda a reconocer cada paso.
+
+## 1. Crear el repositorio de la organización
+
+```bash
+uv tool install abitechdev-devkit --with abitechdev-devkit-pack
+devkit init ~/dev/acme-devkit-config
+```
+
+Luego:
+
+1. Agregue `LICENSE` con la licencia que elija la organización y nómbrela
+   en la sección «Licencia» del README.
+2. Haga el primer commit y súbalo a un repositorio privado de la
+   organización.
+3. Agregue `CODEOWNERS` con quien aprueba los cambios de las reglas.
+
+La CI que trae el repositorio corre `devkit --central . check` en cada PR.
+
+## 2. Elegir cómo se toman las reglas comunes
+
+| Camino | Cuándo conviene | Cómo |
+| --- | --- | --- |
+| Usar el pack tal cual | las reglas de abitech sirven como están | nada: `paquetes = ["abitech"]` ya viene en `devkit.toml` |
+| Reemplazar algunas reglas | unas pocas reglas no encajan, como el idioma | la misma ruta en `global/` del repositorio |
+| Publicar un pack propio | muchas reglas propias, o varios repositorios las comparten | un paquete de Python declarado antes de `abitech` en `paquetes` |
+
+### Reemplazar una regla
+
+Una regla en `global/` con la misma ruta que una del pack la reemplaza.
+Las demás reglas del pack siguen llegando, con sus actualizaciones.
+
+```text title="Estructura"
+acme-devkit-config/
+  global/rules/core/04-language-standards.md
+```
+
+`devkit plan global` muestra el cambio antes de aplicarlo.
+
+### Publicar un pack propio
+
+1. Cree el pack según [Crear un pack de contenido](crear-un-pack.md).
+2. Declárelo antes de `abitech`. El primero de la lista gana:
+
+    ```toml
+    paquetes = ["acme", "abitech"]
+    ```
+
+3. Fije su versión en `requirements.txt`, junto al motor, para que cada
+   desarrollador lo instale con `uv tool install`.
+
+Con `paquetes = ["acme"]`, la organización deja el pack de abitech y
+trae toda su base del propio.
+
+## 3. Sumar a cada desarrollador
+
+Cada persona clona el repositorio e instala la versión fijada:
+
+```bash
+git clone <url del repositorio> acme-devkit-config
+uv tool install abitechdev-devkit --with-requirements acme-devkit-config/requirements.txt
+devkit join acme-devkit-config
+devkit apply global
+```
+
+Después anota la carpeta de cada proyecto clonado en
+`~/.config/devkit/machine.toml` y lo trae con `devkit apply <proyecto>`:
+
+```toml
+[destinos]
+mi-app = "~/dev/mi-app"
+```
+
+## 4. Trabajar para varias organizaciones
+
+Quien trabaja para otra organización clona su repositorio y vuelve a
+correr `join`:
+
+```bash
+devkit join otra-devkit-config
+```
+
+```text title="Salida"
+join: esta máquina suma la organización otra (<carpeta>/otra-devkit-config) junto a <carpeta>/acme-devkit-config (en <carpeta>/machine.toml).
+```
+
+El primero sigue como principal. Su `global/` va antes que el de la otra
+organización, y los proyectos de las dos llegan con el mismo `devkit
+apply`. Ninguno de los dos repositorios nombra al otro.
+
+## 5. Respetar las preferencias personales
+
+| Dónde | Qué guarda | Qué hace devkit |
+| --- | --- | --- |
+| `~/.claude/CLAUDE.md` | las preferencias de la persona en todo proyecto | no lo toca, porque no figura en `rutas` |
+| `CLAUDE.local.md` del proyecto | notas de la persona en ese proyecto | escribe solo entre `<!-- devkit:inicio -->` y `<!-- devkit:fin -->`, y conserva lo demás |
+| `rutas_personales` en `[global]` | skills de la organización que no salen de `~/.claude` | no las copia a los proyectos compartidos |
+| `plugins_personales` en `[global]` | plugins de Claude Code que no son del equipo | no los copia a los proyectos compartidos |
+
+## 6. Mantener la versión al día
+
+Dependabot abre un PR cuando sale una versión nueva del motor o del pack.
+Tras fusionarlo, cada desarrollador la instala y revisa qué cambió:
+
+```bash
+git -C acme-devkit-config pull
+uv tool install --force abitechdev-devkit --with-requirements acme-devkit-config/requirements.txt
+devkit status
+devkit apply
+```
+
+## Problemas frecuentes
+
+| Síntoma | Causa y solución |
+| --- | --- |
+| `init` termina con «no está vacía» | la carpeta ya tiene archivos; use una carpeta nueva |
+| `join` termina con «Esta máquina ya tiene la organización» | otra carpeta con el mismo nombre ya está en `[organizaciones]`; edite `machine.toml` |
+| `apply <proyecto>` dice «no tiene destino en esta máquina» | falta su línea en `[destinos]` de `machine.toml` |
+| `pull` se detiene con un pack instalado desde PyPI | el pack se edita en su repositorio, instalado con `--with-editable` |
