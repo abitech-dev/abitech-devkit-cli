@@ -99,15 +99,15 @@ devkit apply mi-app    # copia la versión guardada
 devkit pull mi-app     # trae lo editado al repositorio
 ```
 
-| Verbo | Alias | Para qué |
-| --- | --- | --- |
-| `status` | `estado` | diferencias entre el repositorio central y cada destino |
-| `plan` | `planificar` | lo que `apply` crearía, cambiaría o borraría |
-| `apply` | `restaurar` | aplica el plan, tras confirmar o con `--si` |
-| `pull` | `guardar` | trae al repositorio lo editado en el destino |
-| `check` | `validar` | valida las reglas y mide su costo de contexto |
-| `test` | `probar` | corre los casos de comportamiento de las reglas |
-| `doctor` | | revisa versiones y rutas de la máquina |
+| Verbo | Para qué |
+| --- | --- |
+| `status` | diferencias entre el repositorio central y cada destino |
+| `plan` | lo que `apply` crearía, cambiaría o borraría |
+| `apply` | aplica el plan, tras confirmar o con `--si` |
+| `pull` | trae al repositorio lo editado en el destino |
+| `check` | valida las reglas y mide su costo de contexto |
+| `test` | corre los casos de comportamiento de las reglas |
+| `doctor` | revisa versiones y rutas de la máquina |
 
 Cada verbo actúa sobre `global`, un proyecto o `todo`, que es el valor por
 defecto, y `test` pide un proyecto. El detalle figura en la [referencia de comandos](https://abitech-dev.github.io/abitech-devkit-cli/referencia/comandos/).

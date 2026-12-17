@@ -20,16 +20,16 @@ error si se nombra.
 
 ## Verbos
 
-| Verbo | Alias | Argumentos | Qué hace | Sale con 1 si… |
-| --- | --- | --- | --- | --- |
-| `status` | `estado` | `[objetivo]` | diferencias entre el repositorio y cada destino, por agente | hay diferencias |
-| `plan` | `planificar` | `[objetivo]` | lo que `apply` crearía, cambiaría o borraría, sin escribir | hay cambios |
-| `apply` | `restaurar` | `[objetivo] [--si]` | muestra el plan y, confirmado o con `--si`, copia la versión guardada al destino | no se confirmó |
-| `pull` | `guardar` | `[objetivo] [--pr]` | trae al repositorio lo editado en el destino; con `--pr`, en una rama nueva con su PR | — |
-| `check` | `validar` | `[objetivo]` | validador y costo de contexto de cada proyecto, con sus `muestras` | algún proyecto no pasa |
-| `test` | `probar` | `<proyecto> [opciones…]` | casos de comportamiento de las reglas; las opciones van al probador | algún caso falla |
-| `doctor` | | | versiones y rutas que necesita el motor | falta Python 3.11, git o el central |
-| `join` | `unir` | `<ruta>` | anota el repositorio clonado como central de esta máquina y lista los proyectos sin carpeta | — |
+| Verbo | Argumentos | Qué hace | Sale con 1 si… |
+| --- | --- | --- | --- |
+| `status` | `[objetivo]` | diferencias entre el repositorio y cada destino, por agente | hay diferencias |
+| `plan` | `[objetivo]` | lo que `apply` crearía, cambiaría o borraría, sin escribir | hay cambios |
+| `apply` | `[objetivo] [--si]` | muestra el plan y, confirmado o con `--si`, copia la versión guardada al destino | no se confirmó |
+| `pull` | `[objetivo] [--pr]` | trae al repositorio lo editado en el destino; con `--pr`, en una rama nueva con su PR | — |
+| `check` | `[objetivo]` | validador y costo de contexto de cada proyecto, con sus `muestras` | algún proyecto no pasa |
+| `test` | `<proyecto> [opciones…]` | casos de comportamiento de las reglas; las opciones van al probador | algún caso falla |
+| `doctor` | | versiones y rutas que necesita el motor | falta Python 3.11, git o el central |
+| `join` | `<ruta>` | anota el repositorio clonado como central de esta máquina y lista los proyectos sin carpeta | — |
 
 Todo verbo sale con 0 cuando no hay nada que señalar y con 2 ante un
 error: `devkit.toml` inválido, un destino desconocido, el central sin

@@ -13,6 +13,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 - La regla `core/06` ya no carga al tocar `devkit.json`.
 - Las marcas de `sync.py`. Un `AGENTS.md` o un hook `commit-msg` que aún
   las lleve se trata como del proyecto y `apply` no lo reemplaza.
+- Los alias en español de los verbos (`estado`, `planificar`, `restaurar`,
+  `guardar`, `validar`, `probar` y `unir`). Se usan los verbos en inglés.
 
 ## [0.7.0] - 2026-12-16
 
