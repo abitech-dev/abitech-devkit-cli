@@ -1,10 +1,13 @@
 """Lo que el motor hace en el git de cada proyecto, para cualquier agente."""
 
+import os
 import subprocess
 from pathlib import Path
 
 from abitech_devkit.fs import disco, escribir_texto
 
+# Segundos; sin red, `status` y el aviso de inicio no deben esperar más.
+ESPERA_DEL_REMOTO = 5
 # Identifica el hook que instala el motor; uno sin la marca es del proyecto.
 MARCA_DEL_HOOK = "# Instalado por devkit (devkit apply)."
 # Linux y macOS suelen traer solo `python3`; en Windows, `python3` puede ser
@@ -35,13 +38,29 @@ def ruta_en_wsl(ruta: Path) -> str:
     return f"/mnt/{unidad.lower()}{resto}"
 
 
-def git_en(proyecto: Path, *argumentos: str) -> subprocess.CompletedProcess[str]:
+def git_en(proyecto: Path, *argumentos: str, espera: float | None = None) -> subprocess.CompletedProcess[str]:
     # El git de Windows rechaza un repo de WSL por dueño distinto; corre dentro.
     if es_de_wsl(proyecto):
         distro, ruta = partes_de_wsl(proyecto)
-        comando = ["wsl.exe", "-d", distro, "git", "-C", ruta, *argumentos]
-        return subprocess.run(comando, capture_output=True, text=True, encoding="utf-8", check=False)
-    return subprocess.run(["git", *argumentos], cwd=proyecto, capture_output=True, text=True, encoding="utf-8", check=False)
+        comando, carpeta = ["wsl.exe", "-d", distro, "git", "-C", ruta, *argumentos], None
+    else:
+        comando, carpeta = ["git", *argumentos], proyecto
+    # Sin terminal, git no debe quedarse esperando una clave.
+    entorno = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+    return subprocess.run(comando, cwd=carpeta, capture_output=True, text=True, encoding="utf-8", check=False,
+                          stdin=subprocess.DEVNULL, env=entorno, timeout=espera)
+
+
+def esta_atrasado(repositorio: Path) -> bool | None:
+    """Si `origin` tiene commits que el repositorio no trajo; sin remoto o sin red, no se sabe."""
+    try:
+        remoto = git_en(repositorio, "ls-remote", "origin", "HEAD", espera=ESPERA_DEL_REMOTO)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if remoto.returncode != 0 or not remoto.stdout.strip():
+        return None
+    commit = remoto.stdout.split()[0]
+    return git_en(repositorio, "merge-base", "--is-ancestor", commit, "HEAD").returncode != 0
 
 
 def excluir_de_git(proyecto: Path, patrones: list[str]) -> list[str]:

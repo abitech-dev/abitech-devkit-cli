@@ -127,6 +127,11 @@ devkit status
 devkit apply
 ```
 
+`devkit status` consulta además el `origin` de cada repositorio de
+configuración y, si tiene commits sin traer, pide el `git pull`. En Claude
+Code, el hook de inicio da el mismo aviso al abrir sesión. Sin red, la
+consulta se omite a los 5 segundos.
+
 ## Problemas frecuentes
 
 | Síntoma | Causa y solución |

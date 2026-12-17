@@ -101,3 +101,46 @@ class IgnoradosTest(unittest.TestCase):
         fuera = git.ignorados(raiz, [".claude/rules/core/00.md", ".claude/settings.json", ".claude/hooks/check.py"])
 
         self.assertEqual([".claude/hooks/check.py", ".claude/settings.json"], sorted(fuera))
+
+
+def git_en(carpeta: Path, *argumentos: str) -> None:
+    autor = ["-c", "user.name=Prueba", "-c", "user.email=prueba@ejemplo.pe"]
+    subprocess.run(["git", *autor, *argumentos], cwd=carpeta, capture_output=True, check=True)
+
+
+class AtrasoTest(unittest.TestCase):
+    def setUp(self) -> None:
+        base = Path(tempfile.mkdtemp())
+        self.origen = base / "origen.git"
+        subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(self.origen)], check=True)
+        self.local, self.ajeno = base / "local", base / "ajeno"
+        for clon in (self.local, self.ajeno):
+            subprocess.run(["git", "clone", "-q", str(self.origen), str(clon)], capture_output=True, check=True)
+        git_en(self.local, "commit", "-q", "--allow-empty", "-m", "inicio")
+        git_en(self.local, "push", "-q", "origin", "HEAD:main")
+        git_en(self.ajeno, "pull", "-q", "origin", "main")
+
+    def test_al_dia_no_esta_atrasado(self) -> None:
+        self.assertFalse(git.esta_atrasado(self.local))
+
+    def test_un_commit_nuevo_en_origin_lo_atrasa(self) -> None:
+        git_en(self.ajeno, "commit", "-q", "--allow-empty", "-m", "regla nueva")
+        git_en(self.ajeno, "push", "-q", "origin", "HEAD:main")
+
+        self.assertTrue(git.esta_atrasado(self.local))
+
+    def test_tras_traerlo_queda_al_dia(self) -> None:
+        git_en(self.ajeno, "commit", "-q", "--allow-empty", "-m", "regla nueva")
+        git_en(self.ajeno, "push", "-q", "origin", "HEAD:main")
+
+        git_en(self.local, "pull", "-q", "origin", "main")
+
+        self.assertFalse(git.esta_atrasado(self.local))
+
+    def test_un_commit_propio_sin_subir_no_lo_atrasa(self) -> None:
+        git_en(self.local, "commit", "-q", "--allow-empty", "-m", "en curso")
+
+        self.assertFalse(git.esta_atrasado(self.local))
+
+    def test_sin_remoto_no_se_sabe(self) -> None:
+        self.assertIsNone(git.esta_atrasado(repositorio()))

@@ -9,6 +9,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src/abitech_dev
 import check_config_drift
 
 CON_DIFERENCIAS = "eliseactas (privado): 2 diferencias\n  distintos: .claude/rules/project/a.md\n"
+ATRASADO = ("tecnovo-devkit-config: hay cambios en origin sin traer; "
+            "corra `git -C /dev/tecnovo-devkit-config pull`.\n")
 
 
 def estado(codigo: int, salida: str, error: str = "") -> subprocess.CompletedProcess[str]:
@@ -50,6 +52,21 @@ class AvisoTest(unittest.TestCase):
         self.assertIn("devkit status eliseactas", mensaje or "")
         self.assertEqual(["/bin/devkit", "status", "."], correr.call_args.args[0])
         self.assertEqual("/proyectos/eliseactas", correr.call_args.kwargs["cwd"])
+
+    def test_un_repositorio_atrasado_pide_traer_los_cambios(self) -> None:
+        salida = "eliseactas (privado): sin diferencias\n" + ATRASADO
+        with mock.patch.object(check_config_drift.subprocess, "run", return_value=estado(1, salida)):
+            mensaje = check_config_drift.aviso("/proyectos/eliseactas")
+
+        self.assertIn("tecnovo-devkit-config", mensaje or "")
+        self.assertIn("git -C /dev/tecnovo-devkit-config pull", mensaje or "")
+
+    def test_atrasado_y_con_diferencias_avisa_las_dos_cosas(self) -> None:
+        with mock.patch.object(check_config_drift.subprocess, "run", return_value=estado(1, CON_DIFERENCIAS + ATRASADO)):
+            mensaje = check_config_drift.aviso("/proyectos/eliseactas")
+
+        self.assertIn("devkit status eliseactas", mensaje or "")
+        self.assertIn("git -C /dev/tecnovo-devkit-config pull", mensaje or "")
 
     def test_sin_diferencias_calla(self) -> None:
         with mock.patch.object(check_config_drift.subprocess, "run", return_value=estado(0, "demo: sin diferencias\n")):

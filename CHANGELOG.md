@@ -5,6 +5,13 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Añadido
+
+- `devkit status` avisa si un repositorio de configuración tiene commits
+  en `origin` sin traer y pide el `git pull`; sale con 1. El hook de
+  inicio de Claude Code muestra el mismo aviso. Sin red o sin remoto, la
+  consulta se omite.
+
 ## [0.10.3] - 2026-12-17
 
 ### Corregido

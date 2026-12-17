@@ -15,6 +15,7 @@ import shutil
 import subprocess
 import sys
 import traceback
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, cast
 
@@ -26,6 +27,7 @@ from abitech_devkit import (
     config,
     deteccion,
     fs,
+    git,
     inicio,
     maquina,
     paquetes,
@@ -202,6 +204,25 @@ def sincronizar(verbo: str, nombre: str, configuracion: dict[str, Any]) -> int:
     quedan = [adaptadores.modulo(agente).ejecutar(accion, etiqueta, configuracion)
               for etiqueta in objetivos(configuracion, nombre) for agente in adaptadores.activos(configuracion, etiqueta)]
     return 1 if any(quedan) else 0
+
+
+def repositorios_del_objetivo(configuracion: dict[str, Any], nombre: str) -> list[Path]:
+    """Los repositorios de configuración de los que sale el objetivo."""
+    contexto = configuracion["contexto"]
+    if nombre in ("todo", "global"):
+        return list(dict.fromkeys([contexto.raiz, *contexto.organizaciones]))
+    return list(dict.fromkeys([contexto.raiz, configuracion["carpetas"][nombre].parent.parent]))
+
+
+def estado(nombre: str, configuracion: dict[str, Any]) -> int:
+    # Origin se consulta mientras se compara; el hook de inicio espera poco.
+    with ThreadPoolExecutor() as hilos:
+        consultas = {r: hilos.submit(git.esta_atrasado, r) for r in repositorios_del_objetivo(configuracion, nombre)}
+        diferencias = sincronizar("status", nombre, configuracion)
+        atrasados = [repositorio for repositorio, consulta in consultas.items() if consulta.result()]
+    for repositorio in atrasados:
+        print(f"{repositorio.name}: hay cambios en origin sin traer; corra `git -C {repositorio.as_posix()} pull`.")
+    return 1 if diferencias or atrasados else 0
 
 
 def validar(configuracion: dict[str, Any], etiqueta: str) -> bool:
@@ -405,6 +426,8 @@ def ejecutar_verbo(argumentos: argparse.Namespace) -> int:
         fallidos = [validar(configuracion, p) for p in proyectos]
         return 1 if any(fallidos) or generales else 0
     exigir_configuracion_valida(configuracion, argumentos.objetivo)
+    if verbo == "status":
+        return estado(argumentos.objetivo, configuracion)
     if verbo == "plan":
         return planificar(argumentos.objetivo, configuracion)
     if verbo == "apply":

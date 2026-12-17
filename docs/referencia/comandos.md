@@ -22,7 +22,7 @@ error si se nombra.
 
 | Verbo | Argumentos | Qué hace | Sale con 1 si… |
 | --- | --- | --- | --- |
-| `status` | `[objetivo]` | diferencias entre el repositorio y cada destino, por agente | hay diferencias |
+| `status` | `[objetivo]` | diferencias entre el repositorio y cada destino, por agente, y si el repositorio de configuración no trajo lo nuevo de `origin` | hay diferencias o falta un `git pull` |
 | `plan` | `[objetivo]` | lo que `apply` crearía, cambiaría o borraría, sin escribir | hay cambios |
 | `apply` | `[objetivo] [--si]` | muestra el plan y, confirmado o con `--si`, copia la versión guardada al destino | no se confirmó |
 | `pull` | `[objetivo] [--pr]` | trae al repositorio lo editado en el destino; con `--pr`, en una rama nueva con su PR | — |
