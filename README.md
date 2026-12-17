@@ -76,17 +76,26 @@ reproducirlo en [Resultados medidos](https://abitech-dev.github.io/abitech-devki
 
 ## Inicio rápido
 
-```bash
-uv tool install abitechdev-devkit
-devkit doctor
-```
-
-Con el repositorio central indicado, `status` lista lo que difiere en cada
-destino:
+Una organización nueva crea su repositorio de configuración, con las
+reglas comunes del pack abitech:
 
 ```bash
-devkit --central ~/dev/devkit-config status
+uv tool install abitechdev-devkit --with abitechdev-devkit-pack
+devkit init ~/dev/acme-devkit-config
+devkit apply global
 ```
+
+Quien se suma a una organización que ya lo tiene clona su repositorio:
+
+```bash
+git clone <url del repositorio> acme-devkit-config
+uv tool install abitechdev-devkit --with-requirements acme-devkit-config/requirements.txt
+devkit join acme-devkit-config
+devkit apply global
+```
+
+El recorrido completo figura en el [tutorial](https://abitech-dev.github.io/abitech-devkit-cli/tutoriales/primera-organizacion/),
+y cómo llevarlo a un equipo, en la [guía de adopción](https://abitech-dev.github.io/abitech-devkit-cli/guias/adoptar-devkit/).
 
 ## Uso
 
@@ -108,6 +117,8 @@ devkit pull mi-app     # trae lo editado al repositorio
 | `check` | valida las reglas y mide su costo de contexto |
 | `test` | corre los casos de comportamiento de las reglas |
 | `doctor` | revisa versiones y rutas de la máquina |
+| `init` | crea el repositorio de configuración de una organización |
+| `join` | anota en la máquina el repositorio de una organización |
 
 Cada verbo actúa sobre `global`, un proyecto o `todo`, que es el valor por
 defecto, y `test` pide un proyecto. El detalle figura en la [referencia de comandos](https://abitech-dev.github.io/abitech-devkit-cli/referencia/comandos/).
@@ -159,6 +170,7 @@ versión del contrato con un mensaje que nombra el paquete.
 | Quiero… | Documento |
 | --- | --- |
 | Aprender a usarlo, con tutorial, guías y referencia | [Sitio de documentación](https://abitech-dev.github.io/abitech-devkit-cli/) |
+| Llevarlo a mi equipo u organización | [Adoptar devkit](https://abitech-dev.github.io/abitech-devkit-cli/guias/adoptar-devkit/) |
 | Usar la base y la biblioteca en español | [packages/pack](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/pack/README.md) |
 | Instalar los perfiles de VS Code | [packages/vscode](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/vscode/README.md) |
 | Saber por qué se publica así | [ADR 0002](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/docs/decisiones/0002-publicar-en-pypi.md) |
@@ -167,7 +179,7 @@ versión del contrato con un mensaje que nombra el paquete.
 ## Contribuir
 
 Los pasos y lo que revisa la integración continua figuran en
-[CONTRIBUTING.md](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/CONTRIBUTING.md). Para reportar una vulnerabilidad, sigue
+[CONTRIBUTING.md](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/CONTRIBUTING.md). Para reportar una vulnerabilidad, siga
 [SECURITY.md](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/SECURITY.md). Quien participa acepta el
 [código de conducta](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/CODE_OF_CONDUCT.md).
 
