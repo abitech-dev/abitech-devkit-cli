@@ -1,5 +1,4 @@
 import io
-import json
 import os
 import tempfile
 import unittest
@@ -53,10 +52,10 @@ class EjecucionTest(unittest.TestCase):
     def setUp(self) -> None:
         self.central = Path(tempfile.mkdtemp()) / "central"
         (self.central / "global").mkdir(parents=True)
-        (self.central / "devkit.json").write_text(json.dumps({
+        config.escribir_toml(self.central / "devkit.toml", {
             "global": {"destino": str(Path(tempfile.mkdtemp())), "rutas": []},
-            "projects": {"suelto": {"modo": "privado"}},
-        }), encoding="utf-8")
+            "proyectos": {"suelto": {"modo": "privado"}},
+        }, "")
         entorno = mock.patch.dict(os.environ, {maquina.VARIABLE_DEL_CENTRAL: "", "XDG_CONFIG_HOME": str(self.central)})
         entorno.start()
         self.addCleanup(entorno.stop)
@@ -78,10 +77,10 @@ class EjecucionTest(unittest.TestCase):
     def test_el_punto_es_el_proyecto_de_la_carpeta_actual(self) -> None:
         proyecto = Path(tempfile.mkdtemp())
         (proyecto / "app").mkdir()
-        (self.central / "devkit.json").write_text(json.dumps({
+        config.escribir_toml(self.central / "devkit.toml", {
             "global": {"destino": str(Path(tempfile.mkdtemp())), "rutas": []},
-            "projects": {"demo": {"modo": "privado", "destino": str(proyecto)}},
-        }), encoding="utf-8")
+            "proyectos": {"demo": {"modo": "privado", "destino": str(proyecto)}},
+        }, "")
         self.en_la_carpeta(proyecto / "app")
         llamadas = []
         falso = mock.Mock(ejecutar=lambda accion, etiqueta, _: llamadas.append((accion, etiqueta)) or False)
@@ -95,10 +94,10 @@ class EjecucionTest(unittest.TestCase):
         base = Path(tempfile.mkdtemp())
         (base / "real/demo").mkdir(parents=True)
         enlazar(base / "real", base / "enlace")
-        (self.central / "devkit.json").write_text(json.dumps({
+        config.escribir_toml(self.central / "devkit.toml", {
             "global": {"destino": str(Path(tempfile.mkdtemp())), "rutas": []},
-            "projects": {"demo": {"modo": "privado", "destino": str(base / "enlace/demo")}},
-        }), encoding="utf-8")
+            "proyectos": {"demo": {"modo": "privado", "destino": str(base / "enlace/demo")}},
+        }, "")
         self.en_la_carpeta((base / "real/demo").resolve())
         llamadas = []
         falso = mock.Mock(ejecutar=lambda accion, etiqueta, _: llamadas.append((accion, etiqueta)) or False)
@@ -124,10 +123,10 @@ class EjecucionTest(unittest.TestCase):
 
     def test_pull_con_pr_lo_hace_la_propuesta(self) -> None:
         proyecto = Path(tempfile.mkdtemp())
-        (self.central / "devkit.json").write_text(json.dumps({
+        config.escribir_toml(self.central / "devkit.toml", {
             "global": {"destino": str(Path(tempfile.mkdtemp())), "rutas": []},
-            "projects": {"demo": {"modo": "privado", "destino": str(proyecto)}},
-        }), encoding="utf-8")
+            "proyectos": {"demo": {"modo": "privado", "destino": str(proyecto)}},
+        }, "")
 
         with mock.patch.object(cli.propuesta, "proponer", return_value=0) as proponer:
             codigo = cli.main(["--central", str(self.central), "pull", "demo", "--pr"])
@@ -158,10 +157,10 @@ class EjecucionTest(unittest.TestCase):
         validador.validar.assert_not_called()
 
     def test_check_informa_los_errores_de_un_proyecto_sin_destino(self) -> None:
-        (self.central / "devkit.json").write_text(json.dumps({
+        config.escribir_toml(self.central / "devkit.toml", {
             "global": {"destino": str(Path(tempfile.mkdtemp())), "rutas": []},
-            "projects": {"suelto": {"modo": "privado", "mas": ["nada"]}},
-        }), encoding="utf-8")
+            "proyectos": {"suelto": {"modo": "privado", "mas": ["nada"]}},
+        }, "")
         salida = io.StringIO()
 
         with redirect_stdout(salida):
@@ -172,10 +171,10 @@ class EjecucionTest(unittest.TestCase):
         self.assertIn("«nada» no es una regla ni una skill", salida.getvalue())
 
     def test_check_rechaza_las_rutas_de_una_maquina_en_devkit_toml(self) -> None:
-        (self.central / "devkit.json").write_text(json.dumps({
+        config.escribir_toml(self.central / "devkit.toml", {
             "global": {"destino": "~/.claude", "rutas": [], "espejos": ["//wsl/home"]},
-            "projects": {"suelto": {"modo": "privado", "destino": "C:/dev/suelto"}},
-        }), encoding="utf-8")
+            "proyectos": {"suelto": {"modo": "privado", "destino": "C:/dev/suelto"}},
+        }, "")
         salida = io.StringIO()
 
         with mock.patch.object(adaptadores, "modulo", return_value=mock.Mock(spec=[])), redirect_stdout(salida):
@@ -187,10 +186,10 @@ class EjecucionTest(unittest.TestCase):
 
     def con_dos_agentes(self) -> None:
         """`demo` con destino, servido por `claude` y `agents-md`."""
-        (self.central / "devkit.json").write_text(json.dumps({
+        config.escribir_toml(self.central / "devkit.toml", {
             "global": {"destino": str(Path(tempfile.mkdtemp())), "rutas": [], "agentes": ["claude", "agents-md"]},
-            "projects": {"demo": {"modo": "privado", "destino": str(Path(tempfile.mkdtemp()))}},
-        }), encoding="utf-8")
+            "proyectos": {"demo": {"modo": "privado", "destino": str(Path(tempfile.mkdtemp()))}},
+        }, "")
 
     def test_check_valida_con_cada_agente_activo_que_sabe_validar(self) -> None:
         self.con_dos_agentes()
@@ -228,10 +227,10 @@ class EjecucionTest(unittest.TestCase):
         proyecto = Path(tempfile.mkdtemp())
         (self.central / "library/tech/backend").mkdir(parents=True)
         (self.central / "library/tech/backend/python.md").write_text("regla", encoding="utf-8")
-        (self.central / "devkit.json").write_text(json.dumps({
+        config.escribir_toml(self.central / "devkit.toml", {
             "global": {"destino": str(Path(tempfile.mkdtemp())), "rutas": []},
-            "projects": {"demo": {"modo": "privado", "destino": str(proyecto), "mas": ["tech/python"]}},
-        }), encoding="utf-8")
+            "proyectos": {"demo": {"modo": "privado", "destino": str(proyecto), "mas": ["tech/python"]}},
+        }, "")
         return proyecto
 
     def test_un_nombre_desconocido_en_mas_detiene_el_plan_sin_escribir(self) -> None:
@@ -261,8 +260,8 @@ class EjecucionTest(unittest.TestCase):
         home = Path(tempfile.mkdtemp())
         (self.central / "global/rules/core").mkdir(parents=True)
         (self.central / "global/rules/core/00.md").write_text("regla", encoding="utf-8")
-        (self.central / "devkit.json").write_text(json.dumps({
-            "global": {"destino": str(home), "rutas": ["rules/core"]}, "projects": {}}), encoding="utf-8")
+        config.escribir_toml(self.central / "devkit.toml", {
+            "global": {"destino": str(home), "rutas": ["rules/core"]}, "proyectos": {}}, "")
         return home
 
     def aplicar(self, *opciones: str, terminal: bool = False, respuesta: str = "") -> tuple[int, str]:

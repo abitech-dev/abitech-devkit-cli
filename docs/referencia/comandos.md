@@ -28,7 +28,6 @@ error si se nombra.
 | `pull` | `guardar` | `[objetivo] [--pr]` | trae al repositorio lo editado en el destino; con `--pr`, en una rama nueva con su PR | — |
 | `check` | `validar` | `[objetivo]` | validador y costo de contexto de cada proyecto, con sus `muestras` | algún proyecto no pasa |
 | `test` | `probar` | `<proyecto> [opciones…]` | casos de comportamiento de las reglas; las opciones van al probador | algún caso falla |
-| `migrate` | `migrar` | `[--si]` | pasa `devkit.json` y los `devkit.lock.json` a `devkit.toml` y `devkit.lock` | no se confirmó |
 | `doctor` | | | versiones y rutas que necesita el motor | falta Python 3.11, git o el central |
 | `join` | `unir` | `<ruta>` | anota el repositorio clonado como central de esta máquina y lista los proyectos sin carpeta | — |
 

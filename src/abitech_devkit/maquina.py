@@ -34,13 +34,9 @@ def expandir(texto: str) -> Path:
 
 
 def configuracion_de(carpeta: Path) -> dict:
-    """`devkit.toml` de la carpeta, su `devkit.json` si aún no migró, o nada."""
-    toml, anterior = carpeta / "devkit.toml", carpeta / "devkit.json"
-    if toml.is_file():
-        return tomllib.loads(toml.read_text(encoding="utf-8"))
-    if anterior.is_file():
-        return json.loads(anterior.read_text(encoding="utf-8"))
-    return {}
+    """`devkit.toml` de la carpeta, o nada."""
+    toml = carpeta / "devkit.toml"
+    return tomllib.loads(toml.read_text(encoding="utf-8")) if toml.is_file() else {}
 
 
 def es_central(carpeta: Path) -> bool:

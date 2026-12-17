@@ -1,5 +1,4 @@
 import io
-import json
 import os
 import tempfile
 import unittest
@@ -17,7 +16,7 @@ def escribir(ruta: Path, texto: str) -> None:
 
 
 def central_en(carpeta: Path, datos: dict | None = None) -> Path:
-    escribir(carpeta / "devkit.json", json.dumps(datos or {"global": {"destino": "~"}, "projects": {}}))
+    config.escribir_toml(carpeta / "devkit.toml", datos or {"global": {"destino": "~"}, "proyectos": {}}, "")
     (carpeta / "global").mkdir(parents=True, exist_ok=True)
     return carpeta
 
@@ -143,7 +142,7 @@ class RutasDeLaMaquinaTest(unittest.TestCase):
     def setUp(self) -> None:
         self.central = central_en(Path(tempfile.mkdtemp()) / "central", {
             "global": {"destino": "~/.claude", "espejos": ["//viejo"]},
-            "projects": {"fijo": {"destino": "C:/fijo", "modo": "privado"},
+            "proyectos": {"fijo": {"destino": "C:/fijo", "modo": "privado"},
                          "suelto": {"modo": "privado"}},
         })
 
@@ -173,8 +172,8 @@ class RutasDeLaMaquinaTest(unittest.TestCase):
 
     def test_la_maquina_puede_mover_una_organizacion(self) -> None:
         organizacion = Path(tempfile.mkdtemp()) / "en-otro-disco"
-        escribir(organizacion / "devkit.json",
-                 json.dumps({"projects": {"ajeno": {"destino": "C:/ajeno", "modo": "privado"}}}))
+        config.escribir_toml(organizacion / "devkit.toml",
+                             {"proyectos": {"ajeno": {"destino": "C:/ajeno", "modo": "privado"}}}, "")
 
         configuracion, _ = self.cargar({"organizaciones": {"otra": str(organizacion)},
                                         "destinos": {"suelto": "C:/s"}})
