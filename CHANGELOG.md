@@ -5,6 +5,12 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Añadido
+
+- `devkit join` suma otra organización a una máquina que ya tiene
+  repositorio principal. La anota en `[organizaciones]` de `machine.toml`,
+  con el nombre de su carpeta sin `-devkit-config`.
+
 ### Corregido
 
 - Una organización de `machine.toml` cuya carpeta es la del repositorio

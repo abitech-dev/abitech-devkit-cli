@@ -127,6 +127,49 @@ class UnirTest(unittest.TestCase):
         self.assertIn("C:/otro", str(error.exception))
         self.assertEqual('central = "C:/otro"\n', self.archivo.read_text(encoding="utf-8"))
 
+    def test_otra_organizacion_se_suma_junto_a_la_principal(self) -> None:
+        escribir(self.archivo, '# Carpetas de esta máquina.\ncentral = "C:/principal"\n')
+        organizacion = self.raiz / "acme-devkit-config"
+        escribir(organizacion / "devkit.toml", '[proyectos.erp]\nmodo = "privado"\n')
+
+        maquina.sumar_organizacion(organizacion, self.archivo)
+
+        datos = maquina.leer(self.archivo)
+        self.assertEqual("C:/principal", datos["central"])
+        self.assertEqual(organizacion.resolve(), maquina.expandir(datos["organizaciones"]["acme"]))
+        self.assertIn("# Carpetas de esta máquina.", self.archivo.read_text(encoding="utf-8"))
+
+    def test_la_organizacion_se_suma_a_la_tabla_que_ya_existe(self) -> None:
+        escribir(self.archivo, 'central = "C:/principal"\n\n[organizaciones]\notra = "C:/otra"\n\n'
+                               '[destinos]\ndemo = "C:/demo"\n')
+        organizacion = self.raiz / "acme"
+        escribir(organizacion / "devkit.toml", "[proyectos]\n")
+
+        maquina.sumar_organizacion(organizacion, self.archivo)
+
+        datos = maquina.leer(self.archivo)
+        self.assertEqual({"otra", "acme"}, set(datos["organizaciones"]))
+        self.assertEqual({"demo": "C:/demo"}, datos["destinos"])
+
+    def test_la_misma_organizacion_no_cambia_el_archivo(self) -> None:
+        organizacion = self.raiz / "acme-devkit-config"
+        escribir(organizacion / "devkit.toml", "[proyectos]\n")
+        escribir(self.archivo, 'central = "C:/principal"\n')
+        maquina.sumar_organizacion(organizacion, self.archivo)
+        antes = self.archivo.read_text(encoding="utf-8")
+
+        maquina.sumar_organizacion(organizacion, self.archivo)
+
+        self.assertEqual(antes, self.archivo.read_text(encoding="utf-8"))
+
+    def test_una_carpeta_sin_devkit_toml_no_se_suma(self) -> None:
+        escribir(self.archivo, 'central = "C:/principal"\n')
+
+        with self.assertRaises(DevkitError):
+            maquina.sumar_organizacion(self.raiz / "vacia", self.archivo)
+
+        self.assertEqual('central = "C:/principal"\n', self.archivo.read_text(encoding="utf-8"))
+
     def test_un_repositorio_sin_global_se_rechaza(self) -> None:
         organizacion = self.raiz / "organizacion"
         escribir(organizacion / "devkit.toml", '[proyectos.demo]\nmodo = "privado"\n')

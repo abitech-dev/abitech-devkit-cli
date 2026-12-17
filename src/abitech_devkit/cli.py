@@ -245,10 +245,19 @@ def doctor(indicada: str | None) -> int:
 
 
 def unirse(ruta: str) -> int:
-    """Anota el central y dice qué proyectos esperan su carpeta en esta máquina."""
-    archivo, central = maquina.ruta(), maquina.expandir(ruta)
-    maquina.unir(central, archivo)
-    print(f"join: esta máquina usa {central} (en {archivo}).")
+    """Anota el repositorio y dice qué proyectos esperan su carpeta en esta máquina.
+    Si la máquina ya tiene principal, lo suma como otra organización."""
+    archivo, repositorio = maquina.ruta(), maquina.expandir(ruta)
+    principal = maquina.leer(archivo).get("central")
+    if principal and maquina.expandir(principal) != repositorio:
+        maquina.sumar_organizacion(repositorio, archivo)
+        central = maquina.expandir(principal)
+        print(f"join: esta máquina suma la organización {maquina.nombre_de_organizacion(repositorio)} "
+              f"({repositorio}) junto a {central} (en {archivo}).")
+    else:
+        maquina.unir(repositorio, archivo)
+        central = repositorio
+        print(f"join: esta máquina usa {central} (en {archivo}).")
     sin_destino = config.cargar(central, maquina.leer())["sin_destino"]
     if sin_destino:
         print(f"Proyectos sin carpeta en esta máquina: {', '.join(sin_destino)}.")

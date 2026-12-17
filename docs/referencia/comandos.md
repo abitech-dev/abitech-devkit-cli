@@ -29,7 +29,7 @@ error si se nombra.
 | `check` | `[objetivo]` | validador y costo de contexto de cada proyecto, con sus `muestras` | algún proyecto no pasa |
 | `test` | `<proyecto> [opciones…]` | casos de comportamiento de las reglas; las opciones van al probador | algún caso falla |
 | `doctor` | | versiones y rutas que necesita el motor | falta Python 3.11, git o el central |
-| `join` | `<ruta>` | anota el repositorio clonado como central de esta máquina y lista los proyectos sin carpeta | — |
+| `join` | `<ruta>` | anota el repositorio clonado como principal de esta máquina o, si ya tiene uno, lo suma como otra organización; lista los proyectos sin carpeta | — |
 
 Todo verbo sale con 0 cuando no hay nada que señalar y con 2 ante un
 error: `devkit.toml` inválido, un destino desconocido, el central sin

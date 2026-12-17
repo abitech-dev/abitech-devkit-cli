@@ -7,6 +7,7 @@ no llevan rutas de una máquina.
 
 import json
 import os
+import re
 import tomllib
 from pathlib import Path
 from typing import Any
@@ -79,6 +80,33 @@ def unir(central: Path, archivo: Path) -> None:
     # Una clave suelta va antes de toda tabla; al inicio siempre es válida.
     linea = f"central = {json.dumps(central.as_posix(), ensure_ascii=False)}\n"
     escribir_atomico(archivo, (linea + (f"\n{previo}" if previo else "")).encode("utf-8"))
+
+
+def nombre_de_organizacion(repositorio: Path) -> str:
+    """`acme-devkit-config` es la organización `acme`."""
+    return repositorio.name.removesuffix("-devkit-config") or repositorio.name
+
+
+def sumar_organizacion(repositorio: Path, archivo: Path) -> None:
+    """Anota otra organización en `machine.toml`, junto a la principal."""
+    repositorio = repositorio.resolve()
+    if not configuracion_de(repositorio):
+        raise DevkitError(f"{repositorio} no tiene devkit.toml y no es un repositorio de configuración.")
+    actuales = leer(archivo).get("organizaciones", {})
+    if any(expandir(carpeta) == repositorio for carpeta in actuales.values()):
+        return
+    nombre = nombre_de_organizacion(repositorio)
+    if nombre in actuales:
+        raise DevkitError(f"Esta máquina ya tiene la organización {nombre} en {actuales[nombre]}.")
+    clave = nombre if re.fullmatch(r"[A-Za-z0-9_-]+", nombre) else json.dumps(nombre, ensure_ascii=False)
+    linea = f"{clave} = {json.dumps(repositorio.as_posix(), ensure_ascii=False)}\n"
+    texto = archivo.read_text(encoding="utf-8") if archivo.exists() else ""
+    tabla = re.search(r"^\[organizaciones\][ \t]*\r?\n", texto, re.MULTILINE)
+    if tabla:
+        texto = texto[:tabla.end()] + linea + texto[tabla.end():]
+    else:
+        texto = texto.rstrip("\n") + ("\n\n" if texto else "") + "[organizaciones]\n" + linea
+    escribir_atomico(archivo, texto.encode("utf-8"))
 
 
 def aplicar(configuracion: dict[str, Any], maquina: dict[str, Any]) -> list[str]:
