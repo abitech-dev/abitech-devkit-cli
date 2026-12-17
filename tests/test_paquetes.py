@@ -141,6 +141,24 @@ class CapasTest(unittest.TestCase):
     def test_la_pieza_del_central_pisa_la_del_pack(self) -> None:
         self.assertEqual(self.central / "library/tech/backend/vue.md", biblioteca.indice(self.contexto)["tech/vue.md"])
 
+    def test_la_regla_global_del_central_pisa_la_del_pack(self) -> None:
+        escribir(self.central / "global/rules/core/01.md", "de la organización")
+
+        with redirect_stdout(io.StringIO()):
+            claude.ejecutar("restaurar", "global", self.configuracion)
+
+        self.assertEqual("de la organización", (self.home / "rules/core/01.md").read_text(encoding="utf-8"))
+
+    def test_el_primer_pack_declarado_pisa_al_siguiente(self) -> None:
+        propio = self.pack.parent / "propio"
+        escribir(propio / "global/rules/core/01.md", "del pack propio")
+        self.configuracion["contexto"] = config.Contexto(self.central, paquetes=(propio, self.pack))
+
+        with redirect_stdout(io.StringIO()):
+            claude.ejecutar("restaurar", "global", self.configuracion)
+
+        self.assertEqual("del pack propio", (self.home / "rules/core/01.md").read_text(encoding="utf-8"))
+
     def test_un_perfil_del_pack_se_hereda(self) -> None:
         self.assertEqual(["laravel", "vue"], biblioteca.eleccion(self.configuracion, "demo")["reglas"])
 
