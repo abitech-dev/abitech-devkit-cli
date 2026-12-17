@@ -14,6 +14,11 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 - `devkit add [ruta]` declara un proyecto en `devkit.toml` con lo que
   propone `detect`, o con `--perfil` y `--mas`, copia la plantilla de
   `CLAUDE.md` y anota su carpeta en `machine.toml`.
+- El pack trae señales `detectar` para las reglas de stack de su
+  biblioteca y la skill `adding-projects`, que da de alta un proyecto con
+  el usuario. `devkit init` la incluye en la base global.
+- Al abrir sesión en un repositorio git que no figura en la configuración,
+  el hook de inicio sugiere darlo de alta.
 
 ## [0.9.1] - 2026-12-17
 
