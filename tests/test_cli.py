@@ -69,6 +69,29 @@ class EjecucionTest(unittest.TestCase):
 
         self.assertEqual((0, [("estado", "global")]), (codigo, llamadas))
 
+    def test_status_avisa_si_el_repositorio_no_trajo_lo_de_origin(self) -> None:
+        falso = mock.Mock(ejecutar=lambda *_: False)
+        salida = io.StringIO()
+
+        with mock.patch.object(adaptadores, "modulo", return_value=falso), \
+                mock.patch.object(cli.git, "esta_atrasado", return_value=True) as atrasado, redirect_stdout(salida):
+            codigo = cli.main(["--central", str(self.central), "status"])
+
+        self.assertEqual(1, codigo)
+        self.assertIn("central: hay cambios en origin sin traer", salida.getvalue())
+        self.assertEqual(self.central.resolve(), atrasado.call_args.args[0])
+
+    def test_status_al_dia_o_sin_red_no_avisa(self) -> None:
+        falso = mock.Mock(ejecutar=lambda *_: False)
+        for estado in (False, None):
+            with self.subTest(atrasado=estado):
+                salida = io.StringIO()
+                with mock.patch.object(adaptadores, "modulo", return_value=falso), \
+                        mock.patch.object(cli.git, "esta_atrasado", return_value=estado), redirect_stdout(salida):
+                    codigo = cli.main(["--central", str(self.central), "status"])
+
+                self.assertEqual((0, ""), (codigo, salida.getvalue()))
+
     def en_la_carpeta(self, carpeta: Path) -> None:
         anterior = Path.cwd()
         os.chdir(carpeta)
