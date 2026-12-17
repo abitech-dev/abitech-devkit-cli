@@ -5,6 +5,13 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Corregido
+
+- En un proyecto compartido, `devkit apply` excluye de git
+  `.claude/settings.local.json`, que lleva rutas de la máquina. Antes
+  quedaba listo para entrar en un commit si el `.gitignore` del proyecto
+  no lo excluía.
+
 ## [0.10.1] - 2026-12-17
 
 ### Cambiado

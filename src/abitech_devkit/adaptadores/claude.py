@@ -61,6 +61,8 @@ AJUSTES_DE_LA_BASE = ("enabledPlugins", "extraKnownMarketplaces")
 MARCA_HOME = "{CLAUDE_HOME}"
 # Claude Code lo carga y nadie lo versiona: ahí va lo que es de esta máquina.
 PUNTERO_LOCAL = "CLAUDE.local.md"
+# Llevan rutas de esta máquina; un compartido versiona todo lo demás.
+LOCALES_DEL_COMPARTIDO = [PUNTERO_LOCAL, ".claude/settings.local.json"]
 INICIO_DEL_PUNTERO, FIN_DEL_PUNTERO = "<!-- devkit:inicio -->", "<!-- devkit:fin -->"
 # Lo propio de Claude Code vive en agents/claude/; el resto de la base, en global/.
 # Cada archivo sale de la primera capa que lo tiene: el central, una organización o un pack.
@@ -492,7 +494,7 @@ def ejecutar_en_destino(accion: str, etiqueta: str, configuracion: dict[str, Any
             ajustes = destino / ".claude" / "settings.json"
             if disco().existe(ajustes):
                 disco().copiar(ajustes, guardado / ".claude" / "settings.json")
-            excluir_de_git(destino, [PUNTERO_LOCAL])
+            excluir_de_git(destino, LOCALES_DEL_COMPARTIDO)
             versionadas = incluir_en_git(destino, [r for r in EXCLUIDAS_DE_GIT if r != PUNTERO_LOCAL])
             extra += [f"vuelve a git: {', '.join(versionadas)}"] if versionadas else []
         else:
