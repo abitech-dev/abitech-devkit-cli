@@ -18,6 +18,7 @@ rutas = [
     "skills/naming-repositories",
     "skills/choosing-delivery-strategy",
     "skills/preparing-repositories",
+    "skills/adding-projects",
 ]
 claves_de_ajustes = [
     "permissions",

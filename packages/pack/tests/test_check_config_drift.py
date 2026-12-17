@@ -1,5 +1,6 @@
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -10,8 +11,12 @@ import check_config_drift
 CON_DIFERENCIAS = "eliseactas (privado): 2 diferencias\n  distintos: .claude/rules/project/a.md\n"
 
 
-def estado(codigo: int, salida: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.CompletedProcess(["devkit"], codigo, stdout=salida, stderr="")
+def estado(codigo: int, salida: str, error: str = "") -> subprocess.CompletedProcess[str]:
+    return subprocess.CompletedProcess(["devkit"], codigo, stdout=salida, stderr=error)
+
+
+def sin_destino(carpeta: str) -> subprocess.CompletedProcess[str]:
+    return estado(2, "", f"Ningún proyecto tiene su destino en {carpeta}; indíquelo por su nombre.\n")
 
 
 class ResumenTest(unittest.TestCase):
@@ -58,6 +63,27 @@ class AvisoTest(unittest.TestCase):
         tarde = subprocess.TimeoutExpired(["devkit"], check_config_drift.ESPERA)
         with mock.patch.object(check_config_drift.subprocess, "run", side_effect=tarde):
             self.assertIsNone(check_config_drift.aviso("/proyectos/demo"))
+
+    def test_un_repositorio_sin_configuracion_sugiere_darlo_de_alta(self) -> None:
+        with tempfile.TemporaryDirectory() as carpeta:
+            (Path(carpeta) / ".git").mkdir()
+            with mock.patch.object(check_config_drift.subprocess, "run", return_value=sin_destino(carpeta)):
+                mensaje = check_config_drift.aviso(carpeta)
+
+        self.assertIn("devkit detect", mensaje or "")
+        self.assertIn("agrega este proyecto a devkit", mensaje or "")
+
+    def test_una_carpeta_sin_git_y_sin_configuracion_calla(self) -> None:
+        with tempfile.TemporaryDirectory() as carpeta:
+            with mock.patch.object(check_config_drift.subprocess, "run", return_value=sin_destino(carpeta)):
+                self.assertIsNone(check_config_drift.aviso(carpeta))
+
+    def test_otro_error_de_devkit_calla(self) -> None:
+        with tempfile.TemporaryDirectory() as carpeta:
+            (Path(carpeta) / ".git").mkdir()
+            fallo = estado(2, "", "No se encontró devkit.toml.\n")
+            with mock.patch.object(check_config_drift.subprocess, "run", return_value=fallo):
+                self.assertIsNone(check_config_drift.aviso(carpeta))
 
     def test_sin_devkit_instalado_calla(self) -> None:
         with mock.patch.object(check_config_drift.shutil, "which", return_value=None):
