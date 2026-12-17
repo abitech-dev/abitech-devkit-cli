@@ -11,7 +11,7 @@ es el `modo`.
 | Para qué | un proyecto ajeno o de un cliente que no adopta la configuración | un proyecto del equipo que versiona sus instrucciones |
 | `CLAUDE.md` y `.claude/` | fuera de git, en `.git/info/exclude` | versionados con el proyecto |
 | Base global | la carga el agente desde `~/.claude` | copiada en `.claude/rules/` |
-| `settings.local.json` | no | excluye las reglas globales repetidas (`claudeMdExcludes`) |
+| `settings.local.json` | no | excluye las reglas globales repetidas (`claudeMdExcludes`); fuera de git, en `.git/info/exclude` |
 | Hooks y ajustes de la base | en `~/.claude` | copiados en `.claude/` con rutas del proyecto |
 
 En los dos, el proyecto recibe las reglas que eligió de la biblioteca y
@@ -41,4 +41,6 @@ El cambio se hace en `devkit.toml` y se aplica con `devkit apply
 compartido, `apply` quita de `.git/info/exclude` lo que ahora se versiona
 (`/CLAUDE.md`, `/.claude/` y, con `agents-md`, `/AGENTS.md` y `/.agents/`)
 y lo informa como «vuelve a git». Los archivos se confirman luego en un
-commit del proyecto; `/CLAUDE.local.md` sigue excluido en los dos modos.
+commit del proyecto. `/CLAUDE.local.md` sigue excluido en los dos modos, y
+`/.claude/settings.local.json`, que lleva rutas de la máquina, también en
+el compartido.

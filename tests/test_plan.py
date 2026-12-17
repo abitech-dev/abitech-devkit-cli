@@ -197,6 +197,13 @@ class PlanTest(Central):
         for versionada in ("/CLAUDE.md", "/.claude/", "/AGENTS.md", "/.agents/"):
             self.assertNotIn(versionada, exclusion)
 
+    def test_el_compartido_deja_fuera_de_git_los_ajustes_de_la_maquina(self) -> None:
+        self.restaurar(self.configuracion(modo="compartido"))
+
+        exclusion = (self.proyecto / ".git/info/exclude").read_text(encoding="utf-8").splitlines()
+        self.assertTrue((self.proyecto / ".claude/settings.local.json").is_file())
+        self.assertIn("/.claude/settings.local.json", exclusion)
+
     def test_tras_restaurar_el_plan_queda_vacio(self) -> None:
         for modo in ("compartido", "privado"):
             with self.subTest(modo=modo):
