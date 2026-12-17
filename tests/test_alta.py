@@ -1,0 +1,110 @@
+import io
+import json
+import os
+import tempfile
+import tomllib
+import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
+from unittest import mock
+
+from test_eleccion import escribir
+
+from abitech_devkit import cli, config, maquina
+
+CATALOGO = {
+    "tech/laravel": {"detectar": [{"archivo": "composer.json", "dependencia": "laravel/framework"}]},
+    "tech/vue": {"detectar": [{"archivo": "package.json", "dependencia": "vue"}]},
+}
+CABECERA = "# Proyectos de la organización.\n"
+
+
+class AddTest(unittest.TestCase):
+    def setUp(self) -> None:
+        raiz = Path(tempfile.mkdtemp()).resolve()
+        self.central, self.proyecto = raiz / "acme-devkit-config", raiz / "mi-app"
+        escribir(self.central / "library/catalog.json", json.dumps(CATALOGO))
+        for regla in ("laravel", "vue", "seo"):
+            escribir(self.central / f"library/tech/web/{regla}.md", f"# {regla}\n")
+        escribir(self.central / "profiles/solo-laravel.json", json.dumps({"reglas": ["laravel"]}))
+        escribir(self.central / "projects/_plantilla/CLAUDE.md", "# CLAUDE.md\n")
+        escribir(self.central / "devkit.toml", CABECERA + f'\n[global]\ndestino = "{(raiz / "home").as_posix()}"\n'
+                                               "rutas = []\n")
+        self.proyecto.mkdir()
+        entorno = mock.patch.dict(os.environ, {maquina.VARIABLE_DEL_CENTRAL: "", "XDG_CONFIG_HOME": str(raiz / "xdg")})
+        entorno.start()
+        self.addCleanup(entorno.stop)
+
+    def add(self, *opciones: str) -> tuple[int, str]:
+        salida = io.StringIO()
+        with redirect_stdout(salida), redirect_stderr(salida):
+            codigo = cli.main(["--central", str(self.central), "add", str(self.proyecto), *opciones])
+        return codigo, salida.getvalue()
+
+    def declarado(self) -> dict:
+        return tomllib.loads((self.central / "devkit.toml").read_text(encoding="utf-8"))["proyectos"]
+
+    def test_declara_lo_detectado_y_anota_la_carpeta(self) -> None:
+        escribir(self.proyecto / "composer.json", json.dumps({"require": {"laravel/framework": "^12"}}))
+        escribir(self.proyecto / "package.json", json.dumps({"dependencies": {"vue": "^3"}}))
+
+        codigo, salida = self.add()
+
+        self.assertEqual(0, codigo, salida)
+        self.assertEqual({"modo": "privado", "extends": ["solo-laravel"], "mas": ["vue"]}, self.declarado()["mi-app"])
+        self.assertEqual(self.proyecto, maquina.expandir(maquina.leer()["destinos"]["mi-app"]))
+        self.assertEqual("# CLAUDE.md\n", (self.central / "projects/mi-app/CLAUDE.md").read_text(encoding="utf-8"))
+        self.assertIn("devkit apply mi-app", salida)
+
+    def test_conserva_los_comentarios_de_devkit_toml(self) -> None:
+        self.add("--perfil", "solo-laravel")
+
+        self.assertTrue((self.central / "devkit.toml").read_text(encoding="utf-8").startswith(CABECERA))
+
+    def test_lo_indicado_pisa_lo_detectado(self) -> None:
+        escribir(self.proyecto / "package.json", json.dumps({"dependencies": {"vue": "^3"}}))
+
+        self.add("--perfil", "solo-laravel", "--mas", "seo", "--modo", "compartido", "--nombre", "web")
+
+        self.assertEqual({"modo": "compartido", "extends": ["solo-laravel"], "mas": ["seo"]}, self.declarado()["web"])
+
+    def test_sin_stack_conocido_declara_el_proyecto_sin_reglas(self) -> None:
+        codigo, salida = self.add()
+
+        self.assertEqual(0, codigo, salida)
+        self.assertEqual({"modo": "privado"}, self.declarado()["mi-app"])
+        self.assertIn("no detecta ninguna regla", salida)
+
+    def test_un_proyecto_ya_declarado_no_se_toca(self) -> None:
+        self.add()
+        antes = (self.central / "devkit.toml").read_text(encoding="utf-8")
+
+        codigo, salida = self.add("--perfil", "solo-laravel")
+
+        self.assertEqual(2, codigo)
+        self.assertIn("mi-app ya está en", salida)
+        self.assertEqual(antes, (self.central / "devkit.toml").read_text(encoding="utf-8"))
+
+    def test_un_perfil_o_una_regla_inexistente_no_escribe_nada(self) -> None:
+        antes = (self.central / "devkit.toml").read_text(encoding="utf-8")
+
+        for opciones in (("--perfil", "no-existe"), ("--mas", "no-existe")):
+            with self.subTest(opciones=opciones):
+                codigo, salida = self.add(*opciones)
+
+                self.assertEqual(2, codigo)
+                self.assertIn("no-existe", salida)
+                self.assertEqual(antes, (self.central / "devkit.toml").read_text(encoding="utf-8"))
+                self.assertFalse((self.central / "projects/mi-app").exists())
+                self.assertNotIn("destinos", maquina.leer())
+
+    def test_la_configuracion_resultante_carga(self) -> None:
+        self.add("--perfil", "solo-laravel")
+
+        configuracion = config.cargar(self.central, maquina.leer())
+
+        self.assertEqual(str(self.proyecto.as_posix()), configuracion["projects"]["mi-app"]["destino"])
+
+
+if __name__ == "__main__":
+    unittest.main()

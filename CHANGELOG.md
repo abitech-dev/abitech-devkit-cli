@@ -11,6 +11,9 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   a un proyecto y propone su entrada de `devkit.toml`, con el perfil que
   mejor las cubre. Cada regla declara sus señales con `detectar` en
   `catalog.json`.
+- `devkit add [ruta]` declara un proyecto en `devkit.toml` con lo que
+  propone `detect`, o con `--perfil` y `--mas`, copia la plantilla de
+  `CLAUDE.md` y anota su carpeta en `machine.toml`.
 
 ## [0.9.1] - 2026-12-17
 

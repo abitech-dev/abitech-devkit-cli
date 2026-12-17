@@ -31,11 +31,12 @@ error si se nombra.
 | `doctor` | | versiones y rutas que necesita el motor | falta Python 3.11, git o el central |
 | `join` | `<ruta>` | anota el repositorio clonado como principal de esta máquina o, si ya tiene uno, lo suma como otra organización; lista los proyectos sin carpeta | — |
 | `detect` | `[ruta]` | reglas de la biblioteca que detecta en la carpeta del proyecto y la entrada de `devkit.toml` que propone | no detecta ninguna |
+| `add` | `[ruta] [--nombre N] [--perfil P] [--mas R…] [--modo M]` | declara el proyecto en `devkit.toml`, copia la plantilla y anota su carpeta en esta máquina | — |
 | `init` | `<ruta>` | crea en una carpeta nueva el repositorio de configuración de una organización, con git, y lo anota como `join` | — |
 
 Todo verbo sale con 0 cuando no hay nada que señalar y con 2 ante un
 error: `devkit.toml` inválido, un destino desconocido, el central sin
-encontrar, un fallo de `pull --pr`, de `join` o de `init`, o un uso incorrecto de los
+encontrar, un fallo de `pull --pr`, de `join`, de `init` o de `add`, o un uso incorrecto de los
 argumentos. El motivo va a stderr. Así, un script o un hook distingue «hay
 diferencias» (1) de «no se pudo mirar» (2).
 
@@ -87,6 +88,12 @@ diferencias» (1) de «no se pudo mirar» (2).
   ([contratos](contratos.md#catalogjson)). Propone el perfil que cubre más
   reglas detectadas sin traer una regla detectable que el proyecto no usa,
   y suma en `mas` lo que el perfil no cubre. No escribe nada.
+- `add` sin `--perfil` ni `--mas` usa la propuesta de `detect`; sin
+  nada detectado, declara el proyecto sin reglas de la biblioteca. Escribe
+  al final de `devkit.toml` del central en uso, que `--central` elige, y
+  conserva sus comentarios. Se detiene sin escribir si el proyecto ya
+  existe, si el perfil o una pieza de `--mas` no existe, o si la máquina
+  anota otra carpeta con ese nombre.
 - `doctor` informa también las versiones de `claude` y `uv`, sin exigirlas.
 
 ## Variables de entorno
