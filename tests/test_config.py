@@ -102,6 +102,16 @@ class OrganizacionesTest(unittest.TestCase):
         self.assertEqual(sorted(configuracion["projects"]), ["erp", "propio"])
         self.assertIn("ausente", salida.getvalue())
 
+    def test_la_organizacion_que_es_el_principal_no_se_carga_dos_veces(self) -> None:
+        escribir_configuracion(self.central, self.datos)
+        maquina = {"organizaciones": {"propia": str(self.central)}}
+
+        with redirect_stderr(io.StringIO()):
+            configuracion = config.cargar(self.central, maquina)
+
+        self.assertEqual(sorted(configuracion["projects"]), ["erp", "propio"])
+        self.assertEqual((self.organizacion.resolve(),), configuracion["contexto"].organizaciones)
+
 
 if __name__ == "__main__":
     unittest.main()
