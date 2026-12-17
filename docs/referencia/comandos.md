@@ -30,10 +30,11 @@ error si se nombra.
 | `test` | `<proyecto> [opciones…]` | casos de comportamiento de las reglas; las opciones van al probador | algún caso falla |
 | `doctor` | | versiones y rutas que necesita el motor | falta Python 3.11, git o el central |
 | `join` | `<ruta>` | anota el repositorio clonado como principal de esta máquina o, si ya tiene uno, lo suma como otra organización; lista los proyectos sin carpeta | — |
+| `init` | `<ruta>` | crea en una carpeta nueva el repositorio de configuración de una organización, con git, y lo anota como `join` | — |
 
 Todo verbo sale con 0 cuando no hay nada que señalar y con 2 ante un
 error: `devkit.toml` inválido, un destino desconocido, el central sin
-encontrar, un fallo de `pull --pr` o de `join`, o un uso incorrecto de los
+encontrar, un fallo de `pull --pr`, de `join` o de `init`, o un uso incorrecto de los
 argumentos. El motivo va a stderr. Así, un script o un hook distingue «hay
 diferencias» (1) de «no se pudo mirar» (2).
 
@@ -73,9 +74,14 @@ diferencias» (1) de «no se pudo mirar» (2).
   `paquetes`, valida el repositorio solo con `devkit --central . check`.
 - Con el agente `agents-md`, `check` exige que el `AGENTS.md` de cada
   proyecto quepa en los 32 KiB que lee Codex.
-- `join` escribe solo la clave `central` de [machine.toml](machine-toml.md)
-  y conserva el resto del archivo. No cambia un central ya anotado: eso se
-  hace a mano.
+- `join` escribe solo la clave `central` de [machine.toml](machine-toml.md),
+  o una línea de `[organizaciones]` si ya hay central, y conserva el resto
+  del archivo. El nombre de la organización es el de su carpeta sin
+  `-devkit-config`. No cambia un central ya anotado; eso se hace a mano.
+- `init` escribe `devkit.toml` con `[global]` y el pack abitech,
+  `projects/_plantilla/`, `requirements.txt` con la versión del motor, la
+  CI que corre `devkit --central . check`, Dependabot y el README con su
+  diagrama. Falta la licencia, que elige quien administra el repositorio.
 - `doctor` informa también las versiones de `claude` y `uv`, sin exigirlas.
 
 ## Variables de entorno

@@ -10,6 +10,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 - `devkit join` suma otra organización a una máquina que ya tiene
   repositorio principal. La anota en `[organizaciones]` de `machine.toml`,
   con el nombre de su carpeta sin `-devkit-config`.
+- `devkit init <ruta>` crea el repositorio de configuración de una
+  organización nueva, listo para `devkit --central . check` y su CI.
 
 ### Corregido
 

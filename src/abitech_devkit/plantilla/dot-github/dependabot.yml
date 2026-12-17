@@ -1,0 +1,12 @@
+version: 2
+updates:
+  # El motor y el pack suben juntos en un PR.
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: daily
+    groups:
+      devkit:
+        patterns: ["abitechdev-*"]
+    commit-message:
+      prefix: build(base)

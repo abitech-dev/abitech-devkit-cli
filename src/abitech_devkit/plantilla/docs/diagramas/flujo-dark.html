@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Arquitectura de __REPOSITORIO__</title>
+<style>body { margin: 0; padding: 3rem 1rem; background: #080e16; } svg { display: block; width: 100%; max-width: 1200px; margin: 0 auto; }</style>
+</head>
+<body>
+<svg viewBox="0 0 1080 390" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="flujo-title flujo-desc">
+<title id="flujo-title">Arquitectura de __REPOSITORIO__</title>
+<desc id="flujo-desc">devkit toma las reglas de __REPOSITORIO__ en GitHub y del pack abitech en PyPI, y las copia a la carpeta global y al proyecto, donde las lee el agente de IA. devkit pull --pr devuelve al repositorio una regla mejorada.</desc>
+<defs>
+<marker id="flecha" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#a2acb7"/></marker>
+<marker id="flecha-acento" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5aa9f2"/></marker>
+</defs>
+<rect x="0" y="0" width="1080" height="390" fill="#080e16"/>
+<line x1="285" y1="102.0" x2="366" y2="162.0" stroke="#5aa9f2" stroke-width="1.4" marker-end="url(#flecha-acento)"/>
+<line x1="285" y1="246.0" x2="366" y2="198.0" stroke="#5aa9f2" stroke-width="1.4" marker-end="url(#flecha-acento)"/>
+<line x1="520" y1="170.0" x2="596" y2="118.0" stroke="#5aa9f2" stroke-width="1.4" marker-end="url(#flecha-acento)"/>
+<text x="558.0" y="137.0" fill="#a2acb7" font-size="11.5" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace">apply</text>
+<line x1="520" y1="190.0" x2="596" y2="242.0" stroke="#5aa9f2" stroke-width="1.4" marker-end="url(#flecha-acento)"/>
+<text x="558.0" y="209.0" fill="#a2acb7" font-size="11.5" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace">apply</text>
+<line x1="800" y1="118.0" x2="856" y2="170.0" stroke="#5aa9f2" stroke-width="1.4" marker-end="url(#flecha-acento)"/>
+<line x1="800" y1="242.0" x2="856" y2="190.0" stroke="#5aa9f2" stroke-width="1.4" marker-end="url(#flecha-acento)"/>
+<path d="M700.0 274.0 V360 H18 V102.0 H51" fill="none" stroke="#a2acb7" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#flecha)"/>
+<text x="359.0" y="353" fill="#a2acb7" font-size="11.5" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace">pull --pr</text>
+<rect x="30" y="30" width="280" height="124" rx="10" fill="none" stroke="#5b6570" stroke-width="1" stroke-dasharray="5,4"/>
+<text x="44" y="52" fill="#a2acb7" font-size="11.5" font-family="'Inter', system-ui, sans-serif" font-weight="600" letter-spacing="0.08em">GITHUB</text>
+<rect x="55" y="70" width="230" height="64" rx="6" fill="#121921" stroke="#e3e8ee" stroke-width="1"/>
+<text x="170.0" y="98" fill="#e3e8ee" font-size="14.5" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-weight="600">__REPOSITORIO__</text>
+<text x="170.0" y="117" fill="#a2acb7" font-size="12" text-anchor="middle" font-family="'Inter', system-ui, sans-serif">reglas de cada proyecto</text>
+<rect x="30" y="174" width="280" height="124" rx="10" fill="none" stroke="#5b6570" stroke-width="1" stroke-dasharray="5,4"/>
+<text x="44" y="196" fill="#a2acb7" font-size="11.5" font-family="'Inter', system-ui, sans-serif" font-weight="600" letter-spacing="0.08em">PYPI</text>
+<rect x="55" y="214" width="230" height="64" rx="6" fill="#121921" stroke="#e3e8ee" stroke-width="1"/>
+<text x="170.0" y="242" fill="#e3e8ee" font-size="14.5" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-weight="600">pack abitech</text>
+<text x="170.0" y="261" fill="#a2acb7" font-size="12" text-anchor="middle" font-family="'Inter', system-ui, sans-serif">reglas comunes</text>
+<rect x="340" y="30" width="710" height="300" rx="10" fill="none" stroke="#5b6570" stroke-width="1" stroke-dasharray="5,4"/>
+<text x="354" y="52" fill="#a2acb7" font-size="11.5" font-family="'Inter', system-ui, sans-serif" font-weight="600" letter-spacing="0.08em">COMPUTADORA DEL DESARROLLADOR</text>
+<rect x="370" y="148.0" width="150" height="64" rx="6" fill="#102033" stroke="#5aa9f2" stroke-width="1.4"/>
+<text x="445.0" y="176.0" fill="#e3e8ee" font-size="14.5" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-weight="600">devkit</text>
+<text x="445.0" y="195.0" fill="#a2acb7" font-size="12" text-anchor="middle" font-family="'Inter', system-ui, sans-serif">junta y copia</text>
+<rect x="600" y="86.0" width="200" height="64" rx="6" fill="#121921" stroke="#e3e8ee" stroke-width="1"/>
+<text x="700.0" y="114.0" fill="#e3e8ee" font-size="14.5" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-weight="600">~/.claude · ~/.codex</text>
+<text x="700.0" y="133.0" fill="#a2acb7" font-size="12" text-anchor="middle" font-family="'Inter', system-ui, sans-serif">reglas comunes</text>
+<rect x="600" y="210.0" width="200" height="64" rx="6" fill="#121921" stroke="#e3e8ee" stroke-width="1"/>
+<text x="700.0" y="238.0" fill="#e3e8ee" font-size="14.5" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-weight="600">.claude/ · AGENTS.md</text>
+<text x="700.0" y="257.0" fill="#a2acb7" font-size="12" text-anchor="middle" font-family="'Inter', system-ui, sans-serif">reglas del proyecto</text>
+<rect x="860" y="148.0" width="180" height="64" rx="6" fill="#121921" stroke="#e3e8ee" stroke-width="1"/>
+<text x="950.0" y="176.0" fill="#e3e8ee" font-size="14.5" text-anchor="middle" font-family="'Inter', system-ui, sans-serif" font-weight="600">Agente de IA</text>
+<text x="950.0" y="195.0" fill="#a2acb7" font-size="12" text-anchor="middle" font-family="'Inter', system-ui, sans-serif">Claude Code, Codex y más</text>
+</svg>
+</body>
+</html>
