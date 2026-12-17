@@ -129,9 +129,11 @@ def sumar_base(propia: dict[str, Any], de_la_organizacion: dict[str, Any]) -> No
 
 
 def organizaciones(central: Path, configuracion: dict[str, Any], maquina: dict[str, Any]) -> dict[str, Path]:
-    """La carpeta de cada organización; la de `machine.toml` pisa la declarada."""
+    """La carpeta de cada organización; la de `machine.toml` pisa la declarada.
+    El principal ya está cargado, aunque la máquina también lo liste."""
     rutas = {**configuracion.get("organizaciones", {}), **maquina.get("organizaciones", {})}
-    return {nombre: (central / ruta).resolve() for nombre, ruta in rutas.items()}
+    carpetas = {nombre: (central / ruta).resolve() for nombre, ruta in rutas.items()}
+    return {nombre: carpeta for nombre, carpeta in carpetas.items() if carpeta != central.resolve()}
 
 
 def carpeta_del_proyecto(configuracion: dict[str, Any], etiqueta: str) -> Path:

@@ -5,6 +5,12 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Corregido
+
+- Una organización de `machine.toml` cuya carpeta es la del repositorio
+  principal ya no se carga dos veces, y `devkit --central <organización>`
+  ya no falla con «Proyecto repetido» en una máquina que la lista.
+
 ## [0.8.0] - 2026-12-17
 
 ### Eliminado
