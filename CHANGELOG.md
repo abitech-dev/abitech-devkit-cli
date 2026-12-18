@@ -5,6 +5,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+## [0.10.4] - 2026-12-17
+
 ### Añadido
 
 - `devkit status` avisa si un repositorio de configuración tiene commits
@@ -382,7 +384,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 - El hook `commit-msg` y el `AGENTS.md` generados llevan la marca de
   `devkit`; los de la versión anterior se reconocen y se actualizan.
 
-[Sin publicar]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.10.3...HEAD
+[Sin publicar]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.10.4...HEAD
+[0.10.4]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.10.3...v0.10.4
 [0.10.3]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.10.2...v0.10.3
 [0.10.2]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.10.1...v0.10.2
 [0.10.1]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.10.0...v0.10.1
