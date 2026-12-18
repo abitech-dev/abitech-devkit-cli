@@ -52,7 +52,10 @@ diferencias» (1) de «no se pudo mirar» (2).
 - `pull <proyecto> --pr` guarda en una copia aparte (`git worktree`) sacada
   de la rama principal de `origin`, hace el commit, sube la rama
   `devkit/guardar-<proyecto>-<fecha>` y abre el PR con `gh`, si está
-  instalado. No toca la rama ni los archivos de la central en uso. Se
+  instalado. No toca la rama ni los archivos de la central en uso. Si la
+  tabla `[proyectos.<proyecto>]` de `devkit.toml` difiere de la de
+  `origin`, como tras `devkit add`, la rama la lleva junto con la huella del
+  proyecto en `devkit.lock`; las tablas de otros proyectos no viajan. Se
   detiene sin escribir si el guardado caería fuera de esa central, como una
   pieza de un pack, y no admite una central dentro de WSL.
 - `check` y `test` llaman a los scripts de la skill `configuring-ai-setup`

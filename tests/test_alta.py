@@ -10,7 +10,7 @@ from unittest import mock
 
 from test_eleccion import escribir
 
-from abitech_devkit import cli, config, maquina
+from abitech_devkit import alta, cli, config, maquina
 
 CATALOGO = {
     "tech/laravel": {"detectar": [{"archivo": "composer.json", "dependencia": "laravel/framework"}]},
@@ -104,6 +104,25 @@ class AddTest(unittest.TestCase):
         configuracion = config.cargar(self.central, maquina.leer())
 
         self.assertEqual(str(self.proyecto.as_posix()), configuracion["projects"]["mi-app"]["destino"])
+
+
+
+class TablaDelProyectoTest(unittest.TestCase):
+    TEXTO = ('# Proyectos.\n\n[global]\nrutas = []\n\n[proyectos.app]\nmodo = "privado"\n\n'
+             '[proyectos.app.extra]\nclave = 1\n\n# Comentario del siguiente.\n[proyectos."otra app"]\n'
+             'modo = "compartido"')
+
+    def test_va_de_su_cabecera_a_la_siguiente_tabla_sin_su_comentario(self) -> None:
+        inicio, fin = alta.tabla_del_proyecto(self.TEXTO, "app")
+        self.assertEqual('[proyectos.app]\nmodo = "privado"\n\n[proyectos.app.extra]\nclave = 1',
+                         self.TEXTO[inicio:fin])
+
+    def test_reconoce_un_nombre_entre_comillas_al_final_sin_salto(self) -> None:
+        inicio, fin = alta.tabla_del_proyecto(self.TEXTO, "otra app")
+        self.assertEqual('[proyectos."otra app"]\nmodo = "compartido"', self.TEXTO[inicio:fin])
+
+    def test_un_proyecto_sin_tabla_no_tiene_lugar(self) -> None:
+        self.assertIsNone(alta.tabla_del_proyecto(self.TEXTO, "ap"))
 
 
 if __name__ == "__main__":
