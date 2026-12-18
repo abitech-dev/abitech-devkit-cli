@@ -33,6 +33,9 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 - `detect` y `add` proponen también las reglas que exige el catálogo, como
   `tanstack-query` para `react`, y `add` no escribe una entrada que `check`
   rechazaría: lista todo lo que falta y el `--mas` con que repetir.
+- `join` y el error «no tiene destino en esta máquina» indican correr
+  `devkit add` en la carpeta del proyecto, en lugar de editar
+  `machine.toml` a mano.
 
 ## [0.10.6] - 2026-12-18
 

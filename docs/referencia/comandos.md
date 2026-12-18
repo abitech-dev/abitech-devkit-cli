@@ -29,7 +29,7 @@ error si se nombra.
 | `check` | `[objetivo]` | validador y costo de contexto de cada proyecto, con sus `muestras` | algún proyecto no pasa |
 | `test` | `<proyecto> [opciones…]` | casos de comportamiento de las reglas; las opciones van al probador | algún caso falla |
 | `doctor` | | versiones y rutas que necesita el motor | falta Python 3.11, git o el central |
-| `join` | `<ruta>` | anota el repositorio clonado como principal de esta máquina o, si ya tiene uno, lo suma como otra organización; lista los proyectos sin carpeta | — |
+| `join` | `<ruta>` | anota el repositorio clonado como principal de esta máquina o, si ya tiene uno, lo suma como otra organización; lista los proyectos sin carpeta, que se anotan con `add` | — |
 | `detect` | `[ruta]` | reglas de la biblioteca que detecta en la carpeta del proyecto y la entrada de `devkit.toml` que propone | no detecta ninguna |
 | `add` | `[ruta] [--nombre N] [--perfil P] [--mas R…] [--modo M]` | declara el proyecto en `devkit.toml`, copia la plantilla y anota su carpeta en esta máquina; si ya está declarado, solo anota su carpeta | — |
 | `init` | `<ruta>` | crea en una carpeta nueva el repositorio de configuración de una organización, con git, y lo anota como `join` | — |

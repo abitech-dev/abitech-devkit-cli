@@ -88,7 +88,8 @@ def objetivos(configuracion: dict[str, Any], nombre: str) -> list[str]:
     elegidos = [t for t in todos if nombre in ("todo", t)]
     if not elegidos:
         if nombre in sin_destino:
-            raise DevkitError(f"{nombre} no tiene destino en esta máquina: añádalo en {maquina.ruta()} bajo [destinos].")
+            raise DevkitError(f"{nombre} no tiene destino en esta máquina. Anote su carpeta corriendo "
+                              f"`devkit add --nombre {nombre}` en ella.")
         raise DevkitError(f"Destino desconocido: {nombre}. Opciones: todo, " + ", ".join(todos))
     return elegidos
 
@@ -296,8 +297,8 @@ def unirse(ruta: str) -> int:
     sin_destino = config.cargar(central, maquina.leer())["sin_destino"]
     if sin_destino:
         print(f"Proyectos sin carpeta en esta máquina: {', '.join(sin_destino)}.")
-        print(f"Anote en {archivo} la de cada uno que tenga clonado, por ejemplo:")
-        print(f'  [destinos]\n  {sin_destino[0]} = "~/dev/{sin_destino[0]}"')
+        print("En la carpeta de cada proyecto que tenga clonado, corra `devkit add`; "
+              "si se llama distinto que el proyecto, con --nombre <proyecto>.")
     print("Luego traiga la configuración con `devkit apply global` y `devkit apply <proyecto>`.")
     return 0
 

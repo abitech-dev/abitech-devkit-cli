@@ -160,6 +160,8 @@ class EjecucionTest(unittest.TestCase):
         mensaje = error_de(["--central", str(self.central), "status", "suelto"])
 
         self.assertIn("no tiene destino en esta máquina", mensaje)
+        self.assertIn("`devkit add --nombre suelto`", mensaje)
+        self.assertNotIn("[destinos]", mensaje)
 
     def test_un_error_sale_con_2_y_lo_explica_en_stderr(self) -> None:
         mensaje = error_de(["--central", str(self.central), "status", "inexistente"])
@@ -397,6 +399,8 @@ class EjecucionTest(unittest.TestCase):
         self.assertEqual(0, codigo)
         self.assertEqual(self.central.resolve(), maquina.expandir(maquina.leer()["central"]))
         self.assertIn("suelto", salida.getvalue())
+        self.assertIn("En la carpeta de cada proyecto que tenga clonado, corra `devkit add`", salida.getvalue())
+        self.assertNotIn("[destinos]", salida.getvalue())
 
     def test_join_de_otra_organizacion_la_suma_a_la_maquina(self) -> None:
         organizacion = self.central.parent / "acme-devkit-config"
