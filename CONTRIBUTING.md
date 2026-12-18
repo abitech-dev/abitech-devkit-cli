@@ -40,7 +40,9 @@ uvx --from mkdocs-material==9.8.2 mkdocs serve --strict
 - El código sigue funcionando en Python 3.11, la versión mínima que promete
   el paquete, y no suma dependencias de ejecución.
 - Lo publicado no lleva rutas de una máquina ni nombres de clientes;
-  `tests/test_privacidad.py` lo comprueba.
+  `tests/test_privacidad.py` lo comprueba. Los nombres prohibidos se leen
+  del archivo que indica `DEVKIT_NOMBRES_PRIVADOS`, fuera del repositorio;
+  la CI lo arma con el secreto del mismo nombre.
 
 La integración continua corre las pruebas en Linux, Windows y macOS con
 Python 3.11 a 3.14, revisa el código con ruff y los tipos con mypy, busca

@@ -45,6 +45,15 @@ jobs:
           python -m pip install --quiet . ./packages/vscode ./packages/pack pip-audit
           pip-audit --skip-editable
 
+      - name: Buscar nombres privados
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          NOMBRES_PRIVADOS: ${{ secrets.DEVKIT_NOMBRES_PRIVADOS }}
+        run: |
+          test -n "$NOMBRES_PRIVADOS" || { echo "::error::Falta el secreto DEVKIT_NOMBRES_PRIVADOS."; exit 1; }
+          printf '%s\n' "$NOMBRES_PRIVADOS" > "$RUNNER_TEMP/nombres-privados.txt"
+          DEVKIT_NOMBRES_PRIVADOS="$RUNNER_TEMP/nombres-privados.txt" python -m unittest discover -s tests -k privacidad
+
   analisis:
     name: Análisis estático
     runs-on: ubuntu-24.04
