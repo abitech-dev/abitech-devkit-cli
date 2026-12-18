@@ -27,6 +27,10 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   principal sin preguntar.
 - `--central` vale también después del verbo, como en
   `devkit status --central .`.
+- La guía «Guardar mis preferencias personales» dice dónde van las reglas,
+  skills, permisos y notas propias para que `apply` no los toque, qué
+  carpetas son de devkit y cómo versionar una regla personal en una
+  segunda organización sin que llegue a un proyecto compartido.
 
 ### Cambiado
 

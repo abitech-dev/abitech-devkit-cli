@@ -107,7 +107,8 @@ El plan nombra cada archivo que se borra y las claves de `settings.json`
 que cambian. `apply` copia todo eso, antes de escribir, a
 `~/.config/devkit/respaldos/<fecha>/global/`. Desde ahí recupere lo
 propio y llévelo a una carpeta que devkit no administra, como
-`~/.claude/rules/personal/`.
+`~/.claude/rules/mias/`; ver [Guardar mis preferencias
+personales](mis-preferencias.md).
 
 ## 4. Trabajar para varias organizaciones
 
@@ -145,12 +146,9 @@ en `[organizaciones]` de `machine.toml`.
 
 ## 5. Respetar las preferencias personales
 
-| Dónde | Qué guarda | Qué hace devkit |
-| --- | --- | --- |
-| `~/.claude/CLAUDE.md` | las preferencias de la persona en todo proyecto | no lo toca, porque no figura en `rutas` |
-| `CLAUDE.local.md` del proyecto | notas de la persona en ese proyecto | escribe solo entre `<!-- devkit:inicio -->` y `<!-- devkit:fin -->`, y conserva lo demás |
-| `rutas_personales` en `[global]` | skills de la organización que no salen de `~/.claude` | no las copia a los proyectos compartidos |
-| `plugins_personales` en `[global]` | plugins de Claude Code que no son del equipo | no los copia a los proyectos compartidos |
+Dónde guarda cada persona sus reglas, skills, permisos y notas para que
+`apply` no los toque, en [Guardar mis preferencias
+personales](mis-preferencias.md).
 
 ## 6. Mantener la versión al día
 

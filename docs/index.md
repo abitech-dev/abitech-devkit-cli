@@ -112,6 +112,7 @@ Trae lo editado al repositorio.
     ---
 
     - [:octicons-arrow-right-24: Adoptar devkit en una organización](guias/adoptar-devkit.md)
+    - [:octicons-arrow-right-24: Guardar mis preferencias personales](guias/mis-preferencias.md)
     - [:octicons-arrow-right-24: Usar AGENTS.md con otros agentes](guias/usar-agents-md.md)
     - [:octicons-arrow-right-24: Crear un pack de contenido](guias/crear-un-pack.md)
     - [:octicons-arrow-right-24: Escribir un adaptador](guias/escribir-un-adaptador.md)
