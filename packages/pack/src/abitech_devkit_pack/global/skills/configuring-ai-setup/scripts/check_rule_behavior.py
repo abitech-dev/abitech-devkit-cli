@@ -1,16 +1,10 @@
-"""Prueba de comportamiento: pide a una sesión real de Claude Code tareas
-pequeñas y comprueba que la respuesta siga la regla que cada caso cita.
+"""Pide tareas pequeñas a una sesión real de Claude Code y comprueba que cada
+respuesta siga la regla que cita su caso. Gasta una llamada corta por caso.
 
-Uso:
-    python check_rule_behavior.py [raiz] [--modelo haiku] [--muestras 3] [--solo core/01]
-                                  [--casos archivo.json]
+    python check_rule_behavior.py [raiz] [--modelo haiku] [--muestras 3]
+                                  [--solo core/01] [--casos archivo.json]
 
-Con `--muestras N` cada caso corre N veces y pasa por mayoría: la respuesta
-de un modelo no es determinista y una sola corrida confunde ruido con regla.
-
-Casos de la base en `rule-cases.json`, junto a este script; del proyecto,
-en `<raiz>/.claude/rule-cases.json`; los de la biblioteca, en `--casos`, que
-arma `devkit test`. Gasta una llamada corta por caso.
+Con `--muestras N` pasa por mayoría, porque un modelo no es determinista.
 """
 
 import json
@@ -25,6 +19,7 @@ TIEMPO_MAXIMO = 300
 
 
 def casos(raiz: Path, extra: list[Path] = ()) -> list[dict]:
+    """Casos de la base, del proyecto y de `--casos`, que arma `devkit test`."""
     lista = []
     for archivo in (Path(__file__).with_name("rule-cases.json"), raiz / ".claude" / "rule-cases.json", *extra):
         if archivo.exists():

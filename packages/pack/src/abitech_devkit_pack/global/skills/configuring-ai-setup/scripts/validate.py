@@ -1,7 +1,6 @@
 """Valida reglas, skills y CLAUDE.md de un proyecto contra el estándar de
 Claude Code (code.claude.com/docs/en/memory y /skills).
 
-Uso:
     python validate.py [raiz] [--tope TOKENS] [--costo RUTA ...]
 
 Sale con 1 si hay errores; las advertencias no cortan.
@@ -125,7 +124,7 @@ def patrones_de(campos: dict | None) -> list[str]:
 
 
 def archivos_del_proyecto(raiz: Path) -> list[str]:
-    # Poda antes de bajar: `node_modules` de pnpm trae enlaces que pueden estar rotos.
+    # Poda antes de bajar; el `node_modules` de pnpm puede traer enlaces rotos.
     rutas = []
     for carpeta, subcarpetas, nombres in os.walk(raiz):
         subcarpetas[:] = sorted(s for s in subcarpetas if s not in IGNORADOS)
@@ -329,7 +328,7 @@ def normalizar(linea: str) -> str:
 
 
 def validar_repeticion(base: Path) -> None:
-    """Una misma frase en dos reglas distintas: la idea vive en dos sitios."""
+    """Una misma frase en dos reglas distintas, señal de una idea en dos sitios."""
     vistas: dict[str, set[str]] = {}
     for regla in reglas_en(base):
         cuerpo = leer_frontmatter(sin_cr(regla))[1]
@@ -410,7 +409,7 @@ def cargadas_al_tocar(raiz: Path, objetivo: str, patrones_excluidos: list[str]) 
 
 
 def revisar_tope(raiz: Path, objetivos: list[str], tope: int, patrones_excluidos: list[str]) -> None:
-    """El presupuesto de contexto como puerta: pasarlo es error, no aviso."""
+    """Pasar el presupuesto de contexto es error, no aviso."""
     for objetivo in objetivos:
         tokens = sum(r.stat().st_size for r in cargadas_al_tocar(raiz, objetivo, patrones_excluidos))
         tokens /= CARACTERES_POR_TOKEN

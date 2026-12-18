@@ -1,6 +1,6 @@
 """Muestra, columna por columna, la fila de una matriz de QA que lleva un ID.
 
-Uso: python leer_observacion.py <matriz.xlsx> <ID>
+    python leer_observacion.py <matriz.xlsx> <ID>
 """
 import sys
 
