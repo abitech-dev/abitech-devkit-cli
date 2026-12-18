@@ -344,6 +344,7 @@ def agregar(configuracion: dict[str, Any], argumentos: argparse.Namespace) -> in
     """Declara el proyecto con lo indicado o, si no se indica nada, con lo detectado."""
     carpeta, contexto = carpeta_de(argumentos.ruta), configuracion["contexto"]
     nombre = argumentos.nombre or carpeta.name
+    alta.exigir_nombre_valido(nombre)
     if nombre in configuracion["projects"]:
         raise DevkitError(f"{nombre} ya está en la configuración de esta máquina.")
     propuesta: deteccion.Propuesta | None = deteccion.Propuesta(argumentos.perfil, sorted(argumentos.mas))

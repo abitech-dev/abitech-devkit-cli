@@ -71,6 +71,11 @@ central.
 | `muestras` | lista de rutas | no | archivos del proyecto con los que `check` mide el costo de contexto |
 | `agentes` | lista | no | adaptadores del proyecto; sin declarar, los de `[global]` |
 
+El nombre del proyecto lleva solo letras, números, guion y guion bajo, sin
+empezar por guion. `global`, `todo` y `.` están reservados, porque son
+objetivos de los verbos; un proyecto con uno de esos nombres es un error
+que detiene a todos los verbos.
+
 Lo que lleva un proyecto es la unión de sus perfiles, más `mas`, menos
 `menos`. Un nombre de `mas` que es a la vez regla y skill cuenta como
 regla. Un error en la configuración del objetivo detiene `status`, `plan`,

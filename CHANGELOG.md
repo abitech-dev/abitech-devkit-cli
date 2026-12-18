@@ -16,6 +16,10 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   archivo y la línea, sin traza de Python. Una ruta de Windows con `\` en
   `machine.toml` sugiere usar barras `/`.
 - Ctrl+C, también en la pregunta de `apply`, sale con 130 sin traza.
+- `global`, `todo` y `.` quedan reservados: `add` los rechaza y pide
+  `--nombre`, y `check` marca como error un proyecto con ese nombre. Una
+  carpeta llamada `global` redirigía la base global a ese proyecto. El
+  nombre de un proyecto lleva solo letras, números, guion y guion bajo.
 
 ## [0.10.6] - 2026-12-18
 

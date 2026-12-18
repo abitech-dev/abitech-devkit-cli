@@ -13,6 +13,11 @@ PLANTILLA = Path("projects/_plantilla/CLAUDE.md")
 CABECERA = re.compile(r"^[ \t]*\[\[?[ \t]*(?P<clave>[^\]]+?)[ \t]*\]\]?[ \t]*(?:#.*)?$", re.MULTILINE)
 
 
+def exigir_nombre_valido(nombre: str) -> None:
+    if rechazo := biblioteca.rechazo_del_nombre(nombre):
+        raise DevkitError(f"No se puede declarar «{nombre}»: {rechazo}. Elija otro con --nombre.")
+
+
 def exigir_piezas(contexto: config.Contexto, perfil: str | None, mas: list[str]) -> None:
     """El perfil y cada pieza de `mas` existen en alguna capa."""
     if perfil and perfil not in biblioteca.perfiles(contexto):

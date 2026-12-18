@@ -70,6 +70,12 @@ class EsquemasDelPaqueteTest(unittest.TestCase):
 
         self.assertEqual([], esquema.validar(documento, esquema.cargar("devkit"), "devkit.toml"))
 
+    def test_el_nombre_de_un_proyecto_cumple_el_patron(self) -> None:
+        documento = {"proyectos": {"mi_App-2": {"modo": "privado"}, "api.v2": {"modo": "privado"}}}
+
+        self.assertEqual(["devkit.toml.proyectos: «api.v2» no cumple ^[A-Za-z0-9_][A-Za-z0-9_-]*$"],
+                         esquema.validar(documento, esquema.cargar("devkit"), "devkit.toml"))
+
     def test_el_bloqueo_exige_huellas_sha256(self) -> None:
         bloqueo = {"version": 1, "proyectos": {"demo": {"biblioteca": {"tech/laravel.md": "a1"}}}}
 

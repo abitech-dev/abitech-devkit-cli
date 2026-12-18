@@ -101,8 +101,11 @@ escribió.»; lo ya escrito queda.
   nada detectado, declara el proyecto sin reglas de la biblioteca. Escribe
   al final de `devkit.toml` del central en uso, que `--central` elige, y
   conserva sus comentarios. Se detiene sin escribir si el proyecto ya
-  existe, si el perfil o una pieza de `--mas` no existe, o si la máquina
-  anota otra carpeta con ese nombre.
+  existe, si el perfil o una pieza de `--mas` no existe, si la máquina
+  anota otra carpeta con ese nombre o si el nombre no sirve: `global`,
+  `todo` y `.` están reservados, y el nombre lleva solo letras, números,
+  guion y guion bajo, sin empezar por guion. Una carpeta con un nombre así
+  se declara con `--nombre`.
 - `doctor` informa también las versiones de `claude` y `uv`, sin exigirlas.
 
 ## Variables de entorno

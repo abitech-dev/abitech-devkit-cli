@@ -5,6 +5,7 @@ Cada pieza tiene una clave neutra (`tech/django.md`, `practices/release/tag.md`,
 """
 
 import hashlib
+import re
 from pathlib import Path
 from typing import Any, cast
 
@@ -16,6 +17,8 @@ from abitech_devkit.fs import IGNORADOS, contenido, disco
 CARPETAS = ("tech", "practices", "skills")
 BLOQUEO = "devkit.lock"
 CABECERA_DEL_BLOQUEO = "# Generado por devkit apply: la huella de cada pieza adoptada. No se edita."
+# Los verbos los entienden como objetivo; un proyecto así no se elegiría solo.
+RESERVADOS = ("global", "todo", ".")
 
 
 def leer_perfil(contexto: config.Contexto, nombre: str, cadena: tuple[str, ...] = ()) -> dict[str, Any]:
@@ -119,6 +122,16 @@ def piezas_de(configuracion: dict[str, Any], etiqueta: str) -> list[str]:
             + [f"skills/{nombre}" for nombre in elegido["skills"]])
 
 
+def rechazo_del_nombre(nombre: str) -> str | None:
+    """Por qué `nombre` no sirve para un proyecto, o nada si sirve."""
+    if nombre in RESERVADOS:
+        return "el nombre está reservado para los objetivos de los verbos (global, todo y .)"
+    patron = esquema.cargar("devkit")["properties"]["proyectos"]["propertyNames"]["pattern"]
+    if not re.search(patron, nombre):
+        return "el nombre solo admite letras, números, guion y guion bajo, sin empezar por guion"
+    return None
+
+
 def revisar(configuracion: dict[str, Any]) -> list[str]:
     """Errores de la configuración: esquemas, nombres, perfiles y el catálogo."""
     contexto = configuracion["contexto"]
@@ -130,6 +143,8 @@ def revisar(configuracion: dict[str, Any]) -> list[str]:
     rutas = configuracion["global"]["rutas"]
     errores += [f"global: la ruta personal «{r}» no está en rutas"
                 for r in configuracion["global"].get("rutas_personales", []) if r not in rutas]
+    errores += [f"proyecto «{etiqueta}»: {rechazo}" for etiqueta in configuracion["projects"]
+                if (rechazo := rechazo_del_nombre(etiqueta))]
     de_un_proyecto = esquema.cargar("devkit")["properties"]["proyectos"]["additionalProperties"]
     for etiqueta, entrada in configuracion["projects"].items():
         errores += esquema.validar(entrada, de_un_proyecto, etiqueta)

@@ -98,6 +98,38 @@ class AddTest(unittest.TestCase):
                 self.assertFalse((self.central / "projects/mi-app").exists())
                 self.assertNotIn("destinos", maquina.leer())
 
+    def test_un_nombre_reservado_pide_otro_con_nombre(self) -> None:
+        antes = (self.central / "devkit.toml").read_text(encoding="utf-8")
+
+        for nombre in ("global", "todo", "."):
+            with self.subTest(nombre=nombre):
+                codigo, salida = self.add("--nombre", nombre)
+
+                self.assertEqual(2, codigo, salida)
+                self.assertIn("reservado", salida)
+                self.assertIn("--nombre", salida)
+                self.assertEqual(antes, (self.central / "devkit.toml").read_text(encoding="utf-8"))
+                self.assertNotIn("destinos", maquina.leer())
+
+    def test_una_carpeta_llamada_global_no_redirige_la_base(self) -> None:
+        self.proyecto = self.proyecto.with_name("global")
+        self.proyecto.mkdir()
+
+        codigo, salida = self.add()
+
+        self.assertEqual(2, codigo, salida)
+        self.assertIn("--nombre", salida)
+        self.assertNotIn("destinos", maquina.leer())
+
+    def test_un_nombre_fuera_del_patron_no_se_declara(self) -> None:
+        for nombre in ("api.v2", "-api", "mi app"):
+            with self.subTest(nombre=nombre):
+                codigo, salida = self.add(f"--nombre={nombre}")
+
+                self.assertEqual(2, codigo, salida)
+                self.assertIn("letras, números, guion y guion bajo", salida)
+                self.assertNotIn("proyectos", tomllib.loads((self.central / "devkit.toml").read_text(encoding="utf-8")))
+
     def test_la_configuracion_resultante_carga(self) -> None:
         self.add("--perfil", "solo-laravel")
 

@@ -12,8 +12,8 @@ from typing import Any, cast
 
 NOMBRES = ("devkit", "devkit-lock", "perfil", "catalogo")
 ANOTACIONES = {"$schema", "$id", "title", "description"}
-PALABRAS = ANOTACIONES | {"type", "properties", "additionalProperties", "required", "items",
-                          "pattern", "enum", "const", "uniqueItems", "minItems"}
+PALABRAS = ANOTACIONES | {"type", "properties", "additionalProperties", "propertyNames", "required",
+                          "items", "pattern", "enum", "const", "uniqueItems", "minItems"}
 TIPOS = {"object": (dict, "un objeto"), "array": (list, "una lista"), "string": (str, "un texto"),
          "integer": (int, "un entero"), "boolean": (bool, "un booleano")}
 
@@ -28,7 +28,8 @@ def cargar(nombre: str) -> dict[str, Any]:
 def palabras_desconocidas(esquema: dict[str, Any]) -> list[str]:
     """Palabras del esquema, a cualquier profundidad, que el validador no sabe aplicar."""
     halladas = sorted(set(esquema) - PALABRAS)
-    hijos = [*esquema.get("properties", {}).values(), esquema.get("items"), esquema.get("additionalProperties")]
+    hijos = [*esquema.get("properties", {}).values(), esquema.get("items"), esquema.get("additionalProperties"),
+             esquema.get("propertyNames")]
     for hijo in hijos:
         if isinstance(hijo, dict):
             halladas += palabras_desconocidas(hijo)
@@ -68,6 +69,8 @@ def errores_de(valor: object, esquema: dict[str, Any], ruta: str) -> list[str]:
 def validar_objeto(valor: dict[str, Any], esquema: dict[str, Any], ruta: str) -> list[str]:
     propiedades, adicionales = esquema.get("properties", {}), esquema.get("additionalProperties", True)
     errores = [f"{ruta}: falta «{clave}»" for clave in esquema.get("required", []) if clave not in valor]
+    if "propertyNames" in esquema:
+        errores += [error for clave in valor for error in errores_de(clave, esquema["propertyNames"], ruta)]
     for clave, dato in valor.items():
         if clave in propiedades:
             errores += errores_de(dato, propiedades[clave], f"{ruta}.{clave}")

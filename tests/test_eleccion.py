@@ -141,6 +141,25 @@ class RevisarConfiguracionTest(Biblioteca):
         self.assertIn("catálogo: tech/react no existe", errores)
 
 
+    def test_un_proyecto_con_nombre_reservado_es_un_error_general(self) -> None:
+        for nombre in ("global", "todo"):
+            with self.subTest(nombre=nombre):
+                configuracion = self.configuracion(extends=["laravel-base"])
+                configuracion["projects"] = {nombre: configuracion["projects"]["demo"]}
+
+                errores = biblioteca.errores_generales(configuracion)
+
+                self.assertIn(f"proyecto «{nombre}»: el nombre está reservado para los objetivos "
+                              "de los verbos (global, todo y .)", errores)
+
+    def test_un_proyecto_con_nombre_fuera_del_patron_es_un_error(self) -> None:
+        configuracion = self.configuracion(extends=["laravel-base"])
+        configuracion["projects"] = {"api.v2": configuracion["projects"]["demo"]}
+
+        self.assertIn("proyecto «api.v2»: el nombre solo admite letras, números, guion y guion bajo, "
+                      "sin empezar por guion", biblioteca.errores_generales(configuracion))
+
+
 class CasosDeLaBibliotecaTest(Biblioteca):
     def test_junta_solo_los_casos_de_lo_que_eligio(self) -> None:
         config.escribir_json(self.biblioteca / "practices/branching/trunk-based.cases.json",
