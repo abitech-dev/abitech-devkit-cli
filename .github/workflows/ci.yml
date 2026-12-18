@@ -29,12 +29,15 @@ jobs:
           fetch-depth: 0
 
       - name: Buscar secretos (Gitleaks)
+        # Se descarga fuera del repositorio; la prueba de privacidad lo recorre.
         run: |
           base=https://github.com/gitleaks/gitleaks/releases/download/v$GITLEAKS
+          cd "$RUNNER_TEMP"
           curl -fsSLO "$base/gitleaks_${GITLEAKS}_linux_x64.tar.gz"
           curl -fsSL "$base/gitleaks_${GITLEAKS}_checksums.txt" | sha256sum -c --ignore-missing
           tar -xzf "gitleaks_${GITLEAKS}_linux_x64.tar.gz" gitleaks
-          ./gitleaks git --redact --no-banner
+          cd "$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/gitleaks" git --redact --no-banner
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
