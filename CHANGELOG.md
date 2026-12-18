@@ -5,7 +5,7 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
-### Agregado
+### Añadido
 
 - `apply` respalda cada archivo que va a borrar o cambiar, también
   `settings.json`, en `respaldos/<fecha>/` junto a `machine.toml`, y dice
