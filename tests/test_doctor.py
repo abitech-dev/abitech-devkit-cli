@@ -97,7 +97,7 @@ class DoctorTest(unittest.TestCase):
         linea = self.linea("fijada")
 
         self.assertIn(f"requirements.txt fija abitechdev-devkit 0.0.1 y está instalada la {__version__}", linea)
-        self.assertIn(f"uv tool install --force abitechdev-devkit --with-requirements {requisitos}", linea)
+        self.assertIn(f"uv tool install --force abitechdev-devkit --with-requirements {requisitos.resolve()}", linea)
 
     def test_sin_requirements_no_habla_de_version_fijada(self) -> None:
         self.assertEqual("", self.linea("fijada"))

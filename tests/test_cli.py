@@ -651,7 +651,8 @@ class ConfiguracionInvalidaTest(unittest.TestCase):
 
         mensaje = self.detener("plan", "demo")
 
-        self.assertIn(f"{perfil.resolve()}: JSON mal escrito en la línea 2, columna 19", mensaje)
+        # La columna del error de JSON cambia entre versiones de Python.
+        self.assertIn(f"{perfil.resolve()}: JSON mal escrito en la línea 2, columna", mensaje)
         self.assertNotIn("Traceback", mensaje)
 
     def test_el_error_de_otro_proyecto_no_detiene_este(self) -> None:
