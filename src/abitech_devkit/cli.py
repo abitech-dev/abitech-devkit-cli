@@ -88,6 +88,8 @@ def construir_parser() -> argparse.ArgumentParser:
     add.add_argument("--perfil", help="perfil que hereda; sin él ni --mas, el que propone detect")
     add.add_argument("--mas", nargs="+", default=[], help="reglas o skills que suma al perfil")
     add.add_argument("--modo", choices=("privado", "compartido"), help="por defecto, privado")
+    add.add_argument("--organizacion", help="organización de machine.toml donde se declara; "
+                                            "con más de una, obligatoria fuera de una terminal")
     return parser
 
 
@@ -466,6 +468,9 @@ def anotar_declarado(configuracion: dict[str, Any], nombre: str, carpeta: Path,
     """Un proyecto ya declarado solo anota su carpeta en esta máquina."""
     declaracion = config.carpeta_del_proyecto(configuracion, nombre).parent.parent / config.CONFIGURACION
     opciones = [f"--{opcion}" for opcion in ("perfil", "mas", "modo") if getattr(argumentos, opcion)]
+    indicada = configuracion.get("por_organizacion", {}).get(argumentos.organizacion, {})
+    if argumentos.organizacion and indicada.get("raiz") != declaracion.parent:
+        opciones.append("--organizacion")
     if opciones:
         raise DevkitError(f"{nombre} ya está declarado en {declaracion}. Para cambiar su declaración, "
                           f"edite ese archivo; para solo anotar su carpeta, corra `devkit add` sin "
@@ -479,6 +484,37 @@ def anotar_declarado(configuracion: dict[str, Any], nombre: str, carpeta: Path,
     return 0
 
 
+def preguntar_organizacion(nombre: str, opciones: list[str]) -> str:
+    """La organización que responde quien está en una terminal, por número o nombre."""
+    sin_terminal = (f"Esta máquina tiene varias organizaciones. Indique en cuál declarar {nombre} con "
+                    f"--organizacion: {', '.join(opciones)}. Nada se escribió.")
+    if not sys.stdin.isatty():
+        raise DevkitError(sin_terminal)
+    lista = ", ".join(f"{numero}) {opcion}" for numero, opcion in enumerate(opciones, 1))
+    try:
+        respuesta = input(f"¿En qué organización declara {nombre}? {lista}: ").strip()
+    except EOFError:
+        # En Windows el dispositivo nulo dice ser una terminal y no responde.
+        raise DevkitError(f"\n{sin_terminal}") from None
+    if respuesta.isdigit() and 1 <= int(respuesta) <= len(opciones):
+        return opciones[int(respuesta) - 1]
+    return respuesta
+
+
+def organizacion_elegida(configuracion: dict[str, Any], nombre: str, indicada: str | None) -> dict[str, Any]:
+    """La organización donde se declara el proyecto: la indicada, la única o
+    la que se responde en la terminal."""
+    cargadas = configuracion.get("por_organizacion") or {"": configuracion}
+    if indicada is None and len(cargadas) > 1:
+        indicada = preguntar_organizacion(nombre, list(cargadas))
+    if indicada is None:
+        return cast(dict[str, Any], next(iter(cargadas.values())))
+    if indicada not in cargadas:
+        raise DevkitError(f"La organización «{indicada}» no está en esta máquina. Elija una de "
+                          f"{', '.join(cargadas)}. Nada se escribió.")
+    return cast(dict[str, Any], cargadas[indicada])
+
+
 def agregar(configuracion: dict[str, Any], argumentos: argparse.Namespace) -> int:
     """Declara el proyecto con lo indicado o, si no se indica nada, con lo detectado."""
     carpeta = carpeta_de(argumentos.ruta)
@@ -486,8 +522,10 @@ def agregar(configuracion: dict[str, Any], argumentos: argparse.Namespace) -> in
     alta.exigir_nombre_valido(nombre)
     if nombre in configuracion["projects"]:
         return anotar_declarado(configuracion, nombre, carpeta, argumentos)
-    configuracion = config.cargadas(configuracion)[0]
-    contexto = configuracion["contexto"]
+    configuracion = organizacion_elegida(configuracion, nombre, argumentos.organizacion)
+    contexto, central = configuracion["contexto"], configuracion.get("raiz", configuracion["contexto"].raiz)
+    configuracion = {**configuracion, "carpetas": {**configuracion.get("carpetas", {}),
+                                                   nombre: central / "projects" / nombre}}
     propuesta: deteccion.Propuesta | None = deteccion.Propuesta(argumentos.perfil, sorted(argumentos.mas))
     if not (argumentos.perfil or argumentos.mas):
         propuesta = propuesta_impresa(contexto, carpeta)
@@ -495,7 +533,6 @@ def agregar(configuracion: dict[str, Any], argumentos: argparse.Namespace) -> in
     alta.exigir_piezas(contexto, entrada.get("extends", [None])[0], entrada.get("mas", []))
     alta.exigir_entrada_aceptada(configuracion, nombre, entrada)
     falta_anotar = alta.exigir_destino_libre(nombre, carpeta)
-    central = contexto.raiz
     # Lo propio del proyecto se guarda como en `pull`; la plantilla solo
     # entra si no queda un CLAUDE.md guardado.
     propia = alta.tiene_configuracion(carpeta)

@@ -131,6 +131,18 @@ mismo `devkit apply`, y ninguno de los dos repositorios nombra al otro.
 - `~/.claude` es uno solo por máquina y reúne las bases de las dos. Ante
   un mismo archivo gana la principal.
 
+Para dar de alta un proyecto nuevo, indique en qué organización se
+declara. Sin la opción, `add` lo pregunta en una terminal y, fuera de
+ella, sale con 2 y lista las organizaciones:
+
+```bash
+cd ~/dev/mi-blog
+devkit add --organizacion personal
+```
+
+El nombre es el de la carpeta sin `-devkit-config`, como lo anotó `join`
+en `[organizaciones]` de `machine.toml`.
+
 ## 5. Respetar las preferencias personales
 
 | Dónde | Qué guarda | Qué hace devkit |

@@ -20,6 +20,11 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   anota esa carpeta en `machine.toml`; no hace falta editarlo a mano. Con
   `--perfil`, `--mas` o `--modo` se detiene: la declaración se edita en
   `devkit.toml`.
+- `add --organizacion <nombre>` declara el proyecto en esa organización,
+  con su biblioteca, sus perfiles y sus packs. Con más de un repositorio
+  de configuración y sin la opción, `add` pregunta en una terminal y,
+  fuera de ella, sale con 2 y lista las organizaciones. Declaraba en la
+  principal sin preguntar.
 - `--central` vale también después del verbo, como en
   `devkit status --central .`.
 

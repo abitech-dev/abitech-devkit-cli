@@ -20,7 +20,7 @@ from abitech_devkit.fs import archivos, disco, escribir_texto, leer_texto
 
 LISTAS_DE_LA_BASE = ("rutas", "rutas_personales", "plugins_personales")
 # Las pone `cargar`; no vienen de `devkit.toml`.
-CALCULADAS = ("projects", "carpetas", "sin_destino", "contexto", "por_organizacion", "escrito")
+CALCULADAS = ("projects", "carpetas", "sin_destino", "contexto", "por_organizacion", "escrito", "raiz")
 # Lo que pesan las reglas al tocar una muestra; pasarlo es error (core/08).
 TOPE_DE_TOKENS = 20_000
 CONFIGURACION = "devkit.toml"
@@ -96,7 +96,7 @@ def de_una_organizacion(raiz: Path, escrito: dict[str, Any], principal: dict[str
     else:
         datos.setdefault("global", {"rutas": []})
         datos["contexto"] = Contexto(raiz, (), tuple(paquetes.raices(datos.get("paquetes", []))))
-    return {**datos, "projects": proyectos, "escrito": escrito,
+    return {**datos, "projects": proyectos, "escrito": escrito, "raiz": raiz,
             "carpetas": {etiqueta: raiz / "projects" / etiqueta for etiqueta in proyectos}}
 
 
