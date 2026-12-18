@@ -372,6 +372,63 @@ class EjecucionTest(unittest.TestCase):
         self.assertNotIn("Traceback", errores.getvalue())
         self.assertEqual([], list(home.iterdir()))
 
+    def respaldos(self) -> Path:
+        return self.central / "devkit" / "respaldos"
+
+    def test_apply_respalda_el_archivo_que_borra(self) -> None:
+        home = self.con_una_regla()
+        (home / "rules/core").mkdir(parents=True)
+        (home / "rules/core/99-mia.md").write_text("mía", encoding="utf-8")
+
+        codigo, salida = self.aplicar("--si")
+
+        self.assertEqual(0, codigo)
+        self.assertFalse((home / "rules/core/99-mia.md").exists())
+        [fechada] = self.respaldos().iterdir()
+        self.assertRegex(fechada.name, r"^\d{8}-\d{6}$")
+        self.assertEqual("mía", (fechada / "global/rules/core/99-mia.md").read_text(encoding="utf-8"))
+        self.assertIn(f"Respaldo de 1 archivos en {fechada}.", salida)
+
+    def test_apply_respalda_el_settings_json_que_cambia(self) -> None:
+        home = self.con_ajustes_propios()
+        previo = (home / "settings.json").read_bytes()
+
+        self.assertEqual(0, self.aplicar("--si")[0])
+
+        [fechada] = self.respaldos().iterdir()
+        self.assertEqual(previo, (fechada / "global/settings.json").read_bytes())
+        self.assertEqual("opus", config.leer_json(home / "settings.json")["model"])
+
+    def test_apply_que_solo_crea_no_deja_respaldo(self) -> None:
+        self.con_una_regla()
+
+        codigo, salida = self.aplicar("--si")
+
+        self.assertEqual(0, codigo)
+        self.assertFalse(self.respaldos().exists())
+        self.assertNotIn("Respaldo", salida)
+
+    def test_apply_sin_confirmar_no_deja_respaldo(self) -> None:
+        home = self.con_ajustes_propios()
+
+        self.assertEqual(1, self.aplicar(terminal=True, respuesta="n")[0])
+
+        self.assertFalse(self.respaldos().exists())
+        self.assertEqual("opus", config.leer_json(home / "settings.json")["model"])
+
+    def test_plan_avisa_cuantos_archivos_borra_y_que_apply_los_respalda(self) -> None:
+        home = self.con_una_regla()
+        (home / "rules/core").mkdir(parents=True)
+        (home / "rules/core/98-mia.md").write_text("mía", encoding="utf-8")
+        (home / "rules/core/99-mia.md").write_text("mía", encoding="utf-8")
+        salida = io.StringIO()
+
+        with redirect_stdout(salida):
+            cli.main(["--central", str(self.central), "plan", "global"])
+
+        self.assertIn(f"  ATENCIÓN: se borran 2 archivos; apply los respalda antes en {self.respaldos()}.\n",
+                      salida.getvalue())
+
     def test_apply_sin_cambios_no_pide_confirmacion(self) -> None:
         codigo, salida = self.aplicar(terminal=True, respuesta="n")
 

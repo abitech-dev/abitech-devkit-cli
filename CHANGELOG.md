@@ -7,6 +7,10 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Agregado
 
+- `apply` respalda cada archivo que va a borrar o cambiar, también
+  `settings.json`, en `respaldos/<fecha>/` junto a `machine.toml`, y dice
+  dónde quedó. El plan avisa cuántos archivos borra. El primer
+  `apply global` borraba sin respaldo las reglas, hooks y permisos propios.
 - `doctor` muestra la versión del motor y cada pack instalado con su
   versión y si es editable, carga la configuración e informa si falla,
   avisa si `requirements.txt` del central fija otra versión del motor y

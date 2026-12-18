@@ -17,6 +17,7 @@ import subprocess
 import sys
 import traceback
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
 from pathlib import Path
 from typing import Any, cast
 
@@ -132,9 +133,13 @@ def imprimir_avisos(configuracion: dict[str, Any], etiqueta: str) -> None:
         print(f"  aviso: {aviso}")
 
 
-def mostrar_planes(nombre: str, configuracion: dict[str, Any]) -> list[str]:
-    """Imprime el plan de cada destino y devuelve los que tienen cambios."""
-    con_cambios = []
+def carpeta_de_respaldos() -> Path:
+    return maquina.ruta().parent / "respaldos"
+
+
+def mostrar_planes(nombre: str, configuracion: dict[str, Any]) -> dict[str, list[plan.Cambio]]:
+    """Imprime el plan de cada destino y devuelve los cambios de los que tienen."""
+    con_cambios = {}
     for etiqueta in objetivos(configuracion, nombre):
         cambios, destino = plan.calcular(configuracion, etiqueta), plan.destino_de(configuracion, etiqueta)
         if not cambios and not fs.disco().existe(destino):
@@ -144,9 +149,12 @@ def mostrar_planes(nombre: str, configuracion: dict[str, Any]) -> list[str]:
         for cambio in cambios:
             claves = f" ({', '.join(cambio.claves)})" if cambio.claves else ""
             print(f"  {cambio.operacion}: {plan.mostrada(cambio.ruta, destino)}{claves}")
+        borrados = sum(cambio.operacion == "borrar" for cambio in cambios)
+        if borrados:
+            print(f"  ATENCIÓN: se borran {borrados} archivos; apply los respalda antes en {carpeta_de_respaldos()}.")
         imprimir_avisos(configuracion, etiqueta)
         if cambios:
-            con_cambios.append(etiqueta)
+            con_cambios[etiqueta] = cambios
     return con_cambios
 
 
@@ -174,6 +182,15 @@ def confirmar(sin_preguntar: bool) -> bool:
     return False
 
 
+def respaldar(configuracion: dict[str, Any], planes: dict[str, list[plan.Cambio]]) -> None:
+    """Copia lo que el plan borra o cambia a una carpeta fechada, una por destino."""
+    carpeta = carpeta_de_respaldos() / datetime.now().strftime("%Y%m%d-%H%M%S")
+    total = sum(plan.respaldar(cambios, plan.destino_de(configuracion, etiqueta), carpeta / etiqueta)
+                for etiqueta, cambios in planes.items())
+    if total:
+        print(f"Respaldo de {total} archivos en {carpeta}.")
+
+
 def aplicar(nombre: str, configuracion: dict[str, Any], sin_preguntar: bool) -> int:
     """Muestra el plan y lo aplica tras confirmarlo; sin cambios no pregunta."""
     con_cambios = mostrar_planes(nombre, configuracion)
@@ -181,6 +198,7 @@ def aplicar(nombre: str, configuracion: dict[str, Any], sin_preguntar: bool) -> 
         return 0
     if not confirmar(sin_preguntar):
         return 1
+    respaldar(configuracion, con_cambios)
     for etiqueta in con_cambios:
         plan.restaurar(configuracion, etiqueta)
     return 0

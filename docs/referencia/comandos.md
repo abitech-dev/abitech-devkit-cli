@@ -24,7 +24,7 @@ error si se nombra.
 | --- | --- | --- | --- |
 | `status` | `[objetivo]` | diferencias entre el repositorio y cada destino, por agente, y si el repositorio de configuración no trajo lo nuevo de `origin` | hay diferencias o falta un `git pull` |
 | `plan` | `[objetivo]` | lo que `apply` crearía, cambiaría o borraría, sin escribir | hay cambios |
-| `apply` | `[objetivo] [--si]` | muestra el plan y, confirmado o con `--si`, copia la versión guardada al destino | no se confirmó |
+| `apply` | `[objetivo] [--si]` | muestra el plan y, confirmado o con `--si`, respalda lo que borra o cambia y copia la versión guardada al destino | no se confirmó |
 | `pull` | `[objetivo] [--pr]` | trae al repositorio lo editado en el destino; con `--pr`, en una rama nueva con su PR | — |
 | `check` | `[objetivo]` | validador y costo de contexto de cada proyecto, con sus `muestras` | algún proyecto no pasa |
 | `test` | `<proyecto> [opciones…]` | casos de comportamiento de las reglas; las opciones van al probador | algún caso falla |
@@ -51,6 +51,14 @@ escribió.»; lo ya escrito queda.
 - `plan` y `apply` nombran, junto a un `.json` que cambia, las claves de
   primer nivel que cambian, como `cambiar: settings.json (permissions,
   hooks)`.
+- `plan` y `apply` cierran la lista de un destino con una línea
+  `ATENCIÓN` si borran archivos: cuántos y dónde quedará su respaldo.
+- `apply`, tras confirmar, copia cada archivo que va a borrar o cambiar a
+  `respaldos/<AAAAMMDD-HHMMSS>/<destino>/`, junto a
+  [machine.toml](machine-toml.md), con su ruta dentro del destino; lo que
+  escribe fuera del destino, como la versión guardada de un proyecto, va
+  bajo `fuera-del-destino/` con su ruta completa. Una línea dice dónde
+  quedó. Si solo crea archivos, no deja respaldo.
 - `apply` sin terminal, como en una sesión de un agente, no pregunta: sin
   `--si` termina con «Nada escrito».
 - `apply` en un proyecto instala además el hook `commit-msg` de git, si

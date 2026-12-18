@@ -12,6 +12,9 @@ from typing import Any, NamedTuple
 
 from abitech_devkit import adaptadores, config, fs, git
 
+# Carpeta del respaldo para lo que `restaurar` escribe fuera del destino.
+FUERA_DEL_DESTINO = "fuera-del-destino"
+
 
 def instalar_hook_de_commits(configuracion: dict[str, Any], etiqueta: str) -> None:
     """La norma de commits la revisa git, sea cual sea el agente."""
@@ -65,6 +68,15 @@ def calcular(configuracion: dict[str, Any], etiqueta: str) -> list[Cambio]:
     return [Cambio(operacion, ruta, claves_distintas(ruta.read_bytes(), disco.leer(ruta))
                    if operacion == "cambiar" and ruta.suffix == ".json" else ())
             for operacion, ruta in disco.cambios()]
+
+
+def respaldar(cambios: list[Cambio], destino: Path, carpeta: Path) -> int:
+    """Copia a `carpeta` cada archivo que se borra o cambia; devuelve cuántos."""
+    pisados = [cambio.ruta for cambio in cambios if cambio.operacion != "crear"]
+    for ruta in pisados:
+        relativa = ruta.relative_to(destino) if destino in ruta.parents else Path(FUERA_DEL_DESTINO, *ruta.parts[1:])
+        fs.disco().copiar(ruta, carpeta / relativa)
+    return len(pisados)
 
 
 def guardados(configuracion: dict[str, Any], etiqueta: str) -> list[tuple[str, Path]]:

@@ -221,6 +221,34 @@ class PlanTest(Central):
         self.assertEqual([], self.calcular(configuracion, "global"))
 
 
+class RespaldoTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.raiz = Path(tempfile.mkdtemp()).resolve()
+        self.destino, self.carpeta = self.raiz / "destino", self.raiz / "respaldo"
+
+    def test_copia_lo_que_se_borra_o_cambia_con_su_ruta_en_el_destino(self) -> None:
+        for nombre in ("borrada.md", "cambiada.md"):
+            escribir(self.destino / "rules" / nombre, nombre)
+        cambios = [plan.Cambio("borrar", self.destino / "rules/borrada.md"),
+                   plan.Cambio("cambiar", self.destino / "rules/cambiada.md"),
+                   plan.Cambio("crear", self.destino / "rules/nueva.md")]
+
+        total = plan.respaldar(cambios, self.destino, self.carpeta)
+
+        self.assertEqual(2, total)
+        self.assertEqual({self.carpeta / "rules/borrada.md": b"borrada.md",
+                          self.carpeta / "rules/cambiada.md": b"cambiada.md"}, fotografia(self.carpeta))
+
+    def test_lo_de_fuera_del_destino_va_aparte_con_su_ruta_completa(self) -> None:
+        ajena = self.raiz / "central" / "settings.json"
+        escribir(ajena, "{}")
+
+        plan.respaldar([plan.Cambio("cambiar", ajena)], self.destino, self.carpeta)
+
+        copia = self.carpeta / plan.FUERA_DEL_DESTINO / Path(*ajena.parts[1:])
+        self.assertEqual({copia: b"{}"}, fotografia(self.carpeta))
+
+
 class CapacidadesTest(unittest.TestCase):
     def test_cada_adaptador_declara_su_contrato(self) -> None:
         for nombre in adaptadores.instalados():

@@ -92,6 +92,22 @@ repositorio sin configuración, el hook de inicio sugiere pedir al agente
 «agrega este proyecto a devkit», y la skill `adding-projects` conduce el
 alta. Luego el cambio del repositorio de configuración se sube en un PR.
 
+### Si ya usa Claude Code
+
+`devkit apply global` reemplaza lo que hay en `~/.claude` bajo las `rutas`
+de `[global]`, como `rules/core` o `hooks`, y las claves de
+`settings.json` que nombra `claves_de_ajustes`. Mire antes qué cambia:
+
+```bash
+devkit plan global
+```
+
+El plan nombra cada archivo que se borra y las claves de `settings.json`
+que cambian. `apply` copia todo eso, antes de escribir, a
+`~/.config/devkit/respaldos/<fecha>/global/`. Desde ahí recupere lo
+propio y llévelo a una carpeta que devkit no administra, como
+`~/.claude/rules/personal/`.
+
 ## 4. Trabajar para varias organizaciones
 
 Quien trabaja para otra organización clona su repositorio y vuelve a
