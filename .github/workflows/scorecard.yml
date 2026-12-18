@@ -22,7 +22,7 @@ jobs:
         with:
           persist-credentials: false
 
-      # publish_results publica el puntaje en la API de OpenSSF para la insignia.
+      # `publish_results` publica el puntaje en la API de OpenSSF para la insignia.
       - uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
         with:
           results_file: scorecard.sarif
