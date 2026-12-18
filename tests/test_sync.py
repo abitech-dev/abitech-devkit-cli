@@ -1,6 +1,4 @@
 import io
-import os
-import shutil
 import tempfile
 import unittest
 from contextlib import redirect_stdout
@@ -457,37 +455,57 @@ class PasoAPrivadoTest(unittest.TestCase):
         self.assertFalse(quedan)
 
 
-VALIDADOR = (Path(__file__).resolve().parent.parent
-             / "packages/pack/src/abitech_devkit_pack/global/skills/configuring-ai-setup/scripts/validate.py")
-
-
 class ValidarContraLaBaseTest(unittest.TestCase):
-    """El validador resuelve las referencias en el destino global de la máquina."""
+    """El validador del motor compara el proyecto con la base de su organización."""
 
-    def test_una_referencia_a_la_base_del_destino_global_no_es_error(self) -> None:
-        raiz = Path(tempfile.mkdtemp())
-        home = raiz / "claude-global"
-        scripts = home / "skills/configuring-ai-setup/scripts"
-        scripts.mkdir(parents=True)
-        shutil.copy(VALIDADOR, scripts / "validate.py")
-        escribir(home / "rules/tech/testing.md", "# Pruebas\n")
-        escribir(raiz / "proyecto/.claude/rules/tech/python-testing.md",
-                 '---\npaths:\n  - "**/*.py"\n---\n\n# Pruebas\n\nAmplía `tech/testing.md`.\n')
-        escribir(raiz / "proyecto/app.py", "")
-        (raiz / "central/global").mkdir(parents=True)
-        configuracion = {"global": {"destino": str(home), "rutas": []},
-                         "projects": {"demo": {"destino": str(raiz / "proyecto"), "modo": "privado"}},
-                         "contexto": config.Contexto(raiz / "central")}
-        vacio = str(raiz / "home")
+    def setUp(self) -> None:
+        self.raiz = Path(tempfile.mkdtemp()).resolve()
+        self.home, self.proyecto = self.raiz / "home", self.raiz / "proyecto"
+        self.configuracion = {"global": {"destino": str(self.home), "rutas": ["rules/core", "rules/tech"]},
+                              "projects": {"demo": {"destino": str(self.proyecto), "modo": "privado"}},
+                              "contexto": config.Contexto(self.raiz / "central")}
+
+    def validar(self) -> tuple[bool, str]:
         salida = io.StringIO()
-        with redirect_stdout(salida), mock.patch.dict(os.environ, {"HOME": vacio, "USERPROFILE": vacio}):
-            claude.validar(configuracion, "demo")
+        with redirect_stdout(salida):
+            fallo = claude.validar(self.configuracion, "demo")
+        return fallo, salida.getvalue()
 
-        self.assertNotIn("que no existe", salida.getvalue())
+    def test_una_referencia_a_la_base_de_la_organizacion_no_es_error(self) -> None:
+        escribir(self.raiz / "central/global/rules/tech/testing.md", "# Pruebas\n")
+        escribir(self.proyecto / ".claude/rules/tech/python-testing.md",
+                 '---\npaths:\n  - "**/*.py"\n---\n\n# Pruebas\n\nAmplía `tech/testing.md`.\n')
+        escribir(self.proyecto / "app.py", "")
+
+        fallo, salida = self.validar()
+
+        self.assertFalse(fallo, salida)
+        self.assertIn("0 errores", salida)
+
+    def test_la_copia_de_un_compartido_se_compara_con_su_organizacion(self) -> None:
+        escribir(self.raiz / "central/global/rules/core/00.md", "# Conducta\n")
+        escribir(self.home / "rules/core/00.md", "# Conducta de otra organización\n")
+        self.configuracion["projects"]["demo"]["modo"] = "compartido"
+        with redirect_stdout(io.StringIO()):
+            claude.ejecutar("restaurar", "demo", self.configuracion)
+
+        fallo, salida = self.validar()
+
+        self.assertFalse(fallo, salida)
+        self.assertIn("0 errores, 0 avisos", salida)
+
+    def test_mide_el_costo_de_sus_muestras(self) -> None:
+        escribir(self.raiz / "central/global/rules/core/00.md", "# Conducta\n")
+        self.configuracion["projects"]["demo"]["muestras"] = ["app/x.py"]
+        self.proyecto.mkdir()
+
+        salida = self.validar()[1]
+
+        self.assertIn("costo al tocar app/x.py: 1 archivos", salida)
 
 
 class SinSkillDeValidacionTest(unittest.TestCase):
-    """`check` y `test` usan los scripts de `configuring-ai-setup` de la base."""
+    """`test` usa el probador de `configuring-ai-setup` de la base."""
 
     def setUp(self) -> None:
         raiz = Path(tempfile.mkdtemp())
@@ -498,13 +516,13 @@ class SinSkillDeValidacionTest(unittest.TestCase):
                               "projects": {"demo": {"destino": str(raiz / "proyecto"), "modo": "privado"}},
                               "contexto": config.Contexto(raiz / "central")}
 
-    def test_validar_explica_que_falta_la_skill(self) -> None:
+    def test_validar_no_necesita_la_skill(self) -> None:
         salida = io.StringIO()
         with redirect_stdout(salida):
             fallo = claude.validar(self.configuracion, "demo")
 
-        self.assertTrue(fallo)
-        self.assertIn("configuring-ai-setup", salida.getvalue())
+        self.assertFalse(fallo, salida.getvalue())
+        self.assertNotIn("configuring-ai-setup", salida.getvalue())
 
     def test_probar_explica_que_falta_la_skill(self) -> None:
         salida = io.StringIO()

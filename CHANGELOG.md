@@ -55,6 +55,13 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   antes sus proyectos tomaban la base de la principal.
 - Una organización con `[global]` y sin `paquetes` ya no recibe los
   packs de la principal; declara en su `devkit.toml` los que usa.
+- `check <proyecto>` valida con el motor y ya no necesita
+  `skills/configuring-ai-setup/scripts/validate.py` en `~/.claude`: funciona
+  con solo el motor instalado. Compara el proyecto con la base de su
+  organización leída de sus capas, no con `~/.claude`, y no repite en cada
+  proyecto los avisos de la base. De `~/.claude` solo lee las reglas y el
+  `CLAUDE.md` personales, que también cargan. El costo de cada muestra
+  sale como `costo al tocar <muestra>`.
 
 ### Eliminado
 
@@ -63,6 +70,9 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Corregido
 
+- `check` de un proyecto compartido de una organización secundaria ya no
+  avisa «la copia del proyecto difiere de la global» cuando su copia es la
+  de su organización; la comparaba con `~/.claude`, que reúne las de todas.
 - Una organización de `machine.toml` con el nombre de la principal es un
   error; la reemplazaba sin aviso.
 - Una ruta relativa en `[organizaciones]` de `machine.toml` parte de la

@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from abitech_devkit import config
+from abitech_devkit.adaptadores import validador_claude
 from abitech_devkit.biblioteca import (
     adoptado,
     casos_de_la_biblioteca,
@@ -536,7 +537,7 @@ def ejecutar_en_destino(accion: str, etiqueta: str, configuracion: dict[str, Any
 
 
 def script_de_validacion(configuracion: dict[str, Any], etiqueta: str, nombre: str) -> Path | None:
-    """El script de la skill `configuring-ai-setup` instalada en la base global."""
+    """El probador de la skill `configuring-ai-setup` instalada en la base global."""
     script = home_global(configuracion) / "skills/configuring-ai-setup/scripts" / nombre
     if disco().existe(script):
         return script
@@ -545,22 +546,26 @@ def script_de_validacion(configuracion: dict[str, Any], etiqueta: str, nombre: s
     return None
 
 
+def base_de(contexto: config.Contexto, rutas: list[str]) -> dict[str, Path]:
+    """Cada archivo de la base por su ruta, desde la capa que lo trae."""
+    return {r: origen / r for origen, (de_la_capa, ajenos) in por_origen(contexto, rutas).items()
+            for r in archivos(origen, de_la_capa, ajenos)}
+
+
+def imprimir_informe(informe: validador_claude.Informe) -> None:
+    for linea in informe.lineas():
+        print(f"  {linea}")
+
+
 def validar(configuracion: dict[str, Any], etiqueta: str) -> bool:
-    """Corre el validador en el proyecto con el costo de sus `muestras`."""
-    entrada = configuracion["projects"][etiqueta]
-    destino = expandir(entrada["destino"])
-    validador = script_de_validacion(configuracion, etiqueta, "validate.py")
-    if validador is None:
-        return True
-    comando = [sys.executable, str(validador), str(destino), "--base", str(home_global(configuracion)),
-               "--tope", str(config.TOPE_DE_TOKENS)]
-    if entrada.get("muestras"):
-        comando += ["--costo", *entrada["muestras"]]
-    salida = subprocess.run(comando, capture_output=True, text=True, encoding="utf-8", check=False)
-    lineas = [linea for linea in salida.stdout.splitlines() if linea.strip() and not linea.startswith("     ")]
-    for linea in lineas:
-        print(f"  {linea.strip()}")
-    return salida.returncode != 0
+    """El proyecto contra la base de su organización, con el costo de sus `muestras`."""
+    entrada, contexto = configuracion["projects"][etiqueta], configuracion["contexto"]
+    informe = validador_claude.validar_proyecto(
+        expandir(entrada["destino"]), base_de(contexto, configuracion["global"]["rutas"]),
+        home=home_global(configuracion), compartido=entrada["modo"] == "compartido", central=contexto.raiz.name,
+        muestras=entrada.get("muestras", []))
+    imprimir_informe(informe)
+    return bool(informe.errores)
 
 
 def probar(configuracion: dict[str, Any], etiqueta: str, opciones: list[str]) -> bool:

@@ -87,9 +87,12 @@ escribió.»; lo ya escrito queda.
   proyecto en `devkit.lock`; las tablas de otros proyectos no viajan. Se
   detiene sin escribir si el guardado caería fuera de esa central, como una
   pieza de un pack, y no admite una central dentro de WSL.
-- `check` y `test` llaman a los scripts de la skill `configuring-ai-setup`
-  instalada en la base global, que trae el pack de abitech. El tope de
-  costo de `check` es de 20 000 tokens.
+- `check <proyecto>` valida con el motor, sin scripts de un pack, las
+  reglas, skills, `CLAUDE.md` y hooks del proyecto. Las compara con la base
+  de su organización, leída de sus capas y no de `~/.claude`, y mide el
+  costo de cada una de sus `muestras`; pasar de 20 000 tokens es error.
+- `test` llama al probador de la skill `configuring-ai-setup` instalada en
+  la base global, que trae el pack de abitech.
 - `status`, `plan`, `apply` y `pull` se detienen sin escribir ante un
   error de `devkit.toml` que toque al objetivo: un valor fuera del esquema,
   como un `modo` mal escrito o una tabla desconocida, un perfil que no

@@ -18,8 +18,6 @@ from abitech_devkit.errores import DevkitError, datos_de_json, datos_de_toml
 from abitech_devkit.fs import archivos, disco, escribir_texto, leer_texto
 
 LISTAS_DE_LA_BASE = ("rutas", "rutas_personales", "plugins_personales")
-# Lo que pesan las reglas al tocar una muestra; pasarlo es error (core/08).
-TOPE_DE_TOKENS = 20_000
 CONFIGURACION = "devkit.toml"
 # La 0.7.0 es la última que lo lee y lo convierte con `migrate`.
 FORMATO_RETIRADO = "devkit.json"
