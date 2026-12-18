@@ -334,6 +334,20 @@ class EjecucionTest(unittest.TestCase):
         self.assertIn("--si", salida.getvalue())
         self.assertEqual([], list(home.iterdir()))
 
+    def test_ctrl_c_en_la_confirmacion_sale_con_130_sin_traza(self) -> None:
+        home = self.con_una_regla()
+        errores = io.StringIO()
+
+        with redirect_stdout(io.StringIO()), redirect_stderr(errores), \
+                mock.patch.object(cli.sys.stdin, "isatty", return_value=True), \
+                mock.patch("builtins.input", side_effect=KeyboardInterrupt):
+            codigo = cli.main(["--central", str(self.central), "apply"])
+
+        self.assertEqual(130, codigo)
+        self.assertIn("Interrumpido; nada más se escribió.", errores.getvalue())
+        self.assertNotIn("Traceback", errores.getvalue())
+        self.assertEqual([], list(home.iterdir()))
+
     def test_apply_sin_cambios_no_pide_confirmacion(self) -> None:
         codigo, salida = self.aplicar(terminal=True, respuesta="n")
 

@@ -15,6 +15,7 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   dos reglas con el mismo nombre en `library/tech/` dan un error con el
   archivo y la línea, sin traza de Python. Una ruta de Windows con `\` en
   `machine.toml` sugiere usar barras `/`.
+- Ctrl+C, también en la pregunta de `apply`, sale con 130 sin traza.
 
 ## [0.10.6] - 2026-12-18
 

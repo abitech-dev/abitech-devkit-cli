@@ -387,6 +387,9 @@ def main(argv: list[str] | None = None) -> int:
     except DevkitError as error:
         print(error, file=sys.stderr)
         return 2
+    except KeyboardInterrupt:
+        print("\nInterrumpido; nada más se escribió.", file=sys.stderr)
+        return 130
     except Exception:
         traceback.print_exc()
         return 2

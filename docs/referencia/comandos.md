@@ -43,7 +43,8 @@ diferencias» (1) de «no se pudo mirar» (2).
 Un TOML o un JSON mal escrito (`devkit.toml`, `machine.toml`, un perfil,
 `catalog.json`, un `settings.json`) o una regla con el frontmatter sin
 cerrar también salen con 2: el mensaje nombra el archivo y, si se conoce,
-la línea y la columna.
+la línea y la columna. Ctrl+C sale con 130 y «Interrumpido; nada más se
+escribió.»; lo ya escrito queda.
 
 ## Detalles
 
