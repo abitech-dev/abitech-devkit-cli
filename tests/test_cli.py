@@ -509,6 +509,16 @@ class EjecucionTest(unittest.TestCase):
         self.assertIn(f"espejos en {maquina.ruta()}", mensaje)
         self.assertFalse(espejo.exists())
 
+    def test_pull_global_no_revisa_los_espejos_que_no_lee(self) -> None:
+        _, espejo = self.con_carpetas_que_faltan()
+        errores = io.StringIO()
+
+        with redirect_stdout(io.StringIO()), redirect_stderr(errores):
+            codigo = cli.main(["--central", str(self.central), "pull", "global"])
+
+        self.assertEqual((0, ""), (codigo, errores.getvalue()))
+        self.assertFalse(espejo.exists())
+
     def test_en_todo_se_omiten_con_aviso_el_proyecto_y_el_espejo_sin_carpeta(self) -> None:
         proyecto, espejo = self.con_carpetas_que_faltan()
 

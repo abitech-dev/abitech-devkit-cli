@@ -39,7 +39,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 - `apply global` crea la carpeta de `[global]` si falta, como `~/.claude`
   antes de abrir Claude Code; decía «se omite» y salía con 0. Un proyecto
   nombrado sin carpeta o un espejo que no existe salen con 2 y dicen qué
-  ruta corregir; en `todo` se siguen omitiendo con aviso.
+  ruta corregir; `pull global` no mira los espejos, que no lee. En `todo`
+  se siguen omitiendo con aviso.
 - `status global` informa las claves de `settings.json` que difieren del
   repositorio. Decía «sin diferencias» mientras `plan` anunciaba cambiar
   `settings.json`.

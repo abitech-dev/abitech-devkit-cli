@@ -128,10 +128,10 @@ def exigir_configuracion_valida(configuracion: dict[str, Any], nombre: str) -> N
         raise DevkitError("\n".join(errores) + "\nCorríjalo en devkit.toml; nada se escribió.")
 
 
-def exigir_destinos(configuracion: dict[str, Any], nombre: str) -> None:
+def exigir_destinos(configuracion: dict[str, Any], nombre: str, verbo: str) -> None:
     """Detiene el verbo si falta la carpeta de un proyecto nombrado o un
-    espejo de `global`; en `todo` se omiten con aviso."""
-    if nombre == "todo":
+    espejo de `global` que lee; en `todo` se omiten con aviso."""
+    if nombre == "todo" or (nombre == "global" and verbo == "pull"):
         return
     if nombre != "global":
         destino = plan.destino_de(configuracion, nombre)
@@ -555,7 +555,7 @@ def ejecutar_verbo(argumentos: argparse.Namespace) -> int:
         fallidos = [validar(configuracion, p) for p in proyectos]
         return 1 if any(fallidos) or generales else 0
     exigir_configuracion_valida(configuracion, argumentos.objetivo)
-    exigir_destinos(configuracion, argumentos.objetivo)
+    exigir_destinos(configuracion, argumentos.objetivo, verbo)
     if verbo == "status":
         return estado(argumentos.objetivo, configuracion)
     if verbo == "plan":

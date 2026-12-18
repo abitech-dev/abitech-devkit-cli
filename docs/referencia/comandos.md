@@ -54,9 +54,10 @@ escribió.»; lo ya escrito queda.
 - Si falta la carpeta de `[global]`, como `~/.claude` antes de abrir
   Claude Code, `plan` y `status` listan lo que `apply global` crearía y
   `apply` la crea. En `status`, `plan`, `apply` y `pull`, un proyecto
-  nombrado cuya carpeta no existe, o un espejo de `global` que no existe,
-  sale con 2 y dice qué ruta corregir en [machine.toml](machine-toml.md);
-  en `todo` se omiten con un aviso.
+  nombrado cuya carpeta no existe sale con 2 y dice qué ruta corregir en
+  [machine.toml](machine-toml.md). Lo mismo un espejo de `global` que no
+  existe, salvo en `pull`, que no lee los espejos. En `todo` se omiten con
+  un aviso.
 - `status global` compara también las claves de `settings.json` que nombra
   `claves_de_ajustes`, en el destino y en cada espejo, y las informa en
   una línea `distintos: settings.json (permissions, hooks)`, las mismas
