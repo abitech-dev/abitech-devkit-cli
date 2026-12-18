@@ -156,7 +156,9 @@ escribió.»; lo ya escrito queda.
   compara la versión de `abitechdev-devkit` que fija con la instalada y, si
   difieren, da el `uv tool install --force` que las iguala, sin contarlo
   como fallo. Informa también las versiones de `claude`, `uv` y del
-  `python` del PATH, el que llaman los hooks, sin exigirlas.
+  `python` del PATH, el que llaman los hooks, sin exigirlas. Si ese
+  `python` falta o no responde a `--version`, como el alias de Microsoft
+  Store, avisa que los hooks no correrán.
 
 ## Variables de entorno
 

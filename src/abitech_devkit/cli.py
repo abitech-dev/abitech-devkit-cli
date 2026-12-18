@@ -291,12 +291,15 @@ def probar(configuracion: dict[str, Any], etiqueta: str, opciones: list[str]) ->
     return 1 if any(fallidos) else 0
 
 
-def version_de(programa: str) -> str:
+def version_de(programa: str) -> tuple[str, bool]:
+    """Lo que el programa dice de su versión, o por qué no la dice, y si respondió."""
     ruta = shutil.which(programa)
     if not ruta:
-        return "no instalado"
+        return "no instalado", False
     salida = subprocess.run([ruta, "--version"], capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
-    return (salida.stdout or salida.stderr).strip().splitlines()[0] if salida.returncode == 0 else ruta
+    if salida.returncode != 0:
+        return f"{ruta} no responde a --version (sale con {salida.returncode})", False
+    return (salida.stdout or salida.stderr).strip().splitlines()[0], True
 
 
 def packs_instalados() -> int:
@@ -370,9 +373,13 @@ def doctor(indicada: str | None) -> int:
         fallos += configuracion_cargada(central, datos_de_maquina)
         version_fijada(central)
     for programa in ("git", "claude", "uv"):
-        print(f"{programa:<8} {version_de(programa)}")
+        print(f"{programa:<8} {version_de(programa)[0]}")
     fallos += not shutil.which("git")
-    print(f"hooks    python del PATH, {version_de('python')}")
+    python_de_hooks, responde = version_de("python")
+    print(f"hooks    python del PATH, {python_de_hooks}")
+    if not responde:
+        print("         Los hooks no correrán. Instale Python 3.11 o mayor o, si es el alias de Microsoft Store, "
+              "desactívelo en Configuración > Aplicaciones > Alias de ejecución de aplicaciones.")
     return 1 if fallos else 0
 
 

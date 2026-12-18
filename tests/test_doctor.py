@@ -1,5 +1,6 @@
 import io
 import os
+import subprocess
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -102,10 +103,22 @@ class DoctorTest(unittest.TestCase):
         self.assertEqual("", self.linea("fijada"))
 
     def test_muestra_el_python_del_path(self) -> None:
-        with mock.patch.object(cli, "version_de", side_effect=lambda programa: f"{programa} 9.9"):
+        with mock.patch.object(cli, "version_de", side_effect=lambda programa: (f"{programa} 9.9", True)):
             linea = self.linea("hooks")
 
         self.assertEqual("hooks    python del PATH, python 9.9", linea)
+
+    def test_avisa_si_el_python_del_path_no_responde(self) -> None:
+        # El alias de Microsoft Store existe en el PATH y sale con 9009.
+        alias = "C:/WindowsApps/python.exe"
+        fallida = subprocess.CompletedProcess([alias, "--version"], 9009, "", "")
+        with mock.patch.object(cli.shutil, "which", return_value=alias), \
+                mock.patch.object(cli.subprocess, "run", return_value=fallida):
+            _, lineas = self.doctor()
+
+        posicion = lineas.index(f"hooks    python del PATH, {alias} no responde a --version (sale con 9009)")
+        self.assertIn("Los hooks no correrán", lineas[posicion + 1])
+        self.assertIn("alias de Microsoft Store", lineas[posicion + 1])
 
     def test_no_escribe_nada(self) -> None:
         antes = sorted(p for p in self.central.rglob("*"))
