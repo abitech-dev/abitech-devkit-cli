@@ -75,15 +75,71 @@ class AddTest(unittest.TestCase):
         self.assertEqual({"modo": "privado"}, self.declarado()["mi-app"])
         self.assertIn("no detecta ninguna regla", salida)
 
-    def test_un_proyecto_ya_declarado_no_se_toca(self) -> None:
-        self.add()
-        antes = (self.central / "devkit.toml").read_text(encoding="utf-8")
+    def declarar_sin_carpeta(self) -> str:
+        """mi-app declarado en devkit.toml, como lo deja otra persona del equipo."""
+        texto = (self.central / "devkit.toml").read_text(encoding="utf-8") + '\n[proyectos.mi-app]\nmodo = "privado"\n'
+        escribir(self.central / "devkit.toml", texto)
+        return texto
 
-        codigo, salida = self.add("--perfil", "solo-laravel")
+    def test_un_proyecto_declarado_sin_carpeta_solo_la_anota(self) -> None:
+        antes = self.declarar_sin_carpeta()
 
-        self.assertEqual(2, codigo)
-        self.assertIn("mi-app ya está en", salida)
+        codigo, salida = self.add()
+
+        self.assertEqual(0, codigo, salida)
         self.assertEqual(antes, (self.central / "devkit.toml").read_text(encoding="utf-8"))
+        self.assertEqual(self.proyecto, maquina.expandir(maquina.leer()["destinos"]["mi-app"]))
+        self.assertFalse((self.central / "projects/mi-app").exists())
+        self.assertIn("ya está declarado", salida)
+        self.assertIn("devkit apply mi-app", salida)
+
+    def test_un_proyecto_de_otra_organizacion_solo_anota_su_carpeta(self) -> None:
+        organizacion = self.central.with_name("otra-devkit-config")
+        texto = '[proyectos.erp]\nmodo = "privado"\n'
+        escribir(organizacion / "devkit.toml", texto)
+        maquina.anotar(maquina.ruta(), "organizaciones", "otra", organizacion.as_posix())
+
+        codigo, salida = self.add("--nombre", "erp")
+
+        self.assertEqual(0, codigo, salida)
+        self.assertEqual(texto, (organizacion / "devkit.toml").read_text(encoding="utf-8"))
+        self.assertNotIn("proyectos", tomllib.loads((self.central / "devkit.toml").read_text(encoding="utf-8")))
+        self.assertEqual(self.proyecto, maquina.expandir(maquina.leer()["destinos"]["erp"]))
+        self.assertIn(str(organizacion / "devkit.toml"), salida)
+
+    def test_la_misma_carpeta_ya_anotada_sale_con_cero_sin_escribir(self) -> None:
+        self.add()
+        antes = maquina.ruta().read_text(encoding="utf-8")
+
+        codigo, salida = self.add()
+
+        self.assertEqual(0, codigo, salida)
+        self.assertIn("ya está anotada", salida)
+        self.assertEqual(antes, maquina.ruta().read_text(encoding="utf-8"))
+
+    def test_otra_carpeta_anotada_para_el_proyecto_lo_detiene(self) -> None:
+        self.declarar_sin_carpeta()
+        maquina.anotar(maquina.ruta(), "destinos", "mi-app", "C:/otra/mi-app")
+        antes = maquina.ruta().read_text(encoding="utf-8")
+
+        codigo, salida = self.add()
+
+        self.assertEqual(2, codigo, salida)
+        self.assertIn("ya anota mi-app en C:/otra/mi-app", salida)
+        self.assertEqual(antes, maquina.ruta().read_text(encoding="utf-8"))
+
+    def test_cambiar_la_declaracion_de_un_proyecto_declarado_se_rechaza(self) -> None:
+        antes = self.declarar_sin_carpeta()
+
+        for opciones in (("--perfil", "solo-laravel"), ("--mas", "seo"), ("--modo", "compartido")):
+            with self.subTest(opciones=opciones):
+                codigo, salida = self.add(*opciones)
+
+                self.assertEqual(2, codigo, salida)
+                self.assertIn("mi-app ya está declarado", salida)
+                self.assertIn(opciones[0], salida)
+                self.assertEqual(antes, (self.central / "devkit.toml").read_text(encoding="utf-8"))
+                self.assertNotIn("destinos", maquina.leer())
 
     def test_un_perfil_o_una_regla_inexistente_no_escribe_nada(self) -> None:
         antes = (self.central / "devkit.toml").read_text(encoding="utf-8")

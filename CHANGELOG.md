@@ -5,6 +5,13 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Agregado
+
+- `add` en la carpeta de un proyecto ya declarado, como tras `join`, solo
+  anota esa carpeta en `machine.toml`; no hace falta editarlo a mano. Con
+  `--perfil`, `--mas` o `--modo` se detiene: la declaración se edita en
+  `devkit.toml`.
+
 ### Cambiado
 
 - El sdist de `abitechdev-devkit-pack` ya no incluye las pruebas.

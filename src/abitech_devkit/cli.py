@@ -78,7 +78,7 @@ def construir_parser() -> argparse.ArgumentParser:
     add.add_argument("--nombre", help="nombre en devkit.toml; por defecto, el de la carpeta")
     add.add_argument("--perfil", help="perfil que hereda; sin él ni --mas, el que propone detect")
     add.add_argument("--mas", nargs="+", default=[], help="reglas o skills que suma al perfil")
-    add.add_argument("--modo", choices=("privado", "compartido"), default="privado")
+    add.add_argument("--modo", choices=("privado", "compartido"), help="por defecto, privado")
     return parser
 
 
@@ -340,17 +340,35 @@ def detectar(configuracion: dict[str, Any], ruta: str) -> int:
     return 0
 
 
+def anotar_declarado(configuracion: dict[str, Any], nombre: str, carpeta: Path,
+                     argumentos: argparse.Namespace) -> int:
+    """Un proyecto ya declarado solo anota su carpeta en esta máquina."""
+    declaracion = config.carpeta_del_proyecto(configuracion, nombre).parent.parent / config.CONFIGURACION
+    opciones = [f"--{opcion}" for opcion in ("perfil", "mas", "modo") if getattr(argumentos, opcion)]
+    if opciones:
+        raise DevkitError(f"{nombre} ya está declarado en {declaracion}. Para cambiar su declaración, "
+                          f"edite ese archivo; para solo anotar su carpeta, corra `devkit add` sin "
+                          f"{' ni '.join(opciones)}.")
+    if not alta.exigir_destino_libre(nombre, carpeta):
+        print(f"add: la carpeta {carpeta} de {nombre} ya está anotada en {maquina.ruta()}.")
+        return 0
+    maquina.anotar(maquina.ruta(), "destinos", nombre, carpeta.as_posix())
+    print(f"add: {nombre} ya está declarado en {declaracion}; su carpeta queda anotada en {maquina.ruta()}.")
+    print(f"Luego `devkit apply {nombre}` copia sus reglas.")
+    return 0
+
+
 def agregar(configuracion: dict[str, Any], argumentos: argparse.Namespace) -> int:
     """Declara el proyecto con lo indicado o, si no se indica nada, con lo detectado."""
     carpeta, contexto = carpeta_de(argumentos.ruta), configuracion["contexto"]
     nombre = argumentos.nombre or carpeta.name
     alta.exigir_nombre_valido(nombre)
     if nombre in configuracion["projects"]:
-        raise DevkitError(f"{nombre} ya está en la configuración de esta máquina.")
+        return anotar_declarado(configuracion, nombre, carpeta, argumentos)
     propuesta: deteccion.Propuesta | None = deteccion.Propuesta(argumentos.perfil, sorted(argumentos.mas))
     if not (argumentos.perfil or argumentos.mas):
         propuesta = propuesta_impresa(contexto, carpeta)
-    entrada = entrada_de(propuesta, argumentos.modo)
+    entrada = entrada_de(propuesta, argumentos.modo or "privado")
     alta.exigir_piezas(contexto, entrada.get("extends", [None])[0], entrada.get("mas", []))
     alta.exigir_entrada_aceptada(configuracion, nombre, entrada)
     falta_anotar = alta.exigir_destino_libre(nombre, carpeta)

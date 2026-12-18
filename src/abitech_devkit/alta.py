@@ -91,5 +91,6 @@ def exigir_destino_libre(nombre: str, carpeta: Path) -> bool:
     if anotada is None:
         return True
     if maquina.expandir(anotada) != carpeta:
-        raise DevkitError(f"Esta máquina ya anota {nombre} en {anotada}.")
+        raise DevkitError(f"Esta máquina ya anota {nombre} en {anotada}. Si el proyecto se mudó, "
+                          f"cambie esa ruta en {maquina.ruta()}.")
     return False

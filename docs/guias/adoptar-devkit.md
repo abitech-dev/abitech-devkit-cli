@@ -74,12 +74,15 @@ devkit join acme-devkit-config
 devkit apply global
 ```
 
-Después anota la carpeta de cada proyecto clonado en
-`~/.config/devkit/machine.toml` y lo trae con `devkit apply <proyecto>`:
+Después, en la carpeta de cada proyecto que tenga clonado, corre
+`devkit add`, que anota esa carpeta en `~/.config/devkit/machine.toml`,
+y lo trae con `devkit apply <proyecto>`. Si la carpeta se llama distinto
+que el proyecto, se indica con `--nombre`:
 
-```toml
-[destinos]
-mi-app = "~/dev/mi-app"
+```bash
+cd ~/dev/mi-app
+devkit add
+devkit apply mi-app
 ```
 
 Un proyecto que aún no figura en la configuración se da de alta desde su
@@ -138,5 +141,5 @@ consulta se omite a los 5 segundos.
 | --- | --- |
 | `init` termina con «no está vacía» | la carpeta ya tiene archivos; use una carpeta nueva |
 | `join` termina con «Esta máquina ya tiene la organización» | otra carpeta con el mismo nombre ya está en `[organizaciones]`; edite `machine.toml` |
-| `apply <proyecto>` dice «no tiene destino en esta máquina» | falta su línea en `[destinos]` de `machine.toml` |
+| `apply <proyecto>` dice «no tiene destino en esta máquina» | falta anotar su carpeta; corra `devkit add` en ella |
 | `pull` se detiene con un pack instalado desde PyPI | el pack se edita en su repositorio, instalado con `--with-editable` |

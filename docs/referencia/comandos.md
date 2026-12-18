@@ -31,7 +31,7 @@ error si se nombra.
 | `doctor` | | versiones y rutas que necesita el motor | falta Python 3.11, git o el central |
 | `join` | `<ruta>` | anota el repositorio clonado como principal de esta máquina o, si ya tiene uno, lo suma como otra organización; lista los proyectos sin carpeta | — |
 | `detect` | `[ruta]` | reglas de la biblioteca que detecta en la carpeta del proyecto y la entrada de `devkit.toml` que propone | no detecta ninguna |
-| `add` | `[ruta] [--nombre N] [--perfil P] [--mas R…] [--modo M]` | declara el proyecto en `devkit.toml`, copia la plantilla y anota su carpeta en esta máquina | — |
+| `add` | `[ruta] [--nombre N] [--perfil P] [--mas R…] [--modo M]` | declara el proyecto en `devkit.toml`, copia la plantilla y anota su carpeta en esta máquina; si ya está declarado, solo anota su carpeta | — |
 | `init` | `<ruta>` | crea en una carpeta nueva el repositorio de configuración de una organización, con git, y lo anota como `join` | — |
 
 Todo verbo sale con 0 cuando no hay nada que señalar y con 2 ante un
@@ -102,14 +102,21 @@ escribió.»; lo ya escrito queda.
 - `add` sin `--perfil` ni `--mas` usa la propuesta de `detect`; sin
   nada detectado, declara el proyecto sin reglas de la biblioteca. Escribe
   al final de `devkit.toml` del central en uso, que `--central` elige, y
-  conserva sus comentarios. Se detiene sin escribir si el proyecto ya
-  existe, si el perfil o una pieza de `--mas` no existe, si la máquina
-  anota otra carpeta con ese nombre o si el nombre no sirve: `global`,
+  conserva sus comentarios. Se detiene sin escribir si el perfil o una
+  pieza de `--mas` no existe, si la máquina anota otra carpeta con ese
+  nombre o si el nombre no sirve: `global`,
   `todo` y `.` están reservados, y el nombre lleva solo letras, números,
   guion y guion bajo, sin empezar por guion. Una carpeta con un nombre así
   se declara con `--nombre`. También se detiene si `check` rechazaría la
   entrada, como una regla de `--mas` sin otra que requiere; el error lista
   todo lo que falta y el `--mas` con que repetir.
+- `add` sobre un proyecto ya declarado, en el central o en otra
+  organización, no lo vuelve a declarar ni copia la plantilla: solo anota
+  su carpeta en `[destinos]` de [machine.toml](machine-toml.md). Es el
+  paso de quien se suma a un equipo, en la carpeta de cada proyecto que
+  tenga clonado. Si esa carpeta ya está anotada, lo dice y sale con 0;
+  con `--perfil`, `--mas` o `--modo` se detiene, porque la declaración se
+  edita en su `devkit.toml`.
 - `doctor` informa también las versiones de `claude` y `uv`, sin exigirlas.
 
 ## Variables de entorno

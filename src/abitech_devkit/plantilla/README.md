@@ -44,13 +44,10 @@ devkit join __REPOSITORIO__
 devkit apply global
 ```
 
-Cada proyecto clonado se anota en `~/.config/devkit/machine.toml` y recibe
-sus reglas con `devkit apply <proyecto>`.
-
-```toml
-[destinos]
-mi-proyecto = "~/dev/mi-proyecto"
-```
+En la carpeta de cada proyecto clonado, `devkit add` la anota en
+`~/.config/devkit/machine.toml`; si la carpeta se llama distinto que el
+proyecto, se indica con `--nombre`. Luego recibe sus reglas con
+`devkit apply <proyecto>`.
 
 Si un `git pull` cambia `requirements.txt`, se repite `uv tool install` con
 `--force`.
