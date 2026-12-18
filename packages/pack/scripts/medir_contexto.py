@@ -31,7 +31,7 @@ def muestras_de(configuracion: dict) -> list[Muestra]:
     """Una fila por muestra de cada proyecto clonado en esta máquina."""
     filas = []
     for etiqueta, proyecto in configuracion["projects"].items():
-        raiz = config.expandir(proyecto.get("destino", ""))
+        raiz = maquina.expandir(proyecto.get("destino", ""))
         if not proyecto.get("muestras") or not proyecto.get("destino") or not raiz.exists():
             continue
         excluidos = validate.exclusiones(raiz)

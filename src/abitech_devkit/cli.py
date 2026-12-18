@@ -151,7 +151,7 @@ def exigir_destinos(configuracion: dict[str, Any], nombre: str, verbo: str) -> N
             raise DevkitError(f"{nombre}: la carpeta {destino} no existe. Clone el proyecto ahí o, si está en otra "
                               f"carpeta, cambie su ruta en [destinos] de {maquina.ruta()}.")
         return
-    for espejo in map(config.expandir, configuracion["global"].get("espejos", [])):
+    for espejo in map(maquina.expandir, configuracion["global"].get("espejos", [])):
         if not fs.disco().existe(espejo):
             raise DevkitError(f"global: el espejo {espejo} no existe o no está disponible. Créelo o quítelo de "
                               f"espejos en {maquina.ruta()}.")

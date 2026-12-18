@@ -7,7 +7,6 @@ suma el `global` de cada organización entre el central y los packs.
 
 import copy
 import json
-import os
 import re
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -210,10 +209,6 @@ def carpeta_del_proyecto(configuracion: dict[str, Any], etiqueta: str) -> Path:
     """El repositorio de la organización que guarda el proyecto."""
     carpetas = configuracion.get("carpetas", {})
     return cast(Path, carpetas[etiqueta] if etiqueta in carpetas else configuracion["contexto"].raiz / "projects" / etiqueta)
-
-
-def expandir(ruta: str) -> Path:
-    return Path(os.path.expanduser(ruta)).resolve()
 
 
 def leer_json(ruta: Path) -> dict[str, Any]:
