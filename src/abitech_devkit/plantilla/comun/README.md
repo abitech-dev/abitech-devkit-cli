@@ -19,15 +19,7 @@ los proyectos.
 
 ## Arquitectura
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/diagramas/flujo-dark.svg">
-  <img alt="devkit toma las reglas de este repositorio y del pack abitech, las copia a la carpeta global y al proyecto, y el agente de IA las lee al abrir" src="docs/diagramas/flujo.svg">
-</picture>
-
-1. Las reglas de cada proyecto se guardan aquí y cambian por PR.
-2. `devkit apply` las junta con las reglas comunes del
-   [pack abitech](https://github.com/abitech-dev/abitech-devkit-cli) y las
-   copia a la carpeta global del agente y a la del proyecto.
+__ARQUITECTURA__
 3. El agente de IA las lee al abrir el proyecto. Claude Code recibe
    `.claude/`, y Codex, Cursor, Copilot y otros leen `AGENTS.md`.
 4. `devkit pull --pr` devuelve aquí, como PR, una regla mejorada en el
@@ -52,26 +44,19 @@ proyecto, se indica con `--nombre`. Luego recibe sus reglas con
 Si un `git pull` cambia `requirements.txt`, se repite `uv tool install` con
 `--force`.
 
+__REGLAS__
+
 ## Proyectos
 
-Cada proyecto se declara en `devkit.toml` con su stack y guarda su
-`CLAUDE.md` en `projects/<proyecto>/`, a partir de `projects/_plantilla/`.
+Cada proyecto se declara en `devkit.toml` y guarda su `CLAUDE.md` en
+`projects/<proyecto>/`, a partir de `projects/_plantilla/`.
 
 ```toml
-[proyectos.mi-proyecto]
-modo = "privado"
-extends = ["laravel-inertia-vue"]
+__EJEMPLO__
 ```
 
 Las reglas de un proyecto privado no entran en su git. Las de uno
 compartido, sí.
-
-## Reglas propias
-
-Una regla en `global/` con la misma ruta que una del pack la reemplaza, por
-ejemplo `global/rules/core/04-language-standards.md`. Un conjunto grande de
-reglas propias se publica como pack y se declara antes de `abitech` en
-`paquetes`.
 
 ## Uso
 
@@ -85,11 +70,7 @@ reglas propias se publica como pack y se declara antes de `abitech` en
 ## Estructura
 
 ```text
-devkit.toml        stack y reglas que elige cada proyecto
-projects/          CLAUDE.md y reglas propias de cada proyecto
-global/            reglas que reemplazan a las del pack
-docs/diagramas/    diagrama de arquitectura
-requirements.txt   versión de devkit
+__ESTRUCTURA__
 ```
 
 ## Licencia

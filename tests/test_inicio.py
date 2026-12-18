@@ -68,6 +68,16 @@ class InitTest(unittest.TestCase):
         self.assertTrue((self.repositorio / ".github" / "workflows" / "ci.yml").is_file())
         self.assertTrue((self.repositorio / "projects" / "_plantilla" / "CLAUDE.md").is_file())
 
+    def test_el_readme_lleva_el_diagrama_y_las_reglas_que_reemplazan_al_pack(self) -> None:
+        self.devkit("init", str(self.repositorio))
+
+        readme = (self.repositorio / "README.md").read_text(encoding="utf-8")
+
+        self.assertIn('src="docs/diagramas/flujo.svg"', readme)
+        self.assertIn("## Reglas propias", readme)
+        self.assertIn('extends = ["laravel-inertia-vue"]', readme)
+        self.assertNotIn("## Reglas comunes", readme)
+
     def test_adding_projects_se_queda_fuera_de_los_proyectos(self) -> None:
         self.devkit("init", str(self.repositorio))
 
@@ -168,6 +178,16 @@ class InitSinElPackAbitechTest(unittest.TestCase):
         for relativa in (".github/workflows/ci.yml", ".github/dependabot.yml", "requirements.txt"):
             with self.subTest(relativa=relativa):
                 self.assertIsNone(re.search(r"\bpacks?\b", self.leer(relativa), re.IGNORECASE))
+
+    def test_sin_packs_el_readme_explica_las_reglas_comunes_sin_marcas(self) -> None:
+        self.devkit("init", str(self.repositorio))
+
+        readme = self.leer("README.md")
+
+        self.assertIsNone(re.search(r"__[A-Z]+__", readme))
+        self.assertIn("## Reglas comunes", readme)
+        self.assertIn("global/            reglas comunes de la organización", readme)
+        self.assertNotIn("extends", readme)
 
     def test_sin_packs_apply_status_y_check_funcionan(self) -> None:
         (self.home / ".claude").mkdir(parents=True)

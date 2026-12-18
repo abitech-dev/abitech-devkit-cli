@@ -32,13 +32,17 @@ def crear(repositorio: Path, packs: dict[str, EntryPoint]) -> None:
     if repositorio.exists() and any(repositorio.iterdir()):
         raise DevkitError(f"{repositorio} no está vacía. init crea el repositorio en una carpeta nueva.")
     fijados = [f"{punto.dist.name}=={punto.dist.version}" for punto in packs.values() if punto.dist]
+    variante = PACK_CON_PLANTILLA if PACK_CON_PLANTILLA in packs else "minima"
+    # Van primero: su texto también lleva las marcas generales.
+    secciones = {f"__{parte.stem.upper()}__": parte.read_text(encoding="utf-8").removesuffix("\n")
+                 for parte in (PLANTILLA / "readme" / variante).glob("*.md")}
     marcas = {
+        **secciones,
         "__REPOSITORIO__": repositorio.name,
         "__ORGANIZACION__": maquina.nombre_de_organizacion(repositorio),
         "__PAQUETES__": config.valor_toml(list(packs)),
         "__REQUISITOS__": "\n".join([f"{DISTRIBUCION}=={__version__}", *fijados]),
     }
-    variante = PACK_CON_PLANTILLA if PACK_CON_PLANTILLA in packs else "minima"
     for raiz in (PLANTILLA / "comun", PLANTILLA / variante):
         for origen in sorted(p for p in raiz.rglob("*") if p.is_file()):
             texto = origen.read_text(encoding="utf-8")
