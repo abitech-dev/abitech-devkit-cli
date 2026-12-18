@@ -130,7 +130,8 @@ mismo `devkit apply`, y ninguno de los dos repositorios nombra al otro.
   de su organización, igual que en su CI. Un proyecto compartido de una no
   recibe nada del `global/` de la otra.
 - `~/.claude` es uno solo por máquina y reúne las bases de las dos. Ante
-  un mismo archivo gana la principal.
+  un mismo archivo gana la principal, con sus packs, y después la
+  segunda con los suyos.
 
 Para dar de alta un proyecto nuevo, indique en qué organización se
 declara. Sin la opción, `add` lo pregunta en una terminal y, fuera de

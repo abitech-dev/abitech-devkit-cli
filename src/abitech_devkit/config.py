@@ -39,7 +39,7 @@ class Contexto:
     """
 
     raiz: Path
-    organizaciones: tuple[Path, ...] = ()
+    organizaciones: tuple["Contexto", ...] = ()
     paquetes: tuple[Path, ...] = ()
 
     @property
@@ -47,9 +47,15 @@ class Contexto:
         return self.raiz / "library"
 
     def capas(self, carpeta: str) -> list[Path]:
-        """Carpeta de contenido del central y de cada pack, de mayor a menor prioridad."""
-        de_organizaciones = [raiz / "global" for raiz in self.organizaciones] if carpeta == "global" else []
-        return [self.raiz / carpeta, *de_organizaciones, *(paquete / carpeta for paquete in self.paquetes)]
+        """Carpeta de contenido del central y de cada pack, de mayor a menor prioridad.
+
+        Cada organización sumada va tras la anterior; fuera de `global`, solo sus packs.
+        """
+        propias = [self.raiz / carpeta, *(paquete / carpeta for paquete in self.paquetes)]
+        sumadas = [capa for organizacion in self.organizaciones
+                   for capa in (organizacion.capas(carpeta) if carpeta == "global"
+                                else [paquete / carpeta for paquete in organizacion.paquetes])]
+        return list(dict.fromkeys(propias + sumadas))
 
     def ubicar(self, carpeta: str, relativa: str) -> Path:
         """La primera capa que tiene `relativa`; si ninguna, la del central."""
@@ -69,7 +75,7 @@ class Contexto:
         def en_copia(raiz: Path) -> Path:
             return copia / raiz.relative_to(repositorio) if raiz.is_relative_to(repositorio) else raiz
         return replace(self, raiz=en_copia(self.raiz),
-                       organizaciones=tuple(map(en_copia, self.organizaciones)),
+                       organizaciones=tuple(o.trasladado(repositorio, copia) for o in self.organizaciones),
                        paquetes=tuple(map(en_copia, self.paquetes)))
 
 
@@ -118,9 +124,8 @@ def cargar(central: Path, maquina: dict[str, Any] | None = None) -> dict[str, An
             continue
         cargadas[nombre] = de_una_organizacion(raiz, datos)
         if "global" in datos:
-            presentes.append(raiz)
+            presentes.append(cargadas[nombre]["contexto"])
     configuracion = {**principal, "global": copy.deepcopy(principal["global"]), "projects": {}, "carpetas": {}}
-    packs = list(principal["contexto"].paquetes)
     for nombre, organizacion in cargadas.items():
         for etiqueta, entrada in organizacion["projects"].items():
             if etiqueta in configuracion["projects"]:
@@ -129,8 +134,7 @@ def cargar(central: Path, maquina: dict[str, Any] | None = None) -> dict[str, An
             configuracion["carpetas"][etiqueta] = organizacion["carpetas"][etiqueta]
         if organizacion is not principal and "global" in organizacion["escrito"]:
             sumar_base(configuracion["global"], organizacion["global"])
-            packs += organizacion["contexto"].paquetes
-    configuracion["contexto"] = Contexto(central, tuple(presentes), tuple(dict.fromkeys(packs)))
+    configuracion["contexto"] = replace(principal["contexto"], organizaciones=tuple(presentes))
     configuracion["por_organizacion"] = cargadas
     configuracion["sin_destino"] = maquina_local.aplicar(configuracion, maquina, proyectos_de_la_maquina(maquina))
     for organizacion in cargadas.values():

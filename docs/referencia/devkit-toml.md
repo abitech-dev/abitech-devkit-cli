@@ -58,8 +58,9 @@ detienen en sus proyectos, no en los de otra.
 
 La carpeta global, como `~/.claude`, es una sola por máquina y reúne las
 bases de todas las organizaciones presentes. Suma sus `rutas`,
-`rutas_personales` y `plugins_personales` y sus packs, y ante un mismo
-archivo gana la principal. Una skill que solo trae una organización se
+`rutas_personales` y `plugins_personales` y sus packs. Ante un mismo
+archivo manda el orden por organización entera: el `global/` de la
+principal, sus packs, el `global/` de la segunda, sus packs. Una skill que solo trae una organización se
 declara en su repositorio, no en el central.
 
 ## `[proyectos.<nombre>]`

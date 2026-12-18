@@ -110,7 +110,7 @@ class OrganizacionesTest(unittest.TestCase):
             configuracion = config.cargar(self.central, maquina)
 
         self.assertEqual(sorted(configuracion["projects"]), ["erp", "propio"])
-        self.assertEqual((self.organizacion.resolve(),), configuracion["contexto"].organizaciones)
+        self.assertEqual([self.organizacion.resolve()], [o.raiz for o in configuracion["contexto"].organizaciones])
 
 
 if __name__ == "__main__":

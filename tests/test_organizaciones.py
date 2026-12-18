@@ -204,3 +204,14 @@ class DosOrganizacionesTest(Registro):
         self.editar_personal(lambda datos: datos.pop("global"))
 
         self.assertEqual(sorted([self.acme, self.personal]), self.repositorios_consultados("todo"))
+
+    def test_en_la_base_global_los_packs_de_la_principal_ganan_a_la_segunda(self) -> None:
+        escribir(self.pack / "global/rules/core/05-pack.md", "DEL-PACK-DE-ACME\n")
+        escribir(self.personal / "global/rules/core/05-pack.md", "DE-PERSONAL\n")
+        datos = config.leer_toml(self.acme / "devkit.toml")
+        datos["paquetes"] = ["base"]
+        config.escribir_toml(self.acme / "devkit.toml", datos, "")
+
+        self.restaurar(self.cargar(), "global")
+
+        self.assertEqual("DEL-PACK-DE-ACME\n", self.reglas_de_la_base(self.home)["05-pack.md"])

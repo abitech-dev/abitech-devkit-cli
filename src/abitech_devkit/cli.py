@@ -243,7 +243,8 @@ def exigir_packs_editables(configuracion: dict[str, Any], nombre: str) -> None:
     pisadas = []
     for etiqueta in objetivos(configuracion, nombre):
         contexto = config.organizacion_de(configuracion, etiqueta)["contexto"]
-        instalados = [raiz.resolve() for raiz in contexto.paquetes if paquetes.es_copia_instalada(raiz)]
+        packs = [*contexto.paquetes, *(raiz for o in contexto.organizaciones for raiz in o.paquetes)]
+        instalados = [raiz.resolve() for raiz in packs if paquetes.es_copia_instalada(raiz)]
         if instalados:
             pisadas += [ruta for _, ruta in plan.guardados(configuracion, etiqueta)
                         if any(ruta.resolve().is_relative_to(raiz) for raiz in instalados)]
@@ -268,7 +269,7 @@ def repositorios_del_objetivo(configuracion: dict[str, Any], nombre: str) -> lis
     """Los repositorios de configuración de los que sale el objetivo."""
     contexto = configuracion["contexto"]
     if nombre == "global":
-        return [contexto.raiz, *contexto.organizaciones]
+        return [contexto.raiz, *(organizacion.raiz for organizacion in contexto.organizaciones)]
     if nombre == "todo":
         return [organizacion["contexto"].raiz for organizacion in config.cargadas(configuracion)]
     return [config.organizacion_de(configuracion, nombre)["contexto"].raiz]

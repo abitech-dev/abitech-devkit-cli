@@ -71,7 +71,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   copiaba también la base de la otra, con sus reemplazos, y un perfil, una
   pieza de la biblioteca o un pack de una organización secundaria daban
   «el perfil no existe». `~/.claude` sigue reuniendo las bases de todas,
-  ahora también con los packs de cada una, y gana la principal. Un error
+  ahora también con los packs de cada una: primero la principal con sus
+  packs, después cada organización con los suyos. Un error
   en la configuración de una organización ya no detiene los verbos sobre
   un proyecto de otra.
 - `add` en un proyecto con `CLAUDE.md` o `.claude/` propios guarda esa
