@@ -2,10 +2,8 @@
 
 ## Versiones con soporte
 
-| Versión | Soporte |
-| --- | --- |
-| 0.2.x | sí, con el mejor esfuerzo |
-| 0.1.x | no |
+Solo la última versión publicada recibe correcciones. El proyecto está en
+fase alfa (0.x) y cada versión menor puede cambiar comandos y claves.
 
 ## Reportar una vulnerabilidad
 
