@@ -37,6 +37,19 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 - `check` avisa, sin dar error, de una regla del stack cuyos patrones aún
   no coinciden con ningún archivo del proyecto, y sugiere `menos` si no la
   usa. Un proyecto recién dado de alta fallaba con lo que propuso `detect`.
+- `check` y los verbos que escriben revisan el `devkit.toml` de cada
+  organización tal como está escrito, no solo el del central, y `[global]`
+  no admite claves fuera del esquema. El `destino` de un proyecto, los
+  `espejos` o `[organizaciones]` en un `devkit.toml` son un error que dice
+  que van en `machine.toml`, y ya no se usan. Los errores nombran la ruta
+  de su `devkit.toml`.
+- `doctor` sin `machine.toml` dice que ningún proyecto tiene carpeta en
+  esta máquina.
+
+### Eliminado
+
+- `[organizaciones]` en `devkit.toml`. Cada máquina anota sus
+  organizaciones en `machine.toml`, como ya hace `devkit join`.
 
 ### Corregido
 

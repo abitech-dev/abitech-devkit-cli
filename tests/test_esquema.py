@@ -60,11 +60,20 @@ class EsquemasDelPaqueteTest(unittest.TestCase):
 
     def test_la_configuracion_actual_es_valida(self) -> None:
         documento = {"global": {"destino": "~/.claude", "rutas": ["rules/core"], "agentes": ["claude", "agents-md"]},
-                     "organizaciones": {"acme": "../acme-devkit-config"},
                      "proyectos": {"demo": {"modo": "compartido", "extends": ["laravel-inertia-vue"],
                                             "practicas": ["branching/trunk-based"], "muestras": ["app/X.php"]}}}
 
         self.assertEqual([], esquema.validar(documento, esquema.cargar("devkit"), "devkit.toml"))
+
+    def test_lo_de_una_maquina_no_es_del_esquema(self) -> None:
+        documento = {"global": {"destino": "~/.claude", "rutas": [], "espejos": ["//wsl/home"]},
+                     "organizaciones": {"acme": "../acme-devkit-config"},
+                     "proyectos": {"demo": {"modo": "privado", "destino": "C:/dev/demo"}}}
+
+        self.assertEqual(["devkit.toml.global: clave desconocida «espejos»",
+                          "devkit.toml: clave desconocida «organizaciones»",
+                          "devkit.toml.proyectos.demo: clave desconocida «destino»"],
+                         esquema.validar(documento, esquema.cargar("devkit"), "devkit.toml"))
 
     def test_un_agente_de_un_plugin_es_valido(self) -> None:
         documento = {"proyectos": {"demo": {"modo": "privado", "agentes": ["cursor"]}}}

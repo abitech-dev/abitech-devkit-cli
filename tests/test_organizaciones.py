@@ -134,3 +134,38 @@ class DosOrganizacionesTest(Registro):
 
         self.assertIn("destinos de proyectos que no existen: fantasma\n", salida.getvalue())
         self.assertNotIn("acme-api", salida.getvalue())
+
+    def test_revisa_el_devkit_toml_de_cada_organizacion_tal_como_esta_escrito(self) -> None:
+        self.editar_personal(lambda datos: datos.update(clave_rara=1))
+
+        errores = biblioteca.revisar(self.cargar())
+
+        self.assertIn(f"{self.personal / 'devkit.toml'}: clave desconocida «clave_rara»", errores)
+
+    def test_lo_de_una_maquina_en_devkit_toml_dice_donde_va(self) -> None:
+        def con_rutas_de_maquina(datos: dict) -> None:
+            datos["global"]["espejos"] = ["//wsl/home"]
+            datos["organizaciones"] = {"acme": "../acme-devkit-config"}
+            datos["proyectos"]["blog"]["destino"] = str(self.blog)
+        self.editar_personal(con_rutas_de_maquina)
+        del self.maquina["destinos"]["blog"]
+
+        configuracion = self.cargar()
+        errores = biblioteca.revisar(configuracion)
+
+        archivo = self.personal / "devkit.toml"
+        for clave in ("global.espejos", "organizaciones", "proyectos.blog.destino"):
+            self.assertIn(f"{archivo}: {clave} es de una máquina; va en machine.toml", errores)
+        self.assertEqual([], [error for error in errores if "clave desconocida" in error])
+        self.assertEqual(["blog"], configuracion["sin_destino"])
+        self.assertNotIn("espejos", configuracion["global"])
+
+    def test_las_organizaciones_de_devkit_toml_no_se_cargan(self) -> None:
+        del self.maquina["organizaciones"]
+        datos = config.leer_toml(self.acme / "devkit.toml")
+        datos["organizaciones"] = {"personal": "../personal-devkit-config"}
+        config.escribir_toml(self.acme / "devkit.toml", datos, "")
+
+        configuracion = self.cargar()
+
+        self.assertEqual(["acme-api"], list(configuracion["projects"]))

@@ -380,7 +380,7 @@ def doctor(indicada: str | None) -> int:
     print(f"devkit   {__version__}")
     fallos += packs_instalados()
     archivo = maquina.ruta()
-    print(f"máquina  {archivo} {'ok' if archivo.exists() else '(no existe; se usan las rutas de devkit.toml)'}")
+    print(f"máquina  {archivo} {'ok' if archivo.exists() else '(no existe; ningún proyecto tiene carpeta en esta máquina)'}")
     try:
         datos_de_maquina = maquina.leer()
         central = maquina.ubicar_central(datos_de_maquina, Path.cwd(), indicada)
@@ -610,7 +610,7 @@ def ejecutar_verbo(argumentos: argparse.Namespace) -> int:
         objetivos(configuracion, argumentos.objetivo)
         return probar(configuracion, argumentos.objetivo, argumentos.opciones)
     if verbo == "check":
-        generales = biblioteca.errores_generales(configuracion) + config.rutas_de_maquina(configuracion["contexto"])
+        generales = biblioteca.errores_generales(configuracion)
         if generales:
             print("configuración:")
             for error in generales:

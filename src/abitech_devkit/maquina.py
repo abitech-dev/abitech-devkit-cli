@@ -113,7 +113,7 @@ def anotar(archivo: Path, tabla: str, clave: str, valor: str) -> None:
 
 
 def aplicar(configuracion: dict[str, Any], maquina: dict[str, Any], conocidos: AbstractSet[str] = frozenset()) -> list[str]:
-    """Pisa las rutas de `devkit.toml` con las de esta máquina.
+    """Pone las rutas de esta máquina; `global` pisa el `destino` de `devkit.toml`.
 
     Devuelve los proyectos sin destino, que siguen en la configuración para
     validarla pero no se sincronizan. `conocidos` son los proyectos de otra

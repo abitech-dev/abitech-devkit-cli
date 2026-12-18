@@ -7,7 +7,8 @@ a otra. Nunca se versiona en un repositorio de configuración.
 
 `$XDG_CONFIG_HOME/devkit/machine.toml`; sin la variable,
 `~/.config/devkit/machine.toml`. En Windows, `~` es la carpeta del
-usuario. Sin el archivo, valen las rutas de `devkit.toml`.
+usuario. Sin el archivo, ningún proyecto tiene carpeta en esta máquina y
+la base va al `destino` de `[global]` de `devkit.toml`.
 
 ## Ejemplo
 
@@ -28,14 +29,15 @@ mi-proyecto = "~/dev/mi-proyecto"
 | Clave | Tipo | Qué es |
 | --- | --- | --- |
 | `central` | ruta | repositorio central de esta máquina; lo escribe `devkit join` |
-| `espejos` | lista de rutas | otras carpetas globales, como la de WSL; reemplaza la de `devkit.toml` |
-| `organizaciones` | tabla nombre → ruta | dónde está clonada cada organización; pisa la ruta de `devkit.toml`; la suma `devkit join` |
+| `espejos` | lista de rutas | otras carpetas globales que reciben la misma base, como la de WSL |
+| `organizaciones` | tabla nombre → ruta | dónde está clonada cada organización además de la principal; la suma `devkit join`, y su nombre es el que pide `add --organizacion` |
 | `destinos` | tabla nombre → ruta | carpeta de cada proyecto, que anota `devkit add`; `global` pisa el `destino` de `[global]` |
 
 ## Reglas
 
-- Un proyecto sin línea en `[destinos]` ni `destino` en `devkit.toml` se
-  omite en esta máquina.
+- Un proyecto sin línea en `[destinos]` se omite en esta máquina.
+- `espejos`, `[organizaciones]` y la carpeta de un proyecto solo valen
+  aquí; en un `devkit.toml` son un error.
 - Un nombre de `[destinos]` que no es `global` ni un proyecto de alguna
   organización de la máquina se informa y se ignora.
 - `apply` y `status` recorren los `espejos`; `pull` no los lee.

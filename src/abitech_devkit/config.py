@@ -89,7 +89,7 @@ def de_una_organizacion(raiz: Path, escrito: dict[str, Any], principal: dict[str
     Sin `[global]`, sus proyectos usan la base, la biblioteca y los packs de
     la principal.
     """
-    datos = copy.deepcopy(escrito)
+    datos = copy.deepcopy(sin_rutas_de_maquina(escrito))
     proyectos = datos.pop("proyectos", {})
     if "global" not in datos and principal is not None:
         datos = {clave: principal[clave] for clave in ("global", "paquetes", "contexto") if clave in principal}
@@ -110,7 +110,7 @@ def cargar(central: Path, maquina: dict[str, Any] | None = None) -> dict[str, An
     if escrito is None:
         raise DevkitError(f"{central} no tiene {CONFIGURACION}.")
     principal = de_una_organizacion(central, escrito)
-    rutas = organizaciones(central, escrito, maquina)
+    rutas = organizaciones(central, maquina)
     nombre_principal = next((n for n, r in rutas.items() if r == central), maquina_local.nombre_de_organizacion(central))
     cargadas, presentes = {nombre_principal: principal}, []
     for nombre, raiz in rutas.items():
@@ -166,17 +166,25 @@ def cargadas(configuracion: dict[str, Any]) -> list[dict[str, Any]]:
     return list(configuracion.get("por_organizacion", {}).values()) or [configuracion]
 
 
-def rutas_de_maquina(contexto: Contexto) -> list[str]:
+def rutas_de_maquina(escrito: dict[str, Any], archivo: Path) -> list[str]:
     """Lo de un `devkit.toml` versionado que es de una sola máquina."""
-    errores = []
-    for repositorio in (contexto.raiz, *contexto.organizaciones):
-        datos = leer_repositorio(repositorio) or {}
-        archivo = repositorio / CONFIGURACION
-        errores += [f"{archivo}: proyectos.{etiqueta}.destino es de una máquina; va en machine.toml"
-                    for etiqueta, entrada in datos.get("proyectos", {}).items() if "destino" in entrada]
-        if "espejos" in datos.get("global", {}):
-            errores.append(f"{archivo}: global.espejos es de una máquina; va en machine.toml")
-    return errores
+    claves = ["global.espejos"] if "espejos" in escrito.get("global", {}) else []
+    claves += ["organizaciones"] if "organizaciones" in escrito else []
+    claves += [f"proyectos.{etiqueta}.destino" for etiqueta, entrada in escrito.get("proyectos", {}).items()
+               if isinstance(entrada, dict) and "destino" in entrada]
+    return [f"{archivo}: {clave} es de una máquina; va en machine.toml" for clave in claves]
+
+
+def sin_rutas_de_maquina(escrito: dict[str, Any]) -> dict[str, Any]:
+    """`devkit.toml` sin lo que solo vale en `machine.toml`."""
+    limpio = {clave: valor for clave, valor in escrito.items() if clave != "organizaciones"}
+    if isinstance(limpio.get("global"), dict):
+        limpio["global"] = {c: v for c, v in limpio["global"].items() if c != "espejos"}
+    if isinstance(limpio.get("proyectos"), dict):
+        limpio["proyectos"] = {etiqueta: {c: v for c, v in entrada.items() if c != "destino"}
+                               if isinstance(entrada, dict) else entrada
+                               for etiqueta, entrada in limpio["proyectos"].items()}
+    return limpio
 
 
 def sumar_base(propia: dict[str, Any], de_la_organizacion: dict[str, Any]) -> None:
@@ -188,10 +196,10 @@ def sumar_base(propia: dict[str, Any], de_la_organizacion: dict[str, Any]) -> No
             propia[clave] = list(dict.fromkeys(suma))
 
 
-def organizaciones(central: Path, configuracion: dict[str, Any], maquina: dict[str, Any]) -> dict[str, Path]:
-    """La carpeta de cada organización; la de `machine.toml` pisa la declarada."""
-    rutas = {**configuracion.get("organizaciones", {}), **maquina.get("organizaciones", {})}
-    return {nombre: (central / os.path.expanduser(ruta)).resolve() for nombre, ruta in rutas.items()}
+def organizaciones(central: Path, maquina: dict[str, Any]) -> dict[str, Path]:
+    """La carpeta de cada organización que anota `machine.toml`."""
+    return {nombre: (central / os.path.expanduser(ruta)).resolve()
+            for nombre, ruta in maquina.get("organizaciones", {}).items()}
 
 
 def carpeta_del_proyecto(configuracion: dict[str, Any], etiqueta: str) -> Path:

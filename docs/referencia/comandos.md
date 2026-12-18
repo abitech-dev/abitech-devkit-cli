@@ -100,8 +100,10 @@ escribió.»; lo ya escrito queda.
   un pack se instala en modo editable desde su repositorio.
 - `check` muestra también los errores que no son de un proyecto, como una
   regla de `library/tech/` sin familia o un perfil que nombra una regla
-  inexistente, y una ruta de una máquina en un `devkit.toml` versionado: el
-  `destino` de un proyecto o los `espejos` de `[global]`.
+  inexistente. Revisa el `devkit.toml` de cada organización tal como está
+  escrito; una clave de una máquina, como el `destino` de un proyecto, los
+  `espejos` de `[global]` o `[organizaciones]`, dice que va en
+  `machine.toml`.
 - `check` sin objetivo revisa además la configuración de los proyectos sin
   destino en esta máquina. Así una integración continua sin
   `machine.toml`, como la de una organización con su `[global]` y sus

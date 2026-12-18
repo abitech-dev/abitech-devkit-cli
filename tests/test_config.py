@@ -18,15 +18,15 @@ class OrganizacionesTest(unittest.TestCase):
         self.central = carpeta / "central"
         self.organizacion = carpeta / "acme-devkit-config"
         escribir_configuracion(self.organizacion,
-                               {"proyectos": {"erp": {"destino": "C:/erp", "modo": "privado"}}})
+                               {"proyectos": {"erp": {"modo": "privado"}}})
         self.datos = {"global": {"destino": "~", "rutas": []},
-                      "organizaciones": {"acme": "../acme-devkit-config"},
-                      "proyectos": {"propio": {"destino": "C:/propio", "modo": "privado"}}}
+                      "proyectos": {"propio": {"modo": "privado"}}}
+        self.maquina = {"organizaciones": {"acme": str(self.organizacion)}}
 
     def cargar(self) -> dict:
         escribir_configuracion(self.central, self.datos)
         with redirect_stderr(io.StringIO()):
-            return config.cargar(self.central)
+            return config.cargar(self.central, self.maquina)
 
     def test_suma_los_proyectos_de_cada_organizacion(self) -> None:
         configuracion = self.cargar()
@@ -48,7 +48,7 @@ class OrganizacionesTest(unittest.TestCase):
                          self.organizacion.resolve() / "devkit.lock")
 
     def test_rechaza_un_proyecto_repetido_entre_organizaciones(self) -> None:
-        self.datos["proyectos"]["erp"] = {"destino": "C:/otra", "modo": "privado"}
+        self.datos["proyectos"]["erp"] = {"modo": "privado"}
 
         with self.assertRaises(DevkitError) as error:
             self.cargar()
@@ -57,7 +57,7 @@ class OrganizacionesTest(unittest.TestCase):
     def cargar_desde_el_central(self) -> config.Contexto:
         escribir_configuracion(self.central, self.datos)
         with redirect_stderr(io.StringIO()):
-            return config.cargar(self.central)["contexto"]
+            return config.cargar(self.central, self.maquina)["contexto"]
 
     def test_la_base_de_una_organizacion_va_entre_el_central_y_los_packs(self) -> None:
         contexto = self.cargar_desde_el_central()
@@ -83,7 +83,7 @@ class OrganizacionesTest(unittest.TestCase):
         escribir_configuracion(self.organizacion, {
             "global": {"destino": "~", "rutas": ["hooks", "skills/propia"], "rutas_personales": ["skills/propia"],
                        "plugins_personales": ["diagramas@acme"]},
-            "proyectos": {"erp": {"destino": "C:/erp", "modo": "privado"}}})
+            "proyectos": {"erp": {"modo": "privado"}}})
         self.datos["global"]["rutas"] = ["hooks"]
 
         base = self.cargar()["global"]
@@ -93,7 +93,7 @@ class OrganizacionesTest(unittest.TestCase):
         self.assertEqual(["diagramas@acme"], base["plugins_personales"])
 
     def test_omite_la_organizacion_que_no_esta_en_la_maquina(self) -> None:
-        self.datos["organizaciones"]["ausente"] = "../ausente-devkit-config"
+        self.maquina["organizaciones"]["ausente"] = str(self.central.with_name("ausente-devkit-config"))
         salida = io.StringIO()
 
         with redirect_stdout(salida):
@@ -104,7 +104,7 @@ class OrganizacionesTest(unittest.TestCase):
 
     def test_la_organizacion_que_es_el_principal_no_se_carga_dos_veces(self) -> None:
         escribir_configuracion(self.central, self.datos)
-        maquina = {"organizaciones": {"propia": str(self.central)}}
+        maquina = {"organizaciones": {**self.maquina["organizaciones"], "propia": str(self.central)}}
 
         with redirect_stderr(io.StringIO()):
             configuracion = config.cargar(self.central, maquina)

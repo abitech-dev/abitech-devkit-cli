@@ -154,8 +154,16 @@ def revisar_organizacion(configuracion: dict[str, Any]) -> list[str]:
     """Errores de esquemas, nombres, perfiles y catálogo de una organización."""
     contexto = configuracion["contexto"]
     reunido, mapa = catalogo(contexto), indice(contexto)
-    de_la_organizacion = {c: v for c, v in configuracion.items() if c not in config.CALCULADAS}
-    errores = esquema.validar(de_la_organizacion, esquema.cargar("devkit"), config.CONFIGURACION)
+    archivo = configuracion.get("raiz", contexto.raiz) / config.CONFIGURACION
+    if "escrito" in configuracion:
+        errores = config.rutas_de_maquina(configuracion["escrito"], archivo)
+        escrito = config.sin_rutas_de_maquina(configuracion["escrito"])
+    else:
+        errores = []
+        escrito = config.sin_rutas_de_maquina({**{c: v for c, v in configuracion.items() if c not in config.CALCULADAS},
+                                               "proyectos": configuracion.get("projects", {})})
+    proyectos = escrito.pop("proyectos", {})
+    errores += esquema.validar(escrito, esquema.cargar("devkit"), str(archivo))
     errores += esquema.validar(reunido, esquema.cargar("catalogo"), "catálogo")
     errores += revisar_bloqueos(configuracion)
     rutas = configuracion["global"]["rutas"]
@@ -164,8 +172,9 @@ def revisar_organizacion(configuracion: dict[str, Any]) -> list[str]:
     errores += [f"proyecto «{etiqueta}»: {rechazo}" for etiqueta in configuracion["projects"]
                 if (rechazo := rechazo_del_nombre(etiqueta))]
     de_un_proyecto = esquema.cargar("devkit")["properties"]["proyectos"]["additionalProperties"]
-    for etiqueta, entrada in configuracion["projects"].items():
+    for etiqueta, entrada in proyectos.items():
         errores += esquema.validar(entrada, de_un_proyecto, etiqueta)
+    for etiqueta in configuracion["projects"]:
         try:
             elegido = eleccion(configuracion, etiqueta)
         except DevkitError as error:

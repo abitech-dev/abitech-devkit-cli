@@ -7,6 +7,7 @@
   "properties": {
     "global": {
       "type": "object",
+      "additionalProperties": false,
       "required": [
         "destino",
         "rutas"
@@ -14,13 +15,6 @@
       "properties": {
         "destino": {
           "type": "string"
-        },
-        "espejos": {
-          "description": "Otros ~/.claude de la máquina, como el de WSL; van en machine.toml. restaurar y estado los recorren y guardar no los lee.",
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
         },
         "rutas": {
           "type": "array",
@@ -77,13 +71,6 @@
       },
       "uniqueItems": true
     },
-    "organizaciones": {
-      "description": "Repositorios de organización con sus proyectos; ruta relativa a este repositorio.",
-      "type": "object",
-      "additionalProperties": {
-        "type": "string"
-      }
-    },
     "proyectos": {
       "type": "object",
       "propertyNames": {
@@ -97,10 +84,6 @@
           "modo"
         ],
         "properties": {
-          "destino": {
-            "type": "string",
-            "description": "Carpeta del proyecto; cada máquina la fija en ~/.config/devkit/machine.toml"
-          },
           "modo": {
             "enum": [
               "privado",
