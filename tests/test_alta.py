@@ -73,6 +73,16 @@ class AddTest(unittest.TestCase):
         self.assertNotIn(self.proyecto / "CLAUDE.md", cambiados)
         self.assertNotIn(self.proyecto / ".claude/rules/project/propia.md", cambiados)
 
+    def test_un_claude_sin_nada_que_guardar_parte_de_la_plantilla(self) -> None:
+        escribir(self.proyecto / ".claude/settings.local.json", "{}\n")
+
+        codigo, salida = self.add()
+
+        self.assertEqual(0, codigo, salida)
+        self.assertEqual("# CLAUDE.md\n", (self.central / "projects/mi-app/CLAUDE.md").read_text(encoding="utf-8"))
+        self.assertIn("su CLAUDE.md parte de la plantilla", salida)
+        self.assertNotIn("en lugar de la plantilla", salida)
+
     def test_conserva_los_comentarios_de_devkit_toml(self) -> None:
         self.add("--perfil", "solo-laravel")
 

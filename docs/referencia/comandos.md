@@ -137,10 +137,11 @@ escribió.»; lo ya escrito queda.
   se declara con `--nombre`. También se detiene si `check` rechazaría la
   entrada, como una regla de `--mas` sin otra que requiere; el error lista
   todo lo que falta y el `--mas` con que repetir.
-- `add` en una carpeta que ya tiene `CLAUDE.md` o `.claude/` no copia la
-  plantilla: guarda lo que el proyecto tiene, como `devkit pull`, sin
-  `.claude/settings.local.json`. Así el primer `apply` no pisa ese
-  `CLAUDE.md` ni lo guardado de `.claude/`.
+- `add` en una carpeta que ya tiene `CLAUDE.md` o `.claude/` guarda lo que
+  el proyecto tiene, como `devkit pull`, sin `.claude/settings.local.json`.
+  Así el primer `apply` no pisa ese `CLAUDE.md` ni lo guardado de
+  `.claude/`. La plantilla solo da el `CLAUDE.md` guardado si el proyecto
+  no trae uno.
 - `add` sobre un proyecto ya declarado, en el central o en otra
   organización, no lo vuelve a declarar ni copia la plantilla: solo anota
   su carpeta en `[destinos]` de [machine.toml](machine-toml.md). Es el

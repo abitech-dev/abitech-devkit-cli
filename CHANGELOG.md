@@ -33,9 +33,9 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 ### Corregido
 
 - `add` en un proyecto con `CLAUDE.md` o `.claude/` propios guarda esa
-  configuración en el repositorio en lugar de copiar la plantilla. El
-  primer `apply` pisaba el `CLAUDE.md` del proyecto con la plantilla y
-  borraba sus reglas propias.
+  configuración en el repositorio; la plantilla solo da el `CLAUDE.md` que
+  el proyecto no trae. El primer `apply` pisaba el `CLAUDE.md` del
+  proyecto con la plantilla y borraba sus reglas propias.
 - `apply global` crea la carpeta de `[global]` si falta, como `~/.claude`
   antes de abrir Claude Code; decía «se omite» y salía con 0. Un proyecto
   nombrado sin carpeta o un espejo que no existe salen con 2 y dicen qué
