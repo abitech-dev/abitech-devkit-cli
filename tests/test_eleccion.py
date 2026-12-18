@@ -5,6 +5,7 @@ from pathlib import Path
 
 from abitech_devkit import biblioteca, config
 from abitech_devkit.adaptadores import claude
+from abitech_devkit.errores import DevkitError
 
 
 def escribir(ruta: Path, texto: str = "x") -> None:
@@ -50,7 +51,7 @@ class ResolverEleccionTest(Biblioteca):
         config.escribir_json(self.perfiles / "a.json", {"extends": ["b"]})
         config.escribir_json(self.perfiles / "b.json", {"extends": ["a"]})
 
-        with self.assertRaisesRegex(ValueError, "ciclo"):
+        with self.assertRaisesRegex(DevkitError, "ciclo"):
             biblioteca.eleccion(self.configuracion(extends=["a"]), "demo")
 
     def test_sin_perfil_lleva_solo_lo_de_mas(self) -> None:

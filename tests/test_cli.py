@@ -447,6 +447,25 @@ class ConfiguracionInvalidaTest(unittest.TestCase):
 
         self.assertIn("devkit.toml: clave desconocida «globla»", self.detener("plan", "global"))
 
+    def test_un_devkit_toml_mal_escrito_dice_archivo_y_linea_sin_traza(self) -> None:
+        self.escribir('[proyectos.demo\nmodo = "privado"\n')
+
+        mensaje = self.detener("plan", "demo")
+
+        self.assertIn(f"{self.central.resolve() / 'devkit.toml'}: TOML mal escrito en la línea 5", mensaje)
+        self.assertNotIn("Traceback", mensaje)
+
+    def test_un_perfil_json_mal_escrito_dice_archivo_y_linea_sin_traza(self) -> None:
+        self.escribir('[proyectos.demo]\nmodo = "privado"\nextends = ["roto"]\n')
+        perfil = self.central / "profiles" / "roto.json"
+        perfil.parent.mkdir()
+        perfil.write_text('{\n  "reglas": ["php",]\n}\n', encoding="utf-8")
+
+        mensaje = self.detener("plan", "demo")
+
+        self.assertIn(f"{perfil.resolve()}: JSON mal escrito en la línea 2, columna 19", mensaje)
+        self.assertNotIn("Traceback", mensaje)
+
     def test_el_error_de_otro_proyecto_no_detiene_este(self) -> None:
         self.escribir('[proyectos.demo]\nmodo = "privado"\n\n[proyectos.roto]\nmodo = "publico"\n')
 

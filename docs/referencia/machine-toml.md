@@ -39,6 +39,9 @@ mi-proyecto = "~/dev/mi-proyecto"
 - Un nombre de `[destinos]` que no es un proyecto ni `global` se informa
   y se ignora.
 - `apply` y `status` recorren los `espejos`; `pull` no los lee.
+- Una ruta de Windows va con barras `/` (`"C:/dev/mi-proyecto"`) o entre
+  comillas simples. Entre comillas dobles, `\` abre una secuencia de
+  escape y el archivo no se lee; el error dice la línea y la columna.
 
 ## Orden de búsqueda del central
 

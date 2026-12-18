@@ -40,6 +40,11 @@ encontrar, un fallo de `pull --pr`, de `join`, de `init` o de `add`, o un uso in
 argumentos. El motivo va a stderr. Así, un script o un hook distingue «hay
 diferencias» (1) de «no se pudo mirar» (2).
 
+Un TOML o un JSON mal escrito (`devkit.toml`, `machine.toml`, un perfil,
+`catalog.json`, un `settings.json`) o una regla con el frontmatter sin
+cerrar también salen con 2: el mensaje nombra el archivo y, si se conoce,
+la línea y la columna.
+
 ## Detalles
 
 - `apply` sin terminal, como en una sesión de un agente, no pregunta: sin

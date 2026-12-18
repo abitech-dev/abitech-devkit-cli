@@ -13,6 +13,7 @@ from abitech_devkit import (
     config,
 )
 from abitech_devkit.adaptadores import claude
+from abitech_devkit.errores import DevkitError
 
 
 def escribir(ruta: Path, texto: str = "x") -> None:
@@ -309,7 +310,7 @@ class BibliotecaPorFamiliasTest(unittest.TestCase):
     def test_dos_reglas_con_el_mismo_nombre_son_un_error(self) -> None:
         escribir(self.biblioteca / "tech/frontend/laravel.md")
 
-        with self.assertRaisesRegex(ValueError, "tech/laravel.md"):
+        with self.assertRaisesRegex(DevkitError, "tech/laravel.md.*Cambie el nombre"):
             biblioteca.indice(self.configuracion["contexto"])
 
     def test_guardar_lleva_el_cambio_a_su_familia(self) -> None:

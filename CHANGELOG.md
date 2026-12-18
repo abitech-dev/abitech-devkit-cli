@@ -9,6 +9,13 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 - El sdist de `abitechdev-devkit-pack` ya no incluye las pruebas.
 
+### Corregido
+
+- Un TOML o un JSON mal escrito, una regla con el frontmatter sin cerrar o
+  dos reglas con el mismo nombre en `library/tech/` dan un error con el
+  archivo y la línea, sin traza de Python. Una ruta de Windows con `\` en
+  `machine.toml` sugiere usar barras `/`.
+
 ## [0.10.6] - 2026-12-18
 
 ### Cambiado

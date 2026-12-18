@@ -10,14 +10,13 @@ organización, entre el central y los packs.
 import json
 import os
 import re
-import tomllib
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, cast
 
 from abitech_devkit import maquina as maquina_local
 from abitech_devkit import paquetes
-from abitech_devkit.errores import DevkitError
+from abitech_devkit.errores import DevkitError, datos_de_json, datos_de_toml
 from abitech_devkit.fs import archivos, disco, escribir_texto, leer_texto
 
 LISTAS_DE_LA_BASE = ("rutas", "rutas_personales", "plugins_personales")
@@ -155,7 +154,7 @@ def expandir(ruta: str) -> Path:
 
 
 def leer_json(ruta: Path) -> dict[str, Any]:
-    return json.loads(leer_texto(ruta)) if disco().existe(ruta) else {}
+    return cast(dict[str, Any], datos_de_json(leer_texto(ruta), ruta)) if disco().existe(ruta) else {}
 
 
 def escribir_json(ruta: Path, datos: dict[str, Any]) -> None:
@@ -163,7 +162,7 @@ def escribir_json(ruta: Path, datos: dict[str, Any]) -> None:
 
 
 def leer_toml(ruta: Path) -> dict[str, Any]:
-    return tomllib.loads(leer_texto(ruta)) if disco().existe(ruta) else {}
+    return datos_de_toml(leer_texto(ruta), ruta) if disco().existe(ruta) else {}
 
 
 def clave_toml(clave: str) -> str:

@@ -31,6 +31,18 @@ class LecturaTest(unittest.TestCase):
 
         self.assertEqual({"central": "C:/central", "destinos": {"abitech-dev": "C:/x"}}, maquina.leer(archivo))
 
+    def test_un_toml_mal_escrito_dice_archivo_linea_y_pista(self) -> None:
+        carpeta = Path(tempfile.mkdtemp())
+        for archivo, leer in ((carpeta / "machine.toml", maquina.leer),
+                              (carpeta / "devkit.toml", lambda _: maquina.configuracion_de(carpeta))):
+            escribir(archivo, '[destinos]\njuguete = "C:\\Users\\yo\\juguete"\n')
+
+            with self.subTest(archivo=archivo.name), self.assertRaises(DevkitError) as error:
+                leer(archivo)
+
+            self.assertIn(f"{archivo}: TOML mal escrito en la línea 2, columna", str(error.exception))
+            self.assertIn("barras «/»", str(error.exception))
+
     def test_respeta_xdg_config_home(self) -> None:
         with mock.patch.dict(os.environ, {"XDG_CONFIG_HOME": "/cfg"}):
             self.assertEqual(Path("/cfg/devkit/machine.toml"), maquina.ruta())

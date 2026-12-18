@@ -8,11 +8,10 @@ no llevan rutas de una máquina.
 import json
 import os
 import re
-import tomllib
 from pathlib import Path
 from typing import Any
 
-from abitech_devkit.errores import DevkitError
+from abitech_devkit.errores import DevkitError, datos_de_toml
 from abitech_devkit.fs import escribir_atomico
 
 VARIABLE_DEL_CENTRAL = "DEVKIT_CENTRAL"
@@ -27,8 +26,7 @@ def leer(archivo: Path | None = None) -> dict[str, Any]:
     archivo = archivo or ruta()
     if not archivo.exists():
         return {}
-    with archivo.open("rb") as entrada:
-        return tomllib.load(entrada)
+    return datos_de_toml(archivo.read_text(encoding="utf-8"), archivo)
 
 
 def expandir(texto: str) -> Path:
@@ -38,7 +36,7 @@ def expandir(texto: str) -> Path:
 def configuracion_de(carpeta: Path) -> dict[str, Any]:
     """`devkit.toml` de la carpeta, o nada."""
     toml = carpeta / "devkit.toml"
-    return tomllib.loads(toml.read_text(encoding="utf-8")) if toml.is_file() else {}
+    return datos_de_toml(toml.read_text(encoding="utf-8"), toml) if toml.is_file() else {}
 
 
 def es_central(carpeta: Path) -> bool:

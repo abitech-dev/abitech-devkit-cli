@@ -5,12 +5,12 @@ Cada pieza tiene una clave neutra (`tech/django.md`, `practices/release/tag.md`,
 """
 
 import hashlib
-import json
 from pathlib import Path
 from typing import Any, cast
 
 from abitech_devkit import config, esquema
 from abitech_devkit.config import escribir_toml, leer_json, leer_toml
+from abitech_devkit.errores import DevkitError, datos_de_json
 from abitech_devkit.fs import IGNORADOS, contenido, disco
 
 CARPETAS = ("tech", "practices", "skills")
@@ -21,10 +21,10 @@ CABECERA_DEL_BLOQUEO = "# Generado por devkit apply: la huella de cada pieza ado
 def leer_perfil(contexto: config.Contexto, nombre: str, cadena: tuple[str, ...] = ()) -> dict[str, Any]:
     """Reglas, skills y prácticas de un perfil, con lo que hereda por `extends`."""
     if nombre in cadena:
-        raise ValueError(f"ciclo entre perfiles: {' → '.join((*cadena, nombre))}")
+        raise DevkitError(f"ciclo entre perfiles: {' → '.join((*cadena, nombre))}")
     ruta = contexto.ubicar("profiles", f"{nombre}.json") / f"{nombre}.json"
     if not disco().existe(ruta):
-        raise ValueError(f"el perfil «{nombre}» no existe en profiles/")
+        raise DevkitError(f"el perfil «{nombre}» no existe en profiles/")
     perfil = leer_json(ruta)
     reunido: dict[str, set[str]] = {"reglas": set(), "skills": set(), "practicas": set()}
     for padre in perfil.get("extends", []):
@@ -58,7 +58,8 @@ def indice_de(biblioteca: Path) -> dict[str, Path]:
             relativa = archivo.name if carpeta == "tech" else archivo.relative_to(raiz).as_posix()
             clave = f"{carpeta}/{relativa}"
             if clave in mapa:
-                raise ValueError(f"dos archivos de la biblioteca van a {clave}: {mapa[clave]} y {archivo}")
+                raise DevkitError(f"dos archivos de la biblioteca van a {clave}: {mapa[clave]} y {archivo}. "
+                                  "Cambie el nombre de uno; en tech/ la familia no distingue la clave.")
             mapa[clave] = archivo
     return mapa
 
@@ -134,7 +135,7 @@ def revisar(configuracion: dict[str, Any]) -> list[str]:
         errores += esquema.validar(entrada, de_un_proyecto, etiqueta)
         try:
             elegido = eleccion(configuracion, etiqueta)
-        except ValueError as error:
+        except DevkitError as error:
             errores.append(f"{etiqueta}: {error}")
             continue
         errores += nombres_desconocidos(configuracion, etiqueta)
@@ -233,5 +234,5 @@ def casos_de_la_biblioteca(configuracion: dict[str, Any], etiqueta: str) -> list
     mapa, casos = indice(configuracion["contexto"]), []
     for pieza in piezas_de(configuracion, etiqueta):
         if pieza in mapa and (archivo := mapa[pieza].with_suffix(".cases.json")).exists():
-            casos += json.loads(archivo.read_text(encoding="utf-8"))
+            casos += datos_de_json(archivo.read_text(encoding="utf-8"), archivo)
     return casos
