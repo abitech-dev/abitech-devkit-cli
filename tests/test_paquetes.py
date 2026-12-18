@@ -9,7 +9,7 @@ from pathlib import Path
 from types import ModuleType
 from unittest import mock
 
-from test_eleccion import escribir
+from test_eleccion import como_cargada, escribir
 
 from abitech_devkit import biblioteca, config, esquema, modelo, paquetes
 from abitech_devkit.adaptadores import claude
@@ -165,7 +165,7 @@ class CapasTest(unittest.TestCase):
     def test_el_catalogo_del_pack_cuenta_al_revisar(self) -> None:
         self.configuracion["projects"]["demo"] = {"modo": "privado", "mas": ["vue"]}
 
-        self.assertIn("demo: tech/vue requiere tech/laravel", biblioteca.revisar(self.configuracion))
+        self.assertIn("demo: tech/vue requiere tech/laravel", biblioteca.revisar(como_cargada(self.configuracion)))
 
     def test_restaurar_global_junta_las_rutas_del_pack_y_del_central(self) -> None:
         with redirect_stdout(io.StringIO()):

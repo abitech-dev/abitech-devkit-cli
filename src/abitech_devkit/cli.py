@@ -473,7 +473,7 @@ def anotar_declarado(configuracion: dict[str, Any], nombre: str, carpeta: Path,
     """Un proyecto ya declarado solo anota su carpeta en esta máquina."""
     declaracion = config.carpeta_del_proyecto(configuracion, nombre).parent.parent / config.CONFIGURACION
     opciones = [f"--{opcion}" for opcion in ("perfil", "mas", "modo") if getattr(argumentos, opcion)]
-    indicada = configuracion.get("por_organizacion", {}).get(argumentos.organizacion, {})
+    indicada = configuracion["por_organizacion"].get(argumentos.organizacion, {})
     if argumentos.organizacion and indicada.get("raiz") != declaracion.parent:
         opciones.append("--organizacion")
     if opciones:
@@ -509,7 +509,7 @@ def preguntar_organizacion(nombre: str, opciones: list[str]) -> str:
 def organizacion_elegida(configuracion: dict[str, Any], nombre: str, indicada: str | None) -> dict[str, Any]:
     """La organización donde se declara el proyecto: la indicada, la única o
     la que se responde en la terminal."""
-    cargadas = configuracion.get("por_organizacion") or {"": configuracion}
+    cargadas = configuracion["por_organizacion"]
     if indicada is None and len(cargadas) > 1:
         indicada = preguntar_organizacion(nombre, list(cargadas))
     if indicada is None:
@@ -534,8 +534,8 @@ def agregar(configuracion: dict[str, Any], argumentos: argparse.Namespace) -> in
     if nombre in configuracion["projects"]:
         return anotar_declarado(configuracion, nombre, carpeta, argumentos)
     configuracion = organizacion_elegida(configuracion, nombre, argumentos.organizacion)
-    contexto, central = configuracion["contexto"], configuracion.get("raiz", configuracion["contexto"].raiz)
-    configuracion = {**configuracion, "carpetas": {**configuracion.get("carpetas", {}),
+    contexto, central = configuracion["contexto"], configuracion["raiz"]
+    configuracion = {**configuracion, "carpetas": {**configuracion["carpetas"],
                                                    nombre: central / "projects" / nombre}}
     propuesta: deteccion.Propuesta | None = deteccion.Propuesta(argumentos.perfil, sorted(argumentos.mas))
     if not (argumentos.perfil or argumentos.mas):

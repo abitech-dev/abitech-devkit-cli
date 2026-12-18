@@ -19,8 +19,6 @@ from abitech_devkit.errores import DevkitError, datos_de_json, datos_de_toml
 from abitech_devkit.fs import archivos, disco, escribir_texto, leer_texto
 
 LISTAS_DE_LA_BASE = ("rutas", "rutas_personales", "plugins_personales")
-# Las pone `cargar`; no vienen de `devkit.toml`.
-CALCULADAS = ("projects", "carpetas", "sin_destino", "contexto", "por_organizacion", "escrito", "raiz")
 # Lo que pesan las reglas al tocar una muestra; pasarlo es error (core/08).
 TOPE_DE_TOKENS = 20_000
 CONFIGURACION = "devkit.toml"

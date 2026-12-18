@@ -14,7 +14,7 @@ RAIZ = Path(__file__).resolve().parent.parent / "src/abitech_devkit_pack"
 
 class CatalogoTest(unittest.TestCase):
     def test_el_catalogo_y_los_perfiles_no_tienen_errores(self) -> None:
-        configuracion = {"global": {"destino": "~", "rutas": []}, "projects": {}, "contexto": config.Contexto(RAIZ)}
+        configuracion = config.de_una_organizacion(RAIZ, {"global": {"destino": "~", "rutas": []}})
 
         self.assertEqual([], biblioteca.revisar(configuracion))
 

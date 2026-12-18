@@ -1,7 +1,7 @@
 import unittest
 from unittest import mock
 
-from test_eleccion import Biblioteca
+from test_eleccion import Biblioteca, como_cargada
 
 from abitech_devkit import biblioteca, esquema
 from abitech_devkit.config import escribir_json, escribir_toml
@@ -106,10 +106,10 @@ class RevisarContraLosEsquemasTest(Biblioteca):
         configuracion = self.configuracion(extends=["laravel-base"])
         del configuracion["projects"]["demo"]["modo"]
 
-        self.assertIn("demo: falta «modo»", biblioteca.revisar(configuracion))
+        self.assertIn("demo: falta «modo»", biblioteca.revisar(como_cargada(configuracion)))
 
     def test_un_modo_desconocido(self) -> None:
-        errores = biblioteca.revisar(self.configuracion(extends=["laravel-base"], modo="publico"))
+        errores = biblioteca.revisar(como_cargada(self.configuracion(extends=["laravel-base"], modo="publico")))
 
         self.assertIn("demo.modo: «publico» no es privado ni compartido", errores)
 
@@ -117,19 +117,19 @@ class RevisarContraLosEsquemasTest(Biblioteca):
         configuracion = self.configuracion(extends=["laravel-base"], modo="publico", stack=[])
 
         self.assertEqual(["clave desconocida «stack»", "modo: «publico» no es privado ni compartido"],
-                         sorted(biblioteca.errores_del_proyecto(configuracion, "demo")))
+                         sorted(biblioteca.errores_del_proyecto(como_cargada(configuracion), "demo")))
 
     def test_un_perfil_con_un_nombre_invalido(self) -> None:
         escribir_json(self.perfiles / "mal.json", {"reglas": ["Laravel"]})
 
-        errores = biblioteca.revisar(self.configuracion(extends=["laravel-base"]))
+        errores = biblioteca.revisar(como_cargada(self.configuracion(extends=["laravel-base"])))
 
         self.assertIn("perfil mal.reglas[0]: «Laravel» no cumple ^[a-z0-9-]+(/[a-z0-9-]+)*$", errores)
 
     def test_el_catalogo_con_una_clave_desconocida(self) -> None:
         escribir_json(self.biblioteca / "catalog.json", {"tech/vue": {"necesita": ["tech/laravel"]}})
 
-        errores = biblioteca.revisar(self.configuracion(extends=["laravel-base"]))
+        errores = biblioteca.revisar(como_cargada(self.configuracion(extends=["laravel-base"])))
 
         self.assertIn("catálogo.tech/vue: clave desconocida «necesita»", errores)
 
@@ -140,7 +140,7 @@ class RevisarContraLosEsquemasTest(Biblioteca):
         configuracion = self.configuracion(extends=["laravel-base"])
         configuracion["carpetas"] = {"demo": self.raiz / "projects/demo"}
 
-        errores = biblioteca.revisar(configuracion)
+        errores = biblioteca.revisar(como_cargada(configuracion))
 
         self.assertIn(f"{self.raiz / 'devkit.lock'}.proyectos.demo.biblioteca.tech/vue.md: «a1» no cumple ^[0-9a-f]{{64}}$",
                       errores)

@@ -154,14 +154,9 @@ def revisar_organizacion(configuracion: dict[str, Any]) -> list[str]:
     """Errores de esquemas, nombres, perfiles y catálogo de una organización."""
     contexto = configuracion["contexto"]
     reunido, mapa = catalogo(contexto), indice(contexto)
-    archivo = configuracion.get("raiz", contexto.raiz) / config.CONFIGURACION
-    if "escrito" in configuracion:
-        errores = config.rutas_de_maquina(configuracion["escrito"], archivo)
-        escrito = config.sin_rutas_de_maquina(configuracion["escrito"])
-    else:
-        errores = []
-        escrito = config.sin_rutas_de_maquina({**{c: v for c, v in configuracion.items() if c not in config.CALCULADAS},
-                                               "proyectos": configuracion.get("projects", {})})
+    archivo = configuracion["raiz"] / config.CONFIGURACION
+    errores = config.rutas_de_maquina(configuracion["escrito"], archivo)
+    escrito = config.sin_rutas_de_maquina(configuracion["escrito"])
     proyectos = escrito.pop("proyectos", {})
     errores += esquema.validar(escrito, esquema.cargar("devkit"), str(archivo))
     errores += esquema.validar(reunido, esquema.cargar("catalogo"), "catálogo")
