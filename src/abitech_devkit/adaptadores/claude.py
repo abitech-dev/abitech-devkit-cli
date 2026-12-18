@@ -1,10 +1,7 @@
-"""Adaptador de Claude Code: `~/.claude`, `CLAUDE.md` y `.claude/` de cada proyecto.
+"""Adaptador de Claude Code para `~/.claude` y cada proyecto.
 
-Modos de proyecto (`devkit.toml`):
-    privado     fuera del git del proyecto (`.git/info/exclude`); la base
-                global actúa desde `~/.claude`.
-    compartido  versionado en el git del proyecto para el equipo, con copia
-                literal de la base global y sus hooks registrados.
+Un proyecto privado queda fuera de su git y usa la base de `~/.claude`.
+Uno compartido se versiona para el equipo con una copia literal de la base.
 """
 
 import json
@@ -49,7 +46,6 @@ from abitech_devkit.git import (
 NOMBRE = "claude"
 API_VERSION = 1
 CAPACIDADES = frozenset({"reglas_por_ruta", "skills", "hooks", "subagentes"})
-# Carpeta de la biblioteca → su lugar en `.claude/` del proyecto.
 DESTINOS_DE_LA_BIBLIOTECA = {"tech": "rules/tech", "practices": "rules/practices", "skills": "skills"}
 RUTAS_DE_PROYECTO = ["CLAUDE.md", ".claude"]
 # Se genera en cada `restaurar` desde la elección; no se guarda.
@@ -59,13 +55,13 @@ EXCLUIDAS_DE_GIT = ["CLAUDE.md", "CLAUDE.local.md", ".claude/"]
 AJUSTES_DE_LA_BASE = ("enabledPlugins", "extraKnownMarketplaces")
 # La carpeta personal cambia por máquina; se guarda con esta marca.
 MARCA_HOME = "{CLAUDE_HOME}"
-# Claude Code lo carga y nadie lo versiona: ahí va lo que es de esta máquina.
+# Claude Code lo carga y nadie lo versiona; guarda lo de esta máquina.
 PUNTERO_LOCAL = "CLAUDE.local.md"
 # Llevan rutas de esta máquina; un compartido versiona todo lo demás.
 LOCALES_DEL_COMPARTIDO = [PUNTERO_LOCAL, ".claude/settings.local.json"]
 INICIO_DEL_PUNTERO, FIN_DEL_PUNTERO = "<!-- devkit:inicio -->", "<!-- devkit:fin -->"
-# Lo propio de Claude Code vive en agents/claude/; el resto de la base, en global/.
-# Cada archivo sale de la primera capa que lo tiene: el central, una organización o un pack.
+# Lo propio de Claude Code vive en agents/claude/ y no en global/.
+# Cada archivo sale de la primera capa que lo tiene.
 PROPIAS_DE_CLAUDE = ("agents", "settings.json")
 
 
@@ -123,7 +119,7 @@ def ajustes_del_repositorio(configuracion: dict[str, Any], destino: Path) -> dic
 
 
 def ajustes_distintos(configuracion: dict[str, Any], destino: Path) -> list[str]:
-    """Las claves administradas del `settings.json` del destino que difieren del repositorio."""
+    """Claves administradas del `settings.json` del destino distintas del repositorio."""
     vivos, nuevo = leer_json(destino / "settings.json"), ajustes_del_repositorio(configuracion, destino)
     return [c for c in configuracion["global"].get("claves_de_ajustes", []) if vivos.get(c) != nuevo.get(c)]
 
@@ -162,7 +158,7 @@ def linea_de_ajustes(configuracion: dict[str, Any], destino: Path) -> list[str]:
 
 
 def rutas_del_equipo(configuracion: dict[str, Any]) -> list[str]:
-    """Las rutas de la base que un proyecto compartido copia; las personales se quedan en ~/.claude."""
+    """Rutas de la base que copia un compartido; las personales quedan en ~/.claude."""
     personales = set(configuracion["global"].get("rutas_personales", []))
     return [r for r in configuracion["global"]["rutas"] if r not in personales]
 
@@ -175,7 +171,7 @@ def base_para_proyecto(configuracion: dict[str, Any]) -> set[str]:
 
 
 def copiar_base(configuracion: dict[str, Any], proyecto: Path) -> int:
-    """Modo compartido: copia literal de la base y hooks con ruta del proyecto."""
+    """Copia literal de la base en un compartido, con hooks de ruta del proyecto."""
     contexto = configuracion["contexto"]
     cambios = 0
     rutas_globales = rutas_del_equipo(configuracion)
@@ -292,7 +288,7 @@ def quitar_carpetas_vacias(carpeta: Path, tope: Path) -> None:
 
 
 def quitar_base(configuracion: dict[str, Any], proyecto: Path) -> int:
-    """Modo privado: sin copias de la base; actúa la global."""
+    """Quita las copias de la base de un privado, que usa la global."""
     contexto = configuracion["contexto"]
     cambios = 0
     for relativa in base_para_proyecto(configuracion):
@@ -322,8 +318,8 @@ def quitar_base(configuracion: dict[str, Any], proyecto: Path) -> int:
 def escribir_eleccion(configuracion: dict[str, Any], etiqueta: str, proyecto: Path) -> None:
     """Las prácticas elegidas, visibles para la IA en toda sesión.
 
-    Las reglas, skills y perfiles no se listan: lo suyo carga solo al tocar sus
-    archivos, y listarlo costaría en cada sesión.
+    Reglas, skills y perfiles no se listan porque cargan al tocar sus archivos
+    y listarlos costaría en cada sesión.
     """
     ruta = proyecto / ELECCION
     practicas = eleccion(configuracion, etiqueta)["practicas"]

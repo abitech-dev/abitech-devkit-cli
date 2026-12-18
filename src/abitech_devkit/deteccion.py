@@ -14,7 +14,6 @@ from typing import Any
 from abitech_devkit import biblioteca, config
 from abitech_devkit.fs import disco, leer_texto
 
-# Las secciones de dependencias de composer.json y package.json.
 SECCIONES_JSON = ("require", "require-dev", "dependencies", "devDependencies", "peerDependencies")
 
 
@@ -30,7 +29,7 @@ def normalizado(nombre: str) -> str:
 
 
 def dependencias(manifiesto: Path) -> set[str]:
-    """Los paquetes que declara un `composer.json`, un `package.json` o un `pyproject.toml`."""
+    """Paquetes que declara un `composer.json`, `package.json` o `pyproject.toml`."""
     try:
         if manifiesto.suffix == ".json":
             datos = json.loads(leer_texto(manifiesto))

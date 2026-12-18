@@ -1,4 +1,4 @@
-"""Motor de devkit: núcleo neutro y un adaptador por agente de IA."""
+"""Motor de devkit, con un núcleo neutro y un adaptador por agente de IA."""
 
 from importlib.metadata import PackageNotFoundError, version
 

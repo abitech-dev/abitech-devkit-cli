@@ -1,8 +1,7 @@
 """Lo que cambia de una máquina a otra, en `machine.toml`.
 
-Guarda dónde está el repositorio central, dónde está clonado cada
-proyecto y los espejos de la base. Así los repositorios de configuración
-no llevan rutas de una máquina.
+Guarda el central, la carpeta de cada proyecto y los espejos de la base,
+para que los repositorios de configuración no lleven rutas de una máquina.
 """
 
 import json
@@ -49,7 +48,7 @@ def no_es_central(carpeta: Path) -> str:
 
 
 def ubicar_central(maquina: dict[str, Any], desde: Path, indicada: str | None = None) -> Path:
-    """La opción `--central`, la variable de entorno, `machine.toml` o la carpeta actual."""
+    """El central según `--central`, el entorno, `machine.toml` o la carpeta actual."""
     for candidata in (indicada, os.environ.get(VARIABLE_DEL_CENTRAL), maquina.get("central")):
         if candidata:
             carpeta = expandir(candidata)

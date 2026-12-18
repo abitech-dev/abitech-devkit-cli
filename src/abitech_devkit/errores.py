@@ -17,7 +17,7 @@ PISTA_GENERAL = "Corríjalo y vuelva a intentarlo."
 
 
 class DevkitError(Exception):
-    """Configuración, destino o entorno que impiden seguir; el mensaje dice cómo corregirlo."""
+    """Configuración, destino o entorno que impiden seguir, con cómo corregirlo."""
 
 
 def sin_bom(texto: str) -> str:

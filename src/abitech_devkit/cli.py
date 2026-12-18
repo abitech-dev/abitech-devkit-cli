@@ -1,10 +1,7 @@
-"""Comando `devkit`: sincroniza la configuración de los agentes de IA.
+"""Sincroniza la configuración de los agentes de IA.
 
-Cada agente solo carga lo que existe en su destino: una regla enlazada
-desde fuera no se carga. Por eso cada destino (la carpeta global del agente
-y cada proyecto) lleva una copia, y el repositorio central guarda la
-versión de cada uno. El núcleo resuelve qué lleva cada destino y cada
-adaptador lo escribe en el formato de su agente.
+Un agente no carga una regla enlazada desde fuera, así que cada destino lleva
+una copia y el repositorio central guarda la versión de cada uno.
 """
 
 import argparse

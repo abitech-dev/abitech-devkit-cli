@@ -1,4 +1,4 @@
-"""El modelo neutro: lo que lleva un destino, sin la forma de ningún agente.
+"""Lo que lleva un destino, sin la forma de ningún agente.
 
 Cada adaptador lo traduce a sus archivos. Lleva reglas y skills; los hooks y
 los subagentes siguen siendo propios del adaptador `claude`.
@@ -39,7 +39,7 @@ class Skill:
 
 @dataclass(frozen=True)
 class Modelo:
-    """Las instrucciones que valen siempre (el `CLAUDE.md` del proyecto), reglas y skills."""
+    """Las instrucciones que valen siempre (`CLAUDE.md`), las reglas y las skills."""
 
     instrucciones: str
     reglas: list[Regla]

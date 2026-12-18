@@ -1,14 +1,7 @@
-"""Packs de contenido: la base, la biblioteca, los perfiles y lo de cada agente.
+"""Packs con la base, la biblioteca, los perfiles y lo de cada agente.
 
-Un pack es un módulo que un paquete registra en el grupo de *entry points*
-`devkit.packs`, con su nombre. Declara este contrato.
-
-    NOMBRE        el del pack en `paquetes` de `devkit.toml`.
-    API_VERSION   la versión del contrato que cumple.
-    RAIZ          carpeta con `global/`, `library/`, `profiles/` y `agents/`.
-
-Solo se usan los packs que `paquetes` declara: sus hooks corren en la
-máquina. Las carpetas del repositorio central van por encima de los packs.
+Cada pack cumple el contrato de `docs/referencia/contratos.md`. Solo se usan
+los que declara `paquetes`, porque sus hooks corren en la máquina.
 """
 
 import sysconfig

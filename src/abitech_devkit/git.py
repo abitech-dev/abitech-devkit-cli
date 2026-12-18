@@ -33,7 +33,7 @@ def partes_de_wsl(ruta: Path) -> tuple[str, str]:
 
 
 def ruta_en_wsl(ruta: Path) -> str:
-    """La ruta de Windows vista desde WSL (`C:/x` → `/mnt/c/x`)."""
+    """La ruta de Windows vista desde WSL, como `/mnt/c/x` para `C:/x`."""
     unidad, resto = ruta.as_posix().split(":", 1)
     return f"/mnt/{unidad.lower()}{resto}"
 
@@ -52,7 +52,7 @@ def git_en(proyecto: Path, *argumentos: str, espera: float | None = None) -> sub
 
 
 def esta_atrasado(repositorio: Path) -> bool | None:
-    """Si `origin` tiene commits que el repositorio no trajo; sin remoto o sin red, no se sabe."""
+    """Si `origin` tiene commits sin traer; None sin remoto o sin red."""
     try:
         remoto = git_en(repositorio, "ls-remote", "origin", "HEAD", espera=ESPERA_DEL_REMOTO)
     except (OSError, subprocess.TimeoutExpired):
@@ -64,7 +64,7 @@ def esta_atrasado(repositorio: Path) -> bool | None:
 
 
 def excluir_de_git(proyecto: Path, patrones: list[str]) -> list[str]:
-    """`.git/info/exclude` es local: no se sube ni lo ve nadie."""
+    """`.git/info/exclude` es local, así que no se sube ni lo ve nadie."""
     salida = git_en(proyecto, "rev-parse", "--git-path", "info/exclude")
     if salida.returncode != 0:
         return []
@@ -77,7 +77,7 @@ def excluir_de_git(proyecto: Path, patrones: list[str]) -> list[str]:
 
 
 def incluir_en_git(proyecto: Path, patrones: list[str]) -> list[str]:
-    """Quita de `.git/info/exclude` lo que `excluir_de_git` puso y ahora se versiona."""
+    """Quita de `.git/info/exclude` lo de `excluir_de_git` que pasa a versionarse."""
     salida = git_en(proyecto, "rev-parse", "--git-path", "info/exclude")
     if salida.returncode != 0:
         return []

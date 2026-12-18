@@ -80,7 +80,7 @@ def declarar(central: Path, nombre: str, entrada: dict[str, Any]) -> None:
 
 
 def copiar_plantilla(central: Path, nombre: str) -> bool:
-    """El `CLAUDE.md` de partida, si el repositorio tiene plantilla y el proyecto aún no."""
+    """El `CLAUDE.md` de partida, si hay plantilla y el proyecto no lo tiene."""
     origen, destino = central / PLANTILLA, central / "projects" / nombre / "CLAUDE.md"
     if not disco().existe(origen) or disco().existe(destino):
         return False

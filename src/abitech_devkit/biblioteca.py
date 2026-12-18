@@ -41,9 +41,8 @@ def leer_perfil(contexto: config.Contexto, nombre: str, cadena: tuple[str, ...] 
 def indice(contexto: config.Contexto) -> dict[str, Path]:
     """Cada archivo de la biblioteca con su clave neutra (`tech/django.md`).
 
-    La familia (`tech/backend/`) ordena la biblioteca; la clave es plana, así
-    que dos reglas con el mismo nombre en una capa chocan. Entre capas, la
-    del central pisa la del pack.
+    La clave omite la familia (`tech/backend/`), así que dos reglas con el
+    mismo nombre en una capa chocan. El central pisa al pack.
     """
     mapa: dict[str, Path] = {}
     for capa in reversed(contexto.capas("library")):
@@ -97,7 +96,7 @@ def es_skill(nombre: str, mapa: dict[str, Path]) -> bool:
 
 
 def eleccion(configuracion: dict[str, Any], etiqueta: str) -> dict[str, Any]:
-    """Lo que lleva el proyecto: sus perfiles (`extends`) + `mas` − `menos`."""
+    """Lo de los perfiles del proyecto (`extends`), con `mas` y sin `menos`."""
     entrada = configuracion["projects"][etiqueta]
     reunido = {"reglas": set(), "skills": set(),
                "practicas": set(entrada.get("practicas", []))}
@@ -146,7 +145,7 @@ def rechazo_del_nombre(nombre: str) -> str | None:
 
 
 def revisar(configuracion: dict[str, Any]) -> list[str]:
-    """Errores de la configuración: esquemas, nombres, perfiles y el catálogo."""
+    """Errores de esquemas, nombres, perfiles y catálogo de la configuración."""
     contexto = configuracion["contexto"]
     reunido, mapa = catalogo(contexto), indice(contexto)
     de_la_organizacion = {c: v for c, v in configuracion.items() if c not in config.CALCULADAS}
@@ -195,7 +194,7 @@ def revisar(configuracion: dict[str, Any]) -> list[str]:
 
 
 def nombres_desconocidos(configuracion: dict[str, Any], etiqueta: str) -> list[str]:
-    """Lo de `mas` y `menos` que no está en la biblioteca, como `tech/python` por `python`."""
+    """Lo de `mas` y `menos` ausente de la biblioteca, como `tech/python` por `python`."""
     entrada, mapa = configuracion["projects"][etiqueta], indice(configuracion["contexto"])
     return [f"{etiqueta}: «{nombre}» no es una regla ni una skill de la biblioteca"
             for nombre in entrada.get("mas", []) + entrada.get("menos", [])
@@ -203,7 +202,7 @@ def nombres_desconocidos(configuracion: dict[str, Any], etiqueta: str) -> list[s
 
 
 def errores_generales(configuracion: dict[str, Any]) -> list[str]:
-    """Los errores de `revisar` que no son de un proyecto: biblioteca, catálogo y perfiles."""
+    """Los errores de `revisar` en la biblioteca, el catálogo y los perfiles."""
     prefijos = tuple(p for e in configuracion["projects"] for p in (f"{e}: ", f"{e}."))
     return [error for error in revisar(configuracion) if not error.startswith(prefijos)]
 

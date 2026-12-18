@@ -33,7 +33,7 @@ def crear(repositorio: Path, packs: dict[str, EntryPoint]) -> None:
         raise DevkitError(f"{repositorio} no está vacía. init crea el repositorio en una carpeta nueva.")
     fijados = [f"{punto.dist.name}=={punto.dist.version}" for punto in packs.values() if punto.dist]
     variante = PACK_CON_PLANTILLA if PACK_CON_PLANTILLA in packs else "minima"
-    # Van primero: su texto también lleva las marcas generales.
+    # Van primero porque su texto también lleva las marcas generales.
     secciones = {f"__{parte.stem.upper()}__": parte.read_text(encoding="utf-8").removesuffix("\n")
                  for parte in (PLANTILLA / "readme" / variante).glob("*.md")}
     marcas = {

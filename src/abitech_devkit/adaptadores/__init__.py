@@ -1,24 +1,7 @@
 """Un módulo por agente de IA; cada uno escribe la misma fuente a su manera.
 
-Un adaptador es un módulo que un paquete registra en el grupo de *entry
-points* `devkit.adaptadores`, con el nombre del agente. Declara este contrato.
-
-    NOMBRE        el del agente en `devkit.toml`.
-    API_VERSION   la versión del contrato que cumple.
-    CAPACIDADES   lo que el agente sabe cargar, de `CAPACIDADES`.
-    ejecutar(accion, etiqueta, configuracion) -> bool
-                  `accion` es estado, guardar o restaurar; devuelve True si
-                  `estado` halló diferencias. Lee y escribe por `fs.disco()`.
-    retirar(etiqueta, configuracion)
-                  opcional; quita lo suyo cuando el destino deja el agente.
-    validar(configuracion, etiqueta) -> bool
-                  opcional; `check` lo corre y True es que halló errores.
-    probar(configuracion, etiqueta, opciones) -> bool
-                  opcional; `test` lo corre y True es que falló un caso.
-
-El motor rechaza un adaptador de otra `API_VERSION` o que no cumple el
-contrato. Los agentes de cada destino se declaran con `agentes` en `devkit.toml`: el
-proyecto hereda los de `global` y puede cambiarlos.
+Se registran en el grupo de *entry points* `devkit.adaptadores` y cumplen
+el contrato de `docs/referencia/contratos.md`.
 """
 
 from collections.abc import Callable
@@ -51,7 +34,7 @@ def funciones(configuracion: dict[str, Any], etiqueta: str, nombre: str) -> list
 
 
 def inactivos(configuracion: dict[str, Any], etiqueta: str) -> list[str]:
-    """Los agentes instalados que el destino no usa; lo suyo se retira al restaurar."""
+    """Agentes instalados que el destino no usa; lo suyo se retira al restaurar."""
     return [a for a in instalados() if a not in activos(configuracion, etiqueta)]
 
 
