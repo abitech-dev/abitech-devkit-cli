@@ -552,9 +552,29 @@ def base_de(contexto: config.Contexto, rutas: list[str]) -> dict[str, Path]:
             for r in archivos(origen, de_la_capa, ajenos)}
 
 
+def base_de_la_maquina(configuracion: dict[str, Any]) -> dict[str, Path]:
+    """La base de todas las organizaciones cargadas, que reúne la carpeta global."""
+    reunida = configuracion.get("base_de_la_maquina")
+    if reunida is None:
+        return base_de(configuracion["contexto"], configuracion["global"]["rutas"])
+    return base_de(reunida["contexto"], reunida["rutas"])
+
+
 def imprimir_informe(informe: validador_claude.Informe) -> None:
     for linea in informe.lineas():
         print(f"  {linea}")
+
+
+def validar_base(configuracion: dict[str, Any]) -> bool:
+    """La base y la biblioteca de la organización, desde sus capas; vale en la CI."""
+    contexto = configuracion["contexto"]
+    informe = validador_claude.validar_base(
+        base_de(contexto, configuracion["global"]["rutas"]),
+        {en_claude(clave): archivo for clave, archivo in indice(contexto).items()},
+        ajustes=origen_de(contexto, "settings.json") / "settings.json", marca=MARCA_HOME,
+        home=home_global(configuracion), base_de_la_maquina=base_de_la_maquina(configuracion))
+    imprimir_informe(informe)
+    return bool(informe.errores)
 
 
 def validar(configuracion: dict[str, Any], etiqueta: str) -> bool:
@@ -563,7 +583,7 @@ def validar(configuracion: dict[str, Any], etiqueta: str) -> bool:
     informe = validador_claude.validar_proyecto(
         expandir(entrada["destino"]), base_de(contexto, configuracion["global"]["rutas"]),
         home=home_global(configuracion), compartido=entrada["modo"] == "compartido", central=contexto.raiz.name,
-        muestras=entrada.get("muestras", []))
+        muestras=entrada.get("muestras", []), base_de_la_maquina=base_de_la_maquina(configuracion))
     imprimir_informe(informe)
     return bool(informe.errores)
 

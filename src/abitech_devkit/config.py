@@ -136,6 +136,8 @@ def cargar(central: Path, maquina: dict[str, Any] | None = None) -> dict[str, An
     configuracion["por_organizacion"] = cargadas
     configuracion["sin_destino"] = maquina_local.aplicar(configuracion, maquina, proyectos_de_la_maquina(maquina))
     for organizacion in cargadas.values():
+        organizacion["base_de_la_maquina"] = {"contexto": configuracion["contexto"],
+                                              "rutas": configuracion["global"].get("rutas", [])}
         organizacion["global"] = {**organizacion["global"], **{
             clave: configuracion["global"][clave] for clave in ("destino", "espejos") if clave in configuracion["global"]}}
         organizacion["sin_destino"] = [e for e in configuracion["sin_destino"] if e in organizacion["projects"]]

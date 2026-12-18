@@ -83,7 +83,8 @@ point* es el del agente en `agentes`.
 | `CAPACIDADES` | `frozenset[str]` | lo que el agente sabe cargar, de la tabla siguiente |
 | `ejecutar(accion, etiqueta, configuracion) -> bool` | función | `accion` es `estado`, `guardar` o `restaurar`; devuelve `True` si `estado` halló diferencias |
 | `retirar(etiqueta, configuracion) -> None` | función, opcional | quita lo suyo cuando el destino deja de usar el agente |
-| `validar(configuracion, etiqueta) -> bool` | función, opcional | `check` la corre tras los errores de configuración; devuelve `True` si halló errores |
+| `validar(configuracion, etiqueta) -> bool` | función, opcional | `check` la corre tras los errores de configuración de un proyecto con carpeta en la máquina; devuelve `True` si halló errores |
+| `validar_base(configuracion) -> bool` | función, opcional | `check` sin objetivo o con `global` la corre una vez por organización, también en la CI; valida su base y su biblioteca desde las capas y devuelve `True` si halló errores |
 | `probar(configuracion, etiqueta, opciones) -> bool` | función, opcional | `test` la corre con las opciones de la línea de comandos; devuelve `True` si falló un caso |
 
 `etiqueta` es `global` o el nombre de un proyecto. Toda lectura y

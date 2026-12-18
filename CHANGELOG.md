@@ -7,6 +7,11 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Añadido
 
+- `check` sin objetivo o con `global` valida con el motor la base y la
+  biblioteca de cada organización desde el central y sus packs: líneas,
+  frontmatter, skills, referencias, nombres, frases repetidas y los hooks
+  de `agents/claude/settings.json`. `devkit --central . check` lo hace en
+  la CI sin `~/.claude` y sin scripts de un pack.
 - `apply` respalda cada archivo que va a borrar o cambiar, también
   `settings.json`, en `respaldos/<fecha>/` junto a `machine.toml`, y dice
   dónde quedó. El plan avisa cuántos archivos borra. El primer
@@ -59,9 +64,11 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   `skills/configuring-ai-setup/scripts/validate.py` en `~/.claude`: funciona
   con solo el motor instalado. Compara el proyecto con la base de su
   organización leída de sus capas, no con `~/.claude`, y no repite en cada
-  proyecto los avisos de la base. De `~/.claude` solo lee las reglas y el
-  `CLAUDE.md` personales, que también cargan. El costo de cada muestra
-  sale como `costo al tocar <muestra>`.
+  proyecto los avisos de la base. De `~/.claude` valida las reglas
+  personales y las de la base de su organización editadas allí sin
+  guardar, también con `check global`; la base de otra organización solo
+  cuenta en el costo. El costo de cada muestra sale como `costo al tocar
+  <muestra>`.
 
 ### Eliminado
 

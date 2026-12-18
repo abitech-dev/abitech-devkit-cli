@@ -43,7 +43,7 @@ VERBOS = {
     "plan": ("planificar", "lo que apply crearía, cambiaría o borraría, sin escribir"),
     "pull": ("guardar", "trae lo editado en el destino al repositorio"),
     "apply": ("restaurar", "copia la versión guardada al destino"),
-    "check": ("validar", "validador y costo de contexto de cada proyecto"),
+    "check": ("validar", "valida la base, la biblioteca y cada proyecto con su costo de contexto"),
     "test": ("probar", "casos de comportamiento de un proyecto"),
 }
 PYTHON_MINIMO = (3, 11)
@@ -303,6 +303,18 @@ def validar(configuracion: dict[str, Any], etiqueta: str) -> bool:
     # Corre cada agente aunque otro ya haya fallado.
     fallidos = [validador(configuracion, etiqueta) for validador in validadores]
     return bool(errores) or any(fallidos)
+
+
+def validar_bases(configuracion: dict[str, Any]) -> bool:
+    """La base y la biblioteca de cada organización, con cada agente que sabe validarlas."""
+    organizaciones = configuracion.get("por_organizacion") or {"": configuracion}
+    fallidos = []
+    for nombre, organizacion in organizaciones.items():
+        validadores = adaptadores.funciones(organizacion, "global", "validar_base")
+        if validadores:
+            print("global:" if len(organizaciones) == 1 else f"global de {nombre}:")
+        fallidos += [validador(organizacion) for validador in validadores]
+    return any(fallidos)
 
 
 def probar(configuracion: dict[str, Any], etiqueta: str, opciones: list[str]) -> int:
@@ -633,7 +645,8 @@ def ejecutar_verbo(argumentos: argparse.Namespace) -> int:
         proyectos = [t for t in objetivos(configuracion, argumentos.objetivo) if t != "global"]
         proyectos += configuracion["sin_destino"] if argumentos.objetivo == "todo" else []
         # Valida todos; un generador cortaría en el primero que falla.
-        fallidos = [validar(configuracion, p) for p in proyectos]
+        fallidos = [validar_bases(configuracion)] if argumentos.objetivo in ("todo", "global") else []
+        fallidos += [validar(configuracion, p) for p in proyectos]
         return 1 if any(fallidos) or generales else 0
     exigir_configuracion_valida(configuracion, argumentos.objetivo)
     exigir_destinos(configuracion, argumentos.objetivo, verbo)

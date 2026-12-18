@@ -1,8 +1,8 @@
 """Valida reglas, skills, `CLAUDE.md` y hooks como los carga Claude Code.
 
 Los límites son los de code.claude.com/docs/en/memory y /skills. La base se
-lee de las capas de la organización; de la carpeta global de la máquina solo
-se leen las reglas y el `CLAUDE.md` que no trae la base.
+lee de las capas de la organización; de la carpeta global de la máquina, las
+reglas personales, las de la base editadas allí y lo que cuesta cargarla.
 """
 
 import os
@@ -311,23 +311,28 @@ def excluida(ruta: Path, patrones: list[str]) -> bool:
     return any(coincide(p, ruta.as_posix()) for p in patrones)
 
 
-def cargadas_al_tocar(objetivo: str, candidatas: Iterable[Path], fijas: Iterable[Path]) -> list[Path]:
+def cargadas_al_tocar(objetivo: str, candidatas: Iterable[Path], fijas: list[Path]) -> list[Path]:
     cargadas = []
     for archivo in candidatas:
         patrones = patrones_de(leer_frontmatter(leer_texto(archivo))[0])
         if not patrones or any(coincide(p, objetivo) for p in patrones):
             cargadas.append(archivo)
-    return cargadas + [f for f in fijas if f.is_file()]
+    return cargadas + fijas
 
 
 def validar_base(base: dict[str, Path], biblioteca: dict[str, Path], *, ajustes: Path | None = None,
-                 marca: str = "", revisiones: Sequence[Revision] = ()) -> Informe:
-    """La base y la biblioteca de una organización, tal como están en sus capas.
+                 marca: str = "", revisiones: Sequence[Revision] = (), home: Path | None = None,
+                 base_de_la_maquina: dict[str, Path] | None = None) -> Informe:
+    """La base y la biblioteca de una organización, tal como están en sus capas,
+    y lo de su base editado en la carpeta global `home` sin guardar.
 
     `marca` es lo que `ajustes` pone en lugar de la carpeta global.
     """
     informe = Informe()
+    editadas = de_la_maquina(home, base, base_de_la_maquina)[1] if home else {}
     for relativa, archivo in {**reglas(base), **reglas(biblioteca)}.items():
+        validar_regla(informe, archivo, relativa, None, revisiones, de_la_base=True)
+    for relativa, archivo in editadas.items():
         validar_regla(informe, archivo, relativa, None, revisiones, de_la_base=True)
     for archivo in {**skills(base), **skills(biblioteca)}.values():
         validar_skill(informe, archivo)
@@ -337,24 +342,69 @@ def validar_base(base: dict[str, Path], biblioteca: dict[str, Path], *, ajustes:
     validar_nombres(informe, base)
     validar_repeticion(informe, reglas(base), set(reglas(base)))
     if ajustes is not None:
-        validar_hooks(informe, ajustes.as_posix(), leer_json_de_claude(ajustes, informe),
-                      lambda argumento: argumento.removeprefix(f"{marca}/") in base)
+        def existe(argumento: str) -> bool:
+            if argumento.startswith(f"{marca}/"):
+                return argumento.removeprefix(f"{marca}/") in base
+            return Path(argumento).exists()
+
+        validar_hooks(informe, ajustes.as_posix(), leer_json_de_claude(ajustes, informe), existe)
     return informe
+
+
+def de_la_maquina(home: Path, base: dict[str, Path],
+                  base_de_la_maquina: dict[str, Path] | None = None) -> tuple[dict[str, Path], dict[str, Path]]:
+    """Las reglas personales de la carpeta global y las de `base` editadas allí.
+
+    La carpeta reúne las bases de todas las organizaciones (`base_de_la_maquina`);
+    lo que trae otra no es personal ni de esta organización.
+    """
+    reunida = base if base_de_la_maquina is None else base_de_la_maquina
+    personales, editadas = {}, {}
+    for carpeta, archivo in de_la_carpeta(home / "rules").items():
+        relativa = f"rules/{carpeta}"
+        if not relativa.endswith(".md"):
+            continue
+        if relativa not in reunida:
+            personales[relativa] = archivo
+        elif base.get(relativa) == reunida[relativa] and leer_texto(archivo) != leer_texto(reunida[relativa]):
+            editadas[relativa] = archivo
+    return personales, editadas
+
+
+def excluidos_de(raiz: Path, informe: Informe | None = None) -> list[str]:
+    """Los `claudeMdExcludes` del proyecto; un JSON roto queda en `informe`."""
+    informe = informe or Informe()
+    return [patron for nombre in ("settings.json", "settings.local.json")
+            for patron in leer_json_de_claude(raiz / ".claude" / nombre, informe).get("claudeMdExcludes", [])]
+
+
+def cargables(raiz: Path, base_de_la_maquina: dict[str, Path], home: Path,
+              excluidos: list[str]) -> tuple[list[Path], list[Path]]:
+    """Las reglas que el proyecto puede cargar y los `CLAUDE.md` que carga siempre."""
+    # Claude Code lee la base de todas las organizaciones en la carpeta global,
+    # con lo editado allí.
+    candidatas = [home / r if (home / r).is_file() else a for r, a in reglas(base_de_la_maquina).items()
+                  if not excluida(home / r, excluidos)]
+    personales = de_la_maquina(home, base_de_la_maquina)[0]
+    candidatas += [a for a in [*personales.values(), *reglas(de_la_carpeta(raiz / ".claude")).values()]
+                   if not excluida(a, excluidos)]
+    fijas = [base_de_la_maquina.get("CLAUDE.md", home / "CLAUDE.md"), raiz / "CLAUDE.md", raiz / ".claude/CLAUDE.md"]
+    return candidatas, [f for f in fijas if f.is_file()]
 
 
 def validar_proyecto(raiz: Path, base: dict[str, Path], *, home: Path, compartido: bool = False,
                      central: str = "", muestras: Sequence[str] = (), tope: int = TOPE_DE_TOKENS,
-                     revisiones: Sequence[Revision] = ()) -> Informe:
+                     revisiones: Sequence[Revision] = (), base_de_la_maquina: dict[str, Path] | None = None) -> Informe:
     """El proyecto contra la base de su organización. Las copias literales de
     la base se validan con ella; aquí solo se comparan."""
     informe, claude = Informe(), raiz / ".claude"
-    personales = {f"rules/{r}": a for r, a in de_la_carpeta(home / "rules").items()
-                  if r.endswith(".md") and f"rules/{r}" not in base}
+    personales, editadas = de_la_maquina(home, base, base_de_la_maquina)
     for relativa, archivo in personales.items():
         validar_regla(informe, archivo, relativa, None, (), de_la_base=True)
+    for relativa, archivo in editadas.items():
+        validar_regla(informe, archivo, relativa, None, revisiones, de_la_base=True)
     archivos = archivos_del_proyecto(raiz)
-    excluidos = [p for nombre in ("settings.json", "settings.local.json")
-                 for p in leer_json_de_claude(claude / nombre, informe).get("claudeMdExcludes", [])]
+    excluidos = excluidos_de(raiz, informe)
     propios = de_la_carpeta(claude)
     literales = {r for r, a in propios.items() if r in base and leer_texto(a) == leer_texto(base[r])}
     editables = {r: a for r, a in propios.items() if r not in literales}
@@ -367,7 +417,8 @@ def validar_proyecto(raiz: Path, base: dict[str, Path], *, home: Path, compartid
     for archivo in instrucciones:
         validar_claude_md(informe, archivo)
     referentes = [a for r, a in editables.items() if r.endswith(".md") and r.startswith(("rules/", "skills/"))]
-    validar_referencias(informe, referentes + instrucciones, set(reglas(propios)) | set(reglas(base)) | set(personales))
+    conocidas = set(reglas(propios)) | set(reglas(base)) | set(personales)
+    validar_referencias(informe, referentes + instrucciones, conocidas)
     validar_copias(informe, propios, base, home, excluidos)
     if compartido:
         validar_autocontenido(informe, raiz, central)
@@ -377,12 +428,10 @@ def validar_proyecto(raiz: Path, base: dict[str, Path], *, home: Path, compartid
         validar_hooks(informe, (claude / nombre).as_posix(), leer_json_de_claude(claude / nombre, informe),
                       lambda argumento: Path(argumento.replace(VARIABLE_DEL_PROYECTO, str(raiz))).exists())
 
-    # Una regla de la base se ve desde la carpeta global de la máquina.
-    candidatas = [a for r, a in reglas(base).items() if not excluida(home / r, excluidos)]
-    candidatas += [a for a in [*personales.values(), *reglas(propios).values()] if not excluida(a, excluidos)]
-    fijas = [base.get("CLAUDE.md", home / "CLAUDE.md")]
+    reunida = base if base_de_la_maquina is None else base_de_la_maquina
+    candidatas, fijas = cargables(raiz, reunida, home, excluidos)
     for muestra in muestras:
-        cargadas = cargadas_al_tocar(muestra, candidatas, fijas + instrucciones)
+        cargadas = cargadas_al_tocar(muestra, candidatas, fijas)
         peso = sum(archivo.stat().st_size for archivo in cargadas)
         tokens = peso / CARACTERES_POR_TOKEN
         informe.costos.append(f"costo al tocar {muestra}: {len(cargadas)} archivos, {peso / 1024:.1f} KB, "

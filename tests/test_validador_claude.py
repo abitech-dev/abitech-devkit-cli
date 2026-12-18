@@ -126,6 +126,41 @@ class LoPropioDeLaMaquinaTest(Proyecto):
         self.assertIn(": 3 archivos", costo)
 
 
+class OtrasOrganizacionesTest(Proyecto):
+    """La carpeta global reúne las bases de todas; cada proyecto valida solo la suya."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.larga = "# Larga\n" + "línea\n" * 205
+        self.de_otra = self.raiz / "otra/global/rules/core/99-otra.md"
+        escribir(self.de_otra, self.larga)
+
+    def de_la_maquina(self) -> dict[str, Path]:
+        return {**self.base(), "rules/core/99-otra.md": self.de_otra}
+
+    def test_la_base_de_otra_organizacion_no_se_valida_pero_cuesta(self) -> None:
+        escribir(self.home / "rules/core/99-otra.md", self.larga)
+
+        informe = self.validar(base_de_la_maquina=self.de_la_maquina(), muestras=["app/x.py"])
+
+        self.assertEqual(([], []), (informe.errores, informe.avisos))
+        self.assertIn(": 1 archivos", informe.costos[0])
+
+    def test_la_base_de_otra_organizacion_editada_no_se_valida(self) -> None:
+        escribir(self.home / "rules/core/99-otra.md", self.larga + "editada\n")
+
+        self.assertEqual([], self.validar(base_de_la_maquina=self.de_la_maquina()).errores)
+
+    def test_una_regla_de_su_base_editada_en_la_maquina_se_valida(self) -> None:
+        escribir(self.capa / "rules/core/05-seguridad.md", CORE)
+        escribir(self.home / "rules/core/05-seguridad.md", self.larga)
+
+        errores = self.validar().errores
+
+        self.assertEqual(1, len(errores))
+        self.assertIn("home/rules/core/05-seguridad.md: 207 líneas", errores[0])
+
+
 class ReglasDelProyectoTest(Proyecto):
     def test_una_regla_del_stack_sin_archivos_es_aviso_con_la_salida(self) -> None:
         escribir(self.proyecto / ".claude/rules/tech/react.md", '---\npaths:\n  - "src/**/*.tsx"\n---\n\n# React\n')
@@ -319,6 +354,27 @@ class BaseTest(unittest.TestCase):
 
         self.assertEqual(1, len(informe.errores))
         self.assertIn("hooks/falta.py, que no existe", informe.errores[0])
+
+    def test_una_regla_de_la_base_editada_en_la_maquina_se_valida(self) -> None:
+        escribir(self.raiz / "global/rules/core/05.md", CORE)
+        escribir(self.raiz / "home/rules/core/05.md", self.larga)
+
+        informe = validador.validar_base({"rules/core/05.md": self.raiz / "global/rules/core/05.md"}, {},
+                                         home=self.raiz / "home")
+
+        self.assertEqual(1, len(informe.errores))
+        self.assertIn("home/rules/core/05.md", informe.errores[0])
+
+    def test_un_hook_de_la_base_con_ruta_absoluta_existente_es_valido(self) -> None:
+        script, ajustes = self.raiz / "herramientas/revisar.py", self.raiz / "agents/claude/settings.json"
+        escribir(script)
+        escribir(ajustes, json.dumps({"hooks": {"PostToolUse": [{"matcher": "Edit|Write", "hooks": [
+            {"type": "command", "command": "python", "args": [script.as_posix()]},
+        ]}]}}))
+
+        informe = validador.validar_base({}, {}, ajustes=ajustes, marca="{CLAUDE_HOME}")
+
+        self.assertEqual([], informe.errores)
 
     def test_una_regla_de_core_sin_paths_no_avisa(self) -> None:
         escribir(self.raiz / "global/rules/core/00-conducta.md", CORE)

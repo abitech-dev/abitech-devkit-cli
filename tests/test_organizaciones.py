@@ -215,3 +215,27 @@ class DosOrganizacionesTest(Registro):
         self.restaurar(self.cargar(), "global")
 
         self.assertEqual("DEL-PACK-DE-ACME\n", self.reglas_de_la_base(self.home)["05-pack.md"])
+
+    def validar(self, etiqueta: str) -> tuple[bool, str]:
+        configuracion, salida = self.cargar(), io.StringIO()
+        with redirect_stdout(salida):
+            fallo = claude.validar(config.organizacion_de(configuracion, etiqueta), etiqueta)
+        return fallo, salida.getvalue()
+
+    def test_check_de_un_proyecto_no_valida_la_base_de_otra_organizacion(self) -> None:
+        escribir(self.personal / "global/rules/core/30-mis-gustos.md", "# Gustos\n" + "línea\n" * 205)
+        for etiqueta in ("global", "acme-api"):
+            self.restaurar(self.cargar(), etiqueta)
+
+        fallo, salida = self.validar("acme-api")
+
+        self.assertFalse(fallo, salida)
+        self.assertNotIn("30-mis-gustos", salida)
+
+    def test_check_valida_la_regla_de_su_base_editada_en_la_carpeta_global(self) -> None:
+        for etiqueta in ("global", "acme-api", "blog"):
+            self.restaurar(self.cargar(), etiqueta)
+        escribir(self.home / ".claude/rules/core/00-acme.md", "# Acme\n" + "línea\n" * 205)
+
+        self.assertTrue(self.validar("acme-api")[0])
+        self.assertNotIn("00-acme", self.validar("blog")[1])
