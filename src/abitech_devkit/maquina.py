@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from abitech_devkit.errores import DevkitError, datos_de_toml
+from abitech_devkit.errores import DevkitError, datos_de_toml, sin_bom
 from abitech_devkit.fs import escribir_atomico
 
 VARIABLE_DEL_CENTRAL = "DEVKIT_CENTRAL"
@@ -103,7 +103,7 @@ def anotar(archivo: Path, tabla: str, clave: str, valor: str) -> None:
     """Agrega `clave = valor` a una tabla de `machine.toml` sin tocar lo demás."""
     clave = clave if re.fullmatch(r"[A-Za-z0-9_-]+", clave) else json.dumps(clave, ensure_ascii=False)
     linea = f"{clave} = {json.dumps(valor, ensure_ascii=False)}\n"
-    texto = archivo.read_text(encoding="utf-8") if archivo.exists() else ""
+    texto = sin_bom(archivo.read_text(encoding="utf-8")) if archivo.exists() else ""
     encabezado = re.search(rf"^\[{re.escape(tabla)}\][ \t]*\r?\n", texto, re.MULTILINE)
     if encabezado:
         texto = texto[:encabezado.end()] + linea + texto[encabezado.end():]

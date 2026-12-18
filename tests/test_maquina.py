@@ -43,6 +43,25 @@ class LecturaTest(unittest.TestCase):
             self.assertIn(f"{archivo}: TOML mal escrito en la línea 2, columna", str(error.exception))
             self.assertIn("barras «/»", str(error.exception))
 
+    def test_un_bom_al_inicio_se_ignora(self) -> None:
+        # PowerShell 5.1 escribe UTF-8 con BOM en `Out-File -Encoding utf8`.
+        carpeta = Path(tempfile.mkdtemp())
+        (carpeta / "machine.toml").write_text('central = "C:/central"\n', encoding="utf-8-sig")
+        (carpeta / "devkit.toml").write_text('[proyectos.demo]\nmodo = "privado"\n', encoding="utf-8-sig")
+        (carpeta / "perfil.json").write_text('{"reglas": ["php"]}\n', encoding="utf-8-sig")
+
+        self.assertEqual({"central": "C:/central"}, maquina.leer(carpeta / "machine.toml"))
+        self.assertEqual({"proyectos": {"demo": {"modo": "privado"}}}, maquina.configuracion_de(carpeta))
+        self.assertEqual({"reglas": ["php"]}, config.leer_json(carpeta / "perfil.json"))
+
+    def test_anotar_tras_un_bom_suma_a_la_tabla_que_ya_existe(self) -> None:
+        archivo = Path(tempfile.mkdtemp()) / "machine.toml"
+        archivo.write_text('[destinos]\nweb = "C:/web"\n', encoding="utf-8-sig")
+
+        maquina.anotar(archivo, "destinos", "api", "C:/api")
+
+        self.assertEqual({"destinos": {"web": "C:/web", "api": "C:/api"}}, maquina.leer(archivo))
+
     def test_respeta_xdg_config_home(self) -> None:
         with mock.patch.dict(os.environ, {"XDG_CONFIG_HOME": "/cfg"}):
             self.assertEqual(Path("/cfg/devkit/machine.toml"), maquina.ruta())

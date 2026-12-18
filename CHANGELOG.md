@@ -48,6 +48,9 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   dos reglas con el mismo nombre en `library/tech/` dan un error con el
   archivo y la línea, sin traza de Python. Una ruta de Windows con `\` en
   `machine.toml` sugiere usar barras `/`.
+- `devkit.toml`, `machine.toml` o un JSON con BOM, como el UTF-8 que
+  escribe PowerShell 5.1, se leen; daban «mal escrito en la línea 1,
+  columna 1».
 - Una regla cuyo frontmatter cierra con `---` en la última línea, sin
   salto, se lee; decía que el frontmatter no cierra.
 - Ctrl+C, también en la pregunta de `apply`, sale con 130 sin traza.

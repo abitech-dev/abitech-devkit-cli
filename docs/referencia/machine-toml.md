@@ -42,6 +42,7 @@ mi-proyecto = "~/dev/mi-proyecto"
 - Una ruta de Windows va con barras `/` (`"C:/dev/mi-proyecto"`) o entre
   comillas simples. Entre comillas dobles, `\` abre una secuencia de
   escape y el archivo no se lee; el error dice la línea y la columna.
+- El archivo puede llevar BOM, como el UTF-8 que escribe PowerShell 5.1.
 
 ## Orden de búsqueda del central
 

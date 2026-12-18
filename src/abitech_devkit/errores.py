@@ -20,8 +20,14 @@ class DevkitError(Exception):
     """Configuración, destino o entorno que impiden seguir; el mensaje dice cómo corregirlo."""
 
 
+def sin_bom(texto: str) -> str:
+    """El texto sin la marca BOM que antepone un editor en Windows."""
+    return texto.removeprefix("\ufeff")
+
+
 def datos_de_toml(texto: str, archivo: Path) -> dict[str, Any]:
     """El TOML de `archivo`; si está mal escrito, un DevkitError con su posición."""
+    texto = sin_bom(texto)
     try:
         return tomllib.loads(texto)
     except tomllib.TOMLDecodeError as error:
@@ -34,6 +40,7 @@ def datos_de_toml(texto: str, archivo: Path) -> dict[str, Any]:
 
 def datos_de_json(texto: str, archivo: Path) -> Any:
     """El JSON de `archivo`; si está mal escrito, un DevkitError con su posición."""
+    texto = sin_bom(texto)
     try:
         return json.loads(texto)
     except json.JSONDecodeError as error:
