@@ -73,8 +73,11 @@ Cada cambio que nota quien usa el paquete suma su línea en la sección
 
 Las versiones siguen [SemVer](https://semver.org/lang/es/), escritas según
 [PEP 440](https://peps.python.org/pep-0440/) (`0.2.0`, `0.2.0a1`). Un `fix`
-sube el parche, un `feat` la menor y un cambio incompatible la mayor. Las tres
-distribuciones comparten número.
+sube el parche y un `feat` la menor. Mientras la versión empiece por 0, un
+cambio incompatible también sube la menor. Las distribuciones comparten
+número.
+
+Una versión reúne los cambios de varios PR; no se publica una por PR.
 
 1. Un PR cambia `## [Sin publicar]` por la versión con su fecha, por ejemplo
    `## [0.2.0] - 2027-01-15`, deja arriba una sección `[Sin publicar]` vacía
