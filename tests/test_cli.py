@@ -289,6 +289,28 @@ class EjecucionTest(unittest.TestCase):
             "global": {"destino": str(home), "rutas": ["rules/core"]}, "proyectos": {}}, "")
         return home
 
+    def con_ajustes_propios(self) -> Path:
+        """Un global con una regla y un settings.json de la persona que
+        difiere del repositorio en `permissions` y `hooks`."""
+        home = self.con_una_regla()
+        config.escribir_toml(self.central / "devkit.toml", {
+            "global": {"destino": str(home), "rutas": ["rules/core"],
+                       "claves_de_ajustes": ["permissions", "hooks"]}, "proyectos": {}}, "")
+        config.escribir_json(self.central / "agents/claude/settings.json",
+                             {"permissions": {"allow": ["Bash(git:*)"]}, "hooks": {"Stop": []}})
+        config.escribir_json(home / "settings.json", {"permissions": {"allow": ["Bash(ls:*)"]}, "model": "opus"})
+        return home
+
+    def test_plan_dice_que_claves_de_un_json_cambian(self) -> None:
+        self.con_ajustes_propios()
+        salida = io.StringIO()
+
+        with redirect_stdout(salida):
+            cli.main(["--central", str(self.central), "plan", "global"])
+
+        self.assertIn("  cambiar: settings.json (permissions, hooks)\n", salida.getvalue())
+        self.assertIn("  crear: rules/core/00.md\n", salida.getvalue())
+
     def aplicar(self, *opciones: str, terminal: bool = False, respuesta: str = "") -> tuple[int, str]:
         salida = io.StringIO()
         with redirect_stdout(salida), mock.patch.object(cli.sys.stdin, "isatty", return_value=terminal), \

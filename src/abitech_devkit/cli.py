@@ -141,8 +141,9 @@ def mostrar_planes(nombre: str, configuracion: dict[str, Any]) -> list[str]:
             print(f"{etiqueta}: el destino {destino} no existe; se omite.")
             continue
         print(f"{etiqueta}: {f'{len(cambios)} cambios' if cambios else 'sin cambios'}")
-        for operacion, ruta in cambios:
-            print(f"  {operacion}: {plan.mostrada(ruta, destino)}")
+        for cambio in cambios:
+            claves = f" ({', '.join(cambio.claves)})" if cambio.claves else ""
+            print(f"  {cambio.operacion}: {plan.mostrada(cambio.ruta, destino)}{claves}")
         imprimir_avisos(configuracion, etiqueta)
         if cambios:
             con_cambios.append(etiqueta)

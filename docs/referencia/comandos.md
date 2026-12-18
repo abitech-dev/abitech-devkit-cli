@@ -48,6 +48,9 @@ escribió.»; lo ya escrito queda.
 
 ## Detalles
 
+- `plan` y `apply` nombran, junto a un `.json` que cambia, las claves de
+  primer nivel que cambian, como `cambiar: settings.json (permissions,
+  hooks)`.
 - `apply` sin terminal, como en una sesión de un agente, no pregunta: sin
   `--si` termina con «Nada escrito».
 - `apply` en un proyecto instala además el hook `commit-msg` de git, si
