@@ -389,6 +389,21 @@ class EjecucionTest(unittest.TestCase):
         self.assertEqual("mía", (fechada / "global/rules/core/99-mia.md").read_text(encoding="utf-8"))
         self.assertIn(f"Respaldo de 1 archivos en {fechada}.", salida)
 
+    def test_dos_apply_en_el_mismo_segundo_no_comparten_respaldo(self) -> None:
+        home = self.con_una_regla()
+        (home / "rules/core").mkdir(parents=True)
+        instante = cli.datetime(2026, 12, 18, 12, 0, 0)
+
+        with mock.patch.object(cli, "datetime", wraps=cli.datetime) as reloj:
+            reloj.now.return_value = instante
+            for contenido in ("primera", "segunda"):
+                (home / "rules/core/99-mia.md").write_text(contenido, encoding="utf-8")
+                self.assertEqual(0, self.aplicar("--si")[0])
+
+        respaldada = {c.name: (c / "global/rules/core/99-mia.md").read_text(encoding="utf-8")
+                      for c in self.respaldos().iterdir()}
+        self.assertEqual({"20261218-120000": "primera", "20261218-120000-2": "segunda"}, respaldada)
+
     def test_apply_respalda_el_settings_json_que_cambia(self) -> None:
         home = self.con_ajustes_propios()
         previo = (home / "settings.json").read_bytes()

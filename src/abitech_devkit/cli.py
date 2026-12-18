@@ -8,6 +8,7 @@ adaptador lo escribe en el formato de su agente.
 """
 
 import argparse
+import itertools
 import json
 import os
 import platform
@@ -202,8 +203,11 @@ def confirmar(sin_preguntar: bool) -> bool:
 
 
 def respaldar(configuracion: dict[str, Any], planes: dict[str, list[plan.Cambio]]) -> None:
-    """Copia lo que el plan borra o cambia a una carpeta fechada, una por destino."""
-    carpeta = carpeta_de_respaldos() / datetime.now().strftime("%Y%m%d-%H%M%S")
+    """Copia lo que el plan borra o cambia a una carpeta fechada, una por destino.
+    Otro `apply` en el mismo segundo usa la misma fecha con `-2`, `-3`…"""
+    fechada = carpeta_de_respaldos() / datetime.now().strftime("%Y%m%d-%H%M%S")
+    otras = (fechada.with_name(f"{fechada.name}-{n}") for n in itertools.count(2))
+    carpeta = next(c for c in itertools.chain([fechada], otras) if not fs.disco().existe(c))
     total = sum(plan.respaldar(cambios, plan.destino_de(configuracion, etiqueta), carpeta / etiqueta)
                 for etiqueta, cambios in planes.items())
     if total:

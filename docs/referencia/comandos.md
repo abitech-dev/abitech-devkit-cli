@@ -69,7 +69,8 @@ escribió.»; lo ya escrito queda.
   [machine.toml](machine-toml.md), con su ruta dentro del destino; lo que
   escribe fuera del destino, como la versión guardada de un proyecto, va
   bajo `fuera-del-destino/` con su ruta completa. Una línea dice dónde
-  quedó. Si solo crea archivos, no deja respaldo.
+  quedó. Si solo crea archivos, no deja respaldo. Otro `apply` en el mismo
+  segundo suma `-2`, `-3`… a la carpeta y no pisa el respaldo anterior.
 - `apply` sin terminal, como en una sesión de un agente, no pregunta: sin
   `--si` termina con «Nada escrito».
 - `apply` en un proyecto instala además el hook `commit-msg` de git, si
