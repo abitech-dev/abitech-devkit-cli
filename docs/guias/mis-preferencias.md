@@ -79,10 +79,11 @@ proyecto copia solo la base de su organización. `devkit plan <proyecto>`
 lo muestra antes de escribir.
 
 Para que no llegue a ningún proyecto compartido, ni siquiera a los de
-`personal`, póngala en una carpeta propia de `global/` y nómbrela en
-`rutas` y en `rutas_personales`:
+`personal`, póngala en una carpeta propia de `global/` y agréguela a
+las listas `rutas` y `rutas_personales` que ya tiene su `[global]`. En
+este fragmento, `rules/core` es la ruta que ya estaba:
 
-```toml title="personal-devkit-config/devkit.toml"
+```toml title="personal-devkit-config/devkit.toml (fragmento)"
 [global]
 rutas = ["rules/core", "rules/solo-mias"]
 rutas_personales = ["rules/solo-mias"]
