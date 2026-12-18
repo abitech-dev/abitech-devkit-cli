@@ -11,7 +11,7 @@ devkit [--central RUTA] <verbo> [objetivo] [--central RUTA]
 
 | Opción | Efecto |
 | --- | --- |
-| `--central RUTA` | repositorio central; pisa `DEVKIT_CENTRAL` y la clave `central` de [machine.toml](machine-toml.md). Vale antes o después del verbo; tras el verbo, gana |
+| `--central RUTA` | repositorio central; pisa `DEVKIT_CENTRAL` y la clave `central` de [machine.toml](machine-toml.md). Vale antes o después del verbo; tras el verbo, gana. En `test` va antes del proyecto, porque lo que lo sigue pasa al probador |
 | `--version` | versión del motor |
 
 El objetivo es `global`, el nombre de un proyecto, `.` o `todo`, el valor
