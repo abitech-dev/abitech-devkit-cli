@@ -10,7 +10,7 @@ from unittest import mock
 
 from test_eleccion import escribir
 
-from abitech_devkit import alta, cli, config, maquina
+from abitech_devkit import alta, biblioteca, cli, config, maquina
 
 CATALOGO = {
     "tech/laravel": {"detectar": [{"archivo": "composer.json", "dependencia": "laravel/framework"}]},
@@ -129,6 +129,37 @@ class AddTest(unittest.TestCase):
                 self.assertEqual(2, codigo, salida)
                 self.assertIn("letras, números, guion y guion bajo", salida)
                 self.assertNotIn("proyectos", tomllib.loads((self.central / "devkit.toml").read_text(encoding="utf-8")))
+
+    def requerir_en_cadena(self) -> None:
+        """vue requiere seo, que requiere accessibility."""
+        escribir(self.central / "library/tech/web/accessibility.md", "# accessibility\n")
+        catalogo = {**CATALOGO, "tech/vue": {**CATALOGO["tech/vue"], "requiere": ["tech/seo"]},
+                    "tech/seo": {"requiere": ["tech/accessibility"]}}
+        escribir(self.central / "library/catalog.json", json.dumps(catalogo))
+
+    def test_lo_detectado_suma_lo_que_requiere_y_check_lo_acepta(self) -> None:
+        self.requerir_en_cadena()
+        escribir(self.proyecto / "package.json", json.dumps({"dependencies": {"vue": "^3"}}))
+
+        codigo, salida = self.add()
+
+        self.assertEqual(0, codigo, salida)
+        self.assertEqual(["accessibility", "seo", "vue"], self.declarado()["mi-app"]["mas"])
+        configuracion = config.cargar(self.central, maquina.leer())
+        self.assertEqual([], biblioteca.errores_del_proyecto(configuracion, "mi-app"))
+
+    def test_una_eleccion_que_check_rechaza_no_se_escribe(self) -> None:
+        self.requerir_en_cadena()
+        antes = (self.central / "devkit.toml").read_text(encoding="utf-8")
+
+        codigo, salida = self.add("--mas", "vue")
+
+        self.assertEqual(2, codigo, salida)
+        self.assertIn("tech/vue requiere tech/seo", salida)
+        self.assertIn("--mas vue accessibility seo", salida)
+        self.assertEqual(antes, (self.central / "devkit.toml").read_text(encoding="utf-8"))
+        self.assertFalse((self.central / "projects/mi-app").exists())
+        self.assertNotIn("destinos", maquina.leer())
 
     def test_la_configuracion_resultante_carga(self) -> None:
         self.add("--perfil", "solo-laravel")

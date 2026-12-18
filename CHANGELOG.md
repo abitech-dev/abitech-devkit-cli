@@ -20,6 +20,9 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   `--nombre`, y `check` marca como error un proyecto con ese nombre. Una
   carpeta llamada `global` redirigía la base global a ese proyecto. El
   nombre de un proyecto lleva solo letras, números, guion y guion bajo.
+- `detect` y `add` proponen también las reglas que exige el catálogo, como
+  `tanstack-query` para `react`, y `add` no escribe una entrada que `check`
+  rechazaría: lista todo lo que falta y el `--mas` con que repetir.
 
 ## [0.10.6] - 2026-12-18
 

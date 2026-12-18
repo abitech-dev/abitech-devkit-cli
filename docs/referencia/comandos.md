@@ -96,7 +96,9 @@ escribió.»; lo ya escrito queda.
 - `detect` lee las señales `detectar` del catálogo de cada capa
   ([contratos](contratos.md#catalogjson)). Propone el perfil que cubre más
   reglas detectadas sin traer una regla detectable que el proyecto no usa,
-  y suma en `mas` lo que el perfil no cubre. No escribe nada.
+  y suma en `mas` lo que el perfil no cubre y las reglas que el catálogo
+  exige con `requiere`, también las que se exigen de forma indirecta. No
+  escribe nada.
 - `add` sin `--perfil` ni `--mas` usa la propuesta de `detect`; sin
   nada detectado, declara el proyecto sin reglas de la biblioteca. Escribe
   al final de `devkit.toml` del central en uso, que `--central` elige, y
@@ -105,7 +107,9 @@ escribió.»; lo ya escrito queda.
   anota otra carpeta con ese nombre o si el nombre no sirve: `global`,
   `todo` y `.` están reservados, y el nombre lleva solo letras, números,
   guion y guion bajo, sin empezar por guion. Una carpeta con un nombre así
-  se declara con `--nombre`.
+  se declara con `--nombre`. También se detiene si `check` rechazaría la
+  entrada, como una regla de `--mas` sin otra que requiere; el error lista
+  todo lo que falta y el `--mas` con que repetir.
 - `doctor` informa también las versiones de `claude` y `uv`, sin exigirlas.
 
 ## Variables de entorno

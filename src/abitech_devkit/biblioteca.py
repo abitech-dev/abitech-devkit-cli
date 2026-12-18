@@ -122,6 +122,19 @@ def piezas_de(configuracion: dict[str, Any], etiqueta: str) -> list[str]:
             + [f"skills/{nombre}" for nombre in elegido["skills"]])
 
 
+def requisitos_faltantes(reunido: dict[str, Any], elegidos: set[str]) -> list[str]:
+    """Lo que `elegidos` requiere en el catálogo, también de forma indirecta,
+    y no lleva."""
+    faltan: set[str] = set()
+    pendientes = list(elegidos)
+    while pendientes:
+        for requisito in reunido.get(pendientes.pop(), {}).get("requiere", []):
+            if requisito not in elegidos | faltan:
+                faltan.add(requisito)
+                pendientes.append(requisito)
+    return sorted(faltan)
+
+
 def rechazo_del_nombre(nombre: str) -> str | None:
     """Por qué `nombre` no sirve para un proyecto, o nada si sirve."""
     if nombre in RESERVADOS:

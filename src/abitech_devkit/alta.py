@@ -28,6 +28,21 @@ def exigir_piezas(contexto: config.Contexto, perfil: str | None, mas: list[str])
             raise DevkitError(f"«{pieza}» no es una regla ni una skill de la biblioteca.")
 
 
+def exigir_entrada_aceptada(configuracion: dict[str, Any], nombre: str, entrada: dict[str, Any]) -> None:
+    """Se detiene si `check` rechazaría la entrada del proyecto, como una
+    regla sin lo que requiere."""
+    con_ella = {**configuracion, "projects": {**configuracion["projects"], nombre: entrada}}
+    errores = biblioteca.errores_del_proyecto(con_ella, nombre)
+    if not errores:
+        return
+    elegidos = {pieza.removesuffix(".md") for pieza in biblioteca.piezas_de(con_ella, nombre)}
+    faltan = [r.removeprefix("tech/") for r in biblioteca.requisitos_faltantes(
+        biblioteca.catalogo(configuracion["contexto"]), elegidos) if r.startswith("tech/")]
+    salida = f"Repita con --mas {' '.join([*entrada.get('mas', []), *faltan])}." if faltan else "Corrija la elección."
+    raise DevkitError(f"check rechazaría {nombre}:\n" + "".join(f"  {error}\n" for error in errores)
+                      + f"{salida} Nada se escribió.")
+
+
 def bloque(nombre: str, entrada: dict[str, Any]) -> str:
     """La tabla del proyecto en TOML, con las claves en el orden de la referencia."""
     clave = nombre if re.fullmatch(r"[A-Za-z0-9_-]+", nombre) else json.dumps(nombre, ensure_ascii=False)

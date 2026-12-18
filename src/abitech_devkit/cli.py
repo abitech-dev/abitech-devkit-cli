@@ -352,6 +352,7 @@ def agregar(configuracion: dict[str, Any], argumentos: argparse.Namespace) -> in
         propuesta = propuesta_impresa(contexto, carpeta)
     entrada = entrada_de(propuesta, argumentos.modo)
     alta.exigir_piezas(contexto, entrada.get("extends", [None])[0], entrada.get("mas", []))
+    alta.exigir_entrada_aceptada(configuracion, nombre, entrada)
     falta_anotar = alta.exigir_destino_libre(nombre, carpeta)
     central = contexto.raiz
     alta.declarar(central, nombre, entrada)

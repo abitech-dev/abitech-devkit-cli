@@ -74,16 +74,17 @@ def reglas_detectadas(contexto: config.Contexto, carpeta: Path) -> list[str]:
 
 def propuesta(contexto: config.Contexto, detectadas: list[str]) -> Propuesta:
     """El perfil que cubre más reglas detectadas sin traer una detectable ausente.
-    Lo que el perfil no cubre va a `mas`."""
-    detectables = {c.removeprefix("tech/") for c, e in biblioteca.catalogo(contexto).items()
-                   if isinstance(e, dict) and e.get("detectar")}
+    Lo que el perfil no cubre va a `mas`, con las reglas que el catálogo exige."""
+    catalogo = biblioteca.catalogo(contexto)
+    detectables = {c.removeprefix("tech/") for c, e in catalogo.items() if isinstance(e, dict) and e.get("detectar")}
     candidatos = []
     for nombre in biblioteca.perfiles(contexto):
         reglas = biblioteca.leer_perfil(contexto, nombre)["reglas"]
         cubiertas = reglas & set(detectadas)
         if cubiertas and not (reglas & detectables) - set(detectadas):
             candidatos.append((-len(cubiertas), len(reglas), nombre, reglas))
-    if not candidatos:
-        return Propuesta(None, sorted(detectadas))
-    _, _, nombre, reglas = min(candidatos)
-    return Propuesta(nombre, sorted(set(detectadas) - reglas))
+    perfil, del_perfil = min(candidatos)[2:] if candidatos else (None, set())
+    elegidas = {f"tech/{regla}" for regla in del_perfil | set(detectadas)}
+    exigidas = {r.removeprefix("tech/") for r in biblioteca.requisitos_faltantes(catalogo, elegidas)
+                if r.startswith("tech/")}
+    return Propuesta(perfil, sorted(set(detectadas) - del_perfil | exigidas))
