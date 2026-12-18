@@ -102,7 +102,7 @@ class DeclaracionTest(Registro):
         self.assertEqual([self.central.resolve() / "global"], contexto.capas("global"))
 
     def test_el_esquema_admite_paquetes_y_rechaza_un_nombre_invalido(self) -> None:
-        errores = esquema.validar({"paquetes": ["base", "Mal Nombre"]}, esquema.cargar("devkit"), "devkit.toml")
+        errores = esquema.validar({"global": {"destino": "~", "rutas": []}, "paquetes": ["base", "Mal Nombre"]}, esquema.cargar("devkit"), "devkit.toml")
 
         self.assertEqual(1, len(errores))
         self.assertIn("paquetes[1]", errores[0])

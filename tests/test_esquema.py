@@ -75,8 +75,14 @@ class EsquemasDelPaqueteTest(unittest.TestCase):
                           "devkit.toml.proyectos.demo: clave desconocida «destino»"],
                          esquema.validar(documento, esquema.cargar("devkit"), "devkit.toml"))
 
+    def test_toda_organizacion_lleva_su_global(self) -> None:
+        documento = {"proyectos": {"demo": {"modo": "privado"}}}
+
+        self.assertEqual(["devkit.toml: falta «global»"], esquema.validar(documento, esquema.cargar("devkit"), "devkit.toml"))
+
     def test_un_agente_de_un_plugin_es_valido(self) -> None:
-        documento = {"proyectos": {"demo": {"modo": "privado", "agentes": ["cursor"]}}}
+        documento = {"global": {"destino": "~/.claude", "rutas": []},
+                     "proyectos": {"demo": {"modo": "privado", "agentes": ["cursor"]}}}
 
         self.assertEqual([], esquema.validar(documento, esquema.cargar("devkit"), "devkit.toml"))
 

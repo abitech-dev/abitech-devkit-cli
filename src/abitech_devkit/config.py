@@ -83,19 +83,15 @@ def leer_repositorio(repositorio: Path) -> dict[str, Any] | None:
     return None
 
 
-def de_una_organizacion(raiz: Path, escrito: dict[str, Any], principal: dict[str, Any] | None = None) -> dict[str, Any]:
+def de_una_organizacion(raiz: Path, escrito: dict[str, Any]) -> dict[str, Any]:
     """La configuración de una organización sola, como la ve su CI con `--central .`.
 
-    Sin `[global]`, sus proyectos usan la base, la biblioteca y los packs de
-    la principal.
+    Sin `[global]` no aporta base; `check` lo informa como error.
     """
     datos = copy.deepcopy(sin_rutas_de_maquina(escrito))
     proyectos = datos.pop("proyectos", {})
-    if "global" not in datos and principal is not None:
-        datos = {clave: principal[clave] for clave in ("global", "paquetes", "contexto") if clave in principal}
-    else:
-        datos.setdefault("global", {"rutas": []})
-        datos["contexto"] = Contexto(raiz, (), tuple(paquetes.raices(datos.get("paquetes", []))))
+    datos.setdefault("global", {"rutas": []})
+    datos["contexto"] = Contexto(raiz, (), tuple(paquetes.raices(datos.get("paquetes", []))))
     return {**datos, "projects": proyectos, "escrito": escrito, "raiz": raiz,
             "carpetas": {etiqueta: raiz / "projects" / etiqueta for etiqueta in proyectos}}
 
@@ -120,8 +116,9 @@ def cargar(central: Path, maquina: dict[str, Any] | None = None) -> dict[str, An
         if datos is None:
             print(f"organización {nombre}: no está en {raiz}; se omite.")
             continue
-        cargadas[nombre] = de_una_organizacion(raiz, datos, principal)
-        presentes.append(raiz)
+        cargadas[nombre] = de_una_organizacion(raiz, datos)
+        if "global" in datos:
+            presentes.append(raiz)
     configuracion = {**principal, "global": copy.deepcopy(principal["global"]), "projects": {}, "carpetas": {}}
     packs = list(principal["contexto"].paquetes)
     for nombre, organizacion in cargadas.items():

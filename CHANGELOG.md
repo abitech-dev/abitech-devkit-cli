@@ -49,6 +49,9 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   de su `devkit.toml`.
 - `doctor` sin `machine.toml` dice que ningún proyecto tiene carpeta en
   esta máquina.
+- Toda organización lleva su `[global]`. Sin él, `check` da
+  `falta «global»` y solo se detienen los verbos sobre sus proyectos;
+  antes sus proyectos tomaban la base de la principal.
 
 ### Eliminado
 

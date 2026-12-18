@@ -4,6 +4,9 @@
   "title": "devkit.toml",
   "type": "object",
   "additionalProperties": false,
+  "required": [
+    "global"
+  ],
   "properties": {
     "global": {
       "type": "object",

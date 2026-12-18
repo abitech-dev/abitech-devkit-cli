@@ -7,6 +7,8 @@ from pathlib import Path
 from test_paquetes import Registro, pack
 
 from abitech_devkit import biblioteca, cli, config, plan
+from abitech_devkit.adaptadores import claude
+from abitech_devkit.errores import DevkitError
 
 
 def escribir(ruta: Path, texto: str = "x") -> None:
@@ -169,3 +171,19 @@ class DosOrganizacionesTest(Registro):
         configuracion = self.cargar()
 
         self.assertEqual(["acme-api"], list(configuracion["projects"]))
+
+    def test_una_organizacion_sin_global_usa_su_contexto_y_da_error(self) -> None:
+        self.editar_personal(lambda datos: datos.pop("global"))
+        configuracion = self.cargar()
+        suya = config.organizacion_de(configuracion, "blog")
+
+        self.assertEqual(["markdown"], biblioteca.eleccion(suya, "blog")["reglas"])
+        self.assertEqual(self.personal / "library/tech/nueva.md",
+                         claude.ruta_nueva_en_la_biblioteca(suya["contexto"], "rules/tech/nueva.md"))
+        self.assertNotIn(self.personal / "global", configuracion["contexto"].capas("global"))
+        creados = {cambio.ruta for cambio in self.calcular(configuracion, "blog")}
+        self.assertNotIn(self.blog / ".claude/rules/core/00-acme.md", creados)
+        self.assertIn(self.blog / ".claude/rules/tech/markdown.md", creados)
+        cli.exigir_configuracion_valida(configuracion, "acme-api")
+        with self.assertRaisesRegex(DevkitError, "personal-devkit-config.devkit.toml: falta «global»"):
+            cli.exigir_configuracion_valida(configuracion, "blog")

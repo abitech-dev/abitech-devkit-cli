@@ -34,7 +34,7 @@ agentes = ["claude", "agents-md"]
 | Clave | Tipo | Qué es |
 | --- | --- | --- |
 | `paquetes` | lista de nombres | packs que se usan, de mayor a menor prioridad; cada organización usa los suyos |
-| `global` | tabla | la base global; un repositorio con `[global]` es central, también uno de organización |
+| `global` | tabla | obligatoria; la base de la organización, que la hace también central |
 | `proyectos` | tabla nombre → tabla | cada proyecto, por su nombre |
 
 ## `[global]`
@@ -52,8 +52,9 @@ agentes = ["claude", "agents-md"]
 Cada proyecto se resuelve con su organización: su `global/`, su
 `library/`, sus `profiles/`, sus `paquetes` y su `[global]`, igual que lo
 ve su CI con `devkit --central . check`. Un proyecto compartido copia solo
-esa base, nunca la de otra organización de la máquina. Una organización
-sin `[global]` usa la de la principal.
+esa base, nunca la de otra organización de la máquina. Toda organización
+lleva su `[global]`: sin él, `check` da `falta «global»` y los verbos se
+detienen en sus proyectos, no en los de otra.
 
 La carpeta global, como `~/.claude`, es una sola por máquina y reúne las
 bases de todas las organizaciones presentes. Suma sus `rutas`,

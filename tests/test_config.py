@@ -18,7 +18,7 @@ class OrganizacionesTest(unittest.TestCase):
         self.central = carpeta / "central"
         self.organizacion = carpeta / "acme-devkit-config"
         escribir_configuracion(self.organizacion,
-                               {"proyectos": {"erp": {"modo": "privado"}}})
+                               {"global": {"destino": "~", "rutas": []}, "proyectos": {"erp": {"modo": "privado"}}})
         self.datos = {"global": {"destino": "~", "rutas": []},
                       "proyectos": {"propio": {"modo": "privado"}}}
         self.maquina = {"organizaciones": {"acme": str(self.organizacion)}}
