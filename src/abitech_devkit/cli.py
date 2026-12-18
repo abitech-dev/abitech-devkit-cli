@@ -11,6 +11,7 @@ import argparse
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -20,6 +21,7 @@ from pathlib import Path
 from typing import Any, cast
 
 from abitech_devkit import (
+    DISTRIBUCION,
     __version__,
     adaptadores,
     alta,
@@ -259,24 +261,80 @@ def version_de(programa: str) -> str:
     return (salida.stdout or salida.stderr).strip().splitlines()[0] if salida.returncode == 0 else ruta
 
 
+def packs_instalados() -> int:
+    """Una línea por pack instalado; devuelve cuántos no cumplen el contrato."""
+    try:
+        instalados = paquetes.registrados()
+    except DevkitError as error:
+        print(f"packs    {error}")
+        return 1
+    if not instalados:
+        print("packs    ninguno instalado")
+    fallos = 0
+    for nombre, punto in instalados.items():
+        try:
+            raiz = paquetes.raiz(nombre, punto)
+        except DevkitError as error:
+            fallos += 1
+            print(f"pack     {error}")
+            continue
+        numero = punto.dist.version if punto.dist else "sin versión"
+        forma = "instalado" if paquetes.es_copia_instalada(raiz) else "editable"
+        print(f"pack     {nombre} {numero}, {forma} ({paquetes.paquete(punto)})")
+    return fallos
+
+
+def configuracion_cargada(central: Path, datos_de_maquina: dict[str, Any]) -> int:
+    """La carga como cualquier verbo; devuelve 1 si falla."""
+    try:
+        config.cargar(central, datos_de_maquina)
+    except DevkitError as error:
+        print(f"config   {error}")
+        return 1
+    print("config   ok")
+    return 0
+
+
+def version_fijada(central: Path) -> None:
+    """Compara el motor instalado con el que fija `requirements.txt` del central."""
+    requisitos = central / "requirements.txt"
+    if not fs.disco().existe(requisitos):
+        return
+    fijada = re.search(rf"^{re.escape(DISTRIBUCION)}\s*==\s*([^\s;#]+)", fs.leer_texto(requisitos), re.MULTILINE)
+    if not fijada:
+        return
+    if fijada[1] == __version__:
+        print(f"fijada   {DISTRIBUCION} {__version__} en requirements.txt ok")
+        return
+    print(f"fijada   requirements.txt fija {DISTRIBUCION} {fijada[1]} y está instalada la {__version__}; corra "
+          f"`uv tool install --force {DISTRIBUCION} --with-requirements {requisitos}`.")
+
+
 def doctor(indicada: str | None) -> int:
-    """Lo que el motor necesita en esta máquina, una línea por pieza."""
+    """Lo que el motor necesita en esta máquina, una línea por pieza; no escribe nada."""
     fallos = 0
     python = ".".join(map(str, sys.version_info[:3]))
     vigente = sys.version_info >= PYTHON_MINIMO
     fallos += not vigente
     print(f"python   {python} {'ok' if vigente else 'pide 3.11 o mayor'} ({platform.system()})")
+    print(f"devkit   {__version__}")
+    fallos += packs_instalados()
     archivo = maquina.ruta()
     print(f"máquina  {archivo} {'ok' if archivo.exists() else '(no existe; se usan las rutas de devkit.toml)'}")
     try:
-        central = maquina.ubicar_central(maquina.leer(), Path.cwd(), indicada)
-        print(f"central  {central} ok")
+        datos_de_maquina = maquina.leer()
+        central = maquina.ubicar_central(datos_de_maquina, Path.cwd(), indicada)
     except DevkitError as error:
         fallos += 1
         print(f"central  {error}")
+    else:
+        print(f"central  {central} ok")
+        fallos += configuracion_cargada(central, datos_de_maquina)
+        version_fijada(central)
     for programa in ("git", "claude", "uv"):
         print(f"{programa:<8} {version_de(programa)}")
     fallos += not shutil.which("git")
+    print(f"hooks    python del PATH, {version_de('python')}")
     return 1 if fallos else 0
 
 

@@ -28,7 +28,7 @@ error si se nombra.
 | `pull` | `[objetivo] [--pr]` | trae al repositorio lo editado en el destino; con `--pr`, en una rama nueva con su PR | — |
 | `check` | `[objetivo]` | validador y costo de contexto de cada proyecto, con sus `muestras` | algún proyecto no pasa |
 | `test` | `<proyecto> [opciones…]` | casos de comportamiento de las reglas; las opciones van al probador | algún caso falla |
-| `doctor` | | versiones y rutas que necesita el motor | falta Python 3.11, git o el central |
+| `doctor` | | versiones y rutas que necesita el motor, los packs instalados y si la configuración carga | falta Python 3.11 o git, un pack no cumple el contrato, o el central no se encuentra o no carga |
 | `join` | `<ruta>` | anota el repositorio clonado como principal de esta máquina o, si ya tiene uno, lo suma como otra organización; lista los proyectos sin carpeta, que se anotan con `add` | — |
 | `detect` | `[ruta]` | reglas de la biblioteca que detecta en la carpeta del proyecto y la entrada de `devkit.toml` que propone | no detecta ninguna |
 | `add` | `[ruta] [--nombre N] [--perfil P] [--mas R…] [--modo M]` | declara el proyecto en `devkit.toml`, copia la plantilla y anota su carpeta en esta máquina; si ya está declarado, solo anota su carpeta | — |
@@ -122,7 +122,14 @@ escribió.»; lo ya escrito queda.
   tenga clonado. Si esa carpeta ya está anotada, lo dice y sale con 0;
   con `--perfil`, `--mas` o `--modo` se detiene, porque la declaración se
   edita en su `devkit.toml`.
-- `doctor` informa también las versiones de `claude` y `uv`, sin exigirlas.
+- `doctor` no escribe nada. Muestra la versión del motor y cada pack
+  instalado con su versión, su distribución y si es `editable` o una copia
+  `instalado`. Carga la configuración como cualquier verbo y, si falla, la
+  línea `config` dice por qué. Si el central tiene `requirements.txt`,
+  compara la versión de `abitechdev-devkit` que fija con la instalada y, si
+  difieren, da el `uv tool install --force` que las iguala, sin contarlo
+  como fallo. Informa también las versiones de `claude`, `uv` y del
+  `python` del PATH, el que llaman los hooks, sin exigirlas.
 
 ## Variables de entorno
 

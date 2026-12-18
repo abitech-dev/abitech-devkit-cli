@@ -7,6 +7,10 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Agregado
 
+- `doctor` muestra la versión del motor y cada pack instalado con su
+  versión y si es editable, carga la configuración e informa si falla,
+  avisa si `requirements.txt` del central fija otra versión del motor y
+  muestra el `python` del PATH que llaman los hooks.
 - `add` en la carpeta de un proyecto ya declarado, como tras `join`, solo
   anota esa carpeta en `machine.toml`; no hace falta editarlo a mano. Con
   `--perfil`, `--mas` o `--modo` se detiene: la declaración se edita en

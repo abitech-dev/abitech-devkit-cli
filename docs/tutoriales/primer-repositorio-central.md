@@ -95,7 +95,7 @@ git -C mi-app init -q
 devkit doctor
 ```
 
-`doctor` termina con `ok` en las líneas `máquina` y `central`.
+`doctor` termina con `ok` en las líneas `máquina`, `central` y `config`.
 
 ## 4. Ver qué falta
 
