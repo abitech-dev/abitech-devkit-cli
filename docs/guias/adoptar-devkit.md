@@ -74,12 +74,15 @@ devkit join acme-devkit-config
 devkit apply global
 ```
 
-Después anota la carpeta de cada proyecto clonado en
-`~/.config/devkit/machine.toml` y lo trae con `devkit apply <proyecto>`:
+Después, en la carpeta de cada proyecto que tenga clonado, corre
+`devkit add`, que anota esa carpeta en `~/.config/devkit/machine.toml`,
+y lo trae con `devkit apply <proyecto>`. Si la carpeta se llama distinto
+que el proyecto, se indica con `--nombre`:
 
-```toml
-[destinos]
-mi-app = "~/dev/mi-app"
+```bash
+cd ~/dev/mi-app
+devkit add
+devkit apply mi-app
 ```
 
 Un proyecto que aún no figura en la configuración se da de alta desde su
@@ -88,6 +91,23 @@ declara y anota su carpeta. En Claude Code, al abrir sesión en un
 repositorio sin configuración, el hook de inicio sugiere pedir al agente
 «agrega este proyecto a devkit», y la skill `adding-projects` conduce el
 alta. Luego el cambio del repositorio de configuración se sube en un PR.
+
+### Si ya usa Claude Code
+
+`devkit apply global` crea `~/.claude` si aún no existe. Si ya existe,
+reemplaza lo que hay bajo las `rutas` de `[global]`, como `rules/core` o
+`hooks`, y las claves de `settings.json` que nombra `claves_de_ajustes`.
+Mire antes qué cambia:
+
+```bash
+devkit plan global
+```
+
+El plan nombra cada archivo que se borra y las claves de `settings.json`
+que cambian. `apply` copia todo eso, antes de escribir, a
+`~/.config/devkit/respaldos/<fecha>/global/`. Desde ahí recupere lo
+propio y llévelo a una carpeta que devkit no administra, como
+`~/.claude/rules/personal/`.
 
 ## 4. Trabajar para varias organizaciones
 
@@ -138,5 +158,5 @@ consulta se omite a los 5 segundos.
 | --- | --- |
 | `init` termina con «no está vacía» | la carpeta ya tiene archivos; use una carpeta nueva |
 | `join` termina con «Esta máquina ya tiene la organización» | otra carpeta con el mismo nombre ya está en `[organizaciones]`; edite `machine.toml` |
-| `apply <proyecto>` dice «no tiene destino en esta máquina» | falta su línea en `[destinos]` de `machine.toml` |
+| `apply <proyecto>` dice «no tiene destino en esta máquina» | falta anotar su carpeta; corra `devkit add` en ella |
 | `pull` se detiene con un pack instalado desde PyPI | el pack se edita en su repositorio, instalado con `--with-editable` |

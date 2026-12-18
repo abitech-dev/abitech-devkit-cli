@@ -1,9 +1,7 @@
-"""Avisa al abrir sesión si el proyecto difiere de su configuración guardada.
+"""Hook SessionStart que avisa si el proyecto difiere de su configuración.
 
-Hook SessionStart de Claude Code: corre `devkit status .` en la carpeta de
-la sesión, avisa si el repositorio de configuración no trajo lo nuevo de
-`origin` y sugiere dar de alta un repositorio que no figura. Calla sin
-`devkit` o si falla, para no frenar el inicio. Solo biblioteca estándar.
+También avisa si la configuración no trajo lo nuevo de `origin` y sugiere
+dar de alta un repositorio que no figura. Calla si `devkit` falta o falla.
 """
 
 import json

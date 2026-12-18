@@ -1,25 +1,26 @@
-"""Comando `devkit`: sincroniza la configuración de los agentes de IA.
+"""Sincroniza la configuración de los agentes de IA.
 
-Cada agente solo carga lo que existe en su destino: una regla enlazada
-desde fuera no se carga. Por eso cada destino (la carpeta global del agente
-y cada proyecto) lleva una copia, y el repositorio central guarda la
-versión de cada uno. El núcleo resuelve qué lleva cada destino y cada
-adaptador lo escribe en el formato de su agente.
+Un agente no carga una regla enlazada desde fuera, así que cada destino lleva
+una copia y el repositorio central guarda la versión de cada uno.
 """
 
 import argparse
+import itertools
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
 import traceback
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
 from pathlib import Path
 from typing import Any, cast
 
 from abitech_devkit import (
+    DISTRIBUCION,
     __version__,
     adaptadores,
     alta,
@@ -78,7 +79,7 @@ def construir_parser() -> argparse.ArgumentParser:
     add.add_argument("--nombre", help="nombre en devkit.toml; por defecto, el de la carpeta")
     add.add_argument("--perfil", help="perfil que hereda; sin él ni --mas, el que propone detect")
     add.add_argument("--mas", nargs="+", default=[], help="reglas o skills que suma al perfil")
-    add.add_argument("--modo", choices=("privado", "compartido"), default="privado")
+    add.add_argument("--modo", choices=("privado", "compartido"), help="por defecto, privado")
     return parser
 
 
@@ -88,7 +89,8 @@ def objetivos(configuracion: dict[str, Any], nombre: str) -> list[str]:
     elegidos = [t for t in todos if nombre in ("todo", t)]
     if not elegidos:
         if nombre in sin_destino:
-            raise DevkitError(f"{nombre} no tiene destino en esta máquina: añádalo en {maquina.ruta()} bajo [destinos].")
+            raise DevkitError(f"{nombre} no tiene destino en esta máquina. Anote su carpeta corriendo "
+                              f"`devkit add --nombre {nombre}` en ella.")
         raise DevkitError(f"Destino desconocido: {nombre}. Opciones: todo, " + ", ".join(todos))
     return elegidos
 
@@ -124,25 +126,53 @@ def exigir_configuracion_valida(configuracion: dict[str, Any], nombre: str) -> N
         raise DevkitError("\n".join(errores) + "\nCorríjalo en devkit.toml; nada se escribió.")
 
 
+def exigir_destinos(configuracion: dict[str, Any], nombre: str, verbo: str) -> None:
+    """Detiene el verbo si falta la carpeta de un proyecto nombrado o un
+    espejo de `global` que lee; en `todo` se omiten con aviso."""
+    if nombre == "todo" or (nombre == "global" and verbo == "pull"):
+        return
+    if nombre != "global":
+        destino = plan.destino_de(configuracion, nombre)
+        if not fs.disco().existe(destino):
+            raise DevkitError(f"{nombre}: la carpeta {destino} no existe. Clone el proyecto ahí o, si está en otra "
+                              f"carpeta, cambie su ruta en [destinos] de {maquina.ruta()}.")
+        return
+    for espejo in map(config.expandir, configuracion["global"].get("espejos", [])):
+        if not fs.disco().existe(espejo):
+            raise DevkitError(f"global: el espejo {espejo} no existe o no está disponible. Créelo o quítelo de "
+                              f"espejos en {maquina.ruta()}.")
+
+
 def imprimir_avisos(configuracion: dict[str, Any], etiqueta: str) -> None:
     for aviso in adaptadores.avisos(configuracion, etiqueta):
         print(f"  aviso: {aviso}")
 
 
-def mostrar_planes(nombre: str, configuracion: dict[str, Any]) -> list[str]:
-    """Imprime el plan de cada destino y devuelve los que tienen cambios."""
-    con_cambios = []
+def carpeta_de_respaldos() -> Path:
+    return maquina.ruta().parent / "respaldos"
+
+
+def mostrar_planes(nombre: str, configuracion: dict[str, Any]) -> dict[str, list[plan.Cambio]]:
+    """Imprime el plan de cada destino y devuelve los cambios de los que tienen."""
+    con_cambios = {}
     for etiqueta in objetivos(configuracion, nombre):
-        cambios, destino = plan.calcular(configuracion, etiqueta), plan.destino_de(configuracion, etiqueta)
-        if not cambios and not fs.disco().existe(destino):
+        destino = plan.destino_de(configuracion, etiqueta)
+        # El destino global se crea; un proyecto sin carpeta solo llega aquí en `todo`.
+        if etiqueta != "global" and not fs.disco().existe(destino):
             print(f"{etiqueta}: el destino {destino} no existe; se omite.")
             continue
+        cambios = plan.calcular(configuracion, etiqueta)
         print(f"{etiqueta}: {f'{len(cambios)} cambios' if cambios else 'sin cambios'}")
-        for operacion, ruta in cambios:
-            print(f"  {operacion}: {plan.mostrada(ruta, destino)}")
+        for cambio in cambios:
+            claves = f" ({', '.join(cambio.claves)})" if cambio.claves else ""
+            print(f"  {cambio.operacion}: {plan.mostrada(cambio.ruta, destino)}{claves}")
+        borrados = sum(cambio.operacion == "borrar" for cambio in cambios)
+        if borrados:
+            cuantos = "borra 1 archivo; apply lo" if borrados == 1 else f"borran {borrados} archivos; apply los"
+            print(f"  ATENCIÓN: se {cuantos} respalda antes en {carpeta_de_respaldos()}.")
         imprimir_avisos(configuracion, etiqueta)
         if cambios:
-            con_cambios.append(etiqueta)
+            con_cambios[etiqueta] = cambios
     return con_cambios
 
 
@@ -170,6 +200,18 @@ def confirmar(sin_preguntar: bool) -> bool:
     return False
 
 
+def respaldar(configuracion: dict[str, Any], planes: dict[str, list[plan.Cambio]]) -> None:
+    """Copia lo que el plan borra o cambia a una carpeta fechada, una por destino.
+    Otro `apply` en el mismo segundo usa la misma fecha con `-2`, `-3`…"""
+    fechada = carpeta_de_respaldos() / datetime.now().strftime("%Y%m%d-%H%M%S")
+    otras = (fechada.with_name(f"{fechada.name}-{n}") for n in itertools.count(2))
+    carpeta = next(c for c in itertools.chain([fechada], otras) if not fs.disco().existe(c))
+    total = sum(plan.respaldar(cambios, plan.destino_de(configuracion, etiqueta), carpeta / etiqueta)
+                for etiqueta, cambios in planes.items())
+    if total:
+        print(f"Respaldo de {total} {'archivo' if total == 1 else 'archivos'} en {carpeta}.")
+
+
 def aplicar(nombre: str, configuracion: dict[str, Any], sin_preguntar: bool) -> int:
     """Muestra el plan y lo aplica tras confirmarlo; sin cambios no pregunta."""
     con_cambios = mostrar_planes(nombre, configuracion)
@@ -177,6 +219,7 @@ def aplicar(nombre: str, configuracion: dict[str, Any], sin_preguntar: bool) -> 
         return 0
     if not confirmar(sin_preguntar):
         return 1
+    respaldar(configuracion, con_cambios)
     for etiqueta in con_cambios:
         plan.restaurar(configuracion, etiqueta)
     return 0
@@ -250,32 +293,95 @@ def probar(configuracion: dict[str, Any], etiqueta: str, opciones: list[str]) ->
     return 1 if any(fallidos) else 0
 
 
-def version_de(programa: str) -> str:
+def version_de(programa: str) -> tuple[str, bool]:
+    """Lo que el programa dice de su versión, o por qué no la dice, y si respondió."""
     ruta = shutil.which(programa)
     if not ruta:
-        return "no instalado"
+        return "no instalado", False
     salida = subprocess.run([ruta, "--version"], capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
-    return (salida.stdout or salida.stderr).strip().splitlines()[0] if salida.returncode == 0 else ruta
+    if salida.returncode != 0:
+        return f"{ruta} no responde a --version (sale con {salida.returncode})", False
+    return (salida.stdout or salida.stderr).strip().splitlines()[0], True
+
+
+def packs_instalados() -> int:
+    """Una línea por pack instalado; devuelve cuántos no cumplen el contrato."""
+    try:
+        instalados = paquetes.registrados()
+    except DevkitError as error:
+        print(f"packs    {error}")
+        return 1
+    if not instalados:
+        print("packs    ninguno instalado")
+    fallos = 0
+    for nombre, punto in instalados.items():
+        try:
+            raiz = paquetes.raiz(nombre, punto)
+        except DevkitError as error:
+            fallos += 1
+            print(f"pack     {error}")
+            continue
+        numero = punto.dist.version if punto.dist else "sin versión"
+        forma = "instalado" if paquetes.es_copia_instalada(raiz) else "editable"
+        print(f"pack     {nombre} {numero}, {forma} ({paquetes.paquete(punto)})")
+    return fallos
+
+
+def configuracion_cargada(central: Path, datos_de_maquina: dict[str, Any]) -> int:
+    """La carga como cualquier verbo; devuelve 1 si falla."""
+    try:
+        config.cargar(central, datos_de_maquina)
+    except DevkitError as error:
+        print(f"config   {error}")
+        return 1
+    print("config   ok")
+    return 0
+
+
+def version_fijada(central: Path) -> None:
+    """Compara el motor instalado con el que fija `requirements.txt` del central."""
+    requisitos = central / "requirements.txt"
+    if not fs.disco().existe(requisitos):
+        return
+    fijada = re.search(rf"^{re.escape(DISTRIBUCION)}\s*==\s*([^\s;#]+)", fs.leer_texto(requisitos), re.MULTILINE)
+    if not fijada:
+        return
+    if fijada[1] == __version__:
+        print(f"fijada   {DISTRIBUCION} {__version__} en requirements.txt ok")
+        return
+    print(f"fijada   requirements.txt fija {DISTRIBUCION} {fijada[1]} y está instalada la {__version__}; corra "
+          f"`uv tool install --force {DISTRIBUCION} --with-requirements {requisitos}`.")
 
 
 def doctor(indicada: str | None) -> int:
-    """Lo que el motor necesita en esta máquina, una línea por pieza."""
+    """Lo que el motor necesita en esta máquina, una línea por pieza; no escribe nada."""
     fallos = 0
     python = ".".join(map(str, sys.version_info[:3]))
     vigente = sys.version_info >= PYTHON_MINIMO
     fallos += not vigente
     print(f"python   {python} {'ok' if vigente else 'pide 3.11 o mayor'} ({platform.system()})")
+    print(f"devkit   {__version__}")
+    fallos += packs_instalados()
     archivo = maquina.ruta()
     print(f"máquina  {archivo} {'ok' if archivo.exists() else '(no existe; se usan las rutas de devkit.toml)'}")
     try:
-        central = maquina.ubicar_central(maquina.leer(), Path.cwd(), indicada)
-        print(f"central  {central} ok")
+        datos_de_maquina = maquina.leer()
+        central = maquina.ubicar_central(datos_de_maquina, Path.cwd(), indicada)
     except DevkitError as error:
         fallos += 1
         print(f"central  {error}")
+    else:
+        print(f"central  {central} ok")
+        fallos += configuracion_cargada(central, datos_de_maquina)
+        version_fijada(central)
     for programa in ("git", "claude", "uv"):
-        print(f"{programa:<8} {version_de(programa)}")
+        print(f"{programa:<8} {version_de(programa)[0]}")
     fallos += not shutil.which("git")
+    python_de_hooks, responde = version_de("python")
+    print(f"hooks    python del PATH, {python_de_hooks}")
+    if not responde:
+        print("         Los hooks no correrán. Instale Python 3.11 o mayor o, si es el alias de Microsoft Store, "
+              "desactívelo en Configuración > Aplicaciones > Alias de ejecución de aplicaciones.")
     return 1 if fallos else 0
 
 
@@ -296,8 +402,8 @@ def unirse(ruta: str) -> int:
     sin_destino = config.cargar(central, maquina.leer())["sin_destino"]
     if sin_destino:
         print(f"Proyectos sin carpeta en esta máquina: {', '.join(sin_destino)}.")
-        print(f"Anote en {archivo} la de cada uno que tenga clonado, por ejemplo:")
-        print(f'  [destinos]\n  {sin_destino[0]} = "~/dev/{sin_destino[0]}"')
+        print("En la carpeta de cada proyecto que tenga clonado, corra `devkit add`; "
+              "si se llama distinto que el proyecto, con --nombre <proyecto>.")
     print("Luego traiga la configuración con `devkit apply global` y `devkit apply <proyecto>`.")
     return 0
 
@@ -340,21 +446,50 @@ def detectar(configuracion: dict[str, Any], ruta: str) -> int:
     return 0
 
 
+def anotar_declarado(configuracion: dict[str, Any], nombre: str, carpeta: Path,
+                     argumentos: argparse.Namespace) -> int:
+    """Un proyecto ya declarado solo anota su carpeta en esta máquina."""
+    declaracion = config.carpeta_del_proyecto(configuracion, nombre).parent.parent / config.CONFIGURACION
+    opciones = [f"--{opcion}" for opcion in ("perfil", "mas", "modo") if getattr(argumentos, opcion)]
+    if opciones:
+        raise DevkitError(f"{nombre} ya está declarado en {declaracion}. Para cambiar su declaración, "
+                          f"edite ese archivo; para solo anotar su carpeta, corra `devkit add` sin "
+                          f"{' ni '.join(opciones)}.")
+    if not alta.exigir_destino_libre(nombre, carpeta):
+        print(f"add: la carpeta {carpeta} de {nombre} ya está anotada en {maquina.ruta()}.")
+        return 0
+    maquina.anotar(maquina.ruta(), "destinos", nombre, carpeta.as_posix())
+    print(f"add: {nombre} ya está declarado en {declaracion}; su carpeta queda anotada en {maquina.ruta()}.")
+    print(f"Luego `devkit apply {nombre}` copia sus reglas.")
+    return 0
+
+
 def agregar(configuracion: dict[str, Any], argumentos: argparse.Namespace) -> int:
     """Declara el proyecto con lo indicado o, si no se indica nada, con lo detectado."""
     carpeta, contexto = carpeta_de(argumentos.ruta), configuracion["contexto"]
     nombre = argumentos.nombre or carpeta.name
+    alta.exigir_nombre_valido(nombre)
     if nombre in configuracion["projects"]:
-        raise DevkitError(f"{nombre} ya está en la configuración de esta máquina.")
+        return anotar_declarado(configuracion, nombre, carpeta, argumentos)
     propuesta: deteccion.Propuesta | None = deteccion.Propuesta(argumentos.perfil, sorted(argumentos.mas))
     if not (argumentos.perfil or argumentos.mas):
         propuesta = propuesta_impresa(contexto, carpeta)
-    entrada = entrada_de(propuesta, argumentos.modo)
+    entrada = entrada_de(propuesta, argumentos.modo or "privado")
     alta.exigir_piezas(contexto, entrada.get("extends", [None])[0], entrada.get("mas", []))
+    alta.exigir_entrada_aceptada(configuracion, nombre, entrada)
     falta_anotar = alta.exigir_destino_libre(nombre, carpeta)
     central = contexto.raiz
+    # Lo propio del proyecto se guarda como en `pull`; la plantilla solo
+    # entra si no queda un CLAUDE.md guardado.
+    propia = alta.tiene_configuracion(carpeta)
+    if propia:
+        sincronizar("pull", nombre, {**configuracion, "projects": {
+            **configuracion["projects"], nombre: {**entrada, "destino": carpeta.as_posix()}}})
+    de_plantilla = alta.copiar_plantilla(central, nombre)
+    if propia:
+        print(f"add: {carpeta} ya tiene CLAUDE.md o .claude/; se guarda lo suyo"
+              + (" y su CLAUDE.md parte de la plantilla." if de_plantilla else " en lugar de la plantilla."))
     alta.declarar(central, nombre, entrada)
-    alta.copiar_plantilla(central, nombre)
     if falta_anotar:
         maquina.anotar(maquina.ruta(), "destinos", nombre, carpeta.as_posix())
     reglas = "sin reglas de la biblioteca" if len(entrada) == 1 else "con " + " y ".join(
@@ -367,10 +502,13 @@ def agregar(configuracion: dict[str, Any], argumentos: argparse.Namespace) -> in
 
 def iniciar(ruta: str) -> int:
     """Crea el repositorio con git y lo anota en esta máquina."""
-    repositorio = maquina.expandir(ruta)
-    inicio.crear(repositorio)
+    repositorio, packs = maquina.expandir(ruta), inicio.declarados(paquetes.registrados())
+    inicio.crear(repositorio, packs)
     subprocess.run(["git", "init", "--quiet", "--initial-branch=main", str(repositorio)], check=True)
     print(f"init: {repositorio} lleva devkit.toml, la plantilla de proyecto, la CI y el README.")
+    print(f"Packs declarados en paquetes: {', '.join(packs) or 'ninguno'}.")
+    if inicio.PACK_CON_PLANTILLA not in packs:
+        print("global/ trae una regla de ejemplo; reemplácela por las reglas de la organización.")
     print("Faltan la licencia, el primer commit y el remoto en GitHub.")
     return unirse(str(repositorio))
 
@@ -387,6 +525,9 @@ def main(argv: list[str] | None = None) -> int:
     except DevkitError as error:
         print(error, file=sys.stderr)
         return 2
+    except KeyboardInterrupt:
+        print("\nInterrumpido; nada más se escribió.", file=sys.stderr)
+        return 130
     except Exception:
         traceback.print_exc()
         return 2
@@ -426,6 +567,7 @@ def ejecutar_verbo(argumentos: argparse.Namespace) -> int:
         fallidos = [validar(configuracion, p) for p in proyectos]
         return 1 if any(fallidos) or generales else 0
     exigir_configuracion_valida(configuracion, argumentos.objetivo)
+    exigir_destinos(configuracion, argumentos.objetivo, verbo)
     if verbo == "status":
         return estado(argumentos.objetivo, configuracion)
     if verbo == "plan":

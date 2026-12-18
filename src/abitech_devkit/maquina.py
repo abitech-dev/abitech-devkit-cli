@@ -1,18 +1,16 @@
 """Lo que cambia de una máquina a otra, en `machine.toml`.
 
-Guarda dónde está el repositorio central, dónde está clonado cada
-proyecto y los espejos de la base. Así los repositorios de configuración
-no llevan rutas de una máquina.
+Guarda el central, la carpeta de cada proyecto y los espejos de la base,
+para que los repositorios de configuración no lleven rutas de una máquina.
 """
 
 import json
 import os
 import re
-import tomllib
 from pathlib import Path
 from typing import Any
 
-from abitech_devkit.errores import DevkitError
+from abitech_devkit.errores import DevkitError, datos_de_toml, sin_bom
 from abitech_devkit.fs import escribir_atomico
 
 VARIABLE_DEL_CENTRAL = "DEVKIT_CENTRAL"
@@ -27,8 +25,7 @@ def leer(archivo: Path | None = None) -> dict[str, Any]:
     archivo = archivo or ruta()
     if not archivo.exists():
         return {}
-    with archivo.open("rb") as entrada:
-        return tomllib.load(entrada)
+    return datos_de_toml(archivo.read_text(encoding="utf-8"), archivo)
 
 
 def expandir(texto: str) -> Path:
@@ -38,7 +35,7 @@ def expandir(texto: str) -> Path:
 def configuracion_de(carpeta: Path) -> dict[str, Any]:
     """`devkit.toml` de la carpeta, o nada."""
     toml = carpeta / "devkit.toml"
-    return tomllib.loads(toml.read_text(encoding="utf-8")) if toml.is_file() else {}
+    return datos_de_toml(toml.read_text(encoding="utf-8"), toml) if toml.is_file() else {}
 
 
 def es_central(carpeta: Path) -> bool:
@@ -51,7 +48,7 @@ def no_es_central(carpeta: Path) -> str:
 
 
 def ubicar_central(maquina: dict[str, Any], desde: Path, indicada: str | None = None) -> Path:
-    """La opción `--central`, la variable de entorno, `machine.toml` o la carpeta actual."""
+    """El central según `--central`, el entorno, `machine.toml` o la carpeta actual."""
     for candidata in (indicada, os.environ.get(VARIABLE_DEL_CENTRAL), maquina.get("central")):
         if candidata:
             carpeta = expandir(candidata)
@@ -105,7 +102,7 @@ def anotar(archivo: Path, tabla: str, clave: str, valor: str) -> None:
     """Agrega `clave = valor` a una tabla de `machine.toml` sin tocar lo demás."""
     clave = clave if re.fullmatch(r"[A-Za-z0-9_-]+", clave) else json.dumps(clave, ensure_ascii=False)
     linea = f"{clave} = {json.dumps(valor, ensure_ascii=False)}\n"
-    texto = archivo.read_text(encoding="utf-8") if archivo.exists() else ""
+    texto = sin_bom(archivo.read_text(encoding="utf-8")) if archivo.exists() else ""
     encabezado = re.search(rf"^\[{re.escape(tabla)}\][ \t]*\r?\n", texto, re.MULTILINE)
     if encabezado:
         texto = texto[:encabezado.end()] + linea + texto[encabezado.end():]

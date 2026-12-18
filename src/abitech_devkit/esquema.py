@@ -12,8 +12,9 @@ from typing import Any, cast
 
 NOMBRES = ("devkit", "devkit-lock", "perfil", "catalogo")
 ANOTACIONES = {"$schema", "$id", "title", "description"}
-PALABRAS = ANOTACIONES | {"type", "properties", "additionalProperties", "required", "items",
-                          "pattern", "enum", "const", "uniqueItems", "minItems"}
+# `propertyNames` lo aplica `biblioteca.rechazo_del_nombre`, no este módulo.
+PALABRAS = ANOTACIONES | {"type", "properties", "additionalProperties", "propertyNames", "required",
+                          "items", "pattern", "enum", "const", "uniqueItems", "minItems"}
 TIPOS = {"object": (dict, "un objeto"), "array": (list, "una lista"), "string": (str, "un texto"),
          "integer": (int, "un entero"), "boolean": (bool, "un booleano")}
 

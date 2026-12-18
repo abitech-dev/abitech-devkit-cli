@@ -1,8 +1,9 @@
 """Mide cuánto de sus reglas carga Claude Code al tocar cada muestra.
 
-Recorre los proyectos de la máquina con `muestras` en `devkit.toml` y compara
-las reglas que cargan por `paths` con un solo `CLAUDE.md` que lo lleva todo.
-Uso, desde cualquier carpeta: `uv run python packages/pack/scripts/medir_contexto.py`.
+Compara, en cada proyecto con `muestras`, las reglas que cargan por `paths`
+con un solo `CLAUDE.md` que lo lleve todo. Se corre desde cualquier carpeta.
+
+    uv run python packages/pack/scripts/medir_contexto.py
 """
 
 import io

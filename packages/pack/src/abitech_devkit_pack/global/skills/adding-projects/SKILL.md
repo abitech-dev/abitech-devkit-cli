@@ -56,10 +56,11 @@ antes de aplicar.
 **6. Aplicar.** `devkit plan <nombre>` muestra lo que se copiará;
 `devkit apply <nombre> --si` lo copia sin pregunta interactiva.
 
-**8. CLAUDE.md.** `add` copió la plantilla de la organización. Se
-completa con lo que el agente no deduce del código: qué es el proyecto,
-comandos de las puertas y reglas propias. Luego `devkit pull <nombre>`
-lo guarda en el repositorio de configuración.
+**8. CLAUDE.md.** Si el proyecto traía `CLAUDE.md` o `.claude/`, `add`
+guardó lo suyo; la plantilla de la organización solo entra si falta
+`CLAUDE.md`. Se completa con lo que el agente no deduce del código: qué
+es el proyecto, comandos de las puertas y reglas propias. Luego
+`devkit pull <nombre>` lo guarda en el repositorio de configuración.
 
 **9. Proponer.** Con visto bueno del usuario, en la carpeta del
 repositorio de configuración que nombró `add`:

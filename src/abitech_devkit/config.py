@@ -1,23 +1,19 @@
 """Rutas del repositorio central y de los packs, y lectura de `devkit.toml`.
 
-El motor no vive dentro del repositorio central: la CLI lo ubica y `cargar`
-deja en la configuración su `Contexto`. Cada carpeta de contenido (`global`,
-`library`, `profiles`, `agents`) se busca primero en el central y luego en
-los packs de `paquetes`, en su orden. `global` se busca además en cada
-organización, entre el central y los packs.
+Cada carpeta de contenido se busca en el central y luego en los packs, en
+su orden; `global` se busca además en cada organización, entre los dos.
 """
 
 import json
 import os
 import re
-import tomllib
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, cast
 
 from abitech_devkit import maquina as maquina_local
 from abitech_devkit import paquetes
-from abitech_devkit.errores import DevkitError
+from abitech_devkit.errores import DevkitError, datos_de_json, datos_de_toml
 from abitech_devkit.fs import archivos, disco, escribir_texto, leer_texto
 
 LISTAS_DE_LA_BASE = ("rutas", "rutas_personales", "plugins_personales")
@@ -49,7 +45,7 @@ class Contexto:
         return self.raiz / "library"
 
     def capas(self, carpeta: str) -> list[Path]:
-        """La carpeta de contenido del central y la de cada pack, de mayor a menor prioridad."""
+        """Carpeta de contenido del central y de cada pack, de mayor a menor prioridad."""
         de_organizaciones = [raiz / "global" for raiz in self.organizaciones] if carpeta == "global" else []
         return [self.raiz / carpeta, *de_organizaciones, *(paquete / carpeta for paquete in self.paquetes)]
 
@@ -88,7 +84,7 @@ def leer_repositorio(repositorio: Path) -> dict[str, Any] | None:
 
 
 def cargar(central: Path, maquina: dict[str, Any] | None = None) -> dict[str, Any]:
-    """La configuración con los proyectos de cada organización y las rutas de esta máquina."""
+    """Configuración con los proyectos de cada organización y rutas de esta máquina."""
     maquina, central = maquina or {}, central.resolve()
     configuracion = leer_repositorio(central)
     if configuracion is None:
@@ -145,7 +141,7 @@ def organizaciones(central: Path, configuracion: dict[str, Any], maquina: dict[s
 
 
 def carpeta_del_proyecto(configuracion: dict[str, Any], etiqueta: str) -> Path:
-    """Dónde se guarda el proyecto: el repositorio de su organización."""
+    """El repositorio de la organización que guarda el proyecto."""
     carpetas = configuracion.get("carpetas", {})
     return cast(Path, carpetas[etiqueta] if etiqueta in carpetas else configuracion["contexto"].raiz / "projects" / etiqueta)
 
@@ -155,7 +151,7 @@ def expandir(ruta: str) -> Path:
 
 
 def leer_json(ruta: Path) -> dict[str, Any]:
-    return json.loads(leer_texto(ruta)) if disco().existe(ruta) else {}
+    return cast(dict[str, Any], datos_de_json(leer_texto(ruta), ruta)) if disco().existe(ruta) else {}
 
 
 def escribir_json(ruta: Path, datos: dict[str, Any]) -> None:
@@ -163,7 +159,7 @@ def escribir_json(ruta: Path, datos: dict[str, Any]) -> None:
 
 
 def leer_toml(ruta: Path) -> dict[str, Any]:
-    return tomllib.loads(leer_texto(ruta)) if disco().existe(ruta) else {}
+    return datos_de_toml(leer_texto(ruta), ruta) if disco().existe(ruta) else {}
 
 
 def clave_toml(clave: str) -> str:

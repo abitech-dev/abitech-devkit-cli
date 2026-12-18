@@ -5,10 +5,20 @@ import shutil
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
+from importlib.metadata import version
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
-from abitech_devkit import __version__, cli, config, maquina
+from abitech_devkit import __version__, cli, config, maquina, paquetes
+from abitech_devkit.errores import DevkitError
+
+
+def pack_instalado(nombre: str, raiz: Path, distribucion: str, numero: str = "1.2.0") -> SimpleNamespace:
+    """Un pack que cumple el contrato, como lo da `paquetes.registrados`."""
+    modulo = SimpleNamespace(NOMBRE=nombre, API_VERSION=paquetes.API_VERSION, RAIZ=raiz)
+    return SimpleNamespace(name=nombre, value=f"{nombre}_pack", load=lambda: modulo,
+                           dist=SimpleNamespace(name=distribucion, version=numero))
 
 
 class InitTest(unittest.TestCase):
@@ -40,7 +50,12 @@ class InitTest(unittest.TestCase):
         requisitos = (self.repositorio / "requirements.txt").read_text(encoding="utf-8")
 
         self.assertIn(f"abitechdev-devkit=={__version__}\n", requisitos)
-        self.assertIn(f"abitechdev-devkit-pack=={__version__}\n", requisitos)
+        self.assertIn(f"abitechdev-devkit-pack=={version('abitechdev-devkit-pack')}\n", requisitos)
+
+    def test_con_el_pack_abitech_lo_declara(self) -> None:
+        self.devkit("init", str(self.repositorio))
+
+        self.assertEqual(["abitech"], config.leer_toml(self.repositorio / "devkit.toml")["paquetes"])
 
     def test_la_plantilla_lleva_el_nombre_de_la_carpeta(self) -> None:
         self.devkit("init", str(self.repositorio))
@@ -52,6 +67,16 @@ class InitTest(unittest.TestCase):
         self.assertIn("acme-devkit-config", (self.repositorio / "README.md").read_text(encoding="utf-8"))
         self.assertTrue((self.repositorio / ".github" / "workflows" / "ci.yml").is_file())
         self.assertTrue((self.repositorio / "projects" / "_plantilla" / "CLAUDE.md").is_file())
+
+    def test_el_readme_lleva_el_diagrama_y_las_reglas_que_reemplazan_al_pack(self) -> None:
+        self.devkit("init", str(self.repositorio))
+
+        readme = (self.repositorio / "README.md").read_text(encoding="utf-8")
+
+        self.assertIn('src="docs/diagramas/flujo.svg"', readme)
+        self.assertIn("## Reglas propias", readme)
+        self.assertIn('extends = ["laravel-inertia-vue"]', readme)
+        self.assertNotIn("## Reglas comunes", readme)
 
     def test_adding_projects_se_queda_fuera_de_los_proyectos(self) -> None:
         self.devkit("init", str(self.repositorio))
@@ -97,3 +122,104 @@ class InitTest(unittest.TestCase):
         self.assertEqual(2, codigo)
         self.assertIn("no está vacía", salida)
         self.assertEqual(["notas.txt"], [p.name for p in self.repositorio.iterdir()])
+
+
+class InitSinElPackAbitechTest(unittest.TestCase):
+    """`init` con solo el motor o con un pack que no es el de abitech."""
+
+    def setUp(self) -> None:
+        self.base = Path(tempfile.mkdtemp())
+        self.repositorio = self.base / "acme-devkit-config"
+        self.home = self.base / "home"
+        entorno = mock.patch.dict(os.environ, {
+            maquina.VARIABLE_DEL_CENTRAL: "", "XDG_CONFIG_HOME": str(self.base / "config"),
+            "HOME": str(self.home), "USERPROFILE": str(self.home),
+        })
+        entorno.start()
+        self.addCleanup(entorno.stop)
+        self.instalados: dict[str, SimpleNamespace] = {}
+        registro = mock.patch.object(paquetes, "registrados", side_effect=lambda: self.instalados)
+        registro.start()
+        self.addCleanup(registro.stop)
+
+    def devkit(self, *argumentos: str) -> tuple[int, str]:
+        salida = io.StringIO()
+        with redirect_stdout(salida), redirect_stderr(salida):
+            codigo = cli.main(list(argumentos))
+        return codigo, salida.getvalue()
+
+    def leer(self, relativa: str) -> str:
+        return (self.repositorio / relativa).read_text(encoding="utf-8")
+
+    def test_sin_packs_la_base_sale_de_global_con_una_regla_de_ejemplo(self) -> None:
+        codigo, salida = self.devkit("init", str(self.repositorio))
+
+        self.assertEqual(0, codigo, salida)
+        datos = config.leer_toml(self.repositorio / "devkit.toml")
+        self.assertEqual([], datos["paquetes"])
+        self.assertNotIn("claves_de_ajustes", datos["global"])
+        self.assertNotIn("verificador_de_commits", datos["global"])
+        reglas = [r for ruta in datos["global"]["rutas"] for r in (self.repositorio / "global").glob(f"{ruta}*")]
+        self.assertTrue(reglas)
+        self.assertTrue(all(r.read_text(encoding="utf-8").startswith("---\npaths:") for r in reglas))
+
+    def test_sin_packs_requirements_fija_solo_el_motor(self) -> None:
+        self.devkit("init", str(self.repositorio))
+
+        lineas = [linea for linea in self.leer("requirements.txt").splitlines() if not linea.startswith("#")]
+
+        self.assertEqual([f"abitechdev-devkit=={__version__}"], lineas)
+
+    def test_sin_packs_el_readme_y_la_ci_no_nombran_un_pack(self) -> None:
+        self.devkit("init", str(self.repositorio))
+
+        self.assertNotIn("pack abitech", self.leer("README.md"))
+        self.assertNotIn("flujo.svg", self.leer("README.md"))
+        for relativa in (".github/workflows/ci.yml", ".github/dependabot.yml", "requirements.txt"):
+            with self.subTest(relativa=relativa):
+                self.assertIsNone(re.search(r"\bpacks?\b", self.leer(relativa), re.IGNORECASE))
+
+    def test_sin_packs_el_readme_explica_las_reglas_comunes_sin_marcas(self) -> None:
+        self.devkit("init", str(self.repositorio))
+
+        readme = self.leer("README.md")
+
+        self.assertIsNone(re.search(r"__[A-Z]+__", readme))
+        self.assertIn("## Reglas comunes", readme)
+        self.assertIn("global/            reglas comunes de la organización", readme)
+        self.assertNotIn("extends", readme)
+
+    def test_sin_packs_apply_status_y_check_funcionan(self) -> None:
+        (self.home / ".claude").mkdir(parents=True)
+        self.devkit("init", str(self.repositorio))
+
+        aplicado = self.devkit("apply", "global", "--si")
+        copiadas = list((self.home / ".claude").rglob("*.md"))
+        estado = self.devkit("status", "global")
+        revision = self.devkit("check")
+
+        self.assertEqual(0, aplicado[0], aplicado[1])
+        self.assertEqual(1, len(copiadas))
+        self.assertEqual((0, 0), (estado[0], revision[0]), estado[1] + revision[1])
+
+    def test_con_otro_pack_lo_declara_sin_rutas_del_pack(self) -> None:
+        self.instalados["acme"] = pack_instalado("acme", self.base / "pack", "acme-devkit-pack")
+
+        codigo, salida = self.devkit("init", str(self.repositorio))
+
+        self.assertEqual(0, codigo, salida)
+        datos = config.leer_toml(self.repositorio / "devkit.toml")
+        self.assertEqual(["acme"], datos["paquetes"])
+        self.assertTrue(all((self.repositorio / "global" / ruta).exists() for ruta in datos["global"]["rutas"]))
+        self.assertIn("acme-devkit-pack==1.2.0\n", self.leer("requirements.txt"))
+
+    def test_si_los_packs_chocan_no_escribe_nada(self) -> None:
+        registro = mock.patch.object(paquetes, "registrados", side_effect=DevkitError("Dos paquetes registran"))
+
+        with registro:
+            codigo, salida = self.devkit("init", str(self.repositorio))
+
+        self.assertEqual(2, codigo)
+        self.assertIn("Dos paquetes", salida)
+        self.assertFalse(self.repositorio.exists())
+        self.assertFalse(maquina.ruta().exists())

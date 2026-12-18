@@ -24,14 +24,14 @@ error si se nombra.
 | --- | --- | --- | --- |
 | `status` | `[objetivo]` | diferencias entre el repositorio y cada destino, por agente, y si el repositorio de configuración no trajo lo nuevo de `origin` | hay diferencias o falta un `git pull` |
 | `plan` | `[objetivo]` | lo que `apply` crearía, cambiaría o borraría, sin escribir | hay cambios |
-| `apply` | `[objetivo] [--si]` | muestra el plan y, confirmado o con `--si`, copia la versión guardada al destino | no se confirmó |
+| `apply` | `[objetivo] [--si]` | muestra el plan y, confirmado o con `--si`, respalda lo que borra o cambia y copia la versión guardada al destino | no se confirmó |
 | `pull` | `[objetivo] [--pr]` | trae al repositorio lo editado en el destino; con `--pr`, en una rama nueva con su PR | — |
 | `check` | `[objetivo]` | validador y costo de contexto de cada proyecto, con sus `muestras` | algún proyecto no pasa |
 | `test` | `<proyecto> [opciones…]` | casos de comportamiento de las reglas; las opciones van al probador | algún caso falla |
-| `doctor` | | versiones y rutas que necesita el motor | falta Python 3.11, git o el central |
-| `join` | `<ruta>` | anota el repositorio clonado como principal de esta máquina o, si ya tiene uno, lo suma como otra organización; lista los proyectos sin carpeta | — |
+| `doctor` | | versiones y rutas que necesita el motor, los packs instalados y si la configuración carga | falta Python 3.11 o git, un pack no cumple el contrato, o el central no se encuentra o no carga |
+| `join` | `<ruta>` | anota el repositorio clonado como principal de esta máquina o, si ya tiene uno, lo suma como otra organización; lista los proyectos sin carpeta, que se anotan con `add` | — |
 | `detect` | `[ruta]` | reglas de la biblioteca que detecta en la carpeta del proyecto y la entrada de `devkit.toml` que propone | no detecta ninguna |
-| `add` | `[ruta] [--nombre N] [--perfil P] [--mas R…] [--modo M]` | declara el proyecto en `devkit.toml`, copia la plantilla y anota su carpeta en esta máquina | — |
+| `add` | `[ruta] [--nombre N] [--perfil P] [--mas R…] [--modo M]` | declara el proyecto en `devkit.toml`, copia la plantilla o guarda la configuración que el proyecto ya tiene y anota su carpeta en esta máquina; si ya está declarado, solo anota su carpeta | — |
 | `init` | `<ruta>` | crea en una carpeta nueva el repositorio de configuración de una organización, con git, y lo anota como `join` | — |
 
 Todo verbo sale con 0 cuando no hay nada que señalar y con 2 ante un
@@ -40,8 +40,37 @@ encontrar, un fallo de `pull --pr`, de `join`, de `init` o de `add`, o un uso in
 argumentos. El motivo va a stderr. Así, un script o un hook distingue «hay
 diferencias» (1) de «no se pudo mirar» (2).
 
+Un TOML o un JSON mal escrito (`devkit.toml`, `machine.toml`, un perfil,
+`catalog.json`, un `settings.json`) o una regla con el frontmatter sin
+cerrar también salen con 2: el mensaje nombra el archivo y, si se conoce,
+la línea y la columna. Ctrl+C sale con 130 y «Interrumpido; nada más se
+escribió.»; lo ya escrito queda.
+
 ## Detalles
 
+- `plan` y `apply` nombran, junto a un `.json` que cambia, las claves de
+  primer nivel que cambian, como `cambiar: settings.json (permissions,
+  hooks)`.
+- Si falta la carpeta de `[global]`, como `~/.claude` antes de abrir
+  Claude Code, `plan` y `status` listan lo que `apply global` crearía y
+  `apply` la crea. En `status`, `plan`, `apply` y `pull`, un proyecto
+  nombrado cuya carpeta no existe sale con 2 y dice qué ruta corregir en
+  [machine.toml](machine-toml.md). Lo mismo un espejo de `global` que no
+  existe, salvo en `pull`, que no lee los espejos. En `todo` se omiten con
+  un aviso.
+- `status global` compara también las claves de `settings.json` que nombra
+  `claves_de_ajustes`, en el destino y en cada espejo, y las informa en
+  una línea `distintos: settings.json (permissions, hooks)`, las mismas
+  que el plan dice que cambian.
+- `plan` y `apply` cierran la lista de un destino con una línea
+  `ATENCIÓN` si borran archivos: cuántos y dónde quedará su respaldo.
+- `apply`, tras confirmar, copia cada archivo que va a borrar o cambiar a
+  `respaldos/<AAAAMMDD-HHMMSS>/<destino>/`, junto a
+  [machine.toml](machine-toml.md), con su ruta dentro del destino; lo que
+  escribe fuera del destino, como la versión guardada de un proyecto, va
+  bajo `fuera-del-destino/` con su ruta completa. Una línea dice dónde
+  quedó. Si solo crea archivos, no deja respaldo. Otro `apply` en el mismo
+  segundo suma `-2`, `-3`… a la carpeta y no pisa el respaldo anterior.
 - `apply` sin terminal, como en una sesión de un agente, no pregunta: sin
   `--si` termina con «Nada escrito».
 - `apply` en un proyecto instala además el hook `commit-msg` de git, si
@@ -83,21 +112,54 @@ diferencias» (1) de «no se pudo mirar» (2).
   o una línea de `[organizaciones]` si ya hay central, y conserva el resto
   del archivo. El nombre de la organización es el de su carpeta sin
   `-devkit-config`. No cambia un central ya anotado; eso se hace a mano.
-- `init` escribe `devkit.toml` con `[global]` y el pack abitech,
-  `projects/_plantilla/`, `requirements.txt` con la versión del motor, la
-  CI que corre `devkit --central . check`, Dependabot y el README con su
-  diagrama. Falta la licencia, que elige quien administra el repositorio.
+- `init` escribe `devkit.toml` con `[global]`, `projects/_plantilla/`,
+  `requirements.txt` con la versión del motor y de cada pack declarado, la
+  CI que corre `devkit --central . check`, Dependabot y el README. Antes de
+  escribir mira qué packs hay instalados. Con el pack `abitech`, lo declara
+  en `paquetes` con las rutas de su base y el README lleva su diagrama.
+  Con otro pack, lo declara; sin ninguno, deja `paquetes = []`. En los dos
+  casos la base empieza con una regla de ejemplo,
+  `global/rules/core/00-ejemplo.md`, que `apply global` copia. Falta la
+  licencia, que elige quien administra el repositorio.
 - `detect` lee las señales `detectar` del catálogo de cada capa
   ([contratos](contratos.md#catalogjson)). Propone el perfil que cubre más
   reglas detectadas sin traer una regla detectable que el proyecto no usa,
-  y suma en `mas` lo que el perfil no cubre. No escribe nada.
+  y suma en `mas` lo que el perfil no cubre y las reglas que el catálogo
+  exige con `requiere`, también las que se exigen de forma indirecta. No
+  escribe nada.
 - `add` sin `--perfil` ni `--mas` usa la propuesta de `detect`; sin
   nada detectado, declara el proyecto sin reglas de la biblioteca. Escribe
   al final de `devkit.toml` del central en uso, que `--central` elige, y
-  conserva sus comentarios. Se detiene sin escribir si el proyecto ya
-  existe, si el perfil o una pieza de `--mas` no existe, o si la máquina
-  anota otra carpeta con ese nombre.
-- `doctor` informa también las versiones de `claude` y `uv`, sin exigirlas.
+  conserva sus comentarios. Se detiene sin escribir si el perfil o una
+  pieza de `--mas` no existe, si la máquina anota otra carpeta con ese
+  nombre o si el nombre no sirve: `global`,
+  `todo` y `.` están reservados, y el nombre lleva solo letras, números,
+  guion y guion bajo, sin empezar por guion. Una carpeta con un nombre así
+  se declara con `--nombre`. También se detiene si `check` rechazaría la
+  entrada, como una regla de `--mas` sin otra que requiere; el error lista
+  todo lo que falta y el `--perfil` y `--mas` con que repetir.
+- `add` en una carpeta que ya tiene `CLAUDE.md` o `.claude/` guarda lo que
+  el proyecto tiene, como `devkit pull`, sin `.claude/settings.local.json`.
+  Así el primer `apply` no pisa ese `CLAUDE.md` ni lo guardado de
+  `.claude/`. La plantilla solo da el `CLAUDE.md` guardado si el proyecto
+  no trae uno.
+- `add` sobre un proyecto ya declarado, en el central o en otra
+  organización, no lo vuelve a declarar ni copia la plantilla: solo anota
+  su carpeta en `[destinos]` de [machine.toml](machine-toml.md). Es el
+  paso de quien se suma a un equipo, en la carpeta de cada proyecto que
+  tenga clonado. Si esa carpeta ya está anotada, lo dice y sale con 0;
+  con `--perfil`, `--mas` o `--modo` se detiene, porque la declaración se
+  edita en su `devkit.toml`.
+- `doctor` no escribe nada. Muestra la versión del motor y cada pack
+  instalado con su versión, su distribución y si es `editable` o una copia
+  `instalado`. Carga la configuración como cualquier verbo y, si falla, la
+  línea `config` dice por qué. Si el central tiene `requirements.txt`,
+  compara la versión de `abitechdev-devkit` que fija con la instalada y, si
+  difieren, da el `uv tool install --force` que las iguala, sin contarlo
+  como fallo. Informa también las versiones de `claude`, `uv` y del
+  `python` del PATH, el que llaman los hooks, sin exigirlas. Si ese
+  `python` falta o no responde a `--version`, como el alias de Microsoft
+  Store, avisa que los hooks no correrán.
 
 ## Variables de entorno
 

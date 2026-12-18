@@ -1,6 +1,6 @@
 """Escribe la duración real en la cabecera de un MP4 fragmentado.
 
-Uso: python fijar_duracion.py <origen.mp4> <destino.mp4>
+    python fijar_duracion.py <origen.mp4> <destino.mp4>
 """
 import struct
 import sys

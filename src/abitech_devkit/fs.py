@@ -1,8 +1,7 @@
 """El disco del motor y el listado, la comparación y el espejo de lo administrado.
 
-Todo lo que el motor lee o escribe en un destino pasa por `disco()`. Dentro de
-`simulado()` las escrituras quedan en memoria y las lecturas las ven, así que
-correr `restaurar` ahí da el plan sin tocar nada.
+Todo acceso a un destino pasa por `disco()`. En `simulado()` las escrituras
+quedan en memoria, así que `restaurar` da el plan sin tocar nada.
 """
 
 import os

@@ -13,6 +13,7 @@ from abitech_devkit import (
     config,
 )
 from abitech_devkit.adaptadores import claude
+from abitech_devkit.errores import DevkitError
 
 
 def escribir(ruta: Path, texto: str = "x") -> None:
@@ -227,6 +228,20 @@ class EspejoGlobalTest(unittest.TestCase):
 
         self.assertTrue(claude.ejecutar("estado", "global", self.configuracion))
 
+    def test_estado_informa_las_claves_de_ajustes_distintas(self) -> None:
+        claude.ejecutar("restaurar", "global", self.configuracion)
+        for carpeta in (self.home, self.espejo):
+            config.escribir_json(carpeta / "settings.json", {"hooks": {}, "model": "opus"})
+        salida = io.StringIO()
+
+        with redirect_stdout(salida):
+            quedan = claude.ejecutar("estado", "global", self.configuracion)
+
+        self.assertTrue(quedan)
+        self.assertIn("global: 1 diferencias\n  distintos: settings.json (hooks)\n", salida.getvalue())
+        self.assertIn(f"global en {self.espejo.as_posix()}: 1 diferencias\n  distintos: settings.json (hooks)\n",
+                      salida.getvalue())
+
     def test_guardar_no_trae_nada_del_espejo(self) -> None:
         claude.ejecutar("restaurar", "global", self.configuracion)
         escribir(self.espejo / "rules/core/01.md", "editada en el espejo")
@@ -309,7 +324,7 @@ class BibliotecaPorFamiliasTest(unittest.TestCase):
     def test_dos_reglas_con_el_mismo_nombre_son_un_error(self) -> None:
         escribir(self.biblioteca / "tech/frontend/laravel.md")
 
-        with self.assertRaisesRegex(ValueError, "tech/laravel.md"):
+        with self.assertRaisesRegex(DevkitError, "tech/laravel.md.*Cambie el nombre"):
             biblioteca.indice(self.configuracion["contexto"])
 
     def test_guardar_lleva_el_cambio_a_su_familia(self) -> None:

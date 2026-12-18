@@ -5,6 +5,7 @@ from pathlib import Path
 
 from abitech_devkit import biblioteca, config
 from abitech_devkit.adaptadores import claude
+from abitech_devkit.errores import DevkitError
 
 
 def escribir(ruta: Path, texto: str = "x") -> None:
@@ -50,7 +51,7 @@ class ResolverEleccionTest(Biblioteca):
         config.escribir_json(self.perfiles / "a.json", {"extends": ["b"]})
         config.escribir_json(self.perfiles / "b.json", {"extends": ["a"]})
 
-        with self.assertRaisesRegex(ValueError, "ciclo"):
+        with self.assertRaisesRegex(DevkitError, "ciclo"):
             biblioteca.eleccion(self.configuracion(extends=["a"]), "demo")
 
     def test_sin_perfil_lleva_solo_lo_de_mas(self) -> None:
@@ -138,6 +139,25 @@ class RevisarConfiguracionTest(Biblioteca):
 
         self.assertIn("catálogo: practices/branching/git-flow no existe", errores)
         self.assertIn("catálogo: tech/react no existe", errores)
+
+
+    def test_un_proyecto_con_nombre_reservado_es_un_error_general(self) -> None:
+        for nombre in ("global", "todo"):
+            with self.subTest(nombre=nombre):
+                configuracion = self.configuracion(extends=["laravel-base"])
+                configuracion["projects"] = {nombre: configuracion["projects"]["demo"]}
+
+                errores = biblioteca.errores_generales(configuracion)
+
+                self.assertIn(f"proyecto «{nombre}»: el nombre está reservado para los objetivos "
+                              "de los verbos (global, todo y .)", errores)
+
+    def test_un_proyecto_con_nombre_fuera_del_patron_es_un_error(self) -> None:
+        configuracion = self.configuracion(extends=["laravel-base"])
+        configuracion["projects"] = {"api.v2": configuracion["projects"]["demo"]}
+
+        self.assertIn("proyecto «api.v2»: el nombre solo admite letras, números, guion y guion bajo, "
+                      "sin empezar por guion", biblioteca.errores_generales(configuracion))
 
 
 class CasosDeLaBibliotecaTest(Biblioteca):

@@ -30,7 +30,7 @@ mi-proyecto = "~/dev/mi-proyecto"
 | `central` | ruta | repositorio central de esta máquina; lo escribe `devkit join` |
 | `espejos` | lista de rutas | otras carpetas globales, como la de WSL; reemplaza la de `devkit.toml` |
 | `organizaciones` | tabla nombre → ruta | dónde está clonada cada organización; pisa la ruta de `devkit.toml`; la suma `devkit join` |
-| `destinos` | tabla nombre → ruta | carpeta de cada proyecto; `global` pisa el `destino` de `[global]` |
+| `destinos` | tabla nombre → ruta | carpeta de cada proyecto, que anota `devkit add`; `global` pisa el `destino` de `[global]` |
 
 ## Reglas
 
@@ -39,6 +39,10 @@ mi-proyecto = "~/dev/mi-proyecto"
 - Un nombre de `[destinos]` que no es un proyecto ni `global` se informa
   y se ignora.
 - `apply` y `status` recorren los `espejos`; `pull` no los lee.
+- Una ruta de Windows va con barras `/` (`"C:/dev/mi-proyecto"`) o entre
+  comillas simples. Entre comillas dobles, `\` abre una secuencia de
+  escape y el archivo no se lee; el error dice la línea y la columna.
+- El archivo puede llevar BOM, como el UTF-8 que escribe PowerShell 5.1.
 
 ## Orden de búsqueda del central
 

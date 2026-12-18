@@ -5,26 +5,29 @@ Cada pieza tiene una clave neutra (`tech/django.md`, `practices/release/tag.md`,
 """
 
 import hashlib
-import json
+import re
 from pathlib import Path
 from typing import Any, cast
 
 from abitech_devkit import config, esquema
 from abitech_devkit.config import escribir_toml, leer_json, leer_toml
+from abitech_devkit.errores import DevkitError, datos_de_json
 from abitech_devkit.fs import IGNORADOS, contenido, disco
 
 CARPETAS = ("tech", "practices", "skills")
 BLOQUEO = "devkit.lock"
 CABECERA_DEL_BLOQUEO = "# Generado por devkit apply: la huella de cada pieza adoptada. No se edita."
+# Los verbos los entienden como objetivo; un proyecto así no se elegiría solo.
+RESERVADOS = ("global", "todo", ".")
 
 
 def leer_perfil(contexto: config.Contexto, nombre: str, cadena: tuple[str, ...] = ()) -> dict[str, Any]:
     """Reglas, skills y prácticas de un perfil, con lo que hereda por `extends`."""
     if nombre in cadena:
-        raise ValueError(f"ciclo entre perfiles: {' → '.join((*cadena, nombre))}")
+        raise DevkitError(f"ciclo entre perfiles: {' → '.join((*cadena, nombre))}")
     ruta = contexto.ubicar("profiles", f"{nombre}.json") / f"{nombre}.json"
     if not disco().existe(ruta):
-        raise ValueError(f"el perfil «{nombre}» no existe en profiles/")
+        raise DevkitError(f"el perfil «{nombre}» no existe en profiles/")
     perfil = leer_json(ruta)
     reunido: dict[str, set[str]] = {"reglas": set(), "skills": set(), "practicas": set()}
     for padre in perfil.get("extends", []):
@@ -38,9 +41,8 @@ def leer_perfil(contexto: config.Contexto, nombre: str, cadena: tuple[str, ...] 
 def indice(contexto: config.Contexto) -> dict[str, Path]:
     """Cada archivo de la biblioteca con su clave neutra (`tech/django.md`).
 
-    La familia (`tech/backend/`) ordena la biblioteca; la clave es plana, así
-    que dos reglas con el mismo nombre en una capa chocan. Entre capas, la
-    del central pisa la del pack.
+    La clave omite la familia (`tech/backend/`), así que dos reglas con el
+    mismo nombre en una capa chocan. El central pisa al pack.
     """
     mapa: dict[str, Path] = {}
     for capa in reversed(contexto.capas("library")):
@@ -58,7 +60,8 @@ def indice_de(biblioteca: Path) -> dict[str, Path]:
             relativa = archivo.name if carpeta == "tech" else archivo.relative_to(raiz).as_posix()
             clave = f"{carpeta}/{relativa}"
             if clave in mapa:
-                raise ValueError(f"dos archivos de la biblioteca van a {clave}: {mapa[clave]} y {archivo}")
+                raise DevkitError(f"dos archivos de la biblioteca van a {clave}: {mapa[clave]} y {archivo}. "
+                                  "Cambie el nombre de uno; en tech/ la familia no distingue la clave.")
             mapa[clave] = archivo
     return mapa
 
@@ -93,7 +96,7 @@ def es_skill(nombre: str, mapa: dict[str, Path]) -> bool:
 
 
 def eleccion(configuracion: dict[str, Any], etiqueta: str) -> dict[str, Any]:
-    """Lo que lleva el proyecto: sus perfiles (`extends`) + `mas` − `menos`."""
+    """Lo de los perfiles del proyecto (`extends`), con `mas` y sin `menos`."""
     entrada = configuracion["projects"][etiqueta]
     reunido = {"reglas": set(), "skills": set(),
                "practicas": set(entrada.get("practicas", []))}
@@ -118,8 +121,31 @@ def piezas_de(configuracion: dict[str, Any], etiqueta: str) -> list[str]:
             + [f"skills/{nombre}" for nombre in elegido["skills"]])
 
 
+def requisitos_faltantes(reunido: dict[str, Any], elegidos: set[str]) -> list[str]:
+    """Lo que `elegidos` requiere en el catálogo, también de forma indirecta,
+    y no lleva."""
+    faltan: set[str] = set()
+    pendientes = list(elegidos)
+    while pendientes:
+        for requisito in reunido.get(pendientes.pop(), {}).get("requiere", []):
+            if requisito not in elegidos | faltan:
+                faltan.add(requisito)
+                pendientes.append(requisito)
+    return sorted(faltan)
+
+
+def rechazo_del_nombre(nombre: str) -> str | None:
+    """Por qué `nombre` no sirve para un proyecto, o nada si sirve."""
+    if nombre in RESERVADOS:
+        return "el nombre está reservado para los objetivos de los verbos (global, todo y .)"
+    patron = esquema.cargar("devkit")["properties"]["proyectos"]["propertyNames"]["pattern"]
+    if not re.search(patron, nombre):
+        return "el nombre solo admite letras, números, guion y guion bajo, sin empezar por guion"
+    return None
+
+
 def revisar(configuracion: dict[str, Any]) -> list[str]:
-    """Errores de la configuración: esquemas, nombres, perfiles y el catálogo."""
+    """Errores de esquemas, nombres, perfiles y catálogo de la configuración."""
     contexto = configuracion["contexto"]
     reunido, mapa = catalogo(contexto), indice(contexto)
     de_la_organizacion = {c: v for c, v in configuracion.items() if c not in config.CALCULADAS}
@@ -129,12 +155,14 @@ def revisar(configuracion: dict[str, Any]) -> list[str]:
     rutas = configuracion["global"]["rutas"]
     errores += [f"global: la ruta personal «{r}» no está en rutas"
                 for r in configuracion["global"].get("rutas_personales", []) if r not in rutas]
+    errores += [f"proyecto «{etiqueta}»: {rechazo}" for etiqueta in configuracion["projects"]
+                if (rechazo := rechazo_del_nombre(etiqueta))]
     de_un_proyecto = esquema.cargar("devkit")["properties"]["proyectos"]["additionalProperties"]
     for etiqueta, entrada in configuracion["projects"].items():
         errores += esquema.validar(entrada, de_un_proyecto, etiqueta)
         try:
             elegido = eleccion(configuracion, etiqueta)
-        except ValueError as error:
+        except DevkitError as error:
             errores.append(f"{etiqueta}: {error}")
             continue
         errores += nombres_desconocidos(configuracion, etiqueta)
@@ -166,7 +194,7 @@ def revisar(configuracion: dict[str, Any]) -> list[str]:
 
 
 def nombres_desconocidos(configuracion: dict[str, Any], etiqueta: str) -> list[str]:
-    """Lo de `mas` y `menos` que no está en la biblioteca, como `tech/python` por `python`."""
+    """Lo de `mas` y `menos` ausente de la biblioteca, como `tech/python` por `python`."""
     entrada, mapa = configuracion["projects"][etiqueta], indice(configuracion["contexto"])
     return [f"{etiqueta}: «{nombre}» no es una regla ni una skill de la biblioteca"
             for nombre in entrada.get("mas", []) + entrada.get("menos", [])
@@ -174,7 +202,7 @@ def nombres_desconocidos(configuracion: dict[str, Any], etiqueta: str) -> list[s
 
 
 def errores_generales(configuracion: dict[str, Any]) -> list[str]:
-    """Los errores de `revisar` que no son de un proyecto: biblioteca, catálogo y perfiles."""
+    """Los errores de `revisar` en la biblioteca, el catálogo y los perfiles."""
     prefijos = tuple(p for e in configuracion["projects"] for p in (f"{e}: ", f"{e}."))
     return [error for error in revisar(configuracion) if not error.startswith(prefijos)]
 
@@ -233,5 +261,5 @@ def casos_de_la_biblioteca(configuracion: dict[str, Any], etiqueta: str) -> list
     mapa, casos = indice(configuracion["contexto"]), []
     for pieza in piezas_de(configuracion, etiqueta):
         if pieza in mapa and (archivo := mapa[pieza].with_suffix(".cases.json")).exists():
-            casos += json.loads(archivo.read_text(encoding="utf-8"))
+            casos += datos_de_json(archivo.read_text(encoding="utf-8"), archivo)
     return casos

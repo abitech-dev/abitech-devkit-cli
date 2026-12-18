@@ -5,11 +5,15 @@ Los adaptadores leen y escriben por `fs.disco()`. El plan corre el mismo
 """
 
 import io
+import json
 from contextlib import redirect_stdout
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 from abitech_devkit import adaptadores, config, fs, git
+
+# Carpeta del respaldo para lo que `restaurar` escribe fuera del destino.
+FUERA_DEL_DESTINO = "fuera-del-destino"
 
 
 def instalar_hook_de_commits(configuracion: dict[str, Any], etiqueta: str) -> None:
@@ -38,12 +42,41 @@ def restaurar(configuracion: dict[str, Any], etiqueta: str) -> None:
         instalar_hook_de_commits(configuracion, etiqueta)
 
 
-def calcular(configuracion: dict[str, Any], etiqueta: str) -> list[tuple[str, Path]]:
+class Cambio(NamedTuple):
+    operacion: str
+    ruta: Path
+    # Las claves de primer nivel que cambian, si es un JSON que cambia.
+    claves: tuple[str, ...] = ()
+
+
+def claves_distintas(antes: bytes, despues: bytes) -> tuple[str, ...]:
+    """Las claves de primer nivel de dos objetos JSON cuyo valor difiere."""
+    try:
+        viejo, nuevo = json.loads(antes), json.loads(despues)
+    except ValueError:
+        return ()
+    if not (isinstance(viejo, dict) and isinstance(nuevo, dict)):
+        return ()
+    return tuple(c for c in dict.fromkeys([*viejo, *nuevo]) if viejo.get(c) != nuevo.get(c))
+
+
+def calcular(configuracion: dict[str, Any], etiqueta: str) -> list[Cambio]:
     """Cada archivo que `restaurar` crearía, cambiaría o borraría."""
     # Lo que narran los adaptadores describe escrituras que aquí no ocurren.
     with fs.simulado() as disco, redirect_stdout(io.StringIO()):
         restaurar(configuracion, etiqueta)
-    return disco.cambios()
+    return [Cambio(operacion, ruta, claves_distintas(ruta.read_bytes(), disco.leer(ruta))
+                   if operacion == "cambiar" and ruta.suffix == ".json" else ())
+            for operacion, ruta in disco.cambios()]
+
+
+def respaldar(cambios: list[Cambio], destino: Path, carpeta: Path) -> int:
+    """Copia a `carpeta` cada archivo que se borra o cambia; devuelve cuántos."""
+    pisados = [cambio.ruta for cambio in cambios if cambio.operacion != "crear"]
+    for ruta in pisados:
+        relativa = ruta.relative_to(destino) if destino in ruta.parents else Path(FUERA_DEL_DESTINO, *ruta.parts[1:])
+        fs.disco().copiar(ruta, carpeta / relativa)
+    return len(pisados)
 
 
 def guardados(configuracion: dict[str, Any], etiqueta: str) -> list[tuple[str, Path]]:

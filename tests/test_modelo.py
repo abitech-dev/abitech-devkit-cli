@@ -3,6 +3,7 @@ import unittest
 from test_agents_md import Repositorio, escribir
 
 from abitech_devkit import modelo
+from abitech_devkit.errores import DevkitError
 from abitech_devkit.modelo import Regla
 
 
@@ -18,6 +19,18 @@ class ReglaTest(Repositorio):
 
         self.assertEqual((), regla.rutas)
         self.assertEqual("# Conducta\n\nSin relleno.\n", regla.cuerpo)
+
+    def test_un_frontmatter_sin_cierre_dice_el_archivo(self) -> None:
+        origen = self.raiz / "global/rules/core/07-abierta.md"
+        escribir(origen, '---\npaths:\n  - "**/*.py"\n\n# Abierta\n')
+
+        with self.assertRaises(DevkitError) as error:
+            Regla.leer("core/07-abierta.md", origen)
+
+        self.assertIn(f"{origen}: el frontmatter abre con --- y no cierra", str(error.exception))
+
+    def test_un_frontmatter_que_cierra_al_final_sin_salto_es_una_regla_vacia(self) -> None:
+        self.assertEqual((["**/*.py"], ""), modelo.partir('---\npaths:\n  - "**/*.py"\n---', self.raiz / "x.md"))
 
 
 class ModeloDeLaBaseTest(Repositorio):

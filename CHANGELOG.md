@@ -5,9 +5,71 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Añadido
+
+- `apply` respalda cada archivo que va a borrar o cambiar, también
+  `settings.json`, en `respaldos/<fecha>/` junto a `machine.toml`, y dice
+  dónde quedó. El plan avisa cuántos archivos borra. El primer
+  `apply global` borraba sin respaldo las reglas, hooks y permisos propios.
+- `doctor` muestra la versión del motor y cada pack instalado con su
+  versión y si es editable, carga la configuración e informa si falla,
+  avisa si `requirements.txt` del central fija otra versión del motor y
+  muestra el `python` del PATH que llaman los hooks, con un aviso si falta
+  o no responde, como el alias de Microsoft Store.
+- `add` en la carpeta de un proyecto ya declarado, como tras `join`, solo
+  anota esa carpeta en `machine.toml`; no hace falta editarlo a mano. Con
+  `--perfil`, `--mas` o `--modo` se detiene: la declaración se edita en
+  `devkit.toml`.
+
 ### Cambiado
 
+- El plan de `plan` y `apply` nombra las claves de primer nivel de un
+  `.json` que cambia, como `settings.json (permissions, hooks)`; solo
+  decía `cambiar: settings.json`.
 - El sdist de `abitechdev-devkit-pack` ya no incluye las pruebas.
+- `check` avisa, sin dar error, de una regla del stack cuyos patrones aún
+  no coinciden con ningún archivo del proyecto, y sugiere `menos` si no la
+  usa. Un proyecto recién dado de alta fallaba con lo que propuso `detect`.
+
+### Corregido
+
+- `add` en un proyecto con `CLAUDE.md` o `.claude/` propios guarda esa
+  configuración en el repositorio; la plantilla solo da el `CLAUDE.md` que
+  el proyecto no trae. El primer `apply` pisaba el `CLAUDE.md` del
+  proyecto con la plantilla y borraba sus reglas propias.
+- `apply global` crea la carpeta de `[global]` si falta, como `~/.claude`
+  antes de abrir Claude Code; decía «se omite» y salía con 0. Un proyecto
+  nombrado sin carpeta o un espejo que no existe salen con 2 y dicen qué
+  ruta corregir; `pull global` no mira los espejos, que no lee. En `todo`
+  se siguen omitiendo con aviso.
+- `status global` informa las claves de `settings.json` que difieren del
+  repositorio. Decía «sin diferencias» mientras `plan` anunciaba cambiar
+  `settings.json`.
+- Un TOML o un JSON mal escrito, una regla con el frontmatter sin cerrar o
+  dos reglas con el mismo nombre en `library/tech/` dan un error con el
+  archivo y la línea, sin traza de Python. Una ruta de Windows con `\` en
+  `machine.toml` sugiere usar barras `/`.
+- `devkit.toml`, `machine.toml` o un JSON con BOM, como el UTF-8 que
+  escribe PowerShell 5.1, se leen; daban «mal escrito en la línea 1,
+  columna 1».
+- Una regla cuyo frontmatter cierra con `---` en la última línea, sin
+  salto, se lee; decía que el frontmatter no cierra.
+- Ctrl+C, también en la pregunta de `apply`, sale con 130 sin traza.
+- `global`, `todo` y `.` quedan reservados: `add` los rechaza y pide
+  `--nombre`, y `check` marca como error un proyecto con ese nombre. Una
+  carpeta llamada `global` redirigía la base global a ese proyecto. El
+  nombre de un proyecto lleva solo letras, números, guion y guion bajo.
+- `detect` y `add` proponen también las reglas que exige el catálogo, como
+  `tanstack-query` para `react`, y `add` no escribe una entrada que `check`
+  rechazaría: lista todo lo que falta y el `--perfil` y `--mas` con que
+  repetir.
+- `join` y el error «no tiene destino en esta máquina» indican correr
+  `devkit add` en la carpeta del proyecto, en lugar de editar
+  `machine.toml` a mano.
+- `init` sin el pack `abitech` crea un repositorio que funciona con solo el
+  motor: `paquetes` con los packs instalados y una regla de ejemplo en
+  `global/`. Mira los packs antes de escribir; fallaba con «Pack sin
+  instalar» tras dejar el repositorio y `machine.toml` a medias.
 
 ## [0.10.6] - 2026-12-18
 

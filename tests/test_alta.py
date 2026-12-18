@@ -10,7 +10,7 @@ from unittest import mock
 
 from test_eleccion import escribir
 
-from abitech_devkit import alta, cli, config, maquina
+from abitech_devkit import alta, biblioteca, cli, config, maquina, plan
 
 CATALOGO = {
     "tech/laravel": {"detectar": [{"archivo": "composer.json", "dependencia": "laravel/framework"}]},
@@ -56,6 +56,33 @@ class AddTest(unittest.TestCase):
         self.assertEqual("# CLAUDE.md\n", (self.central / "projects/mi-app/CLAUDE.md").read_text(encoding="utf-8"))
         self.assertIn("devkit apply mi-app", salida)
 
+    def test_un_proyecto_con_configuracion_propia_la_guarda_y_apply_no_la_pisa(self) -> None:
+        escribir(self.proyecto / "CLAUDE.md", "# Mi app\n")
+        escribir(self.proyecto / ".claude/rules/project/propia.md", "# Propia\n")
+        escribir(self.proyecto / ".claude/settings.local.json", "{}\n")
+
+        codigo, salida = self.add()
+
+        self.assertEqual(0, codigo, salida)
+        guardado = self.central / "projects/mi-app"
+        self.assertEqual("# Mi app\n", (guardado / "CLAUDE.md").read_text(encoding="utf-8"))
+        self.assertEqual("# Propia\n", (guardado / ".claude/rules/project/propia.md").read_text(encoding="utf-8"))
+        self.assertFalse((guardado / ".claude/settings.local.json").exists())
+        self.assertIn("ya tiene CLAUDE.md o .claude/", salida)
+        cambiados = {cambio.ruta for cambio in plan.calcular(config.cargar(self.central, maquina.leer()), "mi-app")}
+        self.assertNotIn(self.proyecto / "CLAUDE.md", cambiados)
+        self.assertNotIn(self.proyecto / ".claude/rules/project/propia.md", cambiados)
+
+    def test_un_claude_sin_nada_que_guardar_parte_de_la_plantilla(self) -> None:
+        escribir(self.proyecto / ".claude/settings.local.json", "{}\n")
+
+        codigo, salida = self.add()
+
+        self.assertEqual(0, codigo, salida)
+        self.assertEqual("# CLAUDE.md\n", (self.central / "projects/mi-app/CLAUDE.md").read_text(encoding="utf-8"))
+        self.assertIn("su CLAUDE.md parte de la plantilla", salida)
+        self.assertNotIn("en lugar de la plantilla", salida)
+
     def test_conserva_los_comentarios_de_devkit_toml(self) -> None:
         self.add("--perfil", "solo-laravel")
 
@@ -75,15 +102,71 @@ class AddTest(unittest.TestCase):
         self.assertEqual({"modo": "privado"}, self.declarado()["mi-app"])
         self.assertIn("no detecta ninguna regla", salida)
 
-    def test_un_proyecto_ya_declarado_no_se_toca(self) -> None:
-        self.add()
-        antes = (self.central / "devkit.toml").read_text(encoding="utf-8")
+    def declarar_sin_carpeta(self) -> str:
+        """`mi-app` declarado en `devkit.toml`, como lo deja otra persona del equipo."""
+        texto = (self.central / "devkit.toml").read_text(encoding="utf-8") + '\n[proyectos.mi-app]\nmodo = "privado"\n'
+        escribir(self.central / "devkit.toml", texto)
+        return texto
 
-        codigo, salida = self.add("--perfil", "solo-laravel")
+    def test_un_proyecto_declarado_sin_carpeta_solo_la_anota(self) -> None:
+        antes = self.declarar_sin_carpeta()
 
-        self.assertEqual(2, codigo)
-        self.assertIn("mi-app ya está en", salida)
+        codigo, salida = self.add()
+
+        self.assertEqual(0, codigo, salida)
         self.assertEqual(antes, (self.central / "devkit.toml").read_text(encoding="utf-8"))
+        self.assertEqual(self.proyecto, maquina.expandir(maquina.leer()["destinos"]["mi-app"]))
+        self.assertFalse((self.central / "projects/mi-app").exists())
+        self.assertIn("ya está declarado", salida)
+        self.assertIn("devkit apply mi-app", salida)
+
+    def test_un_proyecto_de_otra_organizacion_solo_anota_su_carpeta(self) -> None:
+        organizacion = self.central.with_name("otra-devkit-config")
+        texto = '[proyectos.erp]\nmodo = "privado"\n'
+        escribir(organizacion / "devkit.toml", texto)
+        maquina.anotar(maquina.ruta(), "organizaciones", "otra", organizacion.as_posix())
+
+        codigo, salida = self.add("--nombre", "erp")
+
+        self.assertEqual(0, codigo, salida)
+        self.assertEqual(texto, (organizacion / "devkit.toml").read_text(encoding="utf-8"))
+        self.assertNotIn("proyectos", tomllib.loads((self.central / "devkit.toml").read_text(encoding="utf-8")))
+        self.assertEqual(self.proyecto, maquina.expandir(maquina.leer()["destinos"]["erp"]))
+        self.assertIn(str(organizacion / "devkit.toml"), salida)
+
+    def test_la_misma_carpeta_ya_anotada_sale_con_cero_sin_escribir(self) -> None:
+        self.add()
+        antes = maquina.ruta().read_text(encoding="utf-8")
+
+        codigo, salida = self.add()
+
+        self.assertEqual(0, codigo, salida)
+        self.assertIn("ya está anotada", salida)
+        self.assertEqual(antes, maquina.ruta().read_text(encoding="utf-8"))
+
+    def test_otra_carpeta_anotada_para_el_proyecto_lo_detiene(self) -> None:
+        self.declarar_sin_carpeta()
+        maquina.anotar(maquina.ruta(), "destinos", "mi-app", "C:/otra/mi-app")
+        antes = maquina.ruta().read_text(encoding="utf-8")
+
+        codigo, salida = self.add()
+
+        self.assertEqual(2, codigo, salida)
+        self.assertIn("ya anota mi-app en C:/otra/mi-app", salida)
+        self.assertEqual(antes, maquina.ruta().read_text(encoding="utf-8"))
+
+    def test_cambiar_la_declaracion_de_un_proyecto_declarado_se_rechaza(self) -> None:
+        antes = self.declarar_sin_carpeta()
+
+        for opciones in (("--perfil", "solo-laravel"), ("--mas", "seo"), ("--modo", "compartido")):
+            with self.subTest(opciones=opciones):
+                codigo, salida = self.add(*opciones)
+
+                self.assertEqual(2, codigo, salida)
+                self.assertIn("mi-app ya está declarado", salida)
+                self.assertIn(opciones[0], salida)
+                self.assertEqual(antes, (self.central / "devkit.toml").read_text(encoding="utf-8"))
+                self.assertNotIn("destinos", maquina.leer())
 
     def test_un_perfil_o_una_regla_inexistente_no_escribe_nada(self) -> None:
         antes = (self.central / "devkit.toml").read_text(encoding="utf-8")
@@ -97,6 +180,77 @@ class AddTest(unittest.TestCase):
                 self.assertEqual(antes, (self.central / "devkit.toml").read_text(encoding="utf-8"))
                 self.assertFalse((self.central / "projects/mi-app").exists())
                 self.assertNotIn("destinos", maquina.leer())
+
+    def test_un_nombre_reservado_pide_otro_con_nombre(self) -> None:
+        antes = (self.central / "devkit.toml").read_text(encoding="utf-8")
+
+        for nombre in ("global", "todo", "."):
+            with self.subTest(nombre=nombre):
+                codigo, salida = self.add("--nombre", nombre)
+
+                self.assertEqual(2, codigo, salida)
+                self.assertIn("reservado", salida)
+                self.assertIn("--nombre", salida)
+                self.assertEqual(antes, (self.central / "devkit.toml").read_text(encoding="utf-8"))
+                self.assertNotIn("destinos", maquina.leer())
+
+    def test_una_carpeta_llamada_global_no_redirige_la_base(self) -> None:
+        self.proyecto = self.proyecto.with_name("global")
+        self.proyecto.mkdir()
+
+        codigo, salida = self.add()
+
+        self.assertEqual(2, codigo, salida)
+        self.assertIn("--nombre", salida)
+        self.assertNotIn("destinos", maquina.leer())
+
+    def test_un_nombre_fuera_del_patron_no_se_declara(self) -> None:
+        for nombre in ("api.v2", "-api", "mi app"):
+            with self.subTest(nombre=nombre):
+                codigo, salida = self.add(f"--nombre={nombre}")
+
+                self.assertEqual(2, codigo, salida)
+                self.assertIn("letras, números, guion y guion bajo", salida)
+                self.assertNotIn("proyectos", tomllib.loads((self.central / "devkit.toml").read_text(encoding="utf-8")))
+
+    def requerir_en_cadena(self) -> None:
+        """`vue` requiere `seo`, que requiere `accessibility`."""
+        escribir(self.central / "library/tech/web/accessibility.md", "# accessibility\n")
+        catalogo = {**CATALOGO, "tech/vue": {**CATALOGO["tech/vue"], "requiere": ["tech/seo"]},
+                    "tech/seo": {"requiere": ["tech/accessibility"]}}
+        escribir(self.central / "library/catalog.json", json.dumps(catalogo))
+
+    def test_lo_detectado_suma_lo_que_requiere_y_check_lo_acepta(self) -> None:
+        self.requerir_en_cadena()
+        escribir(self.proyecto / "package.json", json.dumps({"dependencies": {"vue": "^3"}}))
+
+        codigo, salida = self.add()
+
+        self.assertEqual(0, codigo, salida)
+        self.assertEqual(["accessibility", "seo", "vue"], self.declarado()["mi-app"]["mas"])
+        configuracion = config.cargar(self.central, maquina.leer())
+        self.assertEqual([], biblioteca.errores_del_proyecto(configuracion, "mi-app"))
+
+    def test_una_eleccion_que_check_rechaza_no_se_escribe(self) -> None:
+        self.requerir_en_cadena()
+        antes = (self.central / "devkit.toml").read_text(encoding="utf-8")
+
+        codigo, salida = self.add("--mas", "vue")
+
+        self.assertEqual(2, codigo, salida)
+        self.assertIn("tech/vue requiere tech/seo", salida)
+        self.assertIn("--mas vue accessibility seo", salida)
+        self.assertEqual(antes, (self.central / "devkit.toml").read_text(encoding="utf-8"))
+        self.assertFalse((self.central / "projects/mi-app").exists())
+        self.assertNotIn("destinos", maquina.leer())
+
+    def test_la_sugerencia_para_repetir_conserva_el_perfil(self) -> None:
+        self.requerir_en_cadena()
+
+        codigo, salida = self.add("--perfil", "solo-laravel", "--mas", "vue")
+
+        self.assertEqual(2, codigo, salida)
+        self.assertIn("Repita con --perfil solo-laravel --mas vue accessibility seo.", salida)
 
     def test_la_configuracion_resultante_carga(self) -> None:
         self.add("--perfil", "solo-laravel")

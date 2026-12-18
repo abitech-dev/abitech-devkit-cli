@@ -1,8 +1,7 @@
-"""`devkit pull <proyecto> --pr`: guarda lo editado en una rama nueva y abre su PR.
+"""Guarda lo editado en una rama nueva y abre su PR (`devkit pull --pr`).
 
-Trabaja en un worktree sacado de la rama principal del remoto, así no toca la
-rama ni los archivos de la copia de la central que se está usando. La rama
-lleva también la tabla del proyecto en `devkit.toml` y su huella en el bloqueo.
+Trabaja en un worktree de la rama principal del remoto, así no toca la copia
+del central en uso. La rama lleva también la tabla del proyecto y su huella.
 """
 
 import io

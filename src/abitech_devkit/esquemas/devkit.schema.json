@@ -86,6 +86,10 @@
     },
     "proyectos": {
       "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Za-z0-9_][A-Za-z0-9_-]*$",
+        "description": "Letras, números, guion y guion bajo, sin empezar por guion; global, todo y . están reservados"
+      },
       "additionalProperties": {
         "type": "object",
         "additionalProperties": false,

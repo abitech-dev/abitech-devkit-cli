@@ -10,7 +10,14 @@ from abitech_devkit.errores import DevkitError
 from abitech_devkit.fs import disco, escribir_texto, leer_texto
 
 PLANTILLA = Path("projects/_plantilla/CLAUDE.md")
+# Lo que un proyecto trae de Claude Code antes de sumarse a devkit.
+CONFIGURACION_PROPIA = ("CLAUDE.md", ".claude")
 CABECERA = re.compile(r"^[ \t]*\[\[?[ \t]*(?P<clave>[^\]]+?)[ \t]*\]\]?[ \t]*(?:#.*)?$", re.MULTILINE)
+
+
+def exigir_nombre_valido(nombre: str) -> None:
+    if rechazo := biblioteca.rechazo_del_nombre(nombre):
+        raise DevkitError(f"No se puede declarar «{nombre}»: {rechazo}. Elija otro con --nombre.")
 
 
 def exigir_piezas(contexto: config.Contexto, perfil: str | None, mas: list[str]) -> None:
@@ -21,6 +28,23 @@ def exigir_piezas(contexto: config.Contexto, perfil: str | None, mas: list[str])
     for pieza in mas:
         if not biblioteca.es_regla(pieza, mapa) and not biblioteca.es_skill(pieza, mapa):
             raise DevkitError(f"«{pieza}» no es una regla ni una skill de la biblioteca.")
+
+
+def exigir_entrada_aceptada(configuracion: dict[str, Any], nombre: str, entrada: dict[str, Any]) -> None:
+    """Se detiene si `check` rechazaría la entrada del proyecto, como una
+    regla sin lo que requiere."""
+    con_ella = {**configuracion, "projects": {**configuracion["projects"], nombre: entrada}}
+    errores = biblioteca.errores_del_proyecto(con_ella, nombre)
+    if not errores:
+        return
+    elegidos = {pieza.removesuffix(".md") for pieza in biblioteca.piezas_de(con_ella, nombre)}
+    faltan = [r.removeprefix("tech/") for r in biblioteca.requisitos_faltantes(
+        biblioteca.catalogo(configuracion["contexto"]), elegidos) if r.startswith("tech/")]
+    perfil = "".join(f"--perfil {p} " for p in entrada.get("extends", []))
+    salida = (f"Repita con {perfil}--mas {' '.join([*entrada.get('mas', []), *faltan])}." if faltan
+              else "Corrija la elección.")
+    raise DevkitError(f"check rechazaría {nombre}:\n" + "".join(f"  {error}\n" for error in errores)
+                      + f"{salida} Nada se escribió.")
 
 
 def bloque(nombre: str, entrada: dict[str, Any]) -> str:
@@ -56,12 +80,16 @@ def declarar(central: Path, nombre: str, entrada: dict[str, Any]) -> None:
 
 
 def copiar_plantilla(central: Path, nombre: str) -> bool:
-    """El `CLAUDE.md` de partida, si el repositorio tiene plantilla y el proyecto aún no."""
+    """El `CLAUDE.md` de partida, si hay plantilla y el proyecto no lo tiene."""
     origen, destino = central / PLANTILLA, central / "projects" / nombre / "CLAUDE.md"
     if not disco().existe(origen) or disco().existe(destino):
         return False
     escribir_texto(destino, leer_texto(origen))
     return True
+
+
+def tiene_configuracion(carpeta: Path) -> bool:
+    return any(disco().existe(carpeta / ruta) for ruta in CONFIGURACION_PROPIA)
 
 
 def exigir_destino_libre(nombre: str, carpeta: Path) -> bool:
@@ -71,5 +99,6 @@ def exigir_destino_libre(nombre: str, carpeta: Path) -> bool:
     if anotada is None:
         return True
     if maquina.expandir(anotada) != carpeta:
-        raise DevkitError(f"Esta máquina ya anota {nombre} en {anotada}.")
+        raise DevkitError(f"Esta máquina ya anota {nombre} en {anotada}. Si el proyecto se mudó, "
+                          f"cambie esa ruta en {maquina.ruta()}.")
     return False

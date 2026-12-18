@@ -1,4 +1,4 @@
-"""El modelo neutro: lo que lleva un destino, sin la forma de ningún agente.
+"""Lo que lleva un destino, sin la forma de ningún agente.
 
 Cada adaptador lo traduce a sus archivos. Lleva reglas y skills; los hooks y
 los subagentes siguen siendo propios del adaptador `claude`.
@@ -10,6 +10,7 @@ from typing import Any
 
 from abitech_devkit import config
 from abitech_devkit.biblioteca import de_la_pieza, indice, piezas_de
+from abitech_devkit.errores import DevkitError
 from abitech_devkit.fs import IGNORADOS, disco, leer_texto
 
 
@@ -24,7 +25,7 @@ class Regla:
 
     @classmethod
     def leer(cls, clave: str, origen: Path) -> "Regla":
-        rutas, cuerpo = partir(leer_texto(origen))
+        rutas, cuerpo = partir(leer_texto(origen), origen)
         return cls(clave, origen, tuple(rutas), cuerpo)
 
 
@@ -38,18 +39,25 @@ class Skill:
 
 @dataclass(frozen=True)
 class Modelo:
-    """Las instrucciones que valen siempre (el `CLAUDE.md` del proyecto), reglas y skills."""
+    """Las instrucciones que valen siempre (`CLAUDE.md`), las reglas y las skills."""
 
     instrucciones: str
     reglas: list[Regla]
     skills: list[Skill]
 
 
-def partir(texto: str) -> tuple[list[str], str]:
+def partir(texto: str, origen: Path) -> tuple[list[str], str]:
     """Los `paths` del frontmatter y el cuerpo sin él."""
     if not texto.startswith("---\n"):
         return [], texto
-    _, cabecera, cuerpo = texto.split("---\n", 2)
+    partes = texto.split("---\n", 2)
+    # El cierre puede ser la última línea del archivo, sin salto.
+    if len(partes) == 2 and f"\n{partes[1]}".endswith("\n---"):
+        partes = ["", partes[1].removesuffix("---"), ""]
+    if len(partes) < 3:
+        raise DevkitError(f"{origen}: el frontmatter abre con --- y no cierra. "
+                          "Añada una línea --- al final de la cabecera.")
+    _, cabecera, cuerpo = partes
     rutas = [linea.strip()[2:].strip().strip("\"'") for linea in cabecera.splitlines() if linea.strip().startswith("- ")]
     return rutas, cuerpo.lstrip("\n")
 

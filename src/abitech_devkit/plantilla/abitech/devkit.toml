@@ -1,4 +1,3 @@
-# Qué lleva cada destino: la base global y cada proyecto.
 # Las rutas de esta máquina van en ~/.config/devkit/machine.toml.
 
 # Las reglas comunes salen del pack abitech. Un pack propio declarado

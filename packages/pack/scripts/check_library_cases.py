@@ -1,14 +1,10 @@
-"""Prueba cada caso de la biblioteca en un proyecto aislado, con su regla y sin ella.
+"""Prueba cada caso de la biblioteca en un proyecto aislado, con y sin su regla.
 
-Un caso vale si la sesión cumple con la regla y no cumple sin ella: el que
-pasa igual sin la regla no prueba nada. La regla carga por `paths`, así que
-el caso trae sus `archivos` y su prompt manda leer uno.
+Un caso vale si la sesión cumple con la regla y no sin ella. La regla carga
+por `paths`, así que el caso trae sus `archivos` y su prompt manda leer uno.
 
-Uso:
-    python check_library_cases.py [--solo tech/react] [--muestras 5] [--modelo haiku] [--paralelo 4]
-
-Cada caso corre 5 veces con la regla y 5 sin ella: con 3, un solo acierto
-cambia el veredicto.
+    python check_library_cases.py [--solo tech/react] [--muestras 5]
+                                  [--modelo haiku] [--paralelo 4]
 """
 
 import json
@@ -39,7 +35,7 @@ def requeridas(pieza: str, catalogo: dict, vistas: frozenset[str] = frozenset())
 
 
 def armar_caja(caja: Path, caso: dict, con_la_regla: bool) -> None:
-    """Un proyecto mínimo con lo que la regla requiere, sus archivos y, si toca, la regla."""
+    """Proyecto mínimo con lo que la regla requiere, sus archivos y, si toca, la regla."""
     mapa, catalogo = indice(CONTEXTO), leer_json(CONTEXTO.biblioteca / "catalog.json")
     propia = caso["regla"]
     piezas = requeridas(propia, catalogo) | ({propia} if con_la_regla else set())
@@ -86,6 +82,7 @@ def correr(caso: dict, muestras: int, modelo: str) -> tuple[str, int, int, list[
 
 def main() -> int:
     modelo, argumentos = comportamiento.opcion(sys.argv[1:], "--modelo", "haiku")
+    # Con 3 muestras, un solo acierto cambia el veredicto.
     muestras, argumentos = comportamiento.opcion(argumentos, "--muestras", "5")
     solo, argumentos = comportamiento.opcion(argumentos, "--solo", None)
     paralelo, argumentos = comportamiento.opcion(argumentos, "--paralelo", "4")

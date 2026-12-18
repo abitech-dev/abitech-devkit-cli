@@ -160,6 +160,8 @@ class EjecucionTest(unittest.TestCase):
         mensaje = error_de(["--central", str(self.central), "status", "suelto"])
 
         self.assertIn("no tiene destino en esta máquina", mensaje)
+        self.assertIn("`devkit add --nombre suelto`", mensaje)
+        self.assertNotIn("[destinos]", mensaje)
 
     def test_un_error_sale_con_2_y_lo_explica_en_stderr(self) -> None:
         mensaje = error_de(["--central", str(self.central), "status", "inexistente"])
@@ -287,6 +289,28 @@ class EjecucionTest(unittest.TestCase):
             "global": {"destino": str(home), "rutas": ["rules/core"]}, "proyectos": {}}, "")
         return home
 
+    def con_ajustes_propios(self) -> Path:
+        """Un global con una regla y un settings.json de la persona que
+        difiere del repositorio en `permissions` y `hooks`."""
+        home = self.con_una_regla()
+        config.escribir_toml(self.central / "devkit.toml", {
+            "global": {"destino": str(home), "rutas": ["rules/core"],
+                       "claves_de_ajustes": ["permissions", "hooks"]}, "proyectos": {}}, "")
+        config.escribir_json(self.central / "agents/claude/settings.json",
+                             {"permissions": {"allow": ["Bash(git:*)"]}, "hooks": {"Stop": []}})
+        config.escribir_json(home / "settings.json", {"permissions": {"allow": ["Bash(ls:*)"]}, "model": "opus"})
+        return home
+
+    def test_plan_dice_que_claves_de_un_json_cambian(self) -> None:
+        self.con_ajustes_propios()
+        salida = io.StringIO()
+
+        with redirect_stdout(salida):
+            cli.main(["--central", str(self.central), "plan", "global"])
+
+        self.assertIn("  cambiar: settings.json (permissions, hooks)\n", salida.getvalue())
+        self.assertIn("  crear: rules/core/00.md\n", salida.getvalue())
+
     def aplicar(self, *opciones: str, terminal: bool = False, respuesta: str = "") -> tuple[int, str]:
         salida = io.StringIO()
         with redirect_stdout(salida), mock.patch.object(cli.sys.stdin, "isatty", return_value=terminal), \
@@ -334,6 +358,103 @@ class EjecucionTest(unittest.TestCase):
         self.assertIn("--si", salida.getvalue())
         self.assertEqual([], list(home.iterdir()))
 
+    def test_ctrl_c_en_la_confirmacion_sale_con_130_sin_traza(self) -> None:
+        home = self.con_una_regla()
+        errores = io.StringIO()
+
+        with redirect_stdout(io.StringIO()), redirect_stderr(errores), \
+                mock.patch.object(cli.sys.stdin, "isatty", return_value=True), \
+                mock.patch("builtins.input", side_effect=KeyboardInterrupt):
+            codigo = cli.main(["--central", str(self.central), "apply"])
+
+        self.assertEqual(130, codigo)
+        self.assertIn("Interrumpido; nada más se escribió.", errores.getvalue())
+        self.assertNotIn("Traceback", errores.getvalue())
+        self.assertEqual([], list(home.iterdir()))
+
+    def respaldos(self) -> Path:
+        return self.central / "devkit" / "respaldos"
+
+    def test_apply_respalda_el_archivo_que_borra(self) -> None:
+        home = self.con_una_regla()
+        (home / "rules/core").mkdir(parents=True)
+        (home / "rules/core/99-mia.md").write_text("mía", encoding="utf-8")
+
+        codigo, salida = self.aplicar("--si")
+
+        self.assertEqual(0, codigo)
+        self.assertFalse((home / "rules/core/99-mia.md").exists())
+        [fechada] = self.respaldos().iterdir()
+        self.assertRegex(fechada.name, r"^\d{8}-\d{6}$")
+        self.assertEqual("mía", (fechada / "global/rules/core/99-mia.md").read_text(encoding="utf-8"))
+        self.assertIn(f"Respaldo de 1 archivo en {fechada}.", salida)
+
+    def test_dos_apply_en_el_mismo_segundo_no_comparten_respaldo(self) -> None:
+        home = self.con_una_regla()
+        (home / "rules/core").mkdir(parents=True)
+        instante = cli.datetime(2026, 12, 18, 12, 0, 0)
+
+        with mock.patch.object(cli, "datetime", wraps=cli.datetime) as reloj:
+            reloj.now.return_value = instante
+            for contenido in ("primera", "segunda"):
+                (home / "rules/core/99-mia.md").write_text(contenido, encoding="utf-8")
+                self.assertEqual(0, self.aplicar("--si")[0])
+
+        respaldada = {c.name: (c / "global/rules/core/99-mia.md").read_text(encoding="utf-8")
+                      for c in self.respaldos().iterdir()}
+        self.assertEqual({"20261218-120000": "primera", "20261218-120000-2": "segunda"}, respaldada)
+
+    def test_apply_respalda_el_settings_json_que_cambia(self) -> None:
+        home = self.con_ajustes_propios()
+        previo = (home / "settings.json").read_bytes()
+
+        self.assertEqual(0, self.aplicar("--si")[0])
+
+        [fechada] = self.respaldos().iterdir()
+        self.assertEqual(previo, (fechada / "global/settings.json").read_bytes())
+        self.assertEqual("opus", config.leer_json(home / "settings.json")["model"])
+
+    def test_apply_que_solo_crea_no_deja_respaldo(self) -> None:
+        self.con_una_regla()
+
+        codigo, salida = self.aplicar("--si")
+
+        self.assertEqual(0, codigo)
+        self.assertFalse(self.respaldos().exists())
+        self.assertNotIn("Respaldo", salida)
+
+    def test_apply_sin_confirmar_no_deja_respaldo(self) -> None:
+        home = self.con_ajustes_propios()
+
+        self.assertEqual(1, self.aplicar(terminal=True, respuesta="n")[0])
+
+        self.assertFalse(self.respaldos().exists())
+        self.assertEqual("opus", config.leer_json(home / "settings.json")["model"])
+
+    def test_plan_avisa_cuantos_archivos_borra_y_que_apply_los_respalda(self) -> None:
+        home = self.con_una_regla()
+        (home / "rules/core").mkdir(parents=True)
+        (home / "rules/core/98-mia.md").write_text("mía", encoding="utf-8")
+        (home / "rules/core/99-mia.md").write_text("mía", encoding="utf-8")
+        salida = io.StringIO()
+
+        with redirect_stdout(salida):
+            cli.main(["--central", str(self.central), "plan", "global"])
+
+        self.assertIn(f"  ATENCIÓN: se borran 2 archivos; apply los respalda antes en {self.respaldos()}.\n",
+                      salida.getvalue())
+
+    def test_plan_que_borra_un_archivo_lo_dice_en_singular(self) -> None:
+        home = self.con_una_regla()
+        (home / "rules/core").mkdir(parents=True)
+        (home / "rules/core/99-mia.md").write_text("mía", encoding="utf-8")
+        salida = io.StringIO()
+
+        with redirect_stdout(salida):
+            cli.main(["--central", str(self.central), "plan", "global"])
+
+        self.assertIn("  ATENCIÓN: se borra 1 archivo; apply lo respalda antes en", salida.getvalue())
+
     def test_apply_sin_cambios_no_pide_confirmacion(self) -> None:
         codigo, salida = self.aplicar(terminal=True, respuesta="n")
 
@@ -357,16 +478,81 @@ class EjecucionTest(unittest.TestCase):
 
         self.assertEqual((0, "global: sin cambios\n"), (codigo, salida.getvalue()))
 
-    def test_apply_a_un_destino_que_no_existe_dice_que_lo_omite(self) -> None:
+    def test_apply_global_crea_el_destino_que_falta(self) -> None:
         home = self.con_una_regla()
         home.rmdir()
+
+        codigo, salida = self.aplicar("global", "--si")
+
+        self.assertEqual(0, codigo)
+        self.assertIn("crear: rules/core/00.md", salida)
+        self.assertEqual("regla", (home / "rules/core/00.md").read_text(encoding="utf-8"))
+
+    def test_plan_y_status_del_global_sin_destino_dicen_lo_que_falta(self) -> None:
+        home = self.con_una_regla()
+        home.rmdir()
+
+        for verbo, linea in (("plan", "  crear: rules/core/00.md\n"),
+                             ("status", "  solo en el repositorio: rules/core/00.md\n")):
+            with self.subTest(verbo=verbo):
+                salida = io.StringIO()
+                with redirect_stdout(salida), mock.patch.object(cli.git, "esta_atrasado", return_value=False):
+                    codigo = cli.main(["--central", str(self.central), verbo, "global"])
+
+                self.assertEqual(1, codigo)
+                self.assertIn(linea, salida.getvalue())
+        self.assertFalse(home.exists())
+
+    def con_carpetas_que_faltan(self) -> tuple[Path, Path]:
+        """El proyecto `demo` y un espejo de la base anotados en carpetas que no existen."""
+        faltan = Path(tempfile.mkdtemp())
+        proyecto, espejo = faltan / "demo", faltan / "espejo"
+        config.escribir_toml(self.central / "devkit.toml", {
+            "global": {"destino": str(Path(tempfile.mkdtemp())), "rutas": []},
+            "proyectos": {"demo": {"modo": "privado"}}}, "")
+        maquina.ruta().parent.mkdir(parents=True, exist_ok=True)
+        maquina.ruta().write_text(f'espejos = ["{espejo.as_posix()}"]\n\n[destinos]\ndemo = "{proyecto.as_posix()}"\n',
+                                  encoding="utf-8")
+        return proyecto, espejo
+
+    def test_un_proyecto_nombrado_sin_carpeta_sale_con_2_y_dice_como_corregirlo(self) -> None:
+        proyecto, _ = self.con_carpetas_que_faltan()
+
+        for verbo in ("status", "plan", "apply", "pull"):
+            with self.subTest(verbo=verbo):
+                mensaje = error_de(["--central", str(self.central), verbo, "demo"])
+
+                self.assertIn(f"demo: la carpeta {proyecto.resolve()} no existe.", mensaje)
+                self.assertIn(f"[destinos] de {maquina.ruta()}", mensaje)
+        self.assertFalse(proyecto.exists())
+
+    def test_un_espejo_que_no_existe_detiene_el_global_nombrado(self) -> None:
+        _, espejo = self.con_carpetas_que_faltan()
+
+        mensaje = error_de(["--central", str(self.central), "apply", "global", "--si"])
+
+        self.assertIn(f"global: el espejo {espejo.resolve()} no existe", mensaje)
+        self.assertIn(f"espejos en {maquina.ruta()}", mensaje)
+        self.assertFalse(espejo.exists())
+
+    def test_pull_global_no_revisa_los_espejos_que_no_lee(self) -> None:
+        _, espejo = self.con_carpetas_que_faltan()
+        errores = io.StringIO()
+
+        with redirect_stdout(io.StringIO()), redirect_stderr(errores):
+            codigo = cli.main(["--central", str(self.central), "pull", "global"])
+
+        self.assertEqual((0, ""), (codigo, errores.getvalue()))
+        self.assertFalse(espejo.exists())
+
+    def test_en_todo_se_omiten_con_aviso_el_proyecto_y_el_espejo_sin_carpeta(self) -> None:
+        proyecto, espejo = self.con_carpetas_que_faltan()
 
         codigo, salida = self.aplicar("--si")
 
         self.assertEqual(0, codigo)
-        self.assertIn(f"global: el destino {config.expandir(str(home))} no existe; se omite.", salida)
-        self.assertNotIn("sin cambios", salida)
-        self.assertFalse(home.exists())
+        self.assertIn(f"demo: el destino {proyecto.resolve()} no existe; se omite.", salida)
+        self.assertFalse(proyecto.exists() or espejo.exists())
 
     def test_los_avisos_de_stderr_salen_en_utf8(self) -> None:
         with redirect_stdout(io.StringIO()), mock.patch.object(cli.sys, "stderr") as error:
@@ -383,6 +569,8 @@ class EjecucionTest(unittest.TestCase):
         self.assertEqual(0, codigo)
         self.assertEqual(self.central.resolve(), maquina.expandir(maquina.leer()["central"]))
         self.assertIn("suelto", salida.getvalue())
+        self.assertIn("En la carpeta de cada proyecto que tenga clonado, corra `devkit add`", salida.getvalue())
+        self.assertNotIn("[destinos]", salida.getvalue())
 
     def test_join_de_otra_organizacion_la_suma_a_la_maquina(self) -> None:
         organizacion = self.central.parent / "acme-devkit-config"
@@ -447,6 +635,26 @@ class ConfiguracionInvalidaTest(unittest.TestCase):
 
         self.assertIn("devkit.toml: clave desconocida «globla»", self.detener("plan", "global"))
 
+    def test_un_devkit_toml_mal_escrito_dice_archivo_y_linea_sin_traza(self) -> None:
+        self.escribir('[proyectos.demo\nmodo = "privado"\n')
+
+        mensaje = self.detener("plan", "demo")
+
+        self.assertIn(f"{self.central.resolve() / 'devkit.toml'}: TOML mal escrito en la línea 5", mensaje)
+        self.assertNotIn("Traceback", mensaje)
+
+    def test_un_perfil_json_mal_escrito_dice_archivo_y_linea_sin_traza(self) -> None:
+        self.escribir('[proyectos.demo]\nmodo = "privado"\nextends = ["roto"]\n')
+        perfil = self.central / "profiles" / "roto.json"
+        perfil.parent.mkdir()
+        perfil.write_text('{\n  "reglas": ["php",]\n}\n', encoding="utf-8")
+
+        mensaje = self.detener("plan", "demo")
+
+        # La columna del error de JSON cambia entre versiones de Python.
+        self.assertIn(f"{perfil.resolve()}: JSON mal escrito en la línea 2, columna", mensaje)
+        self.assertNotIn("Traceback", mensaje)
+
     def test_el_error_de_otro_proyecto_no_detiene_este(self) -> None:
         self.escribir('[proyectos.demo]\nmodo = "privado"\n\n[proyectos.roto]\nmodo = "publico"\n')
 
@@ -457,7 +665,7 @@ class ConfiguracionInvalidaTest(unittest.TestCase):
 
 
 class PullSobreUnPackTest(unittest.TestCase):
-    """`pull` no escribe en un pack instalado: la próxima versión lo pisaría."""
+    """`pull` no escribe en un pack instalado, que la próxima versión pisaría."""
 
     def setUp(self) -> None:
         self.central = Path(tempfile.mkdtemp()) / "central"

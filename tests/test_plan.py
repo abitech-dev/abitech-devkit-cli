@@ -131,7 +131,7 @@ class Central(unittest.TestCase):
                                       **proyecto}},
                 "contexto": config.Contexto(self.central)}
 
-    def calcular(self, configuracion: dict, etiqueta: str = "demo") -> list[tuple[str, Path]]:
+    def calcular(self, configuracion: dict, etiqueta: str = "demo") -> list[plan.Cambio]:
         with redirect_stdout(io.StringIO()):
             return plan.calcular(configuracion, etiqueta)
 
@@ -152,7 +152,7 @@ class PlanTest(Central):
         for modo in ("compartido", "privado"):
             with self.subTest(modo=modo):
                 configuracion = self.configuracion(modo=modo, agentes=["claude", "agents-md"])
-                previsto = {ruta for _, ruta in self.calcular(configuracion)}
+                previsto = {cambio.ruta for cambio in self.calcular(configuracion)}
                 antes = fotografia(self.proyecto, self.central)
                 self.restaurar(configuracion)
                 despues = fotografia(self.proyecto, self.central)
@@ -161,14 +161,14 @@ class PlanTest(Central):
                 self.assertEqual(cambiados, previsto)
 
     def test_el_plan_del_compartido_lleva_los_hooks_de_la_base(self) -> None:
-        cambios = {ruta: operacion for operacion, ruta in self.calcular(self.configuracion())}
+        cambios = {cambio.ruta: cambio.operacion for cambio in self.calcular(self.configuracion())}
 
         self.assertEqual("crear", cambios[self.proyecto / ".claude/settings.json"])
         self.assertEqual("crear", cambios[self.proyecto / ".claude/hooks/check_comments.py"])
         self.assertEqual("cambiar", cambios[self.central / "projects/demo/.claude/settings.json"])
 
     def test_instala_el_verificador_de_commits_que_declara_la_base(self) -> None:
-        rutas = {ruta for _, ruta in self.calcular(self.configuracion())}
+        rutas = {cambio.ruta for cambio in self.calcular(self.configuracion())}
 
         self.assertIn(self.proyecto / ".git/hooks/commit-msg", rutas)
 
@@ -176,14 +176,14 @@ class PlanTest(Central):
         configuracion = self.configuracion()
         del configuracion["global"]["verificador_de_commits"]
 
-        rutas = {ruta for _, ruta in self.calcular(configuracion)}
+        rutas = {cambio.ruta for cambio in self.calcular(configuracion)}
 
         self.assertNotIn(self.proyecto / ".git/hooks/commit-msg", rutas)
 
     def test_sin_el_archivo_del_verificador_no_instala_el_hook(self) -> None:
         (self.central / "global/hooks/check_commit_message.py").unlink()
 
-        rutas = {ruta for _, ruta in self.calcular(self.configuracion())}
+        rutas = {cambio.ruta for cambio in self.calcular(self.configuracion())}
 
         self.assertNotIn(self.proyecto / ".git/hooks/commit-msg", rutas)
 
@@ -219,6 +219,34 @@ class PlanTest(Central):
         self.restaurar(configuracion, "global")
 
         self.assertEqual([], self.calcular(configuracion, "global"))
+
+
+class RespaldoTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.raiz = Path(tempfile.mkdtemp()).resolve()
+        self.destino, self.carpeta = self.raiz / "destino", self.raiz / "respaldo"
+
+    def test_copia_lo_que_se_borra_o_cambia_con_su_ruta_en_el_destino(self) -> None:
+        for nombre in ("borrada.md", "cambiada.md"):
+            escribir(self.destino / "rules" / nombre, nombre)
+        cambios = [plan.Cambio("borrar", self.destino / "rules/borrada.md"),
+                   plan.Cambio("cambiar", self.destino / "rules/cambiada.md"),
+                   plan.Cambio("crear", self.destino / "rules/nueva.md")]
+
+        total = plan.respaldar(cambios, self.destino, self.carpeta)
+
+        self.assertEqual(2, total)
+        self.assertEqual({self.carpeta / "rules/borrada.md": b"borrada.md",
+                          self.carpeta / "rules/cambiada.md": b"cambiada.md"}, fotografia(self.carpeta))
+
+    def test_lo_de_fuera_del_destino_va_aparte_con_su_ruta_completa(self) -> None:
+        ajena = self.raiz / "central" / "settings.json"
+        escribir(ajena, "{}")
+
+        plan.respaldar([plan.Cambio("cambiar", ajena)], self.destino, self.carpeta)
+
+        copia = self.carpeta / plan.FUERA_DEL_DESTINO / Path(*ajena.parts[1:])
+        self.assertEqual({copia: b"{}"}, fotografia(self.carpeta))
 
 
 class CapacidadesTest(unittest.TestCase):

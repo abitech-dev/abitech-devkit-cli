@@ -1,12 +1,7 @@
-"""Adaptador `agents-md`: `AGENTS.md` y `.agents/` desde la misma fuente que Claude.
+"""Escribe `AGENTS.md` y `.agents/`, que leen Codex, Cursor, Copilot y otros.
 
-Lo leen Codex, Cursor, Copilot, Gemini CLI, opencode, Zed, Amp y otros.
-Sin formato común de reglas por ruta, `AGENTS.md` lleva las que valen siempre
-y un índice que dice cuál leer antes de tocar cada tipo de archivo. Las skills
-van en formato abierto a `.agents/skills/`. El global va a `~/.codex/AGENTS.md`,
-porque no hay ruta global común. Un manifiesto registra lo que
-instaló el motor: lo ajeno (un `AGENTS.md` del equipo, skills de terceros)
-no se toca.
+Sin formato común de reglas por ruta, `AGENTS.md` lleva un índice de ellas.
+El global va a `~/.codex/`, porque no hay una ruta global común.
 """
 
 import os

@@ -1,8 +1,5 @@
 """Registra el levantamiento de una fila en la copia de la matriz de QA.
 
-Uso: python registrar_levantamiento.py <copia.xlsx> <ID>
-         --estado <ESTADO> [--comentario <texto>] [--duplicado <ID>]
-
 Escribe en las columnas «Estado de levantamiento» y «Comentarios DEV» de
 la hoja que contiene el ID. El archivo debe estar cerrado en Excel.
 """

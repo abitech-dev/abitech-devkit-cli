@@ -94,6 +94,17 @@ class DeteccionTest(unittest.TestCase):
 
         self.assertEqual((None, ["django"]), (propuesta.perfil, propuesta.mas))
 
+    def test_la_propuesta_suma_lo_que_requieren_sus_reglas(self) -> None:
+        catalogo = {**CATALOGO, "tech/laravel": {**CATALOGO["tech/laravel"], "requiere": ["tech/ux-ui"]},
+                    "tech/vue": {**CATALOGO["tech/vue"], "requiere": ["tech/seo"]},
+                    "tech/seo": {"requiere": ["tech/accessibility"]}}
+        escribir(self.central / "library/catalog.json", json.dumps(catalogo))
+
+        propuesta = deteccion.propuesta(self.contexto, ["laravel", "vue"])
+
+        self.assertEqual(("solo-laravel", ["accessibility", "seo", "ux-ui", "vue"]),
+                         (propuesta.perfil, propuesta.mas))
+
     def test_el_catalogo_admite_detectar_y_rechaza_una_clave_desconocida(self) -> None:
         catalogo = {"tech/x": {"detectar": [{"archivo": "a.json", "dependencia": "b"}, {"archivo": "c", "otra": 1}]}}
 

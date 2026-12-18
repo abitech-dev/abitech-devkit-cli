@@ -1,10 +1,7 @@
-"""Adaptador de Claude Code: `~/.claude`, `CLAUDE.md` y `.claude/` de cada proyecto.
+"""Adaptador de Claude Code para `~/.claude` y cada proyecto.
 
-Modos de proyecto (`devkit.toml`):
-    privado     fuera del git del proyecto (`.git/info/exclude`); la base
-                global actúa desde `~/.claude`.
-    compartido  versionado en el git del proyecto para el equipo, con copia
-                literal de la base global y sus hooks registrados.
+Un proyecto privado queda fuera de su git y usa la base de `~/.claude`.
+Uno compartido se versiona para el equipo con una copia literal de la base.
 """
 
 import json
@@ -49,7 +46,6 @@ from abitech_devkit.git import (
 NOMBRE = "claude"
 API_VERSION = 1
 CAPACIDADES = frozenset({"reglas_por_ruta", "skills", "hooks", "subagentes"})
-# Carpeta de la biblioteca → su lugar en `.claude/` del proyecto.
 DESTINOS_DE_LA_BIBLIOTECA = {"tech": "rules/tech", "practices": "rules/practices", "skills": "skills"}
 RUTAS_DE_PROYECTO = ["CLAUDE.md", ".claude"]
 # Se genera en cada `restaurar` desde la elección; no se guarda.
@@ -59,13 +55,13 @@ EXCLUIDAS_DE_GIT = ["CLAUDE.md", "CLAUDE.local.md", ".claude/"]
 AJUSTES_DE_LA_BASE = ("enabledPlugins", "extraKnownMarketplaces")
 # La carpeta personal cambia por máquina; se guarda con esta marca.
 MARCA_HOME = "{CLAUDE_HOME}"
-# Claude Code lo carga y nadie lo versiona: ahí va lo que es de esta máquina.
+# Claude Code lo carga y nadie lo versiona; guarda lo de esta máquina.
 PUNTERO_LOCAL = "CLAUDE.local.md"
 # Llevan rutas de esta máquina; un compartido versiona todo lo demás.
 LOCALES_DEL_COMPARTIDO = [PUNTERO_LOCAL, ".claude/settings.local.json"]
 INICIO_DEL_PUNTERO, FIN_DEL_PUNTERO = "<!-- devkit:inicio -->", "<!-- devkit:fin -->"
-# Lo propio de Claude Code vive en agents/claude/; el resto de la base, en global/.
-# Cada archivo sale de la primera capa que lo tiene: el central, una organización o un pack.
+# Lo propio de Claude Code vive en agents/claude/ y no en global/.
+# Cada archivo sale de la primera capa que lo tiene.
 PROPIAS_DE_CLAUDE = ("agents", "settings.json")
 
 
@@ -115,23 +111,38 @@ def ruta_para_hooks(destino: Path) -> str:
     return partes_de_wsl(destino)[1] if es_de_wsl(destino) else destino.as_posix()
 
 
+def ajustes_del_repositorio(configuracion: dict[str, Any], destino: Path) -> dict[str, Any]:
+    """El `settings.json` guardado, con las rutas de ese destino."""
+    guardados = leer_json(origen_de(configuracion["contexto"], "settings.json") / "settings.json")
+    con_rutas: dict[str, Any] = json.loads(json.dumps(guardados).replace(MARCA_HOME, ruta_para_hooks(destino)))
+    return con_rutas
+
+
+def ajustes_distintos(configuracion: dict[str, Any], destino: Path) -> list[str]:
+    """Claves administradas del `settings.json` del destino distintas del repositorio."""
+    vivos, nuevo = leer_json(destino / "settings.json"), ajustes_del_repositorio(configuracion, destino)
+    return [c for c in configuracion["global"].get("claves_de_ajustes", []) if vivos.get(c) != nuevo.get(c)]
+
+
 def ajustes_globales(configuracion: dict[str, Any], sentido: str, destino: Path | None = None) -> bool:
     """Solo las claves administradas de `settings.json` (permisos, hooks)."""
     contexto = configuracion["contexto"]
-    entrada, destino = configuracion["global"], destino or home_global(configuracion)
-    claves, home = entrada.get("claves_de_ajustes", []), ruta_para_hooks(destino)
-    guardados_ruta, vivos_ruta = origen_de(contexto, "settings.json") / "settings.json", destino / "settings.json"
-    vivos, guardados = leer_json(vivos_ruta), leer_json(guardados_ruta)
+    destino = destino or home_global(configuracion)
+    vivos_ruta = destino / "settings.json"
+    vivos = leer_json(vivos_ruta)
     if sentido == "guardar":
+        guardados_ruta = origen_de(contexto, "settings.json") / "settings.json"
+        claves, home = configuracion["global"].get("claves_de_ajustes", []), ruta_para_hooks(destino)
         nuevo = json.loads(json.dumps({c: vivos[c] for c in claves if c in vivos}).replace(home, MARCA_HOME))
-        if nuevo != guardados:
+        if nuevo != leer_json(guardados_ruta):
             escribir_json(guardados_ruta, nuevo)
             return True
         return False
-    nuevo = json.loads(json.dumps(guardados).replace(MARCA_HOME, home))
-    if all(vivos.get(c) == nuevo.get(c) for c in claves):
+    distintas = ajustes_distintos(configuracion, destino)
+    if not distintas:
         return False
-    for clave in claves:
+    nuevo = ajustes_del_repositorio(configuracion, destino)
+    for clave in distintas:
         if clave in nuevo:
             vivos[clave] = nuevo[clave]
         else:
@@ -140,8 +151,14 @@ def ajustes_globales(configuracion: dict[str, Any], sentido: str, destino: Path 
     return True
 
 
+def linea_de_ajustes(configuracion: dict[str, Any], destino: Path) -> list[str]:
+    """La diferencia de `settings.json` como la muestra `status`, si la hay."""
+    distintas = ajustes_distintos(configuracion, destino)
+    return [f"distintos: settings.json ({', '.join(distintas)})"] if distintas else []
+
+
 def rutas_del_equipo(configuracion: dict[str, Any]) -> list[str]:
-    """Las rutas de la base que un proyecto compartido copia; las personales se quedan en ~/.claude."""
+    """Rutas de la base que copia un compartido; las personales quedan en ~/.claude."""
     personales = set(configuracion["global"].get("rutas_personales", []))
     return [r for r in configuracion["global"]["rutas"] if r not in personales]
 
@@ -154,7 +171,7 @@ def base_para_proyecto(configuracion: dict[str, Any]) -> set[str]:
 
 
 def copiar_base(configuracion: dict[str, Any], proyecto: Path) -> int:
-    """Modo compartido: copia literal de la base y hooks con ruta del proyecto."""
+    """Copia literal de la base en un compartido, con hooks de ruta del proyecto."""
     contexto = configuracion["contexto"]
     cambios = 0
     rutas_globales = rutas_del_equipo(configuracion)
@@ -271,7 +288,7 @@ def quitar_carpetas_vacias(carpeta: Path, tope: Path) -> None:
 
 
 def quitar_base(configuracion: dict[str, Any], proyecto: Path) -> int:
-    """Modo privado: sin copias de la base; actúa la global."""
+    """Quita las copias de la base de un privado, que usa la global."""
     contexto = configuracion["contexto"]
     cambios = 0
     for relativa in base_para_proyecto(configuracion):
@@ -301,8 +318,8 @@ def quitar_base(configuracion: dict[str, Any], proyecto: Path) -> int:
 def escribir_eleccion(configuracion: dict[str, Any], etiqueta: str, proyecto: Path) -> None:
     """Las prácticas elegidas, visibles para la IA en toda sesión.
 
-    Las reglas, skills y perfiles no se listan: lo suyo carga solo al tocar sus
-    archivos, y listarlo costaría en cada sesión.
+    Reglas, skills y perfiles no se listan porque cargan al tocar sus archivos
+    y listarlos costaría en cada sesión.
     """
     ruta = proyecto / ELECCION
     practicas = eleccion(configuracion, etiqueta)["practicas"]
@@ -416,6 +433,7 @@ def sincronizar_espejos(accion: str, configuracion: dict[str, Any]) -> bool:
         elif accion == "estado":
             lineas = [f"{tipo.replace('origen', 'repositorio')}: {r}" for origen, (rutas, ajenos) in grupos.items()
                       for tipo, lista in diferencias(origen, espejo, rutas, ajenos).items() for r in lista]
+            lineas += linea_de_ajustes(configuracion, espejo)
             print(f"global en {espejo.as_posix()}: {f'{len(lineas)} diferencias' if lineas else 'sin diferencias'}")
             for linea in lineas:
                 print(f"  {linea}")
@@ -445,7 +463,8 @@ def ejecutar_en_destino(accion: str, etiqueta: str, configuracion: dict[str, Any
         entrada = configuracion["projects"][etiqueta]
         destino, guardado = expandir(entrada["destino"]), config.carpeta_del_proyecto(configuracion, etiqueta)
         grupos = {guardado: (RUTAS_DE_PROYECTO, set())}
-    if not disco().existe(destino):
+    # Del destino global que falta no hay nada que guardar; `restaurar` lo crea.
+    if not disco().existe(destino) and (etiqueta != "global" or accion == "guardar"):
         print(f"{etiqueta}: el destino {destino} no existe; se omite.")
         return False
     if etiqueta != "global":
@@ -459,7 +478,9 @@ def ejecutar_en_destino(accion: str, etiqueta: str, configuracion: dict[str, Any
             for tipo, lista in diferencias(origen, destino, rutas, fuera | ajenos).items():
                 cambios[tipo] = cambios.get(tipo, []) + lista
         lineas = [f"{tipo.replace('origen', 'repositorio')}: {r}" for tipo, lista in cambios.items() for r in lista]
-        if etiqueta != "global":
+        if etiqueta == "global":
+            lineas += linea_de_ajustes(configuracion, destino)
+        else:
             lineas += sincronizar_biblioteca(configuracion, etiqueta, destino, "estado")
         if etiqueta != "global" and configuracion["projects"][etiqueta]["modo"] == "compartido":
             lineas += base_desfasada(configuracion, destino)

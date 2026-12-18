@@ -1,3 +1,0 @@
-# El motor y el pack de esta organización; Dependabot los sube juntos.
-abitechdev-devkit==__VERSION__
-abitechdev-devkit-pack==__VERSION__
