@@ -111,7 +111,7 @@ class TopeDeCostoTest(unittest.TestCase):
 
 
 class BaseDelRepositorioTest(unittest.TestCase):
-    """En CI no hay ~/.claude: se valida la base y la biblioteca del repositorio."""
+    """Sin ~/.claude en CI, se validan la base y la biblioteca del repositorio."""
 
     def setUp(self) -> None:
         self.raiz = Path(tempfile.mkdtemp())

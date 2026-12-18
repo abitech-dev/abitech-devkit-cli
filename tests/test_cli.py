@@ -664,7 +664,7 @@ class ConfiguracionInvalidaTest(unittest.TestCase):
 
 
 class PullSobreUnPackTest(unittest.TestCase):
-    """`pull` no escribe en un pack instalado: la próxima versión lo pisaría."""
+    """`pull` no escribe en un pack instalado, que la próxima versión pisaría."""
 
     def setUp(self) -> None:
         self.central = Path(tempfile.mkdtemp()) / "central"

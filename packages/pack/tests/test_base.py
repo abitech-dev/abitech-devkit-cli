@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent / "src/abitech_devkit_pack"
-# La base viaja copiada a los proyectos compartidos, donde no hay repositorio central.
+# La base viaja a los proyectos compartidos, donde no hay repositorio central.
 DE_LA_MAQUINA = re.compile(r"[A-Za-z]:/\w|~/\.claude/skills/|\bsync\.py\b|devkit\.(json|toml)|abitech-devkit-config")
 # Un patrón de `paths` y un ejemplo de nombre de repositorio no son referencias.
 PERMITIDAS = {("rules/core/06-ai-instructions.md", '  - "devkit.toml"'),

@@ -125,7 +125,7 @@ class InitTest(unittest.TestCase):
 
 
 class InitSinElPackAbitechTest(unittest.TestCase):
-    """init con solo el motor, o con un pack que no es el de abitech."""
+    """`init` con solo el motor o con un pack que no es el de abitech."""
 
     def setUp(self) -> None:
         self.base = Path(tempfile.mkdtemp())

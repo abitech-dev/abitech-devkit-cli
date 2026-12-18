@@ -37,7 +37,7 @@ class EscritorTomlTest(unittest.TestCase):
 
 
 class Repositorios(unittest.TestCase):
-    """Un central con una organización, cada uno con su `devkit.toml` y su `devkit.lock`."""
+    """Un central y una organización, cada uno con `devkit.toml` y `devkit.lock`."""
 
     def setUp(self) -> None:
         carpeta = Path(tempfile.mkdtemp())

@@ -103,7 +103,7 @@ class AddTest(unittest.TestCase):
         self.assertIn("no detecta ninguna regla", salida)
 
     def declarar_sin_carpeta(self) -> str:
-        """mi-app declarado en devkit.toml, como lo deja otra persona del equipo."""
+        """`mi-app` declarado en `devkit.toml`, como lo deja otra persona del equipo."""
         texto = (self.central / "devkit.toml").read_text(encoding="utf-8") + '\n[proyectos.mi-app]\nmodo = "privado"\n'
         escribir(self.central / "devkit.toml", texto)
         return texto
@@ -214,7 +214,7 @@ class AddTest(unittest.TestCase):
                 self.assertNotIn("proyectos", tomllib.loads((self.central / "devkit.toml").read_text(encoding="utf-8")))
 
     def requerir_en_cadena(self) -> None:
-        """vue requiere seo, que requiere accessibility."""
+        """`vue` requiere `seo`, que requiere `accessibility`."""
         escribir(self.central / "library/tech/web/accessibility.md", "# accessibility\n")
         catalogo = {**CATALOGO, "tech/vue": {**CATALOGO["tech/vue"], "requiere": ["tech/seo"]},
                     "tech/seo": {"requiere": ["tech/accessibility"]}}
