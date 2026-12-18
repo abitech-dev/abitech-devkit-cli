@@ -5,6 +5,10 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Cambiado
+
+- El sdist de `abitechdev-devkit-pack` ya no incluye las pruebas.
+
 ## [0.10.6] - 2026-12-18
 
 ### Cambiado
