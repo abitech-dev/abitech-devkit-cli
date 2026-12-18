@@ -135,12 +135,21 @@ def cargar(central: Path, maquina: dict[str, Any] | None = None) -> dict[str, An
             packs += organizacion["contexto"].paquetes
     configuracion["contexto"] = Contexto(central, tuple(presentes), tuple(dict.fromkeys(packs)))
     configuracion["por_organizacion"] = cargadas
-    configuracion["sin_destino"] = maquina_local.aplicar(configuracion, maquina)
+    configuracion["sin_destino"] = maquina_local.aplicar(configuracion, maquina, proyectos_de_la_maquina(maquina))
     for organizacion in cargadas.values():
         organizacion["global"] = {**organizacion["global"], **{
             clave: configuracion["global"][clave] for clave in ("destino", "espejos") if clave in configuracion["global"]}}
         organizacion["sin_destino"] = [e for e in configuracion["sin_destino"] if e in organizacion["projects"]]
     return configuracion
+
+
+def proyectos_de_la_maquina(maquina: dict[str, Any]) -> set[str]:
+    """Los proyectos de cada repositorio que anota la máquina, se haya cargado o no."""
+    nombres: set[str] = set()
+    for ruta in (maquina.get("central"), *maquina.get("organizaciones", {}).values()):
+        if ruta and (datos := leer_repositorio(maquina_local.expandir(ruta))):
+            nombres |= set(datos.get("proyectos", {}))
+    return nombres
 
 
 def organizacion_de(configuracion: dict[str, Any], etiqueta: str) -> dict[str, Any]:

@@ -124,3 +124,13 @@ class DosOrganizacionesTest(Registro):
         cli.exigir_configuracion_valida(configuracion, "acme-api")
         with self.assertRaisesRegex(Exception, "no-existe"):
             cli.exigir_configuracion_valida(configuracion, "blog")
+
+    def test_desde_la_segunda_no_avisa_de_los_proyectos_de_la_principal(self) -> None:
+        self.maquina["destinos"]["fantasma"] = str(self.home / "fantasma")
+        salida = io.StringIO()
+
+        with redirect_stdout(salida):
+            config.cargar(self.personal, self.maquina)
+
+        self.assertIn("destinos de proyectos que no existen: fantasma\n", salida.getvalue())
+        self.assertNotIn("acme-api", salida.getvalue())

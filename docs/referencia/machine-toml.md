@@ -36,8 +36,8 @@ mi-proyecto = "~/dev/mi-proyecto"
 
 - Un proyecto sin línea en `[destinos]` ni `destino` en `devkit.toml` se
   omite en esta máquina.
-- Un nombre de `[destinos]` que no es un proyecto ni `global` se informa
-  y se ignora.
+- Un nombre de `[destinos]` que no es `global` ni un proyecto de alguna
+  organización de la máquina se informa y se ignora.
 - `apply` y `status` recorren los `espejos`; `pull` no los lee.
 - Una ruta de Windows va con barras `/` (`"C:/dev/mi-proyecto"`) o entre
   comillas simples. Entre comillas dobles, `\` abre una secuencia de

@@ -35,6 +35,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Corregido
 
+- Con `--central` en una organización secundaria, el aviso «destinos de
+  proyectos que no existen» ya no nombra los proyectos de la principal.
 - Con varias organizaciones, cada proyecto se resuelve con la suya: su
   `global/`, su `library/`, sus `profiles/`, sus `paquetes` y su
   `[global]`, igual que en su CI. El compartido de una organización
