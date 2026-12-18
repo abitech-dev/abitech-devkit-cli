@@ -10,6 +10,8 @@ from abitech_devkit.errores import DevkitError
 from abitech_devkit.fs import disco, escribir_texto, leer_texto
 
 PLANTILLA = Path("projects/_plantilla/CLAUDE.md")
+# Lo que un proyecto trae de Claude Code antes de sumarse a devkit.
+CONFIGURACION_PROPIA = ("CLAUDE.md", ".claude")
 CABECERA = re.compile(r"^[ \t]*\[\[?[ \t]*(?P<clave>[^\]]+?)[ \t]*\]\]?[ \t]*(?:#.*)?$", re.MULTILINE)
 
 
@@ -82,6 +84,10 @@ def copiar_plantilla(central: Path, nombre: str) -> bool:
         return False
     escribir_texto(destino, leer_texto(origen))
     return True
+
+
+def tiene_configuracion(carpeta: Path) -> bool:
+    return any(disco().existe(carpeta / ruta) for ruta in CONFIGURACION_PROPIA)
 
 
 def exigir_destino_libre(nombre: str, carpeta: Path) -> bool:

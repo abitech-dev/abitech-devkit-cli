@@ -31,7 +31,7 @@ error si se nombra.
 | `doctor` | | versiones y rutas que necesita el motor, los packs instalados y si la configuración carga | falta Python 3.11 o git, un pack no cumple el contrato, o el central no se encuentra o no carga |
 | `join` | `<ruta>` | anota el repositorio clonado como principal de esta máquina o, si ya tiene uno, lo suma como otra organización; lista los proyectos sin carpeta, que se anotan con `add` | — |
 | `detect` | `[ruta]` | reglas de la biblioteca que detecta en la carpeta del proyecto y la entrada de `devkit.toml` que propone | no detecta ninguna |
-| `add` | `[ruta] [--nombre N] [--perfil P] [--mas R…] [--modo M]` | declara el proyecto en `devkit.toml`, copia la plantilla y anota su carpeta en esta máquina; si ya está declarado, solo anota su carpeta | — |
+| `add` | `[ruta] [--nombre N] [--perfil P] [--mas R…] [--modo M]` | declara el proyecto en `devkit.toml`, copia la plantilla o guarda la configuración que el proyecto ya tiene y anota su carpeta en esta máquina; si ya está declarado, solo anota su carpeta | — |
 | `init` | `<ruta>` | crea en una carpeta nueva el repositorio de configuración de una organización, con git, y lo anota como `join` | — |
 
 Todo verbo sale con 0 cuando no hay nada que señalar y con 2 ante un
@@ -136,6 +136,10 @@ escribió.»; lo ya escrito queda.
   se declara con `--nombre`. También se detiene si `check` rechazaría la
   entrada, como una regla de `--mas` sin otra que requiere; el error lista
   todo lo que falta y el `--mas` con que repetir.
+- `add` en una carpeta que ya tiene `CLAUDE.md` o `.claude/` no copia la
+  plantilla: guarda lo que el proyecto tiene, como `devkit pull`, sin
+  `.claude/settings.local.json`. Así el primer `apply` no pisa ese
+  `CLAUDE.md` ni lo guardado de `.claude/`.
 - `add` sobre un proyecto ya declarado, en el central o en otra
   organización, no lo vuelve a declarar ni copia la plantilla: solo anota
   su carpeta en `[destinos]` de [machine.toml](machine-toml.md). Es el

@@ -10,7 +10,7 @@ from unittest import mock
 
 from test_eleccion import escribir
 
-from abitech_devkit import alta, biblioteca, cli, config, maquina
+from abitech_devkit import alta, biblioteca, cli, config, maquina, plan
 
 CATALOGO = {
     "tech/laravel": {"detectar": [{"archivo": "composer.json", "dependencia": "laravel/framework"}]},
@@ -55,6 +55,23 @@ class AddTest(unittest.TestCase):
         self.assertEqual(self.proyecto, maquina.expandir(maquina.leer()["destinos"]["mi-app"]))
         self.assertEqual("# CLAUDE.md\n", (self.central / "projects/mi-app/CLAUDE.md").read_text(encoding="utf-8"))
         self.assertIn("devkit apply mi-app", salida)
+
+    def test_un_proyecto_con_configuracion_propia_la_guarda_y_apply_no_la_pisa(self) -> None:
+        escribir(self.proyecto / "CLAUDE.md", "# Mi app\n")
+        escribir(self.proyecto / ".claude/rules/project/propia.md", "# Propia\n")
+        escribir(self.proyecto / ".claude/settings.local.json", "{}\n")
+
+        codigo, salida = self.add()
+
+        self.assertEqual(0, codigo, salida)
+        guardado = self.central / "projects/mi-app"
+        self.assertEqual("# Mi app\n", (guardado / "CLAUDE.md").read_text(encoding="utf-8"))
+        self.assertEqual("# Propia\n", (guardado / ".claude/rules/project/propia.md").read_text(encoding="utf-8"))
+        self.assertFalse((guardado / ".claude/settings.local.json").exists())
+        self.assertIn("ya tiene CLAUDE.md o .claude/", salida)
+        cambiados = {cambio.ruta for cambio in plan.calcular(config.cargar(self.central, maquina.leer()), "mi-app")}
+        self.assertNotIn(self.proyecto / "CLAUDE.md", cambiados)
+        self.assertNotIn(self.proyecto / ".claude/rules/project/propia.md", cambiados)
 
     def test_conserva_los_comentarios_de_devkit_toml(self) -> None:
         self.add("--perfil", "solo-laravel")

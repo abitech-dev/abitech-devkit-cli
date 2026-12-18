@@ -470,8 +470,14 @@ def agregar(configuracion: dict[str, Any], argumentos: argparse.Namespace) -> in
     alta.exigir_entrada_aceptada(configuracion, nombre, entrada)
     falta_anotar = alta.exigir_destino_libre(nombre, carpeta)
     central = contexto.raiz
+    # Lo propio del proyecto se guarda como en `pull`; la plantilla lo pisaría.
+    if alta.tiene_configuracion(carpeta):
+        print(f"add: {carpeta} ya tiene CLAUDE.md o .claude/; se guarda eso en lugar de la plantilla.")
+        sincronizar("pull", nombre, {**configuracion, "projects": {
+            **configuracion["projects"], nombre: {**entrada, "destino": carpeta.as_posix()}}})
+    else:
+        alta.copiar_plantilla(central, nombre)
     alta.declarar(central, nombre, entrada)
-    alta.copiar_plantilla(central, nombre)
     if falta_anotar:
         maquina.anotar(maquina.ruta(), "destinos", nombre, carpeta.as_posix())
     reglas = "sin reglas de la biblioteca" if len(entrada) == 1 else "con " + " y ".join(
