@@ -1,0 +1,11 @@
+# Qué lleva cada destino: la base global y cada proyecto.
+# Las rutas de esta máquina van en ~/.config/devkit/machine.toml.
+
+# Packs de reglas comunes, en orden de prioridad. Una ruta igual en
+# global/ pisa la del pack.
+paquetes = __PAQUETES__
+
+[global]
+destino = "~/.claude"
+# Cada ruta sale de global/ o de un pack; sume aquí cada regla nueva.
+rutas = ["rules/core/00-ejemplo.md"]

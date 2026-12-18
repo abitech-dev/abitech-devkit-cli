@@ -388,10 +388,13 @@ def agregar(configuracion: dict[str, Any], argumentos: argparse.Namespace) -> in
 
 def iniciar(ruta: str) -> int:
     """Crea el repositorio con git y lo anota en esta máquina."""
-    repositorio = maquina.expandir(ruta)
-    inicio.crear(repositorio)
+    repositorio, packs = maquina.expandir(ruta), inicio.declarados(paquetes.registrados())
+    inicio.crear(repositorio, packs)
     subprocess.run(["git", "init", "--quiet", "--initial-branch=main", str(repositorio)], check=True)
     print(f"init: {repositorio} lleva devkit.toml, la plantilla de proyecto, la CI y el README.")
+    print(f"Packs declarados en paquetes: {', '.join(packs) or 'ninguno'}.")
+    if inicio.PACK_CON_PLANTILLA not in packs:
+        print("global/ trae una regla de ejemplo; reemplácela por las reglas de la organización.")
     print("Faltan la licencia, el primer commit y el remoto en GitHub.")
     return unirse(str(repositorio))
 

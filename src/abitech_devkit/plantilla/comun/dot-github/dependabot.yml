@@ -1,6 +1,6 @@
 version: 2
 updates:
-  # El motor y el pack suben juntos en un PR.
+  # Las versiones de devkit suben juntas en un PR.
   - package-ecosystem: pip
     directory: /
     schedule:

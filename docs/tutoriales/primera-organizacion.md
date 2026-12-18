@@ -44,6 +44,7 @@ devkit init acme-devkit-config
 
 ```text title="Salida"
 init: <carpeta>/acme-devkit-config lleva devkit.toml, la plantilla de proyecto, la CI y el README.
+Packs declarados en paquetes: abitech.
 Faltan la licencia, el primer commit y el remoto en GitHub.
 join: esta máquina usa <carpeta>/acme-devkit-config (en <carpeta>/xdg/devkit/machine.toml).
 Luego traiga la configuración con `devkit apply global` y `devkit apply <proyecto>`.

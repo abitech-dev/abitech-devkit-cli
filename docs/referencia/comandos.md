@@ -89,10 +89,15 @@ escribió.»; lo ya escrito queda.
   o una línea de `[organizaciones]` si ya hay central, y conserva el resto
   del archivo. El nombre de la organización es el de su carpeta sin
   `-devkit-config`. No cambia un central ya anotado; eso se hace a mano.
-- `init` escribe `devkit.toml` con `[global]` y el pack abitech,
-  `projects/_plantilla/`, `requirements.txt` con la versión del motor, la
-  CI que corre `devkit --central . check`, Dependabot y el README con su
-  diagrama. Falta la licencia, que elige quien administra el repositorio.
+- `init` escribe `devkit.toml` con `[global]`, `projects/_plantilla/`,
+  `requirements.txt` con la versión del motor y de cada pack declarado, la
+  CI que corre `devkit --central . check`, Dependabot y el README. Antes de
+  escribir mira qué packs hay instalados. Con el pack `abitech`, lo declara
+  en `paquetes` con las rutas de su base y el README lleva su diagrama.
+  Con otro pack, lo declara; sin ninguno, deja `paquetes = []`. En los dos
+  casos la base empieza con una regla de ejemplo,
+  `global/rules/core/00-ejemplo.md`, que `apply global` copia. Falta la
+  licencia, que elige quien administra el repositorio.
 - `detect` lee las señales `detectar` del catálogo de cada capa
   ([contratos](contratos.md#catalogjson)). Propone el perfil que cubre más
   reglas detectadas sin traer una regla detectable que el proyecto no usa,
