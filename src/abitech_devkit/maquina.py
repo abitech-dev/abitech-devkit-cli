@@ -115,9 +115,8 @@ def anotar(archivo: Path, tabla: str, clave: str, valor: str) -> None:
 def aplicar(configuracion: dict[str, Any], maquina: dict[str, Any], conocidos: AbstractSet[str] = frozenset()) -> list[str]:
     """Pone las rutas de esta máquina; `global` pisa el `destino` de `devkit.toml`.
 
-    Devuelve los proyectos sin destino, que siguen en la configuración para
-    validarla pero no se sincronizan. `conocidos` son los proyectos de otra
-    organización de la máquina que no se cargó.
+    Devuelve los proyectos sin destino, que se validan pero no se sincronizan.
+    `conocidos` los declara algún repositorio de la máquina, cargado o no.
     """
     destinos = maquina.get("destinos", {})
     if "global" in destinos:

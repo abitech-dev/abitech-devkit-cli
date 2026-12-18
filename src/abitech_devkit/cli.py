@@ -507,8 +507,10 @@ def preguntar_organizacion(nombre: str, opciones: list[str]) -> str:
 
 
 def organizacion_elegida(configuracion: dict[str, Any], nombre: str, indicada: str | None) -> dict[str, Any]:
-    """La organización donde se declara el proyecto: la indicada, la única o
-    la que se responde en la terminal."""
+    """La organización donde se declara el proyecto.
+
+    Es la indicada, la única de la máquina o la que se responde en la terminal.
+    """
     cargadas = configuracion["por_organizacion"]
     if indicada is None and len(cargadas) > 1:
         indicada = preguntar_organizacion(nombre, list(cargadas))

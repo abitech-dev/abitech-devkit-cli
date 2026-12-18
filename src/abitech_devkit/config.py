@@ -156,8 +156,10 @@ def proyectos_de_la_maquina(maquina: dict[str, Any]) -> set[str]:
 
 
 def organizacion_de(configuracion: dict[str, Any], etiqueta: str) -> dict[str, Any]:
-    """La configuración con la que se resuelve el destino: la de la organización
-    del proyecto; `global` reúne las de todas."""
+    """La configuración de la organización del proyecto, que resuelve su destino.
+
+    Para `global` es la que reúne las de todas.
+    """
     for organizacion in configuracion.get("por_organizacion", {}).values():
         if etiqueta in organizacion["projects"]:
             return cast(dict[str, Any], organizacion)
