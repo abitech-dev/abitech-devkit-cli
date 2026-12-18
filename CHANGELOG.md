@@ -5,6 +5,13 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Cambiado
+
+- La skill `adding-projects` propone el alta como PR con git, desde una
+  rama del repositorio de configuración. Con `devkit pull --pr`, la copia
+  local quedaba con los mismos cambios y el `git pull` tras el merge se
+  detenía.
+
 ## [0.10.5] - 2026-12-18
 
 ### Corregido

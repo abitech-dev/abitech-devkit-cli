@@ -20,6 +20,7 @@ la entrada (perfil, `mas`, `menos`, modo), en la referencia de devkit.
 - [ ] 6. devkit plan y devkit apply --si
 - [ ] 7. devkit check : 0 errores
 - [ ] 8. Completar el CLAUDE.md y guardarlo con devkit pull
+- [ ] 9. Con visto bueno, el PR del alta con git
 ```
 
 **1. Comprobar.** Si `devkit status .` nombra un proyecto, el repositorio
@@ -60,9 +61,23 @@ completa con lo que el agente no deduce del código: qué es el proyecto,
 comandos de las puertas y reglas propias. Luego `devkit pull <nombre>`
 lo guarda en el repositorio de configuración.
 
+**9. Proponer.** Con visto bueno del usuario, en la carpeta del
+repositorio de configuración que nombró `add`:
+
+```bash
+git switch -c alta/<nombre>
+git status --short   # solo lo del alta
+git add -A
+git commit -m "feat(<nombre>): dar de alta"
+git push -u origin alta/<nombre>
+gh pr create --fill
+```
+
+- No con `devkit pull --pr`: deja los mismos cambios sin commit en esta
+  copia y el `git pull` tras el merge se detiene.
+- Sin `gh`, el PR se abre con el enlace que muestra `push`.
+- Tras el merge, `git switch main` y `git pull`.
+
 ## Al terminar
 
-- Ramas, ambientes y publicación, con la skill
-  `choosing-delivery-strategy`.
-- El repositorio de configuración queda con cambios sin commit. El commit
-  o el PR (`devkit pull --pr`) se hacen con visto bueno del usuario.
+Ramas, ambientes y publicación, con la skill `choosing-delivery-strategy`.
