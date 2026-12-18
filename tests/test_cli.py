@@ -387,7 +387,7 @@ class EjecucionTest(unittest.TestCase):
         [fechada] = self.respaldos().iterdir()
         self.assertRegex(fechada.name, r"^\d{8}-\d{6}$")
         self.assertEqual("mía", (fechada / "global/rules/core/99-mia.md").read_text(encoding="utf-8"))
-        self.assertIn(f"Respaldo de 1 archivos en {fechada}.", salida)
+        self.assertIn(f"Respaldo de 1 archivo en {fechada}.", salida)
 
     def test_dos_apply_en_el_mismo_segundo_no_comparten_respaldo(self) -> None:
         home = self.con_una_regla()
@@ -443,6 +443,17 @@ class EjecucionTest(unittest.TestCase):
 
         self.assertIn(f"  ATENCIÓN: se borran 2 archivos; apply los respalda antes en {self.respaldos()}.\n",
                       salida.getvalue())
+
+    def test_plan_que_borra_un_archivo_lo_dice_en_singular(self) -> None:
+        home = self.con_una_regla()
+        (home / "rules/core").mkdir(parents=True)
+        (home / "rules/core/99-mia.md").write_text("mía", encoding="utf-8")
+        salida = io.StringIO()
+
+        with redirect_stdout(salida):
+            cli.main(["--central", str(self.central), "plan", "global"])
+
+        self.assertIn("  ATENCIÓN: se borra 1 archivo; apply lo respalda antes en", salida.getvalue())
 
     def test_apply_sin_cambios_no_pide_confirmacion(self) -> None:
         codigo, salida = self.aplicar(terminal=True, respuesta="n")

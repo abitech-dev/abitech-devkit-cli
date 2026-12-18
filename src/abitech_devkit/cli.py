@@ -171,7 +171,8 @@ def mostrar_planes(nombre: str, configuracion: dict[str, Any]) -> dict[str, list
             print(f"  {cambio.operacion}: {plan.mostrada(cambio.ruta, destino)}{claves}")
         borrados = sum(cambio.operacion == "borrar" for cambio in cambios)
         if borrados:
-            print(f"  ATENCIÓN: se borran {borrados} archivos; apply los respalda antes en {carpeta_de_respaldos()}.")
+            cuantos = "borra 1 archivo; apply lo" if borrados == 1 else f"borran {borrados} archivos; apply los"
+            print(f"  ATENCIÓN: se {cuantos} respalda antes en {carpeta_de_respaldos()}.")
         imprimir_avisos(configuracion, etiqueta)
         if cambios:
             con_cambios[etiqueta] = cambios
@@ -211,7 +212,7 @@ def respaldar(configuracion: dict[str, Any], planes: dict[str, list[plan.Cambio]
     total = sum(plan.respaldar(cambios, plan.destino_de(configuracion, etiqueta), carpeta / etiqueta)
                 for etiqueta, cambios in planes.items())
     if total:
-        print(f"Respaldo de {total} archivos en {carpeta}.")
+        print(f"Respaldo de {total} {'archivo' if total == 1 else 'archivos'} en {carpeta}.")
 
 
 def aplicar(nombre: str, configuracion: dict[str, Any], sin_preguntar: bool) -> int:
