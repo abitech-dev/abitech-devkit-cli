@@ -30,7 +30,7 @@ mi-proyecto = "~/dev/mi-proyecto"
 | --- | --- | --- |
 | `central` | ruta | repositorio central de esta máquina; lo escribe `devkit join` |
 | `espejos` | lista de rutas | otras carpetas globales que reciben la misma base, como la de WSL |
-| `organizaciones` | tabla nombre → ruta | dónde está clonada cada organización además de la principal; la suma `devkit join`, y su nombre es el que pide `add --organizacion` |
+| `organizaciones` | tabla nombre → ruta | dónde está clonada cada organización además de la principal; la suma `devkit join`, y su nombre es el que pide `add --organizacion`; no puede repetir el de la principal |
 | `destinos` | tabla nombre → ruta | carpeta de cada proyecto, que anota `devkit add`; `global` pisa el `destino` de `[global]` |
 
 ## Reglas

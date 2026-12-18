@@ -116,6 +116,9 @@ def cargar(central: Path, maquina: dict[str, Any] | None = None) -> dict[str, An
     for nombre, raiz in rutas.items():
         if raiz == central:
             continue
+        if nombre == nombre_principal:
+            raise DevkitError(f"La organización «{nombre}» de machine.toml se llama como la principal, {central}. "
+                              "Cambie su nombre en [organizaciones].")
         datos = leer_repositorio(raiz)
         if datos is None:
             print(f"organización {nombre}: no está en {raiz}; se omite.")

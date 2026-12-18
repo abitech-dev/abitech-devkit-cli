@@ -58,6 +58,12 @@ class OrganizacionesTest(unittest.TestCase):
 
         self.assertEqual(sorted(configuracion["projects"]), ["erp", "propio"])
 
+    def test_rechaza_una_organizacion_con_el_nombre_de_la_principal(self) -> None:
+        self.maquina["organizaciones"] = {"central": str(self.organizacion)}
+
+        with self.assertRaisesRegex(DevkitError, "«central».*principal"):
+            self.cargar()
+
     def test_rechaza_un_proyecto_repetido_entre_organizaciones(self) -> None:
         self.datos["proyectos"]["erp"] = {"modo": "privado"}
 

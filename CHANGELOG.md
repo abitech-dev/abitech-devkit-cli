@@ -63,6 +63,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Corregido
 
+- Una organización de `machine.toml` con el nombre de la principal es un
+  error; la reemplazaba sin aviso.
 - Una ruta relativa en `[organizaciones]` de `machine.toml` parte de la
   carpeta actual, como `central` y `[destinos]`; partía del central.
 - `status` de un proyecto, y con él el aviso al abrir sesión, consulta
