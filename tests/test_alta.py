@@ -120,6 +120,15 @@ class AddTest(unittest.TestCase):
         self.assertIn("ya está declarado", salida)
         self.assertIn("devkit apply mi-app", salida)
 
+    def test_central_vale_tambien_despues_del_verbo(self) -> None:
+        salida = io.StringIO()
+
+        with redirect_stdout(salida), redirect_stderr(salida):
+            codigo = cli.main(["add", str(self.proyecto), "--central", str(self.central)])
+
+        self.assertEqual(0, codigo, salida.getvalue())
+        self.assertIn("mi-app", self.declarado())
+
     def test_un_proyecto_de_otra_organizacion_solo_anota_su_carpeta(self) -> None:
         organizacion = self.central.with_name("otra-devkit-config")
         texto = '[proyectos.erp]\nmodo = "privado"\n'

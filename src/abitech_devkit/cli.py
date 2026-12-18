@@ -52,10 +52,18 @@ PYTHON_MINIMO = (3, 11)
 def construir_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="devkit", description=__doc__.splitlines()[0])
     parser.add_argument("--version", action="version", version=f"devkit {__version__}")
-    parser.add_argument("--central", help="ruta del repositorio central; pisa la de machine.toml")
+    ayuda_del_central = "ruta del repositorio central; pisa la de machine.toml"
+    parser.add_argument("--central", help=ayuda_del_central)
+    # Tras el verbo también vale; sin indicarla ahí, no pisa la de antes.
+    comun = argparse.ArgumentParser(add_help=False)
+    comun.add_argument("--central", default=argparse.SUPPRESS, help=ayuda_del_central)
     verbos = parser.add_subparsers(dest="verbo", required=True, metavar="verbo")
+
+    def verbo_nuevo(nombre: str, ayuda: str) -> argparse.ArgumentParser:
+        return verbos.add_parser(nombre, help=ayuda, parents=[comun])
+
     for verbo, (_, ayuda) in VERBOS.items():
-        sub = verbos.add_parser(verbo, help=ayuda)
+        sub = verbo_nuevo(verbo, ayuda)
         if verbo == "test":
             sub.add_argument("objetivo", help="proyecto, o . para el de la carpeta actual")
             sub.add_argument("opciones", nargs=argparse.REMAINDER, help="se pasan al probador")
@@ -67,14 +75,14 @@ def construir_parser() -> argparse.ArgumentParser:
                              help="guarda en una rama nueva sacada de main y abre su PR")
         if verbo == "apply":
             sub.add_argument("--si", action="store_true", help="aplica el plan sin preguntar")
-    verbos.add_parser("doctor", help="versiones y rutas que necesita el motor")
-    join = verbos.add_parser("join", help="anota en machine.toml el repositorio central")
+    verbo_nuevo("doctor", "versiones y rutas que necesita el motor")
+    join = verbo_nuevo("join", "anota en machine.toml el repositorio central")
     join.add_argument("ruta", help="carpeta donde clonó el repositorio de su organización")
-    init = verbos.add_parser("init", help="crea el repositorio de configuración de una organización")
+    init = verbo_nuevo("init", "crea el repositorio de configuración de una organización")
     init.add_argument("ruta", help="carpeta nueva, por ejemplo acme-devkit-config")
-    detect = verbos.add_parser("detect", help="reglas de la biblioteca que corresponden a un proyecto")
+    detect = verbo_nuevo("detect", "reglas de la biblioteca que corresponden a un proyecto")
     detect.add_argument("ruta", nargs="?", default=".", help="carpeta del proyecto; por defecto, la actual")
-    add = verbos.add_parser("add", help="declara un proyecto y anota su carpeta en esta máquina")
+    add = verbo_nuevo("add", "declara un proyecto y anota su carpeta en esta máquina")
     add.add_argument("ruta", nargs="?", default=".", help="carpeta del proyecto; por defecto, la actual")
     add.add_argument("--nombre", help="nombre en devkit.toml; por defecto, el de la carpeta")
     add.add_argument("--perfil", help="perfil que hereda; sin él ni --mas, el que propone detect")

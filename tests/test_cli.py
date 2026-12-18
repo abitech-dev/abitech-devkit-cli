@@ -37,6 +37,15 @@ class VerbosTest(unittest.TestCase):
             with self.subTest(alias=alias), redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
                 cli.construir_parser().parse_args([alias, "demo"])
 
+    def test_central_vale_antes_y_despues_del_verbo(self) -> None:
+        for argumentos in (["--central", "x", "status"], ["status", "--central", "x"],
+                           ["--central", "y", "status", "--central", "x"], ["doctor", "--central", "x"]):
+            with self.subTest(argumentos=argumentos):
+                self.assertEqual("x", cli.construir_parser().parse_args(argumentos).central)
+
+    def test_sin_central_queda_sin_indicar(self) -> None:
+        self.assertIsNone(cli.construir_parser().parse_args(["status"]).central)
+
     def test_sin_objetivo_es_todo(self) -> None:
         argumentos = cli.construir_parser().parse_args(["status"])
 

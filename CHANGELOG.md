@@ -20,6 +20,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   anota esa carpeta en `machine.toml`; no hace falta editarlo a mano. Con
   `--perfil`, `--mas` o `--modo` se detiene: la declaración se edita en
   `devkit.toml`.
+- `--central` vale también después del verbo, como en
+  `devkit status --central .`.
 
 ### Cambiado
 
