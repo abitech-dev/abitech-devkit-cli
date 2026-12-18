@@ -244,6 +244,14 @@ class AddTest(unittest.TestCase):
         self.assertFalse((self.central / "projects/mi-app").exists())
         self.assertNotIn("destinos", maquina.leer())
 
+    def test_la_sugerencia_para_repetir_conserva_el_perfil(self) -> None:
+        self.requerir_en_cadena()
+
+        codigo, salida = self.add("--perfil", "solo-laravel", "--mas", "vue")
+
+        self.assertEqual(2, codigo, salida)
+        self.assertIn("Repita con --perfil solo-laravel --mas vue accessibility seo.", salida)
+
     def test_la_configuracion_resultante_carga(self) -> None:
         self.add("--perfil", "solo-laravel")
 

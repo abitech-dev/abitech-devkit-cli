@@ -55,7 +55,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   nombre de un proyecto lleva solo letras, números, guion y guion bajo.
 - `detect` y `add` proponen también las reglas que exige el catálogo, como
   `tanstack-query` para `react`, y `add` no escribe una entrada que `check`
-  rechazaría: lista todo lo que falta y el `--mas` con que repetir.
+  rechazaría: lista todo lo que falta y el `--perfil` y `--mas` con que
+  repetir.
 - `join` y el error «no tiene destino en esta máquina» indican correr
   `devkit add` en la carpeta del proyecto, en lugar de editar
   `machine.toml` a mano.

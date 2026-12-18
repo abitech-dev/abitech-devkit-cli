@@ -136,7 +136,7 @@ escribió.»; lo ya escrito queda.
   guion y guion bajo, sin empezar por guion. Una carpeta con un nombre así
   se declara con `--nombre`. También se detiene si `check` rechazaría la
   entrada, como una regla de `--mas` sin otra que requiere; el error lista
-  todo lo que falta y el `--mas` con que repetir.
+  todo lo que falta y el `--perfil` y `--mas` con que repetir.
 - `add` en una carpeta que ya tiene `CLAUDE.md` o `.claude/` guarda lo que
   el proyecto tiene, como `devkit pull`, sin `.claude/settings.local.json`.
   Así el primer `apply` no pisa ese `CLAUDE.md` ni lo guardado de

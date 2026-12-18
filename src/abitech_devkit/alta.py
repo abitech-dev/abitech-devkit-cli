@@ -40,7 +40,9 @@ def exigir_entrada_aceptada(configuracion: dict[str, Any], nombre: str, entrada:
     elegidos = {pieza.removesuffix(".md") for pieza in biblioteca.piezas_de(con_ella, nombre)}
     faltan = [r.removeprefix("tech/") for r in biblioteca.requisitos_faltantes(
         biblioteca.catalogo(configuracion["contexto"]), elegidos) if r.startswith("tech/")]
-    salida = f"Repita con --mas {' '.join([*entrada.get('mas', []), *faltan])}." if faltan else "Corrija la elección."
+    perfil = "".join(f"--perfil {p} " for p in entrada.get("extends", []))
+    salida = (f"Repita con {perfil}--mas {' '.join([*entrada.get('mas', []), *faltan])}." if faltan
+              else "Corrija la elección.")
     raise DevkitError(f"check rechazaría {nombre}:\n" + "".join(f"  {error}\n" for error in errores)
                       + f"{salida} Nada se escribió.")
 
