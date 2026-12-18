@@ -51,6 +51,9 @@ def partir(texto: str, origen: Path) -> tuple[list[str], str]:
     if not texto.startswith("---\n"):
         return [], texto
     partes = texto.split("---\n", 2)
+    # El cierre puede ser la última línea del archivo, sin salto.
+    if len(partes) == 2 and f"\n{partes[1]}".endswith("\n---"):
+        partes = ["", partes[1].removesuffix("---"), ""]
     if len(partes) < 3:
         raise DevkitError(f"{origen}: el frontmatter abre con --- y no cierra. "
                           "Añada una línea --- al final de la cabecera.")

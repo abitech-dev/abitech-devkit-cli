@@ -48,6 +48,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   dos reglas con el mismo nombre en `library/tech/` dan un error con el
   archivo y la línea, sin traza de Python. Una ruta de Windows con `\` en
   `machine.toml` sugiere usar barras `/`.
+- Una regla cuyo frontmatter cierra con `---` en la última línea, sin
+  salto, se lee; decía que el frontmatter no cierra.
 - Ctrl+C, también en la pregunta de `apply`, sale con 130 sin traza.
 - `global`, `todo` y `.` quedan reservados: `add` los rechaza y pide
   `--nombre`, y `check` marca como error un proyecto con ese nombre. Una

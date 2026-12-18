@@ -29,6 +29,9 @@ class ReglaTest(Repositorio):
 
         self.assertIn(f"{origen}: el frontmatter abre con --- y no cierra", str(error.exception))
 
+    def test_un_frontmatter_que_cierra_al_final_sin_salto_es_una_regla_vacia(self) -> None:
+        self.assertEqual((["**/*.py"], ""), modelo.partir('---\npaths:\n  - "**/*.py"\n---', self.raiz / "x.md"))
+
 
 class ModeloDeLaBaseTest(Repositorio):
     def test_lleva_las_reglas_y_las_skills_de_global(self) -> None:
