@@ -52,6 +52,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 - Toda organización lleva su `[global]`. Sin él, `check` da
   `falta «global»` y solo se detienen los verbos sobre sus proyectos;
   antes sus proyectos tomaban la base de la principal.
+- Una organización con `[global]` y sin `paquetes` ya no recibe los
+  packs de la principal; declara en su `devkit.toml` los que usa.
 
 ### Eliminado
 
