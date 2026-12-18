@@ -110,7 +110,7 @@ def cargar(central: Path, maquina: dict[str, Any] | None = None) -> dict[str, An
     if escrito is None:
         raise DevkitError(f"{central} no tiene {CONFIGURACION}.")
     principal = de_una_organizacion(central, escrito)
-    rutas = organizaciones(central, maquina)
+    rutas = organizaciones(maquina)
     nombre_principal = next((n for n, r in rutas.items() if r == central), maquina_local.nombre_de_organizacion(central))
     cargadas, presentes = {nombre_principal: principal}, []
     for nombre, raiz in rutas.items():
@@ -144,9 +144,10 @@ def cargar(central: Path, maquina: dict[str, Any] | None = None) -> dict[str, An
 
 def proyectos_de_la_maquina(maquina: dict[str, Any]) -> set[str]:
     """Los proyectos de cada repositorio que anota la máquina, se haya cargado o no."""
+    central = [maquina_local.expandir(maquina["central"])] if maquina.get("central") else []
     nombres: set[str] = set()
-    for ruta in (maquina.get("central"), *maquina.get("organizaciones", {}).values()):
-        if ruta and (datos := leer_repositorio(maquina_local.expandir(ruta))):
+    for raiz in (*central, *organizaciones(maquina).values()):
+        if datos := leer_repositorio(raiz):
             nombres |= set(datos.get("proyectos", {}))
     return nombres
 
@@ -195,10 +196,9 @@ def sumar_base(propia: dict[str, Any], de_la_organizacion: dict[str, Any]) -> No
             propia[clave] = list(dict.fromkeys(suma))
 
 
-def organizaciones(central: Path, maquina: dict[str, Any]) -> dict[str, Path]:
+def organizaciones(maquina: dict[str, Any]) -> dict[str, Path]:
     """La carpeta de cada organización que anota `machine.toml`."""
-    return {nombre: (central / os.path.expanduser(ruta)).resolve()
-            for nombre, ruta in maquina.get("organizaciones", {}).items()}
+    return {nombre: maquina_local.expandir(ruta) for nombre, ruta in maquina.get("organizaciones", {}).items()}
 
 
 def carpeta_del_proyecto(configuracion: dict[str, Any], etiqueta: str) -> Path:

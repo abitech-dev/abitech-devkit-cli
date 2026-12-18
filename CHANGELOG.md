@@ -63,6 +63,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Corregido
 
+- Una ruta relativa en `[organizaciones]` de `machine.toml` parte de la
+  carpeta actual, como `central` y `[destinos]`; partía del central.
 - `status` de un proyecto, y con él el aviso al abrir sesión, consulta
   `origin` solo en el repositorio de su organización; avisaba de cambios
   sin traer en el de otra.

@@ -1,4 +1,5 @@
 import io
+import os
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -46,6 +47,16 @@ class OrganizacionesTest(unittest.TestCase):
 
         self.assertEqual(biblioteca.ruta_del_bloqueo(configuracion, "erp"),
                          self.organizacion.resolve() / "devkit.lock")
+
+    def test_una_ruta_relativa_de_la_maquina_parte_de_la_carpeta_actual(self) -> None:
+        self.maquina["organizaciones"]["acme"] = self.organizacion.name
+        anterior = Path.cwd()
+        os.chdir(self.organizacion.parent)
+        self.addCleanup(os.chdir, anterior)
+
+        configuracion = self.cargar()
+
+        self.assertEqual(sorted(configuracion["projects"]), ["erp", "propio"])
 
     def test_rechaza_un_proyecto_repetido_entre_organizaciones(self) -> None:
         self.datos["proyectos"]["erp"] = {"modo": "privado"}
