@@ -195,7 +195,8 @@ def validar_regla(ruta: Path, archivos: list[str], es_global: bool) -> None:
         es_copia = "/rules/tech/" in nombre
         vacios = [p for p in patrones if not any(coincide(p, a) for a in archivos)]
         if es_copia and len(vacios) == len(patrones):
-            error(f"{nombre}: ningún patrón coincide; la regla no se carga nunca")
+            aviso(f"{nombre}: ningún patrón coincide; carga cuando el proyecto tenga esos archivos. "
+                  f'Si no la usa, quítela con menos = ["{ruta.stem}"] en devkit.toml')
         elif not es_copia:
             for patron in vacios:
                 error(f"{nombre}: el patrón «{patron}» no coincide con ningún archivo")

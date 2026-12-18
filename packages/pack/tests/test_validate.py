@@ -54,19 +54,22 @@ class BaseEnProyectoSinCodigoTest(unittest.TestCase):
 
         self.assertEqual([], validate.errores)
 
+    def test_una_regla_del_stack_sin_archivos_es_aviso_con_la_salida(self) -> None:
+        regla = self.proyecto / ".claude/rules/tech/react.md"
+        regla.write_text('---\npaths:\n  - "src/**/*.tsx"\n---\n\n# React\n', encoding="utf-8")
+
+        with mock.patch.object(validate, "GLOBAL", self.global_):
+            validate.validar_regla(regla, ["package.json"], es_global=False)
+
+        self.assertEqual([], validate.errores)
+        self.assertEqual(1, len(validate.avisos))
+        self.assertIn('menos = ["react"]', validate.avisos[0])
+
     def test_la_copia_de_una_skill_global_no_exige_las_reglas_del_proyecto(self) -> None:
         with mock.patch.object(validate, "GLOBAL", self.global_):
             validate.validar_referencias(self.proyecto, validate.referentes_del_proyecto(self.proyecto))
 
         self.assertEqual([], validate.errores)
-
-    def test_una_regla_del_stack_sin_archivos_sigue_siendo_error(self) -> None:
-        stack = self.proyecto / ".claude/rules/tech/laravel.md"
-        stack.write_text(TESTING.replace("tests/**", "**/*.php"), encoding="utf-8")
-        with mock.patch.object(validate, "GLOBAL", self.global_):
-            validate.validar_regla(stack, ["adr/0001.md"], es_global=False)
-
-        self.assertEqual(1, len(validate.errores))
 
 
 class CarpetasIgnoradasTest(unittest.TestCase):

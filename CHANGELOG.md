@@ -8,6 +8,9 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 ### Cambiado
 
 - El sdist de `abitechdev-devkit-pack` ya no incluye las pruebas.
+- `check` avisa, sin dar error, de una regla del stack cuyos patrones aún
+  no coinciden con ningún archivo del proyecto, y sugiere `menos` si no la
+  usa. Un proyecto recién dado de alta fallaba con lo que propuso `detect`.
 
 ### Corregido
 
