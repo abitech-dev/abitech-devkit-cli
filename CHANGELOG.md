@@ -5,6 +5,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+## [0.10.6] - 2026-12-18
+
 ### Cambiado
 
 - La skill `adding-projects` propone el alta como PR con git, desde una
@@ -399,7 +401,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 - El hook `commit-msg` y el `AGENTS.md` generados llevan la marca de
   `devkit`; los de la versión anterior se reconocen y se actualizan.
 
-[Sin publicar]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.10.5...HEAD
+[Sin publicar]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.10.6...HEAD
+[0.10.6]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.10.5...v0.10.6
 [0.10.5]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.10.4...v0.10.5
 [0.10.4]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.10.3...v0.10.4
 [0.10.3]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.10.2...v0.10.3
