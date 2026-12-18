@@ -10,6 +10,7 @@ from abitech_devkit.errores import DevkitError
 from abitech_devkit.fs import disco, escribir_texto, leer_texto
 
 PLANTILLA = Path("projects/_plantilla/CLAUDE.md")
+CABECERA = re.compile(r"^[ \t]*\[\[?[ \t]*(?P<clave>[^\]]+?)[ \t]*\]\]?[ \t]*(?:#.*)?$", re.MULTILINE)
 
 
 def exigir_piezas(contexto: config.Contexto, perfil: str | None, mas: list[str]) -> None:
@@ -28,6 +29,23 @@ def bloque(nombre: str, entrada: dict[str, Any]) -> str:
     lineas = [f"[proyectos.{clave}]"]
     lineas += [f"{c} = {json.dumps(entrada[c], ensure_ascii=False)}" for c in ("modo", "extends", "mas") if c in entrada]
     return "\n".join(lineas) + "\n"
+
+
+def tabla_del_proyecto(texto: str, nombre: str) -> tuple[int, int] | None:
+    """Dónde está la tabla del proyecto en `devkit.toml`, con sus subtablas.
+    Los blancos y comentarios del final son de la tabla que sigue."""
+    claves = {f"proyectos.{nombre}", f"proyectos.{json.dumps(nombre, ensure_ascii=False)}"}
+    cabeceras = list(CABECERA.finditer(texto))
+    for orden, cabecera in enumerate(cabeceras):
+        if cabecera["clave"] not in claves:
+            continue
+        siguiente = next((otra.start() for otra in cabeceras[orden + 1:]
+                          if not any(otra["clave"].startswith(clave + ".") for clave in claves)), len(texto))
+        lineas = texto[cabecera.start():siguiente].split("\n")
+        while lineas and (not lineas[-1].strip() or lineas[-1].lstrip().startswith("#")):
+            lineas.pop()
+        return cabecera.start(), cabecera.start() + len("\n".join(lineas))
+    return None
 
 
 def declarar(central: Path, nombre: str, entrada: dict[str, Any]) -> None:

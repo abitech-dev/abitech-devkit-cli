@@ -2,6 +2,7 @@ import io
 import os
 import subprocess
 import tempfile
+import tomllib
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -30,6 +31,7 @@ def central_con_origen() -> tuple[Path, Path]:
     git(central, "config", "user.name", "Prueba")
     (central / "projects/demo/.claude/rules/project").mkdir(parents=True)
     (central / "projects/demo" / REGLA).write_text("original\n", encoding="utf-8")
+    (central / "devkit.toml").write_text('[proyectos.demo]\nmodo = "privado"\n', encoding="utf-8")
     git(central, "add", "-A")
     git(central, "commit", "-q", "-m", "inicio")
     git(central, "remote", "add", "origin", str(origen))
@@ -123,8 +125,8 @@ class ProponerTest(unittest.TestCase):
         self.assertIn("https://example.com/pr/1", salida)
 
 
-class PullPrDeLaBibliotecaTest(unittest.TestCase):
-    """`pull --pr` de un proyecto del central guarda la biblioteca en la copia."""
+class CentralConDemo(unittest.TestCase):
+    """Un central con el proyecto demo aplicado y su rama main en el origen."""
 
     def setUp(self) -> None:
         self.central, self.origen = central_con_origen()
@@ -151,6 +153,11 @@ class PullPrDeLaBibliotecaTest(unittest.TestCase):
         with redirect_stdout(io.StringIO()):
             return cli.main(["--central", str(self.central), *argumentos])
 
+
+
+class PullPrDeLaBibliotecaTest(CentralConDemo):
+    """`pull --pr` de un proyecto del central guarda la biblioteca en la copia."""
+
     def test_propone_la_regla_editada_en_su_familia(self) -> None:
         (self.destino / ".claude/rules/tech/laravel.md").write_text("editada\n", encoding="utf-8")
 
@@ -159,6 +166,51 @@ class PullPrDeLaBibliotecaTest(unittest.TestCase):
         [rama] = ramas_remotas(self.origen)
         self.assertEqual("editada", git(self.origen, "show", f"{rama}:library/tech/backend/laravel.md"))
         self.assertEqual("laravel\n", (self.central / "library/tech/backend/laravel.md").read_text(encoding="utf-8"))
+
+
+
+class PullPrDeLaDeclaracionTest(CentralConDemo):
+    """`pull --pr` lleva la tabla del proyecto en `devkit.toml` y su huella."""
+
+    def rama(self, archivo: str) -> str:
+        [rama] = ramas_remotas(self.origen)
+        return git(self.origen, "show", f"{rama}:{archivo}")
+
+    def test_tras_add_lleva_la_tabla_y_la_huella_del_proyecto_nuevo(self) -> None:
+        app = Path(tempfile.mkdtemp()) / "app"
+        app.mkdir()
+        git(app, "init", "-q")
+        escribir_texto(self.central / "projects/_plantilla/CLAUDE.md", "# CLAUDE.md\n")
+        self.assertEqual(0, self.devkit("add", str(app), "--mas", "laravel"))
+        self.assertEqual(0, self.devkit("apply", "app", "--si"))
+
+        self.assertEqual(0, self.devkit("pull", "app", "--pr"))
+
+        declaracion = tomllib.loads(self.rama("devkit.toml"))["proyectos"]
+        self.assertEqual({"modo": "privado", "mas": ["laravel"]}, declaracion["app"])
+        self.assertIn("demo", declaracion)
+        self.assertIn("tech/laravel.md", tomllib.loads(self.rama("devkit.lock"))["proyectos"]["app"]["biblioteca"])
+
+    def test_lleva_el_cambio_de_su_tabla_y_no_el_de_otro_proyecto(self) -> None:
+        toml = self.central / "devkit.toml"
+        texto = toml.read_text(encoding="utf-8").replace('mas = ["laravel"]', 'mas = ["laravel"]\nagentes = ["claude"]')
+        toml.write_text(texto + '\n[proyectos.otro]\nmodo = "privado"\n', encoding="utf-8")
+        (self.destino / ".claude/rules/tech/laravel.md").write_text("editada\n", encoding="utf-8")
+
+        self.assertEqual(0, self.devkit("pull", "demo", "--pr"))
+
+        declaracion = tomllib.loads(self.rama("devkit.toml"))["proyectos"]
+        self.assertEqual(["claude"], declaracion["demo"]["agentes"])
+        self.assertNotIn("otro", declaracion)
+
+    def test_con_la_tabla_igual_no_toca_devkit_toml_ni_el_bloqueo(self) -> None:
+        (self.destino / ".claude/rules/tech/laravel.md").write_text("editada\n", encoding="utf-8")
+
+        self.assertEqual(0, self.devkit("pull", "demo", "--pr"))
+
+        [rama] = ramas_remotas(self.origen)
+        cambiados = git(self.origen, "diff", "--name-only", "main", rama).splitlines()
+        self.assertEqual(["library/tech/backend/laravel.md"], cambiados)
 
 
 if __name__ == "__main__":

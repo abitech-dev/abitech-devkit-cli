@@ -5,6 +5,12 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Corregido
+
+- `devkit pull <proyecto> --pr` lleva a la rama la tabla del proyecto en
+  `devkit.toml` y su huella en `devkit.lock`. Tras `devkit add`, el PR
+  subía sus archivos sin declararlo.
+
 ## [0.10.4] - 2026-12-17
 
 ### Añadido

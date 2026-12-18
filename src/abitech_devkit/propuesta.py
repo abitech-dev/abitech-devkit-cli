@@ -1,7 +1,8 @@
 """`devkit pull <proyecto> --pr`: guarda lo editado en una rama nueva y abre su PR.
 
 Trabaja en un worktree sacado de la rama principal del remoto, así no toca la
-rama ni los archivos de la copia de la central que se está usando.
+rama ni los archivos de la copia de la central que se está usando. La rama
+lleva también la tabla del proyecto en `devkit.toml` y su huella en el bloqueo.
 """
 
 import io
@@ -14,8 +15,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from abitech_devkit import config, fs
+from abitech_devkit import alta, biblioteca, config, fs
 from abitech_devkit.errores import DevkitError
+from abitech_devkit.fs import escribir_texto, leer_texto
 from abitech_devkit.git import es_de_wsl, git_en
 
 
@@ -50,6 +52,26 @@ def dentro(ruta: Path, carpeta: Path) -> bool:
     return carpeta.resolve() in ruta.resolve().parents
 
 
+def llevar_declaracion(origen: Path, copia: Path, etiqueta: str) -> bool:
+    """Pone en la copia la tabla del proyecto de `origen`, si difiere.
+    Devuelve si la puso."""
+    local = leer_texto(origen / config.CONFIGURACION)
+    lugar = alta.tabla_del_proyecto(local, etiqueta)
+    if lugar is None:
+        return False
+    tabla, archivo = local[lugar[0]:lugar[1]], copia / config.CONFIGURACION
+    texto = leer_texto(archivo)
+    en_la_rama = alta.tabla_del_proyecto(texto, etiqueta)
+    if en_la_rama is None:
+        texto = texto.rstrip("\n") + "\n\n" + tabla + "\n"
+    elif texto[en_la_rama[0]:en_la_rama[1]] == tabla:
+        return False
+    else:
+        texto = texto[:en_la_rama[0]] + tabla + texto[en_la_rama[1]:]
+    escribir_texto(archivo, texto)
+    return True
+
+
 def proponer(configuracion: dict[str, Any], etiqueta: str, guardar: Callable[[dict[str, Any]], object]) -> int:
     carpeta = config.carpeta_del_proyecto(configuracion, etiqueta)
     if es_de_wsl(carpeta):
@@ -72,6 +94,8 @@ def proponer(configuracion: dict[str, Any], etiqueta: str, guardar: Callable[[di
             raise DevkitError(f"{etiqueta}: pull --pr guarda solo dentro de {repositorio.as_posix()}, y esto "
                              f"caería fuera de ella: {', '.join(fuera)}. Use pull sin --pr.")
         guardar(en_copia)
+        if llevar_declaracion(carpeta.parent.parent, carpetas[etiqueta].parent.parent, etiqueta):
+            biblioteca.escribir_bloqueo(en_copia, etiqueta)
         git(copia, "add", "-A")
         archivos = git(copia, "diff", "--cached", "--name-only").splitlines()
         if not archivos:
