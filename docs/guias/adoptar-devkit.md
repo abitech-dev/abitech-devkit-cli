@@ -122,9 +122,14 @@ devkit join otra-devkit-config
 join: esta máquina suma la organización otra (<carpeta>/otra-devkit-config) junto a <carpeta>/acme-devkit-config (en <carpeta>/machine.toml).
 ```
 
-El primero sigue como principal. Su `global/` va antes que el de la otra
-organización, y los proyectos de las dos llegan con el mismo `devkit
-apply`. Ninguno de los dos repositorios nombra al otro.
+El primero sigue como principal. Los proyectos de las dos llegan con el
+mismo `devkit apply`, y ninguno de los dos repositorios nombra al otro.
+
+- Cada proyecto recibe la base, la biblioteca, los perfiles y los packs
+  de su organización, igual que en su CI. Un proyecto compartido de una no
+  recibe nada del `global/` de la otra.
+- `~/.claude` es uno solo por máquina y reúne las bases de las dos. Ante
+  un mismo archivo gana la principal.
 
 ## 5. Respetar las preferencias personales
 

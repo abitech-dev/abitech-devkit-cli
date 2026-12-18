@@ -35,7 +35,7 @@ agentes = ["claude", "agents-md"]
 
 | Clave | Tipo | Qué es |
 | --- | --- | --- |
-| `paquetes` | lista de nombres | packs que se usan, de mayor a menor prioridad; solo cuenta el del central |
+| `paquetes` | lista de nombres | packs que se usan, de mayor a menor prioridad; cada organización usa los suyos |
 | `global` | tabla | la base global; un repositorio con `[global]` es central, también uno de organización |
 | `organizaciones` | tabla nombre → ruta | repositorios de organización con sus proyectos y su `global/`; ruta relativa a este repositorio |
 | `proyectos` | tabla nombre → tabla | cada proyecto, por su nombre |
@@ -53,10 +53,17 @@ agentes = ["claude", "agents-md"]
 | `agentes` | lista | no | adaptadores de toda la máquina; por defecto, `["claude"]` |
 | `espejos` | lista de rutas | no | otras carpetas globales que reciben la misma base; van en [machine.toml](machine-toml.md) |
 
-El central suma a sus `rutas`, `rutas_personales` y `plugins_personales`
-los del `[global]` de cada organización presente en la máquina. Una skill
-que solo trae una organización se declara en su repositorio, no en el
-central.
+Cada proyecto se resuelve con su organización: su `global/`, su
+`library/`, sus `profiles/`, sus `paquetes` y su `[global]`, igual que lo
+ve su CI con `devkit --central . check`. Un proyecto compartido copia solo
+esa base, nunca la de otra organización de la máquina. Una organización
+sin `[global]` usa la de la principal.
+
+La carpeta global, como `~/.claude`, es una sola por máquina y reúne las
+bases de todas las organizaciones presentes. Suma sus `rutas`,
+`rutas_personales` y `plugins_personales` y sus packs, y ante un mismo
+archivo gana la principal. Una skill que solo trae una organización se
+declara en su repositorio, no en el central.
 
 ## `[proyectos.<nombre>]`
 

@@ -145,7 +145,13 @@ def rechazo_del_nombre(nombre: str) -> str | None:
 
 
 def revisar(configuracion: dict[str, Any]) -> list[str]:
-    """Errores de esquemas, nombres, perfiles y catálogo de la configuración."""
+    """Errores de cada organización, cada una revisada con su contexto."""
+    errores = [error for organizacion in config.cargadas(configuracion) for error in revisar_organizacion(organizacion)]
+    return list(dict.fromkeys(errores))
+
+
+def revisar_organizacion(configuracion: dict[str, Any]) -> list[str]:
+    """Errores de esquemas, nombres, perfiles y catálogo de una organización."""
     contexto = configuracion["contexto"]
     reunido, mapa = catalogo(contexto), indice(contexto)
     de_la_organizacion = {c: v for c, v in configuracion.items() if c not in config.CALCULADAS}
@@ -210,7 +216,7 @@ def errores_generales(configuracion: dict[str, Any]) -> list[str]:
 def errores_del_proyecto(configuracion: dict[str, Any], etiqueta: str) -> list[str]:
     """Los errores de `revisar` de un proyecto, sin su nombre delante."""
     propios = []
-    for error in revisar(configuracion):
+    for error in revisar(config.organizacion_de(configuracion, etiqueta)):
         for prefijo in (f"{etiqueta}: ", f"{etiqueta}."):
             if error.startswith(prefijo):
                 propios.append(error.removeprefix(prefijo))

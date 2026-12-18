@@ -121,7 +121,9 @@ def exigir_configuracion_valida(configuracion: dict[str, Any], nombre: str) -> N
     elegidos = set(objetivos(configuracion, nombre))
     ajenos = tuple(prefijo for etiqueta in configuracion["projects"] if etiqueta not in elegidos
                    for prefijo in (f"{etiqueta}: ", f"{etiqueta}."))
-    errores = [error for error in biblioteca.revisar(configuracion) if not error.startswith(ajenos)]
+    # Un proyecto se revisa con su organización; lo de otra no lo detiene.
+    revisada = configuracion if nombre in ("todo", "global") else config.organizacion_de(configuracion, nombre)
+    errores = [error for error in biblioteca.revisar(revisada) if not error.startswith(ajenos)]
     if errores:
         raise DevkitError("\n".join(errores) + "\nCorríjalo en devkit.toml; nada se escribió.")
 
@@ -144,7 +146,7 @@ def exigir_destinos(configuracion: dict[str, Any], nombre: str, verbo: str) -> N
 
 
 def imprimir_avisos(configuracion: dict[str, Any], etiqueta: str) -> None:
-    for aviso in adaptadores.avisos(configuracion, etiqueta):
+    for aviso in adaptadores.avisos(config.organizacion_de(configuracion, etiqueta), etiqueta):
         print(f"  aviso: {aviso}")
 
 
@@ -228,12 +230,13 @@ def aplicar(nombre: str, configuracion: dict[str, Any], sin_preguntar: bool) -> 
 def exigir_packs_editables(configuracion: dict[str, Any], nombre: str) -> None:
     """Detiene `pull` si escribiría en un pack instalado, que la próxima
     versión pisaría."""
-    instalados = [raiz for raiz in configuracion["contexto"].paquetes if paquetes.es_copia_instalada(raiz)]
-    if not instalados:
-        return
-    pisadas = [ruta for etiqueta in objetivos(configuracion, nombre)
-               for _, ruta in plan.guardados(configuracion, etiqueta)
-               if any(ruta.resolve().is_relative_to(raiz.resolve()) for raiz in instalados)]
+    pisadas = []
+    for etiqueta in objetivos(configuracion, nombre):
+        contexto = config.organizacion_de(configuracion, etiqueta)["contexto"]
+        instalados = [raiz.resolve() for raiz in contexto.paquetes if paquetes.es_copia_instalada(raiz)]
+        if instalados:
+            pisadas += [ruta for _, ruta in plan.guardados(configuracion, etiqueta)
+                        if any(ruta.resolve().is_relative_to(raiz) for raiz in instalados)]
     if pisadas:
         raise DevkitError("pull escribiría en un pack instalado, y su próxima versión lo pisaría:\n"
                  + "\n".join(f"  {ruta}" for ruta in pisadas)
@@ -244,8 +247,10 @@ def sincronizar(verbo: str, nombre: str, configuracion: dict[str, Any]) -> int:
     accion = VERBOS[verbo][0]
     if accion == "guardar":
         exigir_packs_editables(configuracion, nombre)
-    quedan = [adaptadores.modulo(agente).ejecutar(accion, etiqueta, configuracion)
-              for etiqueta in objetivos(configuracion, nombre) for agente in adaptadores.activos(configuracion, etiqueta)]
+    quedan = [adaptadores.modulo(agente).ejecutar(accion, etiqueta, suya)
+              for etiqueta in objetivos(configuracion, nombre)
+              for suya in [config.organizacion_de(configuracion, etiqueta)]
+              for agente in adaptadores.activos(suya, etiqueta)]
     return 1 if any(quedan) else 0
 
 
@@ -273,6 +278,7 @@ def validar(configuracion: dict[str, Any], etiqueta: str) -> bool:
     De un proyecto sin destino en esta máquina, solo su configuración."""
     errores = biblioteca.errores_del_proyecto(configuracion, etiqueta)
     con_destino = etiqueta not in configuracion["sin_destino"]
+    configuracion = config.organizacion_de(configuracion, etiqueta)
     if not con_destino and not errores:
         return False
     print(f"{etiqueta}:" if con_destino else f"{etiqueta} (sin destino en esta máquina):")
@@ -285,6 +291,7 @@ def validar(configuracion: dict[str, Any], etiqueta: str) -> bool:
 
 
 def probar(configuracion: dict[str, Any], etiqueta: str, opciones: list[str]) -> int:
+    configuracion = config.organizacion_de(configuracion, etiqueta)
     probadores = adaptadores.funciones(configuracion, etiqueta, "probar")
     if not probadores:
         raise DevkitError(f"ningún agente de {etiqueta} sabe probar reglas; "
@@ -466,11 +473,13 @@ def anotar_declarado(configuracion: dict[str, Any], nombre: str, carpeta: Path,
 
 def agregar(configuracion: dict[str, Any], argumentos: argparse.Namespace) -> int:
     """Declara el proyecto con lo indicado o, si no se indica nada, con lo detectado."""
-    carpeta, contexto = carpeta_de(argumentos.ruta), configuracion["contexto"]
+    carpeta = carpeta_de(argumentos.ruta)
     nombre = argumentos.nombre or carpeta.name
     alta.exigir_nombre_valido(nombre)
     if nombre in configuracion["projects"]:
         return anotar_declarado(configuracion, nombre, carpeta, argumentos)
+    configuracion = config.cargadas(configuracion)[0]
+    contexto = configuracion["contexto"]
     propuesta: deteccion.Propuesta | None = deteccion.Propuesta(argumentos.perfil, sorted(argumentos.mas))
     if not (argumentos.perfil or argumentos.mas):
         propuesta = propuesta_impresa(contexto, carpeta)
@@ -545,7 +554,7 @@ def ejecutar_verbo(argumentos: argparse.Namespace) -> int:
     central = maquina.ubicar_central(datos_de_maquina, Path.cwd(), argumentos.central)
     configuracion = config.cargar(central, datos_de_maquina)
     if verbo == "detect":
-        return detectar(configuracion, argumentos.ruta)
+        return detectar(config.cargadas(configuracion)[0], argumentos.ruta)
     if verbo == "add":
         return agregar(configuracion, argumentos)
     if getattr(argumentos, "objetivo", None) == ".":
@@ -578,6 +587,6 @@ def ejecutar_verbo(argumentos: argparse.Namespace) -> int:
         if argumentos.objetivo in ("todo", "global"):
             raise DevkitError("pull --pr pide un proyecto.")
         objetivos(configuracion, argumentos.objetivo)
-        return propuesta.proponer(configuracion, argumentos.objetivo,
+        return propuesta.proponer(config.organizacion_de(configuracion, argumentos.objetivo), argumentos.objetivo,
                                   lambda en_copia: sincronizar(verbo, argumentos.objetivo, en_copia))
     return sincronizar(verbo, argumentos.objetivo, configuracion)

@@ -68,7 +68,7 @@
       }
     },
     "paquetes": {
-      "description": "Packs de contenido que se usan, en orden de prioridad; solo cuenta el del repositorio central.",
+      "description": "Packs de contenido que se usan, en orden de prioridad; los proyectos de la organización usan los suyos.",
       "type": "array",
       "items": {
         "type": "string",

@@ -33,6 +33,15 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Corregido
 
+- Con varias organizaciones, cada proyecto se resuelve con la suya: su
+  `global/`, su `library/`, sus `profiles/`, sus `paquetes` y su
+  `[global]`, igual que en su CI. El compartido de una organización
+  copiaba también la base de la otra, con sus reemplazos, y un perfil, una
+  pieza de la biblioteca o un pack de una organización secundaria daban
+  «el perfil no existe». `~/.claude` sigue reuniendo las bases de todas,
+  ahora también con los packs de cada una, y gana la principal. Un error
+  en la configuración de una organización ya no detiene los verbos sobre
+  un proyecto de otra.
 - `add` en un proyecto con `CLAUDE.md` o `.claude/` propios guarda esa
   configuración en el repositorio; la plantilla solo da el `CLAUDE.md` que
   el proyecto no trae. El primer `apply` pisaba el `CLAUDE.md` del

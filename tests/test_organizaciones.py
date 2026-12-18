@@ -1,0 +1,126 @@
+import io
+import subprocess
+import tempfile
+from contextlib import redirect_stdout
+from pathlib import Path
+
+from test_paquetes import Registro, pack
+
+from abitech_devkit import biblioteca, cli, config, plan
+
+
+def escribir(ruta: Path, texto: str = "x") -> None:
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    ruta.write_text(texto, encoding="utf-8")
+
+
+class DosOrganizacionesTest(Registro):
+    """`acme` es la principal y `personal` la segunda; cada una con su base,
+    un proyecto compartido y lo que el otro no tiene."""
+
+    def setUp(self) -> None:
+        raiz = Path(tempfile.mkdtemp()).resolve()
+        self.acme, self.personal = raiz / "acme-devkit-config", raiz / "personal-devkit-config"
+        self.home, self.pack = raiz / "home", raiz / "pack"
+        self.api, self.blog = raiz / "acme-api", raiz / "blog"
+        self.registrar(pack("base", self.pack))
+        for repositorio, proyecto, extra in ((self.acme, "acme-api", {}),
+                                             (self.personal, "blog", {"extends": ["blog"]})):
+            config.escribir_toml(repositorio / "devkit.toml", {
+                "global": {"destino": str(self.home / ".claude"), "rutas": ["rules/core"]},
+                "proyectos": {proyecto: {"modo": "compartido", **extra}}}, "")
+            escribir(repositorio / "projects" / proyecto / "CLAUDE.md", f"# {proyecto}\n")
+        escribir(self.acme / "global/rules/core/00-acme.md", "regla interna de acme\n")
+        escribir(self.acme / "global/rules/core/04-idioma.md", "REEMPLAZO-DE-ACME\n")
+        escribir(self.personal / "global/rules/core/04-idioma.md", "DE-PERSONAL\n")
+        escribir(self.personal / "global/rules/core/30-mis-gustos.md", "mis gustos\n")
+        config.escribir_json(self.personal / "profiles/blog.json", {"reglas": ["markdown"]})
+        escribir(self.personal / "library/tech/docs/markdown.md", "markdown\n")
+        for proyecto in (self.api, self.blog):
+            proyecto.mkdir()
+            subprocess.run(["git", "init", "-q"], cwd=proyecto, check=True)
+        (self.home / ".claude").mkdir(parents=True)
+        self.maquina = {"central": str(self.acme), "organizaciones": {"personal": str(self.personal)},
+                        "destinos": {"global": str(self.home / ".claude"), "acme-api": str(self.api),
+                                     "blog": str(self.blog)}}
+
+    def cargar(self, central: Path | None = None) -> dict:
+        with redirect_stdout(io.StringIO()):
+            return config.cargar(central or self.acme, self.maquina)
+
+    def calcular(self, configuracion: dict, etiqueta: str) -> list[plan.Cambio]:
+        with redirect_stdout(io.StringIO()):
+            return plan.calcular(configuracion, etiqueta)
+
+    def restaurar(self, configuracion: dict, etiqueta: str) -> None:
+        with redirect_stdout(io.StringIO()):
+            plan.restaurar(configuracion, etiqueta)
+
+    def reglas_de_la_base(self, proyecto: Path) -> dict[str, str]:
+        carpeta = proyecto / ".claude/rules/core"
+        return {a.name: a.read_text(encoding="utf-8") for a in sorted(carpeta.glob("*.md"))}
+
+    def test_el_compartido_de_la_segunda_no_recibe_la_base_de_la_principal(self) -> None:
+        self.restaurar(self.cargar(), "blog")
+
+        self.assertEqual({"04-idioma.md": "DE-PERSONAL\n", "30-mis-gustos.md": "mis gustos\n"},
+                         self.reglas_de_la_base(self.blog))
+
+    def test_el_compartido_de_la_principal_no_recibe_la_base_de_la_segunda(self) -> None:
+        self.restaurar(self.cargar(), "acme-api")
+
+        self.assertEqual({"00-acme.md": "regla interna de acme\n", "04-idioma.md": "REEMPLAZO-DE-ACME\n"},
+                         self.reglas_de_la_base(self.api))
+
+    def test_un_perfil_y_la_biblioteca_de_la_segunda_valen_en_sus_proyectos(self) -> None:
+        configuracion = self.cargar()
+
+        self.assertEqual([], biblioteca.errores_del_proyecto(configuracion, "blog"))
+        self.restaurar(configuracion, "blog")
+        self.assertEqual("markdown\n", (self.blog / ".claude/rules/tech/markdown.md").read_text(encoding="utf-8"))
+
+    def editar_personal(self, editar) -> None:
+        datos = config.leer_toml(self.personal / "devkit.toml")
+        editar(datos)
+        config.escribir_toml(self.personal / "devkit.toml", datos, "")
+
+    def test_los_packs_que_declara_la_segunda_valen_en_sus_proyectos(self) -> None:
+        escribir(self.pack / "library/tech/web/vue.md", "vue del pack\n")
+        self.editar_personal(lambda datos: datos.update(paquetes=["base"]) or datos["proyectos"]["blog"].update(mas=["vue"]))
+
+        configuracion = self.cargar()
+
+        self.assertEqual([], biblioteca.errores_del_proyecto(configuracion, "blog"))
+        self.restaurar(configuracion, "blog")
+        self.assertTrue((self.blog / ".claude/rules/tech/vue.md").exists())
+
+    def test_el_plan_de_un_proyecto_no_depende_de_cual_es_la_principal(self) -> None:
+        for etiqueta, suya in (("blog", self.personal), ("acme-api", self.acme)):
+            with self.subTest(proyecto=etiqueta):
+                desde_la_principal = self.calcular(self.cargar(), etiqueta)
+                desde_la_suya = self.calcular(self.cargar(suya), etiqueta)
+
+                self.assertEqual(desde_la_suya, desde_la_principal)
+
+    def test_la_base_global_suma_las_dos_y_la_principal_gana(self) -> None:
+        self.restaurar(self.cargar(), "global")
+
+        self.assertEqual({"00-acme.md": "regla interna de acme\n", "04-idioma.md": "REEMPLAZO-DE-ACME\n",
+                          "30-mis-gustos.md": "mis gustos\n"},
+                         self.reglas_de_la_base(self.home))
+
+    def test_la_base_global_trae_lo_del_pack_que_declara_la_segunda(self) -> None:
+        escribir(self.pack / "global/skills/del-pack/SKILL.md", "del pack\n")
+        self.editar_personal(lambda datos: datos.update(paquetes=["base"]) or datos["global"]["rutas"].append("skills/del-pack"))
+
+        self.restaurar(self.cargar(), "global")
+
+        self.assertTrue((self.home / ".claude/skills/del-pack/SKILL.md").exists())
+
+    def test_un_error_de_la_otra_organizacion_no_detiene_al_proyecto(self) -> None:
+        config.escribir_json(self.personal / "profiles/roto.json", {"reglas": ["no-existe"]})
+        configuracion = self.cargar()
+
+        cli.exigir_configuracion_valida(configuracion, "acme-api")
+        with self.assertRaisesRegex(Exception, "no-existe"):
+            cli.exigir_configuracion_valida(configuracion, "blog")

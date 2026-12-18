@@ -32,6 +32,7 @@ def instalar_hook_de_commits(configuracion: dict[str, Any], etiqueta: str) -> No
 
 def restaurar(configuracion: dict[str, Any], etiqueta: str) -> None:
     """Escribe en el destino lo de cada agente activo y retira lo de los inactivos."""
+    configuracion = config.organizacion_de(configuracion, etiqueta)
     for agente in adaptadores.activos(configuracion, etiqueta):
         adaptadores.modulo(agente).ejecutar("restaurar", etiqueta, configuracion)
     for agente in adaptadores.inactivos(configuracion, etiqueta):
@@ -81,6 +82,7 @@ def respaldar(cambios: list[Cambio], destino: Path, carpeta: Path) -> int:
 
 def guardados(configuracion: dict[str, Any], etiqueta: str) -> list[tuple[str, Path]]:
     """Cada archivo que `guardar` crearía, cambiaría o borraría en el repositorio."""
+    configuracion = config.organizacion_de(configuracion, etiqueta)
     with fs.simulado() as disco, redirect_stdout(io.StringIO()):
         for agente in adaptadores.activos(configuracion, etiqueta):
             adaptadores.modulo(agente).ejecutar("guardar", etiqueta, configuracion)
