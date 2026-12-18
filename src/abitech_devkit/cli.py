@@ -82,6 +82,8 @@ def construir_parser() -> argparse.ArgumentParser:
     init.add_argument("ruta", help="carpeta nueva, por ejemplo acme-devkit-config")
     detect = verbo_nuevo("detect", "reglas de la biblioteca que corresponden a un proyecto")
     detect.add_argument("ruta", nargs="?", default=".", help="carpeta del proyecto; por defecto, la actual")
+    detect.add_argument("--organizacion", help="organización de machine.toml cuya biblioteca usa; "
+                                               "por defecto, la principal")
     add = verbo_nuevo("add", "declara un proyecto y anota su carpeta en esta máquina")
     add.add_argument("ruta", nargs="?", default=".", help="carpeta del proyecto; por defecto, la actual")
     add.add_argument("--nombre", help="nombre en devkit.toml; por defecto, el de la carpeta")
@@ -512,10 +514,16 @@ def organizacion_elegida(configuracion: dict[str, Any], nombre: str, indicada: s
         indicada = preguntar_organizacion(nombre, list(cargadas))
     if indicada is None:
         return cast(dict[str, Any], next(iter(cargadas.values())))
-    if indicada not in cargadas:
-        raise DevkitError(f"La organización «{indicada}» no está en esta máquina. Elija una de "
+    return organizacion_por_nombre(configuracion, indicada)
+
+
+def organizacion_por_nombre(configuracion: dict[str, Any], nombre: str) -> dict[str, Any]:
+    """La organización de la máquina con ese nombre, o un error que lista las que hay."""
+    cargadas = configuracion["por_organizacion"]
+    if nombre not in cargadas:
+        raise DevkitError(f"La organización «{nombre}» no está en esta máquina. Elija una de "
                           f"{', '.join(cargadas)}. Nada se escribió.")
-    return cast(dict[str, Any], cargadas[indicada])
+    return cast(dict[str, Any], cargadas[nombre])
 
 
 def agregar(configuracion: dict[str, Any], argumentos: argparse.Namespace) -> int:
@@ -602,7 +610,9 @@ def ejecutar_verbo(argumentos: argparse.Namespace) -> int:
     central = maquina.ubicar_central(datos_de_maquina, Path.cwd(), argumentos.central)
     configuracion = config.cargar(central, datos_de_maquina)
     if verbo == "detect":
-        return detectar(config.cargadas(configuracion)[0], argumentos.ruta)
+        elegida = (organizacion_por_nombre(configuracion, argumentos.organizacion) if argumentos.organizacion
+                   else config.cargadas(configuracion)[0])
+        return detectar(elegida, argumentos.ruta)
     if verbo == "add":
         return agregar(configuracion, argumentos)
     if getattr(argumentos, "objetivo", None) == ".":

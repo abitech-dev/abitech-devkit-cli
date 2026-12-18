@@ -30,7 +30,7 @@ error si se nombra.
 | `test` | `<proyecto> [opciones…]` | casos de comportamiento de las reglas; las opciones van al probador | algún caso falla |
 | `doctor` | | versiones y rutas que necesita el motor, los packs instalados y si la configuración carga | falta Python 3.11 o git, un pack no cumple el contrato, o el central no se encuentra o no carga |
 | `join` | `<ruta>` | anota el repositorio clonado como principal de esta máquina o, si ya tiene uno, lo suma como otra organización; lista los proyectos sin carpeta, que se anotan con `add` | — |
-| `detect` | `[ruta]` | reglas de la biblioteca que detecta en la carpeta del proyecto y la entrada de `devkit.toml` que propone | no detecta ninguna |
+| `detect` | `[ruta] [--organizacion O]` | reglas de la biblioteca que detecta en la carpeta del proyecto y la entrada de `devkit.toml` que propone | no detecta ninguna |
 | `add` | `[ruta] [--nombre N] [--perfil P] [--mas R…] [--modo M] [--organizacion O]` | declara el proyecto en el `devkit.toml` de su organización, copia la plantilla o guarda la configuración que el proyecto ya tiene y anota su carpeta en esta máquina; si ya está declarado, solo anota su carpeta | — |
 | `init` | `<ruta>` | crea en una carpeta nueva el repositorio de configuración de una organización, con git, y lo anota como `join` | — |
 
@@ -128,7 +128,8 @@ escribió.»; lo ya escrito queda.
   reglas detectadas sin traer una regla detectable que el proyecto no usa,
   y suma en `mas` lo que el perfil no cubre y las reglas que el catálogo
   exige con `requiere`, también las que se exigen de forma indirecta. No
-  escribe nada.
+  escribe nada. Usa la biblioteca y los perfiles de la principal o, con
+  `--organizacion`, los de esa organización, como `add`.
 - `add` sin `--perfil` ni `--mas` usa la propuesta de `detect`; sin
   nada detectado, declara el proyecto sin reglas de la biblioteca. Escribe
   al final del `devkit.toml` de la organización y conserva sus

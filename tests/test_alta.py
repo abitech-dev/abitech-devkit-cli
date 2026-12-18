@@ -184,6 +184,25 @@ class AddTest(unittest.TestCase):
                 self.assertIn("acme", salida)
                 self.assertNotIn("proyectos", tomllib.loads((self.central / "devkit.toml").read_text(encoding="utf-8")))
 
+    def test_detect_propone_con_la_biblioteca_de_la_organizacion_indicada(self) -> None:
+        personal = self.sumar_personal()
+        escribir(personal / "library/catalog.json",
+                 json.dumps({"tech/markdown": {"detectar": [{"archivo": "mkdocs.yml"}]}}))
+        escribir(self.proyecto / "mkdocs.yml", "site_name: mi-app\n")
+
+        resultados = {}
+        for opciones in ((), ("--organizacion", "personal"), ("--organizacion", "nadie")):
+            salida = io.StringIO()
+            with redirect_stdout(salida), redirect_stderr(salida):
+                codigo = cli.main(["--central", str(self.central), "detect", str(self.proyecto), *opciones])
+            resultados[opciones[1:]] = (codigo, salida.getvalue())
+
+        self.assertEqual(1, resultados[()][0], resultados[()][1])
+        self.assertEqual(0, resultados[("personal",)][0], resultados[("personal",)][1])
+        self.assertIn('extends = ["blog"]', resultados[("personal",)][1])
+        self.assertEqual(2, resultados[("nadie",)][0])
+        self.assertIn("Elija una de acme, personal", resultados[("nadie",)][1])
+
     def test_con_un_solo_repositorio_la_organizacion_es_opcional(self) -> None:
         codigo, salida = self.add("--organizacion", "acme")
 

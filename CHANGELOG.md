@@ -24,7 +24,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   con su biblioteca, sus perfiles y sus packs. Con más de un repositorio
   de configuración y sin la opción, `add` pregunta en una terminal y,
   fuera de ella, sale con 2 y lista las organizaciones. Declaraba en la
-  principal sin preguntar.
+  principal sin preguntar. `detect --organizacion` propone con la
+  biblioteca y los perfiles de esa organización.
 - `--central` vale también después del verbo, como en
   `devkit status --central .`.
 - La guía «Guardar mis preferencias personales» dice dónde van las reglas,
