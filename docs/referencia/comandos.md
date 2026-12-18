@@ -51,6 +51,10 @@ escribió.»; lo ya escrito queda.
 - `plan` y `apply` nombran, junto a un `.json` que cambia, las claves de
   primer nivel que cambian, como `cambiar: settings.json (permissions,
   hooks)`.
+- `status global` compara también las claves de `settings.json` que nombra
+  `claves_de_ajustes`, en el destino y en cada espejo, y las informa en
+  una línea `distintos: settings.json (permissions, hooks)`, las mismas
+  que el plan dice que cambian.
 - `plan` y `apply` cierran la lista de un destino con una línea
   `ATENCIÓN` si borran archivos: cuántos y dónde quedará su respaldo.
 - `apply`, tras confirmar, copia cada archivo que va a borrar o cambiar a

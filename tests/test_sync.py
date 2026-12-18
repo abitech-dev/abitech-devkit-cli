@@ -228,6 +228,20 @@ class EspejoGlobalTest(unittest.TestCase):
 
         self.assertTrue(claude.ejecutar("estado", "global", self.configuracion))
 
+    def test_estado_informa_las_claves_de_ajustes_distintas(self) -> None:
+        claude.ejecutar("restaurar", "global", self.configuracion)
+        for carpeta in (self.home, self.espejo):
+            config.escribir_json(carpeta / "settings.json", {"hooks": {}, "model": "opus"})
+        salida = io.StringIO()
+
+        with redirect_stdout(salida):
+            quedan = claude.ejecutar("estado", "global", self.configuracion)
+
+        self.assertTrue(quedan)
+        self.assertIn("global: 1 diferencias\n  distintos: settings.json (hooks)\n", salida.getvalue())
+        self.assertIn(f"global en {self.espejo.as_posix()}: 1 diferencias\n  distintos: settings.json (hooks)\n",
+                      salida.getvalue())
+
     def test_guardar_no_trae_nada_del_espejo(self) -> None:
         claude.ejecutar("restaurar", "global", self.configuracion)
         escribir(self.espejo / "rules/core/01.md", "editada en el espejo")

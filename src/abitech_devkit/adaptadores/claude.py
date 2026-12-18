@@ -115,29 +115,50 @@ def ruta_para_hooks(destino: Path) -> str:
     return partes_de_wsl(destino)[1] if es_de_wsl(destino) else destino.as_posix()
 
 
+def ajustes_del_repositorio(configuracion: dict[str, Any], destino: Path) -> dict[str, Any]:
+    """El `settings.json` guardado, con las rutas de ese destino."""
+    guardados = leer_json(origen_de(configuracion["contexto"], "settings.json") / "settings.json")
+    con_rutas: dict[str, Any] = json.loads(json.dumps(guardados).replace(MARCA_HOME, ruta_para_hooks(destino)))
+    return con_rutas
+
+
+def ajustes_distintos(configuracion: dict[str, Any], destino: Path) -> list[str]:
+    """Las claves administradas del `settings.json` del destino que difieren del repositorio."""
+    vivos, nuevo = leer_json(destino / "settings.json"), ajustes_del_repositorio(configuracion, destino)
+    return [c for c in configuracion["global"].get("claves_de_ajustes", []) if vivos.get(c) != nuevo.get(c)]
+
+
 def ajustes_globales(configuracion: dict[str, Any], sentido: str, destino: Path | None = None) -> bool:
     """Solo las claves administradas de `settings.json` (permisos, hooks)."""
     contexto = configuracion["contexto"]
-    entrada, destino = configuracion["global"], destino or home_global(configuracion)
-    claves, home = entrada.get("claves_de_ajustes", []), ruta_para_hooks(destino)
-    guardados_ruta, vivos_ruta = origen_de(contexto, "settings.json") / "settings.json", destino / "settings.json"
-    vivos, guardados = leer_json(vivos_ruta), leer_json(guardados_ruta)
+    destino = destino or home_global(configuracion)
+    vivos_ruta = destino / "settings.json"
+    vivos = leer_json(vivos_ruta)
     if sentido == "guardar":
+        guardados_ruta = origen_de(contexto, "settings.json") / "settings.json"
+        claves, home = configuracion["global"].get("claves_de_ajustes", []), ruta_para_hooks(destino)
         nuevo = json.loads(json.dumps({c: vivos[c] for c in claves if c in vivos}).replace(home, MARCA_HOME))
-        if nuevo != guardados:
+        if nuevo != leer_json(guardados_ruta):
             escribir_json(guardados_ruta, nuevo)
             return True
         return False
-    nuevo = json.loads(json.dumps(guardados).replace(MARCA_HOME, home))
-    if all(vivos.get(c) == nuevo.get(c) for c in claves):
+    distintas = ajustes_distintos(configuracion, destino)
+    if not distintas:
         return False
-    for clave in claves:
+    nuevo = ajustes_del_repositorio(configuracion, destino)
+    for clave in distintas:
         if clave in nuevo:
             vivos[clave] = nuevo[clave]
         else:
             vivos.pop(clave, None)
     escribir_json(vivos_ruta, vivos)
     return True
+
+
+def linea_de_ajustes(configuracion: dict[str, Any], destino: Path) -> list[str]:
+    """La diferencia de `settings.json` como la muestra `status`, si la hay."""
+    distintas = ajustes_distintos(configuracion, destino)
+    return [f"distintos: settings.json ({', '.join(distintas)})"] if distintas else []
 
 
 def rutas_del_equipo(configuracion: dict[str, Any]) -> list[str]:
@@ -416,6 +437,7 @@ def sincronizar_espejos(accion: str, configuracion: dict[str, Any]) -> bool:
         elif accion == "estado":
             lineas = [f"{tipo.replace('origen', 'repositorio')}: {r}" for origen, (rutas, ajenos) in grupos.items()
                       for tipo, lista in diferencias(origen, espejo, rutas, ajenos).items() for r in lista]
+            lineas += linea_de_ajustes(configuracion, espejo)
             print(f"global en {espejo.as_posix()}: {f'{len(lineas)} diferencias' if lineas else 'sin diferencias'}")
             for linea in lineas:
                 print(f"  {linea}")
@@ -459,7 +481,9 @@ def ejecutar_en_destino(accion: str, etiqueta: str, configuracion: dict[str, Any
             for tipo, lista in diferencias(origen, destino, rutas, fuera | ajenos).items():
                 cambios[tipo] = cambios.get(tipo, []) + lista
         lineas = [f"{tipo.replace('origen', 'repositorio')}: {r}" for tipo, lista in cambios.items() for r in lista]
-        if etiqueta != "global":
+        if etiqueta == "global":
+            lineas += linea_de_ajustes(configuracion, destino)
+        else:
             lineas += sincronizar_biblioteca(configuracion, etiqueta, destino, "estado")
         if etiqueta != "global" and configuracion["projects"][etiqueta]["modo"] == "compartido":
             lineas += base_desfasada(configuracion, destino)

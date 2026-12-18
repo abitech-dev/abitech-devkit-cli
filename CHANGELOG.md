@@ -32,6 +32,9 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Corregido
 
+- `status global` informa las claves de `settings.json` que difieren del
+  repositorio. Decía «sin diferencias» mientras `plan` anunciaba cambiar
+  `settings.json`.
 - Un TOML o un JSON mal escrito, una regla con el frontmatter sin cerrar o
   dos reglas con el mismo nombre en `library/tech/` dan un error con el
   archivo y la línea, sin traza de Python. Una ruta de Windows con `\` en
