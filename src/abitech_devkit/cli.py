@@ -128,6 +128,23 @@ def exigir_configuracion_valida(configuracion: dict[str, Any], nombre: str) -> N
         raise DevkitError("\n".join(errores) + "\nCorríjalo en devkit.toml; nada se escribió.")
 
 
+def exigir_destinos(configuracion: dict[str, Any], nombre: str) -> None:
+    """Detiene el verbo si falta la carpeta de un proyecto nombrado o un
+    espejo de `global`; en `todo` se omiten con aviso."""
+    if nombre == "todo":
+        return
+    if nombre != "global":
+        destino = plan.destino_de(configuracion, nombre)
+        if not fs.disco().existe(destino):
+            raise DevkitError(f"{nombre}: la carpeta {destino} no existe. Clone el proyecto ahí o, si está en otra "
+                              f"carpeta, cambie su ruta en [destinos] de {maquina.ruta()}.")
+        return
+    for espejo in map(config.expandir, configuracion["global"].get("espejos", [])):
+        if not fs.disco().existe(espejo):
+            raise DevkitError(f"global: el espejo {espejo} no existe o no está disponible. Créelo o quítelo de "
+                              f"espejos en {maquina.ruta()}.")
+
+
 def imprimir_avisos(configuracion: dict[str, Any], etiqueta: str) -> None:
     for aviso in adaptadores.avisos(configuracion, etiqueta):
         print(f"  aviso: {aviso}")
@@ -141,10 +158,12 @@ def mostrar_planes(nombre: str, configuracion: dict[str, Any]) -> dict[str, list
     """Imprime el plan de cada destino y devuelve los cambios de los que tienen."""
     con_cambios = {}
     for etiqueta in objetivos(configuracion, nombre):
-        cambios, destino = plan.calcular(configuracion, etiqueta), plan.destino_de(configuracion, etiqueta)
-        if not cambios and not fs.disco().existe(destino):
+        destino = plan.destino_de(configuracion, etiqueta)
+        # El destino global se crea; un proyecto sin carpeta solo llega aquí en `todo`.
+        if etiqueta != "global" and not fs.disco().existe(destino):
             print(f"{etiqueta}: el destino {destino} no existe; se omite.")
             continue
+        cambios = plan.calcular(configuracion, etiqueta)
         print(f"{etiqueta}: {f'{len(cambios)} cambios' if cambios else 'sin cambios'}")
         for cambio in cambios:
             claves = f" ({', '.join(cambio.claves)})" if cambio.claves else ""
@@ -530,6 +549,7 @@ def ejecutar_verbo(argumentos: argparse.Namespace) -> int:
         fallidos = [validar(configuracion, p) for p in proyectos]
         return 1 if any(fallidos) or generales else 0
     exigir_configuracion_valida(configuracion, argumentos.objetivo)
+    exigir_destinos(configuracion, argumentos.objetivo)
     if verbo == "status":
         return estado(argumentos.objetivo, configuracion)
     if verbo == "plan":

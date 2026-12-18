@@ -94,9 +94,10 @@ alta. Luego el cambio del repositorio de configuración se sube en un PR.
 
 ### Si ya usa Claude Code
 
-`devkit apply global` reemplaza lo que hay en `~/.claude` bajo las `rutas`
-de `[global]`, como `rules/core` o `hooks`, y las claves de
-`settings.json` que nombra `claves_de_ajustes`. Mire antes qué cambia:
+`devkit apply global` crea `~/.claude` si aún no existe. Si ya existe,
+reemplaza lo que hay bajo las `rutas` de `[global]`, como `rules/core` o
+`hooks`, y las claves de `settings.json` que nombra `claves_de_ajustes`.
+Mire antes qué cambia:
 
 ```bash
 devkit plan global

@@ -467,7 +467,8 @@ def ejecutar_en_destino(accion: str, etiqueta: str, configuracion: dict[str, Any
         entrada = configuracion["projects"][etiqueta]
         destino, guardado = expandir(entrada["destino"]), config.carpeta_del_proyecto(configuracion, etiqueta)
         grupos = {guardado: (RUTAS_DE_PROYECTO, set())}
-    if not disco().existe(destino):
+    # Del destino global que falta no hay nada que guardar; `restaurar` lo crea.
+    if not disco().existe(destino) and (etiqueta != "global" or accion == "guardar"):
         print(f"{etiqueta}: el destino {destino} no existe; se omite.")
         return False
     if etiqueta != "global":

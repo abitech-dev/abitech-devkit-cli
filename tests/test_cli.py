@@ -452,16 +452,71 @@ class EjecucionTest(unittest.TestCase):
 
         self.assertEqual((0, "global: sin cambios\n"), (codigo, salida.getvalue()))
 
-    def test_apply_a_un_destino_que_no_existe_dice_que_lo_omite(self) -> None:
+    def test_apply_global_crea_el_destino_que_falta(self) -> None:
         home = self.con_una_regla()
         home.rmdir()
+
+        codigo, salida = self.aplicar("global", "--si")
+
+        self.assertEqual(0, codigo)
+        self.assertIn("crear: rules/core/00.md", salida)
+        self.assertEqual("regla", (home / "rules/core/00.md").read_text(encoding="utf-8"))
+
+    def test_plan_y_status_del_global_sin_destino_dicen_lo_que_falta(self) -> None:
+        home = self.con_una_regla()
+        home.rmdir()
+
+        for verbo, linea in (("plan", "  crear: rules/core/00.md\n"),
+                             ("status", "  solo en el repositorio: rules/core/00.md\n")):
+            with self.subTest(verbo=verbo):
+                salida = io.StringIO()
+                with redirect_stdout(salida), mock.patch.object(cli.git, "esta_atrasado", return_value=False):
+                    codigo = cli.main(["--central", str(self.central), verbo, "global"])
+
+                self.assertEqual(1, codigo)
+                self.assertIn(linea, salida.getvalue())
+        self.assertFalse(home.exists())
+
+    def con_carpetas_que_faltan(self) -> tuple[Path, Path]:
+        """El proyecto `demo` y un espejo de la base anotados en carpetas que no existen."""
+        faltan = Path(tempfile.mkdtemp())
+        proyecto, espejo = faltan / "demo", faltan / "espejo"
+        config.escribir_toml(self.central / "devkit.toml", {
+            "global": {"destino": str(Path(tempfile.mkdtemp())), "rutas": []},
+            "proyectos": {"demo": {"modo": "privado"}}}, "")
+        maquina.ruta().parent.mkdir(parents=True, exist_ok=True)
+        maquina.ruta().write_text(f'espejos = ["{espejo.as_posix()}"]\n\n[destinos]\ndemo = "{proyecto.as_posix()}"\n',
+                                  encoding="utf-8")
+        return proyecto, espejo
+
+    def test_un_proyecto_nombrado_sin_carpeta_sale_con_2_y_dice_como_corregirlo(self) -> None:
+        proyecto, _ = self.con_carpetas_que_faltan()
+
+        for verbo in ("status", "plan", "apply", "pull"):
+            with self.subTest(verbo=verbo):
+                mensaje = error_de(["--central", str(self.central), verbo, "demo"])
+
+                self.assertIn(f"demo: la carpeta {proyecto.resolve()} no existe.", mensaje)
+                self.assertIn(f"[destinos] de {maquina.ruta()}", mensaje)
+        self.assertFalse(proyecto.exists())
+
+    def test_un_espejo_que_no_existe_detiene_el_global_nombrado(self) -> None:
+        _, espejo = self.con_carpetas_que_faltan()
+
+        mensaje = error_de(["--central", str(self.central), "apply", "global", "--si"])
+
+        self.assertIn(f"global: el espejo {espejo.resolve()} no existe", mensaje)
+        self.assertIn(f"espejos en {maquina.ruta()}", mensaje)
+        self.assertFalse(espejo.exists())
+
+    def test_en_todo_se_omiten_con_aviso_el_proyecto_y_el_espejo_sin_carpeta(self) -> None:
+        proyecto, espejo = self.con_carpetas_que_faltan()
 
         codigo, salida = self.aplicar("--si")
 
         self.assertEqual(0, codigo)
-        self.assertIn(f"global: el destino {config.expandir(str(home))} no existe; se omite.", salida)
-        self.assertNotIn("sin cambios", salida)
-        self.assertFalse(home.exists())
+        self.assertIn(f"demo: el destino {proyecto.resolve()} no existe; se omite.", salida)
+        self.assertFalse(proyecto.exists() or espejo.exists())
 
     def test_los_avisos_de_stderr_salen_en_utf8(self) -> None:
         with redirect_stdout(io.StringIO()), mock.patch.object(cli.sys, "stderr") as error:
