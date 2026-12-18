@@ -267,9 +267,11 @@ def sincronizar(verbo: str, nombre: str, configuracion: dict[str, Any]) -> int:
 def repositorios_del_objetivo(configuracion: dict[str, Any], nombre: str) -> list[Path]:
     """Los repositorios de configuración de los que sale el objetivo."""
     contexto = configuracion["contexto"]
-    if nombre in ("todo", "global"):
-        return list(dict.fromkeys([contexto.raiz, *contexto.organizaciones]))
-    return list(dict.fromkeys([contexto.raiz, configuracion["carpetas"][nombre].parent.parent]))
+    if nombre == "global":
+        return [contexto.raiz, *contexto.organizaciones]
+    if nombre == "todo":
+        return [organizacion["contexto"].raiz for organizacion in config.cargadas(configuracion)]
+    return [config.organizacion_de(configuracion, nombre)["contexto"].raiz]
 
 
 def estado(nombre: str, configuracion: dict[str, Any]) -> int:

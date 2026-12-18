@@ -3,6 +3,7 @@ import subprocess
 import tempfile
 from contextlib import redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 from test_paquetes import Registro, pack
 
@@ -187,3 +188,19 @@ class DosOrganizacionesTest(Registro):
         cli.exigir_configuracion_valida(configuracion, "acme-api")
         with self.assertRaisesRegex(DevkitError, "personal-devkit-config.devkit.toml: falta «global»"):
             cli.exigir_configuracion_valida(configuracion, "blog")
+
+    def repositorios_consultados(self, objetivo: str) -> list[Path]:
+        configuracion = self.cargar()
+        with mock.patch.object(cli.git, "esta_atrasado", return_value=False) as atrasado, \
+                redirect_stdout(io.StringIO()):
+            cli.estado(objetivo, configuracion)
+        return sorted(llamada.args[0] for llamada in atrasado.call_args_list)
+
+    def test_status_de_un_proyecto_solo_consulta_el_repositorio_de_su_organizacion(self) -> None:
+        self.assertEqual([self.personal], self.repositorios_consultados("blog"))
+        self.assertEqual([self.acme], self.repositorios_consultados("acme-api"))
+
+    def test_status_de_todo_consulta_cada_organizacion_aunque_le_falte_global(self) -> None:
+        self.editar_personal(lambda datos: datos.pop("global"))
+
+        self.assertEqual(sorted([self.acme, self.personal]), self.repositorios_consultados("todo"))

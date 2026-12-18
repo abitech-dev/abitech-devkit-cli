@@ -163,7 +163,8 @@ devkit apply
 ```
 
 `devkit status` consulta además el `origin` de cada repositorio de
-configuración y, si tiene commits sin traer, pide el `git pull`. En Claude
+configuración del objetivo y, si tiene commits sin traer, pide el
+`git pull`. Para un proyecto, es el de su organización. En Claude
 Code, el hook de inicio da el mismo aviso al abrir sesión. Sin red, la
 consulta se omite a los 5 segundos.
 

@@ -60,6 +60,9 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Corregido
 
+- `status` de un proyecto, y con él el aviso al abrir sesión, consulta
+  `origin` solo en el repositorio de su organización; avisaba de cambios
+  sin traer en el de otra.
 - Con `--central` en una organización secundaria, el aviso «destinos de
   proyectos que no existen» ya no nombra los proyectos de la principal.
 - Con varias organizaciones, cada proyecto se resuelve con la suya: su
