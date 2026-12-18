@@ -136,13 +136,14 @@ class CentralConDemo(unittest.TestCase):
         (self.central / "library/tech/backend/laravel.md").write_text("laravel\n", encoding="utf-8")
         (self.central / "devkit.toml").write_text(
             f'[global]\ndestino = "{home.as_posix()}"\nrutas = []\n\n'
-            f'[proyectos.demo]\ndestino = "{self.destino.as_posix()}"\nmodo = "privado"\nmas = ["laravel"]\n',
-            encoding="utf-8")
+            '[proyectos.demo]\nmodo = "privado"\nmas = ["laravel"]\n', encoding="utf-8")
         for parche in (mock.patch.dict(os.environ, {maquina.VARIABLE_DEL_CENTRAL: "",
                                                     "XDG_CONFIG_HOME": str(home)}),
                        mock.patch.object(propuesta.shutil, "which", return_value=None)):
             parche.start()
             self.addCleanup(parche.stop)
+        maquina.ruta().parent.mkdir(parents=True)
+        maquina.anotar(maquina.ruta(), "destinos", "demo", self.destino.as_posix())
         self.devkit("apply", "demo", "--si")
         git(self.central, "switch", "-q", "main")
         git(self.central, "add", "-A")

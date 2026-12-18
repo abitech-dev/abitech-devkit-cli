@@ -237,7 +237,8 @@ class RutasDeLaMaquinaTest(unittest.TestCase):
         configuracion, _ = self.cargar({})
 
         self.assertIn("suelto", configuracion["projects"])
-        self.assertEqual(["suelto"], configuracion["sin_destino"])
+        self.assertEqual(["fijo", "suelto"], configuracion["sin_destino"])
+        self.assertNotIn("espejos", configuracion["global"])
 
     def test_un_destino_de_un_proyecto_inexistente_se_avisa(self) -> None:
         _, salida = self.cargar({"destinos": {"fantasma": "C:/x", "suelto": "C:/s"}})

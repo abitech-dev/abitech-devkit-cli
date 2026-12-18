@@ -107,7 +107,8 @@ El plan nombra cada archivo que se borra y las claves de `settings.json`
 que cambian. `apply` copia todo eso, antes de escribir, a
 `~/.config/devkit/respaldos/<fecha>/global/`. Desde ahí recupere lo
 propio y llévelo a una carpeta que devkit no administra, como
-`~/.claude/rules/personal/`.
+`~/.claude/rules/mias/`; ver [Guardar mis preferencias
+personales](mis-preferencias.md).
 
 ## 4. Trabajar para varias organizaciones
 
@@ -122,18 +123,33 @@ devkit join otra-devkit-config
 join: esta máquina suma la organización otra (<carpeta>/otra-devkit-config) junto a <carpeta>/acme-devkit-config (en <carpeta>/machine.toml).
 ```
 
-El primero sigue como principal. Su `global/` va antes que el de la otra
-organización, y los proyectos de las dos llegan con el mismo `devkit
-apply`. Ninguno de los dos repositorios nombra al otro.
+El primero sigue como principal. Los proyectos de las dos llegan con el
+mismo `devkit apply`, y ninguno de los dos repositorios nombra al otro.
+
+- Cada proyecto recibe la base, la biblioteca, los perfiles y los packs
+  de su organización, igual que en su CI. Un proyecto compartido de una no
+  recibe nada del `global/` de la otra.
+- `~/.claude` es uno solo por máquina y reúne las bases de las dos. Ante
+  un mismo archivo gana la principal, con sus packs, y después la
+  segunda con los suyos.
+
+Para dar de alta un proyecto nuevo, indique en qué organización se
+declara. Sin la opción, `add` lo pregunta en una terminal y, fuera de
+ella, sale con 2 y lista las organizaciones:
+
+```bash
+cd ~/dev/mi-blog
+devkit add --organizacion personal
+```
+
+El nombre es el de la carpeta sin `-devkit-config`, como lo anotó `join`
+en `[organizaciones]` de `machine.toml`.
 
 ## 5. Respetar las preferencias personales
 
-| Dónde | Qué guarda | Qué hace devkit |
-| --- | --- | --- |
-| `~/.claude/CLAUDE.md` | las preferencias de la persona en todo proyecto | no lo toca, porque no figura en `rutas` |
-| `CLAUDE.local.md` del proyecto | notas de la persona en ese proyecto | escribe solo entre `<!-- devkit:inicio -->` y `<!-- devkit:fin -->`, y conserva lo demás |
-| `rutas_personales` en `[global]` | skills de la organización que no salen de `~/.claude` | no las copia a los proyectos compartidos |
-| `plugins_personales` en `[global]` | plugins de Claude Code que no son del equipo | no los copia a los proyectos compartidos |
+Dónde guarda cada persona sus reglas, skills, permisos y notas para que
+`apply` no los toque, en [Guardar mis preferencias
+personales](mis-preferencias.md).
 
 ## 6. Mantener la versión al día
 
@@ -148,7 +164,8 @@ devkit apply
 ```
 
 `devkit status` consulta además el `origin` de cada repositorio de
-configuración y, si tiene commits sin traer, pide el `git pull`. En Claude
+configuración del objetivo y, si tiene commits sin traer, pide el
+`git pull`. Para un proyecto, es el de su organización. En Claude
 Code, el hook de inicio da el mismo aviso al abrir sesión. Sin red, la
 consulta se omite a los 5 segundos.
 

@@ -22,7 +22,7 @@ from abitech_devkit.biblioteca import (
     indice,
     piezas_de,
 )
-from abitech_devkit.config import escribir_json, expandir, leer_json
+from abitech_devkit.config import escribir_json, leer_json
 from abitech_devkit.fs import (
     IGNORADOS,
     archivos,
@@ -42,6 +42,7 @@ from abitech_devkit.git import (
     ruta_en_wsl,
     versionados,
 )
+from abitech_devkit.maquina import expandir
 
 NOMBRE = "claude"
 API_VERSION = 1

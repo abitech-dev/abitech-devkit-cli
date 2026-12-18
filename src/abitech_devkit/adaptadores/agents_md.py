@@ -8,9 +8,10 @@ import os
 from pathlib import Path
 from typing import Any, cast
 
-from abitech_devkit.config import escribir_json, expandir, leer_json
+from abitech_devkit.config import escribir_json, leer_json
 from abitech_devkit.fs import contenido, disco, leer_texto
 from abitech_devkit.git import excluir_de_git, incluir_en_git
+from abitech_devkit.maquina import expandir
 from abitech_devkit.modelo import Modelo, Regla, de_la_base, del_proyecto
 
 NOMBRE = "agents-md"

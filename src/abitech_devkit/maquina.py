@@ -7,6 +7,7 @@ para que los repositorios de configuración no lleven rutas de una máquina.
 import json
 import os
 import re
+from collections.abc import Set as AbstractSet
 from pathlib import Path
 from typing import Any
 
@@ -111,11 +112,11 @@ def anotar(archivo: Path, tabla: str, clave: str, valor: str) -> None:
     escribir_atomico(archivo, texto.encode("utf-8"))
 
 
-def aplicar(configuracion: dict[str, Any], maquina: dict[str, Any]) -> list[str]:
-    """Pisa las rutas de `devkit.toml` con las de esta máquina.
+def aplicar(configuracion: dict[str, Any], maquina: dict[str, Any], conocidos: AbstractSet[str] = frozenset()) -> list[str]:
+    """Pone las rutas de esta máquina; `global` pisa el `destino` de `devkit.toml`.
 
-    Devuelve los proyectos sin destino, que siguen en la configuración para
-    validarla pero no se sincronizan.
+    Devuelve los proyectos sin destino, que se validan pero no se sincronizan.
+    `conocidos` los declara algún repositorio de la máquina, cargado o no.
     """
     destinos = maquina.get("destinos", {})
     if "global" in destinos:
@@ -125,7 +126,7 @@ def aplicar(configuracion: dict[str, Any], maquina: dict[str, Any]) -> list[str]
     for etiqueta, destino in destinos.items():
         if etiqueta in configuracion["projects"]:
             configuracion["projects"][etiqueta]["destino"] = destino
-    desconocidos = sorted(set(destinos) - set(configuracion["projects"]) - {"global"})
+    desconocidos = sorted(set(destinos) - set(configuracion["projects"]) - conocidos - {"global"})
     if desconocidos:
         print(f"{ruta()}: destinos de proyectos que no existen: {', '.join(desconocidos)}")
     return sorted(e for e, p in configuracion["projects"].items() if "destino" not in p)

@@ -20,6 +20,18 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   anota esa carpeta en `machine.toml`; no hace falta editarlo a mano. Con
   `--perfil`, `--mas` o `--modo` se detiene: la declaración se edita en
   `devkit.toml`.
+- `add --organizacion <nombre>` declara el proyecto en esa organización,
+  con su biblioteca, sus perfiles y sus packs. Con más de un repositorio
+  de configuración y sin la opción, `add` pregunta en una terminal y,
+  fuera de ella, sale con 2 y lista las organizaciones. Declaraba en la
+  principal sin preguntar. `detect --organizacion` propone con la
+  biblioteca y los perfiles de esa organización.
+- `--central` vale también después del verbo, como en
+  `devkit status --central .`.
+- La guía «Guardar mis preferencias personales» dice dónde van las reglas,
+  skills, permisos y notas propias para que `apply` no los toque, qué
+  carpetas son de devkit y cómo versionar una regla personal en una
+  segunda organización sin que llegue a un proyecto compartido.
 
 ### Cambiado
 
@@ -30,9 +42,46 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 - `check` avisa, sin dar error, de una regla del stack cuyos patrones aún
   no coinciden con ningún archivo del proyecto, y sugiere `menos` si no la
   usa. Un proyecto recién dado de alta fallaba con lo que propuso `detect`.
+- `check` y los verbos que escriben revisan el `devkit.toml` de cada
+  organización tal como está escrito, no solo el del central, y `[global]`
+  no admite claves fuera del esquema. El `destino` de un proyecto, los
+  `espejos` o `[organizaciones]` en un `devkit.toml` son un error que dice
+  que van en `machine.toml`, y ya no se usan. Los errores nombran la ruta
+  de su `devkit.toml`.
+- `doctor` sin `machine.toml` dice que ningún proyecto tiene carpeta en
+  esta máquina.
+- Toda organización lleva su `[global]`. Sin él, `check` da
+  `falta «global»` y solo se detienen los verbos sobre sus proyectos;
+  antes sus proyectos tomaban la base de la principal.
+- Una organización con `[global]` y sin `paquetes` ya no recibe los
+  packs de la principal; declara en su `devkit.toml` los que usa.
+
+### Eliminado
+
+- `[organizaciones]` en `devkit.toml`. Cada máquina anota sus
+  organizaciones en `machine.toml`, como ya hace `devkit join`.
 
 ### Corregido
 
+- Una organización de `machine.toml` con el nombre de la principal es un
+  error; la reemplazaba sin aviso.
+- Una ruta relativa en `[organizaciones]` de `machine.toml` parte de la
+  carpeta actual, como `central` y `[destinos]`; partía del central.
+- `status` de un proyecto, y con él el aviso al abrir sesión, consulta
+  `origin` solo en el repositorio de su organización; avisaba de cambios
+  sin traer en el de otra.
+- Con `--central` en una organización secundaria, el aviso «destinos de
+  proyectos que no existen» ya no nombra los proyectos de la principal.
+- Con varias organizaciones, cada proyecto se resuelve con la suya: su
+  `global/`, su `library/`, sus `profiles/`, sus `paquetes` y su
+  `[global]`, igual que en su CI. El compartido de una organización
+  copiaba también la base de la otra, con sus reemplazos, y un perfil, una
+  pieza de la biblioteca o un pack de una organización secundaria daban
+  «el perfil no existe». `~/.claude` sigue reuniendo las bases de todas,
+  ahora también con los packs de cada una: primero la principal con sus
+  packs, después cada organización con los suyos. Un error
+  en la configuración de una organización ya no detiene los verbos sobre
+  un proyecto de otra.
 - `add` en un proyecto con `CLAUDE.md` o `.claude/` propios guarda esa
   configuración en el repositorio; la plantilla solo da el `CLAUDE.md` que
   el proyecto no trae. El primer `apply` pisaba el `CLAUDE.md` del

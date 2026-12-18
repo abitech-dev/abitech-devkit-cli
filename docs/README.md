@@ -14,6 +14,7 @@ corresponde. Lo editado en un destino vuelve al repositorio con `pull`.
 | --- | --- |
 | Crear la configuración de mi organización | [Configuración de una organización](tutoriales/primera-organizacion.md) |
 | Llevarlo a mi equipo | [Adoptar devkit en una organización](guias/adoptar-devkit.md) |
+| Que mis reglas, skills y permisos propios sobrevivan a `apply` | [Guardar mis preferencias personales](guias/mis-preferencias.md) |
 | Entender el motor sin el pack, de cero | [Primer repositorio central](tutoriales/primer-repositorio-central.md) |
 | Que Codex, Cursor o Copilot lean las mismas reglas | [Usar AGENTS.md con otros agentes](guias/usar-agents-md.md) |
 | Repartir mis reglas y skills como paquete | [Crear un pack de contenido](guias/crear-un-pack.md) |

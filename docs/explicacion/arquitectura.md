@@ -48,8 +48,9 @@ carpeta con la misma forma que el central. El central va por encima: una
 organización suma piezas privadas o reemplaza las del pack sin tocarlo.
 Las piezas que no nombran clientes se publican en un pack; lo privado se
 queda en el central. Lo de una sola organización va en el `global/` de su
-repositorio, entre el central y los packs, y llega a quien la usa sola o
-junto al central.
+repositorio. Sus proyectos lo reciben con sus propios packs, como en su CI,
+y la carpeta global de quien trabaja para varias lo suma tras el del
+central.
 
 ## Núcleo y adaptadores
 

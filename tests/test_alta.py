@@ -120,6 +120,115 @@ class AddTest(unittest.TestCase):
         self.assertIn("ya está declarado", salida)
         self.assertIn("devkit apply mi-app", salida)
 
+    def sumar_personal(self) -> Path:
+        """Una segunda organización, `personal`, con su base, un perfil y su plantilla."""
+        personal = self.central.with_name("personal-devkit-config")
+        escribir(personal / "devkit.toml", f'[global]\ndestino = "{(personal / "home").as_posix()}"\nrutas = []\n')
+        escribir(personal / "profiles/blog.json", json.dumps({"reglas": ["markdown"]}))
+        escribir(personal / "library/tech/docs/markdown.md", "# markdown\n")
+        escribir(personal / "projects/_plantilla/CLAUDE.md", "# Personal\n")
+        maquina.anotar(maquina.ruta(), "organizaciones", "personal", personal.as_posix())
+        return personal
+
+    def test_con_varias_organizaciones_declara_en_la_indicada(self) -> None:
+        personal = self.sumar_personal()
+        antes = (self.central / "devkit.toml").read_text(encoding="utf-8")
+
+        codigo, salida = self.add("--organizacion", "personal", "--perfil", "blog")
+
+        self.assertEqual(0, codigo, salida)
+        declarado = tomllib.loads((personal / "devkit.toml").read_text(encoding="utf-8"))["proyectos"]
+        self.assertEqual({"modo": "privado", "extends": ["blog"]}, declarado["mi-app"])
+        self.assertEqual(antes, (self.central / "devkit.toml").read_text(encoding="utf-8"))
+        self.assertEqual("# Personal\n", (personal / "projects/mi-app/CLAUDE.md").read_text(encoding="utf-8"))
+        self.assertIn(str(personal / "devkit.toml"), salida)
+
+    def test_con_varias_organizaciones_y_sin_terminal_pide_elegirla(self) -> None:
+        personal = self.sumar_personal()
+        antes = maquina.ruta().read_text(encoding="utf-8")
+
+        with mock.patch.object(cli.sys, "stdin", mock.Mock(isatty=lambda: False)):
+            codigo, salida = self.add()
+
+        self.assertEqual(2, codigo, salida)
+        self.assertIn("--organizacion", salida)
+        self.assertIn("acme, personal", salida)
+        self.assertNotIn("proyectos", tomllib.loads((self.central / "devkit.toml").read_text(encoding="utf-8")))
+        self.assertNotIn("proyectos", tomllib.loads((personal / "devkit.toml").read_text(encoding="utf-8")))
+        self.assertEqual(antes, maquina.ruta().read_text(encoding="utf-8"))
+
+    def test_con_varias_organizaciones_en_terminal_pregunta_cual(self) -> None:
+        personal = self.sumar_personal()
+
+        for respuesta in ("2", "personal"):
+            with self.subTest(respuesta=respuesta):
+                with mock.patch.object(cli.sys, "stdin", mock.Mock(isatty=lambda: True)), \
+                        mock.patch("builtins.input", return_value=respuesta) as pregunta:
+                    codigo, salida = self.add("--nombre", f"blog-{respuesta}")
+
+                self.assertEqual(0, codigo, salida)
+                self.assertIn("personal", pregunta.call_args.args[0])
+                declarados = tomllib.loads((personal / "devkit.toml").read_text(encoding="utf-8"))["proyectos"]
+                self.assertIn(f"blog-{respuesta}", declarados)
+
+    def test_una_organizacion_desconocida_lista_las_que_hay(self) -> None:
+        for sumar in (False, True):
+            with self.subTest(con_dos=sumar):
+                if sumar:
+                    self.sumar_personal()
+
+                codigo, salida = self.add("--organizacion", "nadie")
+
+                self.assertEqual(2, codigo, salida)
+                self.assertIn("nadie", salida)
+                self.assertIn("acme", salida)
+                self.assertNotIn("proyectos", tomllib.loads((self.central / "devkit.toml").read_text(encoding="utf-8")))
+
+    def test_detect_propone_con_la_biblioteca_de_la_organizacion_indicada(self) -> None:
+        personal = self.sumar_personal()
+        escribir(personal / "library/catalog.json",
+                 json.dumps({"tech/markdown": {"detectar": [{"archivo": "mkdocs.yml"}]}}))
+        escribir(self.proyecto / "mkdocs.yml", "site_name: mi-app\n")
+
+        resultados = {}
+        for opciones in ((), ("--organizacion", "personal"), ("--organizacion", "nadie")):
+            salida = io.StringIO()
+            with redirect_stdout(salida), redirect_stderr(salida):
+                codigo = cli.main(["--central", str(self.central), "detect", str(self.proyecto), *opciones])
+            resultados[opciones[1:]] = (codigo, salida.getvalue())
+
+        self.assertEqual(1, resultados[()][0], resultados[()][1])
+        self.assertEqual(0, resultados[("personal",)][0], resultados[("personal",)][1])
+        self.assertIn('extends = ["blog"]', resultados[("personal",)][1])
+        self.assertEqual(2, resultados[("nadie",)][0])
+        self.assertIn("Elija una de acme, personal", resultados[("nadie",)][1])
+
+    def test_con_un_solo_repositorio_la_organizacion_es_opcional(self) -> None:
+        codigo, salida = self.add("--organizacion", "acme")
+
+        self.assertEqual(0, codigo, salida)
+        self.assertIn("mi-app", self.declarado())
+
+    def test_un_proyecto_declarado_en_otra_organizacion_no_se_mueve(self) -> None:
+        personal = self.sumar_personal()
+        escribir(personal / "devkit.toml",
+                 (personal / "devkit.toml").read_text(encoding="utf-8") + '\n[proyectos.mi-app]\nmodo = "privado"\n')
+
+        codigo, salida = self.add("--organizacion", "acme")
+
+        self.assertEqual(2, codigo, salida)
+        self.assertIn(f"mi-app ya está declarado en {personal / 'devkit.toml'}", salida)
+        self.assertNotIn("destinos", maquina.leer())
+
+    def test_central_vale_tambien_despues_del_verbo(self) -> None:
+        salida = io.StringIO()
+
+        with redirect_stdout(salida), redirect_stderr(salida):
+            codigo = cli.main(["add", str(self.proyecto), "--central", str(self.central)])
+
+        self.assertEqual(0, codigo, salida.getvalue())
+        self.assertIn("mi-app", self.declarado())
+
     def test_un_proyecto_de_otra_organizacion_solo_anota_su_carpeta(self) -> None:
         organizacion = self.central.with_name("otra-devkit-config")
         texto = '[proyectos.erp]\nmodo = "privado"\n'

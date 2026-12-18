@@ -1,5 +1,6 @@
 import io
 import os
+import re
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -21,6 +22,15 @@ def enlazar(carpeta: Path, enlace: Path) -> None:
         _winapi.CreateJunction(str(carpeta), str(enlace))
 
 
+def escribir_central(central: Path, datos: dict) -> None:
+    """`devkit.toml` del central; el `destino` de cada proyecto va a machine.toml."""
+    for nombre, entrada in datos.get("proyectos", {}).items():
+        if "destino" in entrada:
+            maquina.ruta().parent.mkdir(parents=True, exist_ok=True)
+            maquina.anotar(maquina.ruta(), "destinos", nombre, Path(entrada.pop("destino")).as_posix())
+    config.escribir_toml(central / "devkit.toml", datos, "")
+
+
 def error_de(argumentos: list[str]) -> str:
     """Corre `devkit` y devuelve lo que dijo en stderr; exige que salga con 2."""
     errores = io.StringIO()
@@ -36,6 +46,15 @@ class VerbosTest(unittest.TestCase):
         for alias in ("estado", "planificar", "guardar", "restaurar", "validar", "probar", "unir"):
             with self.subTest(alias=alias), redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
                 cli.construir_parser().parse_args([alias, "demo"])
+
+    def test_central_vale_antes_y_despues_del_verbo(self) -> None:
+        for argumentos in (["--central", "x", "status"], ["status", "--central", "x"],
+                           ["--central", "y", "status", "--central", "x"], ["doctor", "--central", "x"]):
+            with self.subTest(argumentos=argumentos):
+                self.assertEqual("x", cli.construir_parser().parse_args(argumentos).central)
+
+    def test_sin_central_queda_sin_indicar(self) -> None:
+        self.assertIsNone(cli.construir_parser().parse_args(["status"]).central)
 
     def test_sin_objetivo_es_todo(self) -> None:
         argumentos = cli.construir_parser().parse_args(["status"])
@@ -100,10 +119,10 @@ class EjecucionTest(unittest.TestCase):
     def test_el_punto_es_el_proyecto_de_la_carpeta_actual(self) -> None:
         proyecto = Path(tempfile.mkdtemp())
         (proyecto / "app").mkdir()
-        config.escribir_toml(self.central / "devkit.toml", {
+        escribir_central(self.central, {
             "global": {"destino": str(Path(tempfile.mkdtemp())), "rutas": []},
             "proyectos": {"demo": {"modo": "privado", "destino": str(proyecto)}},
-        }, "")
+        })
         self.en_la_carpeta(proyecto / "app")
         llamadas = []
         falso = mock.Mock(ejecutar=lambda accion, etiqueta, _: llamadas.append((accion, etiqueta)) or False)
@@ -117,10 +136,10 @@ class EjecucionTest(unittest.TestCase):
         base = Path(tempfile.mkdtemp())
         (base / "real/demo").mkdir(parents=True)
         enlazar(base / "real", base / "enlace")
-        config.escribir_toml(self.central / "devkit.toml", {
+        escribir_central(self.central, {
             "global": {"destino": str(Path(tempfile.mkdtemp())), "rutas": []},
             "proyectos": {"demo": {"modo": "privado", "destino": str(base / "enlace/demo")}},
-        }, "")
+        })
         self.en_la_carpeta((base / "real/demo").resolve())
         llamadas = []
         falso = mock.Mock(ejecutar=lambda accion, etiqueta, _: llamadas.append((accion, etiqueta)) or False)
@@ -146,10 +165,10 @@ class EjecucionTest(unittest.TestCase):
 
     def test_pull_con_pr_lo_hace_la_propuesta(self) -> None:
         proyecto = Path(tempfile.mkdtemp())
-        config.escribir_toml(self.central / "devkit.toml", {
+        escribir_central(self.central, {
             "global": {"destino": str(Path(tempfile.mkdtemp())), "rutas": []},
             "proyectos": {"demo": {"modo": "privado", "destino": str(proyecto)}},
-        }, "")
+        })
 
         with mock.patch.object(cli.propuesta, "proponer", return_value=0) as proponer:
             codigo = cli.main(["--central", str(self.central), "pull", "demo", "--pr"])
@@ -211,10 +230,10 @@ class EjecucionTest(unittest.TestCase):
 
     def con_dos_agentes(self) -> None:
         """`demo` con destino, servido por `claude` y `agents-md`."""
-        config.escribir_toml(self.central / "devkit.toml", {
+        escribir_central(self.central, {
             "global": {"destino": str(Path(tempfile.mkdtemp())), "rutas": [], "agentes": ["claude", "agents-md"]},
             "proyectos": {"demo": {"modo": "privado", "destino": str(Path(tempfile.mkdtemp()))}},
-        }, "")
+        })
 
     def test_check_valida_con_cada_agente_activo_que_sabe_validar(self) -> None:
         self.con_dos_agentes()
@@ -252,10 +271,10 @@ class EjecucionTest(unittest.TestCase):
         proyecto = Path(tempfile.mkdtemp())
         (self.central / "library/tech/backend").mkdir(parents=True)
         (self.central / "library/tech/backend/python.md").write_text("regla", encoding="utf-8")
-        config.escribir_toml(self.central / "devkit.toml", {
+        escribir_central(self.central, {
             "global": {"destino": str(Path(tempfile.mkdtemp())), "rutas": []},
             "proyectos": {"demo": {"modo": "privado", "destino": str(proyecto), "mas": ["tech/python"]}},
-        }, "")
+        })
         return proyecto
 
     def test_un_nombre_desconocido_en_mas_detiene_el_plan_sin_escribir(self) -> None:
@@ -609,8 +628,10 @@ class ConfiguracionInvalidaTest(unittest.TestCase):
         self.addCleanup(entorno.stop)
 
     def escribir(self, proyectos: str, extra: str = "") -> None:
-        destino, proyecto = self.destino.as_posix(), Path(tempfile.mkdtemp()).as_posix()
-        proyectos = proyectos.replace("modo =", f'destino = "{proyecto}"\nmodo =')
+        destino = self.destino.as_posix()
+        maquina.ruta().parent.mkdir(parents=True, exist_ok=True)
+        for nombre in re.findall(r"^\[proyectos\.([\w-]+)\]$", proyectos, re.MULTILINE):
+            maquina.anotar(maquina.ruta(), "destinos", nombre, Path(tempfile.mkdtemp()).as_posix())
         (self.central / "devkit.toml").write_text(
             f'{extra}[global]\ndestino = "{destino}"\nrutas = []\n\n{proyectos}', encoding="utf-8")
 

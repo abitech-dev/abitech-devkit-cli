@@ -145,11 +145,20 @@ def rechazo_del_nombre(nombre: str) -> str | None:
 
 
 def revisar(configuracion: dict[str, Any]) -> list[str]:
-    """Errores de esquemas, nombres, perfiles y catálogo de la configuración."""
+    """Errores de cada organización, cada una revisada con su contexto."""
+    errores = [error for organizacion in config.cargadas(configuracion) for error in revisar_organizacion(organizacion)]
+    return list(dict.fromkeys(errores))
+
+
+def revisar_organizacion(configuracion: dict[str, Any]) -> list[str]:
+    """Errores de esquemas, nombres, perfiles y catálogo de una organización."""
     contexto = configuracion["contexto"]
     reunido, mapa = catalogo(contexto), indice(contexto)
-    de_la_organizacion = {c: v for c, v in configuracion.items() if c not in config.CALCULADAS}
-    errores = esquema.validar(de_la_organizacion, esquema.cargar("devkit"), config.CONFIGURACION)
+    archivo = configuracion["raiz"] / config.CONFIGURACION
+    errores = config.rutas_de_maquina(configuracion["escrito"], archivo)
+    escrito = config.sin_rutas_de_maquina(configuracion["escrito"])
+    proyectos = escrito.pop("proyectos", {})
+    errores += esquema.validar(escrito, esquema.cargar("devkit"), str(archivo))
     errores += esquema.validar(reunido, esquema.cargar("catalogo"), "catálogo")
     errores += revisar_bloqueos(configuracion)
     rutas = configuracion["global"]["rutas"]
@@ -158,8 +167,9 @@ def revisar(configuracion: dict[str, Any]) -> list[str]:
     errores += [f"proyecto «{etiqueta}»: {rechazo}" for etiqueta in configuracion["projects"]
                 if (rechazo := rechazo_del_nombre(etiqueta))]
     de_un_proyecto = esquema.cargar("devkit")["properties"]["proyectos"]["additionalProperties"]
-    for etiqueta, entrada in configuracion["projects"].items():
+    for etiqueta, entrada in proyectos.items():
         errores += esquema.validar(entrada, de_un_proyecto, etiqueta)
+    for etiqueta in configuracion["projects"]:
         try:
             elegido = eleccion(configuracion, etiqueta)
         except DevkitError as error:
@@ -210,7 +220,7 @@ def errores_generales(configuracion: dict[str, Any]) -> list[str]:
 def errores_del_proyecto(configuracion: dict[str, Any], etiqueta: str) -> list[str]:
     """Los errores de `revisar` de un proyecto, sin su nombre delante."""
     propios = []
-    for error in revisar(configuracion):
+    for error in revisar(config.organizacion_de(configuracion, etiqueta)):
         for prefijo in (f"{etiqueta}: ", f"{etiqueta}."):
             if error.startswith(prefijo):
                 propios.append(error.removeprefix(prefijo))

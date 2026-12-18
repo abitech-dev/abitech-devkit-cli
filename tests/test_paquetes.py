@@ -9,7 +9,7 @@ from pathlib import Path
 from types import ModuleType
 from unittest import mock
 
-from test_eleccion import escribir
+from test_eleccion import como_cargada, escribir
 
 from abitech_devkit import biblioteca, config, esquema, modelo, paquetes
 from abitech_devkit.adaptadores import claude
@@ -102,7 +102,7 @@ class DeclaracionTest(Registro):
         self.assertEqual([self.central.resolve() / "global"], contexto.capas("global"))
 
     def test_el_esquema_admite_paquetes_y_rechaza_un_nombre_invalido(self) -> None:
-        errores = esquema.validar({"paquetes": ["base", "Mal Nombre"]}, esquema.cargar("devkit"), "devkit.toml")
+        errores = esquema.validar({"global": {"destino": "~", "rutas": []}, "paquetes": ["base", "Mal Nombre"]}, esquema.cargar("devkit"), "devkit.toml")
 
         self.assertEqual(1, len(errores))
         self.assertIn("paquetes[1]", errores[0])
@@ -165,7 +165,7 @@ class CapasTest(unittest.TestCase):
     def test_el_catalogo_del_pack_cuenta_al_revisar(self) -> None:
         self.configuracion["projects"]["demo"] = {"modo": "privado", "mas": ["vue"]}
 
-        self.assertIn("demo: tech/vue requiere tech/laravel", biblioteca.revisar(self.configuracion))
+        self.assertIn("demo: tech/vue requiere tech/laravel", biblioteca.revisar(como_cargada(self.configuracion)))
 
     def test_restaurar_global_junta_las_rutas_del_pack_y_del_central(self) -> None:
         with redirect_stdout(io.StringIO()):

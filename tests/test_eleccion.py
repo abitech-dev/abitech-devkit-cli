@@ -13,6 +13,15 @@ def escribir(ruta: Path, texto: str = "x") -> None:
     ruta.write_text(texto, encoding="utf-8")
 
 
+def como_cargada(configuracion: dict) -> dict:
+    """La configuración hecha a mano con lo que `config.cargar` le suma para revisarla."""
+    escrito = {clave: valor for clave, valor in configuracion.items()
+               if clave not in ("projects", "contexto", "carpetas", "sin_destino")}
+    proyectos = {etiqueta: {clave: valor for clave, valor in entrada.items() if clave != "destino"}
+                 for etiqueta, entrada in configuracion["projects"].items()}
+    return {**configuracion, "escrito": {**escrito, "proyectos": proyectos}, "raiz": configuracion["contexto"].raiz}
+
+
 class Biblioteca(unittest.TestCase):
     """Una biblioteca, unos perfiles y un proyecto en carpetas temporales."""
 
@@ -61,7 +70,7 @@ class ResolverEleccionTest(Biblioteca):
                          biblioteca.piezas_de(configuracion, "demo"))
 
     def test_el_formato_stack_ya_no_se_acepta(self) -> None:
-        errores = biblioteca.revisar(self.configuracion(stack={"reglas": ["laravel"]}))
+        errores = biblioteca.revisar(como_cargada(self.configuracion(stack={"reglas": ["laravel"]})))
 
         self.assertIn("demo: clave desconocida «stack»", errores)
 
@@ -84,19 +93,19 @@ class ResolverEleccionTest(Biblioteca):
 
 class RevisarConfiguracionTest(Biblioteca):
     def test_un_nombre_que_no_existe_en_la_biblioteca_es_error(self) -> None:
-        errores = biblioteca.revisar(self.configuracion(extends=["laravel-base"], mas=["angular"]))
+        errores = biblioteca.revisar(como_cargada(self.configuracion(extends=["laravel-base"], mas=["angular"])))
 
         self.assertIn("demo: «angular» no es una regla ni una skill de la biblioteca", errores)
 
     def test_una_clave_desconocida_es_error(self) -> None:
-        errores = biblioteca.revisar(self.configuracion(extends=["laravel-base"], perfil="react"))
+        errores = biblioteca.revisar(como_cargada(self.configuracion(extends=["laravel-base"], perfil="react")))
 
         self.assertIn("demo: clave desconocida «perfil»", errores)
 
     def test_falta_una_regla_que_otra_requiere(self) -> None:
         config.escribir_json(self.biblioteca / "catalog.json", {"tech/ux-ui": {"requiere": ["tech/skeleton"]}})
 
-        errores = biblioteca.revisar(self.configuracion(extends=["laravel-base"], mas=["ux-ui"]))
+        errores = biblioteca.revisar(como_cargada(self.configuracion(extends=["laravel-base"], mas=["ux-ui"])))
 
         self.assertIn("demo: tech/ux-ui requiere tech/skeleton", errores)
 
@@ -106,26 +115,26 @@ class RevisarConfiguracionTest(Biblioteca):
         configuracion = self.configuracion(
             extends=["laravel-base"], practicas=["branching/trunk-based", "branching/environment-branches"])
 
-        errores = biblioteca.revisar(configuracion)
+        errores = biblioteca.revisar(como_cargada(configuracion))
 
         self.assertIn("demo: practices/branching/trunk-based choca con "
                       "practices/branching/environment-branches", errores)
 
     def test_un_proyecto_correcto_no_da_errores(self) -> None:
-        self.assertEqual([], biblioteca.revisar(self.configuracion(extends=["laravel-inertia-vue"])))
+        self.assertEqual([], biblioteca.revisar(como_cargada(self.configuracion(extends=["laravel-inertia-vue"]))))
 
     def test_una_ruta_personal_fuera_de_rutas_es_un_error(self) -> None:
         configuracion = self.configuracion(extends=["laravel-base"])
         configuracion["global"]["rutas_personales"] = ["skills/tareas-internas"]
 
-        errores = biblioteca.revisar(configuracion)
+        errores = biblioteca.revisar(como_cargada(configuracion))
 
         self.assertIn("global: la ruta personal «skills/tareas-internas» no está en rutas", errores)
 
     def test_un_perfil_no_nombra_piezas_que_no_existen(self) -> None:
         config.escribir_json(self.perfiles / "roto.json", {"reglas": ["laravel", "angular"], "skills": ["nada"]})
 
-        errores = biblioteca.revisar(self.configuracion(extends=["laravel-base"]))
+        errores = biblioteca.revisar(como_cargada(self.configuracion(extends=["laravel-base"])))
 
         self.assertIn("perfil roto: «angular» no es una regla de la biblioteca", errores)
         self.assertIn("perfil roto: «nada» no es una skill de la biblioteca", errores)
@@ -135,7 +144,7 @@ class RevisarConfiguracionTest(Biblioteca):
             "practices/branching/trunk-based": {"choca_con": ["practices/branching/git-flow"]},
             "tech/react": {}})
 
-        errores = biblioteca.revisar(self.configuracion(extends=["laravel-base"]))
+        errores = biblioteca.revisar(como_cargada(self.configuracion(extends=["laravel-base"])))
 
         self.assertIn("catálogo: practices/branching/git-flow no existe", errores)
         self.assertIn("catálogo: tech/react no existe", errores)
@@ -147,7 +156,7 @@ class RevisarConfiguracionTest(Biblioteca):
                 configuracion = self.configuracion(extends=["laravel-base"])
                 configuracion["projects"] = {nombre: configuracion["projects"]["demo"]}
 
-                errores = biblioteca.errores_generales(configuracion)
+                errores = biblioteca.errores_generales(como_cargada(configuracion))
 
                 self.assertIn(f"proyecto «{nombre}»: el nombre está reservado para los objetivos "
                               "de los verbos (global, todo y .)", errores)
@@ -157,7 +166,7 @@ class RevisarConfiguracionTest(Biblioteca):
         configuracion["projects"] = {"api.v2": configuracion["projects"]["demo"]}
 
         self.assertIn("proyecto «api.v2»: el nombre solo admite letras, números, guion y guion bajo, "
-                      "sin empezar por guion", biblioteca.errores_generales(configuracion))
+                      "sin empezar por guion", biblioteca.errores_generales(como_cargada(configuracion)))
 
 
 class CasosDeLaBibliotecaTest(Biblioteca):

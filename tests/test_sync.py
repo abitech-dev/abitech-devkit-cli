@@ -7,6 +7,8 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest import mock
 
+from test_eleccion import como_cargada
+
 from abitech_devkit import (
     adaptadores,
     biblioteca,
@@ -344,7 +346,7 @@ class BibliotecaPorFamiliasTest(unittest.TestCase):
 
         self.assertTrue((self.biblioteca / "tech/backend/laravel.md").exists())
         self.assertEqual("nueva", (self.biblioteca / "tech/octane.md").read_text(encoding="utf-8"))
-        self.assertIn("biblioteca: tech/octane.md no tiene familia", biblioteca.revisar(self.configuracion))
+        self.assertIn("biblioteca: tech/octane.md no tiene familia", biblioteca.revisar(como_cargada(self.configuracion)))
 
 
 if __name__ == "__main__":

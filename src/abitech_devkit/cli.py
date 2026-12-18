@@ -52,10 +52,18 @@ PYTHON_MINIMO = (3, 11)
 def construir_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="devkit", description=__doc__.splitlines()[0])
     parser.add_argument("--version", action="version", version=f"devkit {__version__}")
-    parser.add_argument("--central", help="ruta del repositorio central; pisa la de machine.toml")
+    ayuda_del_central = "ruta del repositorio central; pisa la de machine.toml"
+    parser.add_argument("--central", help=ayuda_del_central)
+    # Tras el verbo también vale; sin indicarla ahí, no pisa la de antes.
+    comun = argparse.ArgumentParser(add_help=False)
+    comun.add_argument("--central", default=argparse.SUPPRESS, help=ayuda_del_central)
     verbos = parser.add_subparsers(dest="verbo", required=True, metavar="verbo")
+
+    def verbo_nuevo(nombre: str, ayuda: str) -> argparse.ArgumentParser:
+        return verbos.add_parser(nombre, help=ayuda, parents=[comun])
+
     for verbo, (_, ayuda) in VERBOS.items():
-        sub = verbos.add_parser(verbo, help=ayuda)
+        sub = verbo_nuevo(verbo, ayuda)
         if verbo == "test":
             sub.add_argument("objetivo", help="proyecto, o . para el de la carpeta actual")
             sub.add_argument("opciones", nargs=argparse.REMAINDER, help="se pasan al probador")
@@ -67,19 +75,23 @@ def construir_parser() -> argparse.ArgumentParser:
                              help="guarda en una rama nueva sacada de main y abre su PR")
         if verbo == "apply":
             sub.add_argument("--si", action="store_true", help="aplica el plan sin preguntar")
-    verbos.add_parser("doctor", help="versiones y rutas que necesita el motor")
-    join = verbos.add_parser("join", help="anota en machine.toml el repositorio central")
+    verbo_nuevo("doctor", "versiones y rutas que necesita el motor")
+    join = verbo_nuevo("join", "anota en machine.toml el repositorio central")
     join.add_argument("ruta", help="carpeta donde clonó el repositorio de su organización")
-    init = verbos.add_parser("init", help="crea el repositorio de configuración de una organización")
+    init = verbo_nuevo("init", "crea el repositorio de configuración de una organización")
     init.add_argument("ruta", help="carpeta nueva, por ejemplo acme-devkit-config")
-    detect = verbos.add_parser("detect", help="reglas de la biblioteca que corresponden a un proyecto")
+    detect = verbo_nuevo("detect", "reglas de la biblioteca que corresponden a un proyecto")
     detect.add_argument("ruta", nargs="?", default=".", help="carpeta del proyecto; por defecto, la actual")
-    add = verbos.add_parser("add", help="declara un proyecto y anota su carpeta en esta máquina")
+    detect.add_argument("--organizacion", help="organización de machine.toml cuya biblioteca usa; "
+                                               "por defecto, la principal")
+    add = verbo_nuevo("add", "declara un proyecto y anota su carpeta en esta máquina")
     add.add_argument("ruta", nargs="?", default=".", help="carpeta del proyecto; por defecto, la actual")
     add.add_argument("--nombre", help="nombre en devkit.toml; por defecto, el de la carpeta")
     add.add_argument("--perfil", help="perfil que hereda; sin él ni --mas, el que propone detect")
     add.add_argument("--mas", nargs="+", default=[], help="reglas o skills que suma al perfil")
     add.add_argument("--modo", choices=("privado", "compartido"), help="por defecto, privado")
+    add.add_argument("--organizacion", help="organización de machine.toml donde se declara; "
+                                            "con más de una, obligatoria fuera de una terminal")
     return parser
 
 
@@ -121,7 +133,9 @@ def exigir_configuracion_valida(configuracion: dict[str, Any], nombre: str) -> N
     elegidos = set(objetivos(configuracion, nombre))
     ajenos = tuple(prefijo for etiqueta in configuracion["projects"] if etiqueta not in elegidos
                    for prefijo in (f"{etiqueta}: ", f"{etiqueta}."))
-    errores = [error for error in biblioteca.revisar(configuracion) if not error.startswith(ajenos)]
+    # Un proyecto se revisa con su organización; lo de otra no lo detiene.
+    revisada = configuracion if nombre in ("todo", "global") else config.organizacion_de(configuracion, nombre)
+    errores = [error for error in biblioteca.revisar(revisada) if not error.startswith(ajenos)]
     if errores:
         raise DevkitError("\n".join(errores) + "\nCorríjalo en devkit.toml; nada se escribió.")
 
@@ -137,14 +151,14 @@ def exigir_destinos(configuracion: dict[str, Any], nombre: str, verbo: str) -> N
             raise DevkitError(f"{nombre}: la carpeta {destino} no existe. Clone el proyecto ahí o, si está en otra "
                               f"carpeta, cambie su ruta en [destinos] de {maquina.ruta()}.")
         return
-    for espejo in map(config.expandir, configuracion["global"].get("espejos", [])):
+    for espejo in map(maquina.expandir, configuracion["global"].get("espejos", [])):
         if not fs.disco().existe(espejo):
             raise DevkitError(f"global: el espejo {espejo} no existe o no está disponible. Créelo o quítelo de "
                               f"espejos en {maquina.ruta()}.")
 
 
 def imprimir_avisos(configuracion: dict[str, Any], etiqueta: str) -> None:
-    for aviso in adaptadores.avisos(configuracion, etiqueta):
+    for aviso in adaptadores.avisos(config.organizacion_de(configuracion, etiqueta), etiqueta):
         print(f"  aviso: {aviso}")
 
 
@@ -228,12 +242,14 @@ def aplicar(nombre: str, configuracion: dict[str, Any], sin_preguntar: bool) -> 
 def exigir_packs_editables(configuracion: dict[str, Any], nombre: str) -> None:
     """Detiene `pull` si escribiría en un pack instalado, que la próxima
     versión pisaría."""
-    instalados = [raiz for raiz in configuracion["contexto"].paquetes if paquetes.es_copia_instalada(raiz)]
-    if not instalados:
-        return
-    pisadas = [ruta for etiqueta in objetivos(configuracion, nombre)
-               for _, ruta in plan.guardados(configuracion, etiqueta)
-               if any(ruta.resolve().is_relative_to(raiz.resolve()) for raiz in instalados)]
+    pisadas = []
+    for etiqueta in objetivos(configuracion, nombre):
+        contexto = config.organizacion_de(configuracion, etiqueta)["contexto"]
+        packs = [*contexto.paquetes, *(raiz for o in contexto.organizaciones for raiz in o.paquetes)]
+        instalados = [raiz.resolve() for raiz in packs if paquetes.es_copia_instalada(raiz)]
+        if instalados:
+            pisadas += [ruta for _, ruta in plan.guardados(configuracion, etiqueta)
+                        if any(ruta.resolve().is_relative_to(raiz) for raiz in instalados)]
     if pisadas:
         raise DevkitError("pull escribiría en un pack instalado, y su próxima versión lo pisaría:\n"
                  + "\n".join(f"  {ruta}" for ruta in pisadas)
@@ -244,17 +260,21 @@ def sincronizar(verbo: str, nombre: str, configuracion: dict[str, Any]) -> int:
     accion = VERBOS[verbo][0]
     if accion == "guardar":
         exigir_packs_editables(configuracion, nombre)
-    quedan = [adaptadores.modulo(agente).ejecutar(accion, etiqueta, configuracion)
-              for etiqueta in objetivos(configuracion, nombre) for agente in adaptadores.activos(configuracion, etiqueta)]
+    quedan = [adaptadores.modulo(agente).ejecutar(accion, etiqueta, suya)
+              for etiqueta in objetivos(configuracion, nombre)
+              for suya in [config.organizacion_de(configuracion, etiqueta)]
+              for agente in adaptadores.activos(suya, etiqueta)]
     return 1 if any(quedan) else 0
 
 
 def repositorios_del_objetivo(configuracion: dict[str, Any], nombre: str) -> list[Path]:
     """Los repositorios de configuración de los que sale el objetivo."""
     contexto = configuracion["contexto"]
-    if nombre in ("todo", "global"):
-        return list(dict.fromkeys([contexto.raiz, *contexto.organizaciones]))
-    return list(dict.fromkeys([contexto.raiz, configuracion["carpetas"][nombre].parent.parent]))
+    if nombre == "global":
+        return [contexto.raiz, *(organizacion.raiz for organizacion in contexto.organizaciones)]
+    if nombre == "todo":
+        return [organizacion["contexto"].raiz for organizacion in config.cargadas(configuracion)]
+    return [config.organizacion_de(configuracion, nombre)["contexto"].raiz]
 
 
 def estado(nombre: str, configuracion: dict[str, Any]) -> int:
@@ -273,6 +293,7 @@ def validar(configuracion: dict[str, Any], etiqueta: str) -> bool:
     De un proyecto sin destino en esta máquina, solo su configuración."""
     errores = biblioteca.errores_del_proyecto(configuracion, etiqueta)
     con_destino = etiqueta not in configuracion["sin_destino"]
+    configuracion = config.organizacion_de(configuracion, etiqueta)
     if not con_destino and not errores:
         return False
     print(f"{etiqueta}:" if con_destino else f"{etiqueta} (sin destino en esta máquina):")
@@ -285,6 +306,7 @@ def validar(configuracion: dict[str, Any], etiqueta: str) -> bool:
 
 
 def probar(configuracion: dict[str, Any], etiqueta: str, opciones: list[str]) -> int:
+    configuracion = config.organizacion_de(configuracion, etiqueta)
     probadores = adaptadores.funciones(configuracion, etiqueta, "probar")
     if not probadores:
         raise DevkitError(f"ningún agente de {etiqueta} sabe probar reglas; "
@@ -363,7 +385,7 @@ def doctor(indicada: str | None) -> int:
     print(f"devkit   {__version__}")
     fallos += packs_instalados()
     archivo = maquina.ruta()
-    print(f"máquina  {archivo} {'ok' if archivo.exists() else '(no existe; se usan las rutas de devkit.toml)'}")
+    print(f"máquina  {archivo} {'ok' if archivo.exists() else '(no existe; ningún proyecto tiene carpeta en esta máquina)'}")
     try:
         datos_de_maquina = maquina.leer()
         central = maquina.ubicar_central(datos_de_maquina, Path.cwd(), indicada)
@@ -451,6 +473,9 @@ def anotar_declarado(configuracion: dict[str, Any], nombre: str, carpeta: Path,
     """Un proyecto ya declarado solo anota su carpeta en esta máquina."""
     declaracion = config.carpeta_del_proyecto(configuracion, nombre).parent.parent / config.CONFIGURACION
     opciones = [f"--{opcion}" for opcion in ("perfil", "mas", "modo") if getattr(argumentos, opcion)]
+    indicada = configuracion["por_organizacion"].get(argumentos.organizacion, {})
+    if argumentos.organizacion and indicada.get("raiz") != declaracion.parent:
+        opciones.append("--organizacion")
     if opciones:
         raise DevkitError(f"{nombre} ya está declarado en {declaracion}. Para cambiar su declaración, "
                           f"edite ese archivo; para solo anotar su carpeta, corra `devkit add` sin "
@@ -464,13 +489,56 @@ def anotar_declarado(configuracion: dict[str, Any], nombre: str, carpeta: Path,
     return 0
 
 
+def preguntar_organizacion(nombre: str, opciones: list[str]) -> str:
+    """La organización que responde quien está en una terminal, por número o nombre."""
+    sin_terminal = (f"Esta máquina tiene varias organizaciones. Indique en cuál declarar {nombre} con "
+                    f"--organizacion: {', '.join(opciones)}. Nada se escribió.")
+    if not sys.stdin.isatty():
+        raise DevkitError(sin_terminal)
+    lista = ", ".join(f"{numero}) {opcion}" for numero, opcion in enumerate(opciones, 1))
+    try:
+        respuesta = input(f"¿En qué organización declara {nombre}? {lista}: ").strip()
+    except EOFError:
+        # En Windows el dispositivo nulo dice ser una terminal y no responde.
+        raise DevkitError(f"\n{sin_terminal}") from None
+    if respuesta.isdigit() and 1 <= int(respuesta) <= len(opciones):
+        return opciones[int(respuesta) - 1]
+    return respuesta
+
+
+def organizacion_elegida(configuracion: dict[str, Any], nombre: str, indicada: str | None) -> dict[str, Any]:
+    """La organización donde se declara el proyecto.
+
+    Es la indicada, la única de la máquina o la que se responde en la terminal.
+    """
+    cargadas = configuracion["por_organizacion"]
+    if indicada is None and len(cargadas) > 1:
+        indicada = preguntar_organizacion(nombre, list(cargadas))
+    if indicada is None:
+        return cast(dict[str, Any], next(iter(cargadas.values())))
+    return organizacion_por_nombre(configuracion, indicada)
+
+
+def organizacion_por_nombre(configuracion: dict[str, Any], nombre: str) -> dict[str, Any]:
+    """La organización de la máquina con ese nombre, o un error que lista las que hay."""
+    cargadas = configuracion["por_organizacion"]
+    if nombre not in cargadas:
+        raise DevkitError(f"La organización «{nombre}» no está en esta máquina. Elija una de "
+                          f"{', '.join(cargadas)}. Nada se escribió.")
+    return cast(dict[str, Any], cargadas[nombre])
+
+
 def agregar(configuracion: dict[str, Any], argumentos: argparse.Namespace) -> int:
     """Declara el proyecto con lo indicado o, si no se indica nada, con lo detectado."""
-    carpeta, contexto = carpeta_de(argumentos.ruta), configuracion["contexto"]
+    carpeta = carpeta_de(argumentos.ruta)
     nombre = argumentos.nombre or carpeta.name
     alta.exigir_nombre_valido(nombre)
     if nombre in configuracion["projects"]:
         return anotar_declarado(configuracion, nombre, carpeta, argumentos)
+    configuracion = organizacion_elegida(configuracion, nombre, argumentos.organizacion)
+    contexto, central = configuracion["contexto"], configuracion["raiz"]
+    configuracion = {**configuracion, "carpetas": {**configuracion["carpetas"],
+                                                   nombre: central / "projects" / nombre}}
     propuesta: deteccion.Propuesta | None = deteccion.Propuesta(argumentos.perfil, sorted(argumentos.mas))
     if not (argumentos.perfil or argumentos.mas):
         propuesta = propuesta_impresa(contexto, carpeta)
@@ -478,7 +546,6 @@ def agregar(configuracion: dict[str, Any], argumentos: argparse.Namespace) -> in
     alta.exigir_piezas(contexto, entrada.get("extends", [None])[0], entrada.get("mas", []))
     alta.exigir_entrada_aceptada(configuracion, nombre, entrada)
     falta_anotar = alta.exigir_destino_libre(nombre, carpeta)
-    central = contexto.raiz
     # Lo propio del proyecto se guarda como en `pull`; la plantilla solo
     # entra si no queda un CLAUDE.md guardado.
     propia = alta.tiene_configuracion(carpeta)
@@ -545,7 +612,9 @@ def ejecutar_verbo(argumentos: argparse.Namespace) -> int:
     central = maquina.ubicar_central(datos_de_maquina, Path.cwd(), argumentos.central)
     configuracion = config.cargar(central, datos_de_maquina)
     if verbo == "detect":
-        return detectar(configuracion, argumentos.ruta)
+        elegida = (organizacion_por_nombre(configuracion, argumentos.organizacion) if argumentos.organizacion
+                   else config.cargadas(configuracion)[0])
+        return detectar(elegida, argumentos.ruta)
     if verbo == "add":
         return agregar(configuracion, argumentos)
     if getattr(argumentos, "objetivo", None) == ".":
@@ -556,7 +625,7 @@ def ejecutar_verbo(argumentos: argparse.Namespace) -> int:
         objetivos(configuracion, argumentos.objetivo)
         return probar(configuracion, argumentos.objetivo, argumentos.opciones)
     if verbo == "check":
-        generales = biblioteca.errores_generales(configuracion) + config.rutas_de_maquina(configuracion["contexto"])
+        generales = biblioteca.errores_generales(configuracion)
         if generales:
             print("configuración:")
             for error in generales:
@@ -578,6 +647,6 @@ def ejecutar_verbo(argumentos: argparse.Namespace) -> int:
         if argumentos.objetivo in ("todo", "global"):
             raise DevkitError("pull --pr pide un proyecto.")
         objetivos(configuracion, argumentos.objetivo)
-        return propuesta.proponer(configuracion, argumentos.objetivo,
+        return propuesta.proponer(config.organizacion_de(configuracion, argumentos.objetivo), argumentos.objetivo,
                                   lambda en_copia: sincronizar(verbo, argumentos.objetivo, en_copia))
     return sincronizar(verbo, argumentos.objetivo, configuracion)

@@ -6,12 +6,12 @@ completa se obtiene con `devkit <verbo> --help`.
 ## Uso general
 
 ```text
-devkit [--central RUTA] <verbo> [objetivo]
+devkit [--central RUTA] <verbo> [objetivo] [--central RUTA]
 ```
 
 | Opción | Efecto |
 | --- | --- |
-| `--central RUTA` | repositorio central; pisa `DEVKIT_CENTRAL` y la clave `central` de [machine.toml](machine-toml.md) |
+| `--central RUTA` | repositorio central; pisa `DEVKIT_CENTRAL` y la clave `central` de [machine.toml](machine-toml.md). Vale antes o después del verbo; tras el verbo, gana. En `test` va antes del proyecto, porque lo que lo sigue pasa al probador |
 | `--version` | versión del motor |
 
 El objetivo es `global`, el nombre de un proyecto, `.` o `todo`, el valor
@@ -30,8 +30,8 @@ error si se nombra.
 | `test` | `<proyecto> [opciones…]` | casos de comportamiento de las reglas; las opciones van al probador | algún caso falla |
 | `doctor` | | versiones y rutas que necesita el motor, los packs instalados y si la configuración carga | falta Python 3.11 o git, un pack no cumple el contrato, o el central no se encuentra o no carga |
 | `join` | `<ruta>` | anota el repositorio clonado como principal de esta máquina o, si ya tiene uno, lo suma como otra organización; lista los proyectos sin carpeta, que se anotan con `add` | — |
-| `detect` | `[ruta]` | reglas de la biblioteca que detecta en la carpeta del proyecto y la entrada de `devkit.toml` que propone | no detecta ninguna |
-| `add` | `[ruta] [--nombre N] [--perfil P] [--mas R…] [--modo M]` | declara el proyecto en `devkit.toml`, copia la plantilla o guarda la configuración que el proyecto ya tiene y anota su carpeta en esta máquina; si ya está declarado, solo anota su carpeta | — |
+| `detect` | `[ruta] [--organizacion O]` | reglas de la biblioteca que detecta en la carpeta del proyecto y la entrada de `devkit.toml` que propone | no detecta ninguna |
+| `add` | `[ruta] [--nombre N] [--perfil P] [--mas R…] [--modo M] [--organizacion O]` | declara el proyecto en el `devkit.toml` de su organización, copia la plantilla o guarda la configuración que el proyecto ya tiene y anota su carpeta en esta máquina; si ya está declarado, solo anota su carpeta | — |
 | `init` | `<ruta>` | crea en una carpeta nueva el repositorio de configuración de una organización, con git, y lo anota como `join` | — |
 
 Todo verbo sale con 0 cuando no hay nada que señalar y con 2 ante un
@@ -100,8 +100,10 @@ escribió.»; lo ya escrito queda.
   un pack se instala en modo editable desde su repositorio.
 - `check` muestra también los errores que no son de un proyecto, como una
   regla de `library/tech/` sin familia o un perfil que nombra una regla
-  inexistente, y una ruta de una máquina en un `devkit.toml` versionado: el
-  `destino` de un proyecto o los `espejos` de `[global]`.
+  inexistente. Revisa el `devkit.toml` de cada organización tal como está
+  escrito; una clave de una máquina, como el `destino` de un proyecto, los
+  `espejos` de `[global]` o `[organizaciones]`, dice que va en
+  `machine.toml`.
 - `check` sin objetivo revisa además la configuración de los proyectos sin
   destino en esta máquina. Así una integración continua sin
   `machine.toml`, como la de una organización con su `[global]` y sus
@@ -126,11 +128,19 @@ escribió.»; lo ya escrito queda.
   reglas detectadas sin traer una regla detectable que el proyecto no usa,
   y suma en `mas` lo que el perfil no cubre y las reglas que el catálogo
   exige con `requiere`, también las que se exigen de forma indirecta. No
-  escribe nada.
+  escribe nada. Usa la biblioteca y los perfiles de la principal o, con
+  `--organizacion`, los de esa organización, como `add`.
 - `add` sin `--perfil` ni `--mas` usa la propuesta de `detect`; sin
   nada detectado, declara el proyecto sin reglas de la biblioteca. Escribe
-  al final de `devkit.toml` del central en uso, que `--central` elige, y
-  conserva sus comentarios. Se detiene sin escribir si el perfil o una
+  al final del `devkit.toml` de la organización y conserva sus
+  comentarios. Con un solo repositorio de configuración en la máquina, es
+  el del central. Con varios, `--organizacion` lo elige por su nombre en
+  [machine.toml](machine-toml.md): el de la carpeta del central sin
+  `-devkit-config` o el de su línea en `[organizaciones]`. Sin la opción,
+  en una terminal pregunta cuál, por número o nombre; fuera de ella sale
+  con 2 y lista las opciones. El perfil, `--mas` y la detección se
+  resuelven con la biblioteca, los perfiles y los packs de esa
+  organización. Se detiene sin escribir si el perfil o una
   pieza de `--mas` no existe, si la máquina anota otra carpeta con ese
   nombre o si el nombre no sirve: `global`,
   `todo` y `.` están reservados, y el nombre lleva solo letras, números,
@@ -148,8 +158,8 @@ escribió.»; lo ya escrito queda.
   su carpeta en `[destinos]` de [machine.toml](machine-toml.md). Es el
   paso de quien se suma a un equipo, en la carpeta de cada proyecto que
   tenga clonado. Si esa carpeta ya está anotada, lo dice y sale con 0;
-  con `--perfil`, `--mas` o `--modo` se detiene, porque la declaración se
-  edita en su `devkit.toml`.
+  con `--perfil`, `--mas`, `--modo` o un `--organizacion` que no es la
+  suya se detiene, porque la declaración se edita en su `devkit.toml`.
 - `doctor` no escribe nada. Muestra la versión del motor y cada pack
   instalado con su versión, su distribución y si es `editable` o una copia
   `instalado`. Carga la configuración como cualquier verbo y, si falla, la

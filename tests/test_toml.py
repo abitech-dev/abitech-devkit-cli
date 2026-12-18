@@ -44,14 +44,13 @@ class Repositorios(unittest.TestCase):
         self.central, self.organizacion = carpeta / "central", carpeta / "acme-devkit-config"
         (self.central / "global").mkdir(parents=True)
         config.escribir_toml(self.central / "devkit.toml", {
-            "global": GLOBAL, "organizaciones": {"acme": "../acme-devkit-config"},
-            "proyectos": {"propio": PROPIO}}, "# Central")
+            "global": GLOBAL, "proyectos": {"propio": PROPIO}}, "# Central")
         config.escribir_toml(self.organizacion / "devkit.toml", {"proyectos": {"ajeno": AJENO}}, "# Acme")
         config.escribir_toml(self.organizacion / "devkit.lock", {
             "version": 1, "proyectos": {"ajeno": {"biblioteca": {"tech/octane.md": "b2"}}}}, "# Bloqueo")
 
     def cargar(self) -> dict:
-        return config.cargar(self.central)
+        return config.cargar(self.central, {"organizaciones": {"acme": str(self.organizacion)}})
 
 
 class CargaTest(Repositorios):

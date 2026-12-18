@@ -25,8 +25,10 @@ del pack en `paquetes`.
 Prioridad entre capas:
 
 - Por archivo, en la base, la biblioteca y los perfiles. El central pisa
-  al pack, y un pack anterior en `paquetes` pisa a uno posterior. En la
-  base, el `global/` de cada organización va entre el central y los packs.
+  al pack, y un pack anterior en `paquetes` pisa a uno posterior. Un
+  proyecto solo ve las capas de su organización. En la base global, cada
+  organización entra entera tras la anterior: su `global/` y luego sus
+  packs, empezando por el central.
 - Un archivo que solo está en el destino pertenece a la primera capa que
   tiene su entrada de `rutas`; `pull` lo guarda allí.
 

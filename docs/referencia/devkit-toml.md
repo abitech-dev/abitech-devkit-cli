@@ -2,7 +2,8 @@
 
 Las claves de `devkit.toml`, el archivo que declara qué lleva cada
 destino. Cada repositorio de configuración, el central y cada
-organización, tiene el suyo. `devkit check` lo valida con el esquema
+organización, tiene el suyo. `devkit check` valida el de cada
+organización tal como está escrito, sin claves fuera del esquema
 [`devkit.schema.json`](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/src/abitech_devkit/esquemas/devkit.schema.json).
 
 ## Ejemplo
@@ -18,9 +19,6 @@ claves_de_ajustes = ["permissions", "hooks", "enabledPlugins"]
 plugins_personales = ["diagram-design@diagram-design"]
 agentes = ["claude"]
 
-[organizaciones]
-acme = "../acme-devkit-config"
-
 [proyectos.mi-app]
 modo = "compartido"
 extends = ["laravel-package"]
@@ -35,9 +33,8 @@ agentes = ["claude", "agents-md"]
 
 | Clave | Tipo | Qué es |
 | --- | --- | --- |
-| `paquetes` | lista de nombres | packs que se usan, de mayor a menor prioridad; solo cuenta el del central |
-| `global` | tabla | la base global; un repositorio con `[global]` es central, también uno de organización |
-| `organizaciones` | tabla nombre → ruta | repositorios de organización con sus proyectos y su `global/`; ruta relativa a este repositorio |
+| `paquetes` | lista de nombres | packs que se usan, de mayor a menor prioridad; cada organización usa los suyos |
+| `global` | tabla | obligatoria; la base de la organización, que la hace también central |
 | `proyectos` | tabla nombre → tabla | cada proyecto, por su nombre |
 
 ## `[global]`
@@ -51,19 +48,26 @@ agentes = ["claude", "agents-md"]
 | `verificador_de_commits` | ruta | no | script de `global/` que el hook `commit-msg` de git corre con `--archivo <mensaje>`, como `hooks/check_commit_message.py`; sin ella, `apply` no instala el hook |
 | `plugins_personales` | lista `plugin@mercado` | no | plugins habilitados en el destino global que no se copian a los proyectos compartidos |
 | `agentes` | lista | no | adaptadores de toda la máquina; por defecto, `["claude"]` |
-| `espejos` | lista de rutas | no | otras carpetas globales que reciben la misma base; van en [machine.toml](machine-toml.md) |
 
-El central suma a sus `rutas`, `rutas_personales` y `plugins_personales`
-los del `[global]` de cada organización presente en la máquina. Una skill
-que solo trae una organización se declara en su repositorio, no en el
-central.
+Cada proyecto se resuelve con su organización: su `global/`, su
+`library/`, sus `profiles/`, sus `paquetes` y su `[global]`, igual que lo
+ve su CI con `devkit --central . check`. Un proyecto compartido copia solo
+esa base, nunca la de otra organización de la máquina. Toda organización
+lleva su `[global]`: sin él, `check` da `falta «global»` y los verbos se
+detienen en sus proyectos, no en los de otra.
+
+La carpeta global, como `~/.claude`, es una sola por máquina y reúne las
+bases de todas las organizaciones presentes. Suma sus `rutas`,
+`rutas_personales` y `plugins_personales` y sus packs. Ante un mismo
+archivo manda el orden por organización entera: el `global/` de la
+principal, sus packs, el `global/` de la segunda, sus packs. Una skill que solo trae una organización se
+declara en su repositorio, no en el central.
 
 ## `[proyectos.<nombre>]`
 
 | Clave | Tipo | Obligatoria | Qué es |
 | --- | --- | --- | --- |
 | `modo` | `privado` o `compartido` | sí | ver [Modos](../explicacion/modos.md) |
-| `destino` | ruta | no | carpeta del proyecto; cada máquina la fija en [machine.toml](machine-toml.md), y `check` la marca como error aquí |
 | `extends` | lista | no | perfiles de `profiles/` que hereda |
 | `practicas` | lista | no | prácticas de `library/practices/`, como `branching/trunk-based` |
 | `mas` | lista | no | reglas o skills de la biblioteca que se suman, por nombre: `python`, no `tech/python` |
@@ -86,7 +90,10 @@ regla. Un error en la configuración del objetivo detiene `status`, `plan`,
 - `~` se expande a la carpeta del usuario.
 - Una ruta relativa de `destino` se resuelve desde la carpeta donde se
   corre `devkit`; conviene una absoluta o con `~`.
-- La ruta de una organización se resuelve desde el repositorio central.
+- Lo que cambia de una máquina a otra va en [machine.toml](machine-toml.md):
+  la carpeta de cada proyecto, los `espejos` de la carpeta global y dónde
+  está cada organización. Esas claves aquí son un error que dice dónde
+  van, y detienen los verbos como cualquier error de `devkit.toml`.
 
 ## Perfiles
 

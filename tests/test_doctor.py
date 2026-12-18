@@ -42,6 +42,10 @@ class DoctorTest(unittest.TestCase):
     def test_muestra_la_version_del_motor(self) -> None:
         self.assertEqual(f"devkit   {__version__}", self.linea("devkit"))
 
+    def test_sin_machine_toml_dice_que_ningun_proyecto_tiene_carpeta(self) -> None:
+        self.assertEqual(f"máquina  {maquina.ruta()} (no existe; ningún proyecto tiene carpeta en esta máquina)",
+                         self.linea("máquina"))
+
     def test_sin_packs_lo_dice(self) -> None:
         self.assertEqual("packs    ninguno instalado", self.linea("packs"))
 
