@@ -46,6 +46,24 @@ class CopiarBaseTest(unittest.TestCase):
         self.assertFalse((self.proyecto / ".claude/rules/tech/retirada.md").exists())
 
 
+class ExclusionDeLaBaseTest(unittest.TestCase):
+    """Un compartido no carga dos veces la base que ya lleva copiada."""
+
+    def test_excluye_una_carpeta_y_una_regla_nombrada_por_archivo(self) -> None:
+        raiz = Path(tempfile.mkdtemp())
+        escribir(raiz / "global/rules/core/00.md")
+        escribir(raiz / "global/rules/tech/testing.md")
+        home = raiz / "home"
+        configuracion = {"global": {"destino": str(home), "rutas": ["rules/core", "rules/tech/testing.md"]},
+                         "contexto": config.Contexto(raiz)}
+
+        claude.copiar_base(configuracion, raiz / "proyecto")
+
+        prefijo = f"**{home.resolve().as_posix().split(':', 1)[-1]}"
+        self.assertEqual([f"{prefijo}/rules/core/**", f"{prefijo}/rules/tech/testing.md"],
+                         config.leer_json(raiz / "proyecto/.claude/settings.local.json")["claudeMdExcludes"])
+
+
 class StackCompartidoTest(CopiarBaseTest):
     def setUp(self) -> None:
         super().setUp()

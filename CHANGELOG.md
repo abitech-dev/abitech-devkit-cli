@@ -92,6 +92,10 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Corregido
 
+- Un compartido excluye con `claudeMdExcludes` la regla de la base que
+  `rutas` nombra por archivo, como `rules/core/00-ejemplo.md` de `init`
+  sin packs; el patrón terminaba en `/**` y Claude Code la cargaba dos
+  veces.
 - `test` busca el probador de casos en la base de la organización, en el
   central o en sus packs, y no en `~/.claude`. Sin probador sale con 2 y un
   mensaje que no nombra un pack; salía con 1. Sin casos o sin `claude` en

@@ -214,7 +214,9 @@ def copiar_base(configuracion: dict[str, Any], proyecto: Path) -> int:
     home = home_global(configuracion).as_posix().split(":", 1)[-1]
     locales_ruta = proyecto / ".claude" / "settings.local.json"
     locales = leer_json(locales_ruta)
-    exclusiones = [f"**{home}/rules/{r.split('/', 1)[1]}/**" for r in rutas_globales if r.startswith("rules/")]
+    # Una ruta de `rutas` nombra una carpeta o una sola regla.
+    exclusiones = [f"**{home}/{r}" + ("" if r.endswith(".md") else "/**")
+                   for r in rutas_globales if r.startswith("rules/")]
     if locales.get("claudeMdExcludes") != exclusiones:
         locales["claudeMdExcludes"] = exclusiones
         escribir_json(locales_ruta, locales)
