@@ -3,7 +3,6 @@
 import json
 import tempfile
 import unittest
-from importlib import resources
 from pathlib import Path
 from typing import Any
 
@@ -79,14 +78,6 @@ class DeteccionTest(unittest.TestCase):
                 detectadas = deteccion.reglas_detectadas(contexto, proyecto(archivos))
 
                 self.assertEqual(publica, "python-package" in detectadas, detectadas)
-
-
-class PerfilesDeVSCodeTest(unittest.TestCase):
-    def test_cada_stack_de_profiles_tiene_un_perfil(self) -> None:
-        perfiles = json.loads(resources.files("abitech_devkit_vscode").joinpath("perfiles.json").read_text("utf-8"))
-        asignados = [s for p in perfiles["perfiles"].values() for s in p["stacks"]]
-
-        self.assertEqual(sorted(asignados), sorted(f.stem for f in (RAIZ / "profiles").glob("*.json")))
 
 
 if __name__ == "__main__":

@@ -47,11 +47,10 @@ only-include = ["src", "tests", "CHANGELOG.md", "README.md", "LICENSE"]
 members = ["packages/*"]
 
 [tool.uv.sources]
-abitechdev-devkit-vscode = { workspace = true }
 abitechdev-devkit-pack = { workspace = true }
 
 [dependency-groups]
-dev = ["abitechdev-devkit-vscode", "abitechdev-devkit-pack"]
+dev = ["abitechdev-devkit-pack"]
 
 [tool.ruff]
 target-version = "py311"

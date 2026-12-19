@@ -174,7 +174,6 @@ another contract version with a message that names the package.
 | Learn to use it, with tutorial, guides and reference | [Documentation site](https://abitech-dev.github.io/abitech-devkit-cli/) |
 | Roll it out to my team or organization | [Adopting devkit](https://abitech-dev.github.io/abitech-devkit-cli/guias/adoptar-devkit/) (Spanish) |
 | Use the Spanish base and library | [packages/pack](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/pack/README.en.md) |
-| Install the VS Code profiles | [packages/vscode](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/vscode/README.md) |
 | Know why it is released this way | [ADR 0002](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/docs/decisiones/0002-publicar-en-pypi.md) |
 | See changes by version | [CHANGELOG.md](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/CHANGELOG.md) |
 

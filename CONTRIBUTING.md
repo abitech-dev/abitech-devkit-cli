@@ -13,15 +13,14 @@ git clone https://github.com/abitech-dev/abitech-devkit-cli.git
 cd abitech-devkit-cli
 uv sync
 uv run python -m unittest discover -s tests
-uv run python -m unittest discover -s packages/vscode/tests
 uv run python -m unittest discover -s packages/pack/tests
 uvx ruff@0.17.7 check
 uvx mypy@2.4.1
 uvx skillsaw@0.23.0 lint .
 ```
 
-`uv sync` instala las tres distribuciones del espacio de trabajo en modo
-editable, con los comandos `devkit` y `devkit-vscode` y el pack `abitech`.
+`uv sync` instala las dos distribuciones del espacio de trabajo en modo
+editable, con el comando `devkit` y el pack `abitech`.
 
 El sitio de documentación sale de `docs/` y de `mkdocs.yml`. Se revisa en
 local con:
@@ -34,9 +33,8 @@ uvx --from mkdocs-material==9.8.2 mkdocs serve --strict
 
 - El trabajo va en una rama corta desde `main`, `feature/*` o `fix/*`, y
   vuelve a `main` por PR. `main` no acepta push directo.
-- Cada cambio de comportamiento lleva su prueba en `tests/`,
-  `packages/vscode/tests/` o `packages/pack/tests/`, vista en rojo antes del
-  arreglo.
+- Cada cambio de comportamiento lleva su prueba en `tests/` o
+  `packages/pack/tests/`, vista en rojo antes del arreglo.
 - El código sigue funcionando en Python 3.11, la versión mínima que promete
   el paquete, y no suma dependencias de ejecución.
 - Lo publicado no lleva rutas de una máquina ni nombres de clientes;
@@ -47,7 +45,7 @@ uvx --from mkdocs-material==9.8.2 mkdocs serve --strict
 La integración continua corre las pruebas en Linux, Windows y macOS con
 Python 3.11 a 3.14, revisa el código con ruff y los tipos con mypy, busca
 secretos con Gitleaks, audita las dependencias con
-pip-audit, valida la base y la biblioteca del pack y construye las tres
+pip-audit, valida la base y la biblioteca del pack y construye las dos
 distribuciones con `twine check --strict`. El flujo de documentación compila
 el sitio con `mkdocs build --strict` y, en `main`, lo publica en GitHub Pages.
 
@@ -81,9 +79,9 @@ Una versión reúne los cambios de varios PR; no se publica una por PR.
 
 1. Un PR cambia `## [Sin publicar]` por la versión con su fecha, por ejemplo
    `## [0.2.0] - 2027-01-15`, deja arriba una sección `[Sin publicar]` vacía
-   y sube `version` en `pyproject.toml`, `packages/vscode/pyproject.toml`,
-   `packages/pack/pyproject.toml` y el `plugin.json` del pack.
-2. Unirlo es la aprobación. `release.yml` comprueba que los cuatro números
+   y sube `version` en `pyproject.toml`, `packages/pack/pyproject.toml` y el
+   `plugin.json` del pack.
+2. Unirlo es la aprobación. `release.yml` comprueba que los tres números
    coincidan, construye las distribuciones, genera el SBOM y firma la
    procedencia.
 3. El mismo flujo sube a TestPyPI y luego a PyPI con *trusted publishing*,
