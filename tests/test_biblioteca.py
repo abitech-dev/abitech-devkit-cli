@@ -79,7 +79,7 @@ class ResolverEleccionTest(Biblioteca):
     def test_las_practicas_se_copian_al_proyecto(self) -> None:
         configuracion = self.configuracion(extends=["laravel-base"], practicas=["branching/trunk-based"])
 
-        claude.sincronizar_biblioteca(configuracion, "demo", self.proyecto, "restaurar")
+        claude.sincronizar_biblioteca(configuracion, "demo", self.proyecto, "apply")
 
         self.assertEqual("trunk", (self.proyecto / ".claude/rules/practices/branching/trunk-based.md")
                          .read_text(encoding="utf-8"))
@@ -88,7 +88,7 @@ class ResolverEleccionTest(Biblioteca):
         escribir(self.proyecto / ".claude/rules/practices/branching/environment-branches.md")
         configuracion = self.configuracion(extends=["laravel-base"], practicas=["branching/trunk-based"])
 
-        claude.sincronizar_biblioteca(configuracion, "demo", self.proyecto, "restaurar")
+        claude.sincronizar_biblioteca(configuracion, "demo", self.proyecto, "apply")
 
         self.assertFalse((self.proyecto / ".claude/rules/practices/branching/environment-branches.md").exists())
 
@@ -185,21 +185,21 @@ class CasosDeLaBibliotecaTest(Biblioteca):
 
 
 class EleccionVisibleYBloqueoTest(Biblioteca):
-    def restaurar(self, configuracion: dict) -> None:
+    def aplicar(self, configuracion: dict) -> None:
         escribir(self.raiz / "projects/demo/CLAUDE.md")
-        claude.ejecutar("restaurar", "demo", configuracion)
+        claude.ejecutar("apply", "demo", configuracion)
 
     def test_genera_la_eleccion_para_la_ia(self) -> None:
         configuracion = self.configuracion(extends=["laravel-inertia-vue"], practicas=["branching/trunk-based"])
 
-        self.restaurar(configuracion)
+        self.aplicar(configuracion)
 
         texto = (self.proyecto / ".claude/rules/project/choices.md").read_text(encoding="utf-8")
         self.assertIn("branching/trunk-based", texto)
         self.assertNotIn("laravel-inertia-vue", texto)
 
     def test_la_eleccion_no_nombra_lo_que_no_viaja_con_el_proyecto(self) -> None:
-        self.restaurar(self.configuracion(practicas=["branching/trunk-based"]))
+        self.aplicar(self.configuracion(practicas=["branching/trunk-based"]))
 
         texto = (self.proyecto / ".claude/rules/project/choices.md").read_text(encoding="utf-8")
         for ajeno in ("devkit.toml", "abitech-devkit-config"):
@@ -208,12 +208,12 @@ class EleccionVisibleYBloqueoTest(Biblioteca):
     def test_un_perfil_sin_practicas_no_genera_eleccion(self) -> None:
         escribir(self.proyecto / ".claude/rules/project/choices.md", "vieja")
 
-        self.restaurar(self.configuracion(extends=["laravel-inertia-vue"]))
+        self.aplicar(self.configuracion(extends=["laravel-inertia-vue"]))
 
         self.assertFalse((self.proyecto / ".claude/rules/project/choices.md").exists())
 
     def test_la_eleccion_no_repite_las_reglas_que_ya_cargan(self) -> None:
-        self.restaurar(self.configuracion(mas=["laravel"], practicas=["branching/trunk-based"]))
+        self.aplicar(self.configuracion(mas=["laravel"], practicas=["branching/trunk-based"]))
 
         texto = (self.proyecto / ".claude/rules/project/choices.md").read_text(encoding="utf-8")
         self.assertIn("branching/trunk-based", texto)
@@ -221,26 +221,26 @@ class EleccionVisibleYBloqueoTest(Biblioteca):
         self.assertNotIn("Perfiles", texto)
 
     def test_sin_practicas_no_genera_eleccion(self) -> None:
-        self.restaurar(self.configuracion(mas=["laravel"]))
+        self.aplicar(self.configuracion(mas=["laravel"]))
 
         self.assertFalse((self.proyecto / ".claude/rules/project/choices.md").exists())
 
     def test_la_eleccion_generada_no_vuelve_al_repositorio(self) -> None:
         configuracion = self.configuracion(extends=["laravel-base"])
-        self.restaurar(configuracion)
+        self.aplicar(configuracion)
 
-        claude.ejecutar("guardar", "demo", configuracion)
+        claude.ejecutar("pull", "demo", configuracion)
 
         self.assertFalse((self.raiz / "projects/demo/.claude/rules/project/choices.md").exists())
 
     def test_estado_avisa_que_la_biblioteca_cambio_desde_que_se_adopto(self) -> None:
         configuracion = self.configuracion(extends=["laravel-base"])
-        self.restaurar(configuracion)
+        self.aplicar(configuracion)
         bloqueo = tomllib.loads((self.raiz / "devkit.lock").read_text(encoding="utf-8"))
         self.assertIn("tech/laravel.md", bloqueo["proyectos"]["demo"]["biblioteca"])
         escribir(self.biblioteca / "tech/backend/laravel.md", "versión nueva")
 
-        avisos = claude.sincronizar_biblioteca(configuracion, "demo", self.proyecto, "estado")
+        avisos = claude.sincronizar_biblioteca(configuracion, "demo", self.proyecto, "status")
 
         self.assertIn("biblioteca más nueva que lo adoptado: rules/tech/laravel.md", avisos)
 

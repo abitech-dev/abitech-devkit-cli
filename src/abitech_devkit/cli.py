@@ -37,14 +37,13 @@ from abitech_devkit import (
 )
 from abitech_devkit.errores import DevkitError
 
-# Verbo, acción que entienden los adaptadores y ayuda.
 VERBOS = {
-    "status": ("estado", "diferencias entre el repositorio y cada destino"),
-    "plan": ("planificar", "lo que apply crearía, cambiaría o borraría, sin escribir"),
-    "pull": ("guardar", "trae lo editado en el destino al repositorio"),
-    "apply": ("restaurar", "copia la versión guardada al destino"),
-    "check": ("validar", "valida la base, la biblioteca y cada proyecto con su costo de contexto"),
-    "test": ("probar", "casos de comportamiento de un proyecto"),
+    "status": "diferencias entre el repositorio y cada destino",
+    "plan": "lo que apply crearía, cambiaría o borraría, sin escribir",
+    "pull": "trae lo editado en el destino al repositorio",
+    "apply": "copia la versión guardada al destino",
+    "check": "valida la base, la biblioteca y cada proyecto con su costo de contexto",
+    "test": "casos de comportamiento de un proyecto",
 }
 PYTHON_MINIMO = (3, 11)
 
@@ -62,7 +61,7 @@ def construir_parser() -> argparse.ArgumentParser:
     def verbo_nuevo(nombre: str, ayuda: str) -> argparse.ArgumentParser:
         return verbos.add_parser(nombre, help=ayuda, parents=[comun])
 
-    for verbo, (_, ayuda) in VERBOS.items():
+    for verbo, ayuda in VERBOS.items():
         sub = verbo_nuevo(verbo, ayuda)
         if verbo == "test":
             sub.add_argument("objetivo", help="proyecto, o . para el de la carpeta actual")
@@ -235,7 +234,7 @@ def aplicar(nombre: str, configuracion: dict[str, Any], sin_preguntar: bool) -> 
         return 1
     respaldar(configuracion, con_cambios)
     for etiqueta in con_cambios:
-        plan.restaurar(configuracion, etiqueta)
+        plan.aplicar(configuracion, etiqueta)
     return 0
 
 
@@ -257,10 +256,9 @@ def exigir_packs_editables(configuracion: dict[str, Any], nombre: str) -> None:
 
 
 def sincronizar(verbo: str, nombre: str, configuracion: dict[str, Any]) -> int:
-    accion = VERBOS[verbo][0]
-    if accion == "guardar":
+    if verbo == "pull":
         exigir_packs_editables(configuracion, nombre)
-    quedan = [adaptadores.modulo(agente).ejecutar(accion, etiqueta, suya)
+    quedan = [adaptadores.modulo(agente).ejecutar(verbo, etiqueta, suya)
               for etiqueta in objetivos(configuracion, nombre)
               for suya in [config.organizacion_de(configuracion, etiqueta)]
               for agente in adaptadores.activos(suya, etiqueta)]

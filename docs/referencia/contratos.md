@@ -134,9 +134,9 @@ point* es el del agente en `agentes`.
 | Atributo | Tipo | Qué es |
 | --- | --- | --- |
 | `NOMBRE` | `str` | el mismo nombre del *entry point* |
-| `API_VERSION` | `int` | `1` |
+| `API_VERSION` | `int` | `2` |
 | `CAPACIDADES` | `frozenset[str]` | lo que el agente sabe cargar, de la tabla siguiente |
-| `ejecutar(accion, etiqueta, configuracion) -> bool` | función | `accion` es `estado`, `guardar` o `restaurar`; devuelve `True` si `estado` halló diferencias |
+| `ejecutar(accion, etiqueta, configuracion) -> bool` | función | `accion` es el verbo `status`, `pull` o `apply`; devuelve `True` si `status` halló diferencias |
 | `retirar(etiqueta, configuracion) -> None` | función, opcional | quita lo suyo cuando el destino deja de usar el agente |
 | `validar(configuracion, etiqueta) -> bool` | función, opcional | `check` la corre tras los errores de configuración de un proyecto con carpeta en la máquina; devuelve `True` si halló errores |
 | `validar_base(configuracion) -> bool` | función, opcional | `check` sin objetivo o con `global` la corre una vez por organización, también en la CI; valida su base y su biblioteca desde las capas y devuelve `True` si halló errores |
@@ -144,7 +144,7 @@ point* es el del agente en `agentes`.
 
 `etiqueta` es `global` o el nombre de un proyecto. Toda lectura y
 escritura pasa por `abitech_devkit.fs.disco()`, para que `plan` simule
-`restaurar` sin escribir.
+`apply` sin escribir.
 
 | Capacidad | El agente carga… | Sin ella |
 | --- | --- | --- |

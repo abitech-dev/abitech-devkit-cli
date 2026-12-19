@@ -49,7 +49,7 @@ class CopiarBaseTest(unittest.TestCase):
         escribir(self.proyecto / ".claude/rules/tech/testing.md")
         self.configuracion["projects"] = {"demo": {"mas": ["laravel"]}}
 
-        pendientes = claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "estado")
+        pendientes = claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "status")
 
         self.assertEqual([], pendientes)
 
@@ -130,7 +130,7 @@ class HooksDelProyectoPrivadoTest(unittest.TestCase):
 
 
 class RestaurarCompartidoTest(unittest.TestCase):
-    def test_tras_restaurar_no_quedan_diferencias(self) -> None:
+    def test_tras_aplicar_no_quedan_diferencias(self) -> None:
         raiz = Path(tempfile.mkdtemp())
         central, proyecto = raiz / "central", raiz / "proyecto"
         config.escribir_json(central / "agents/claude/settings.json", {"enabledPlugins": {"diseno@mercado": True}})
@@ -140,10 +140,13 @@ class RestaurarCompartidoTest(unittest.TestCase):
         configuracion = {"global": {"destino": str(raiz / "home"), "rutas": []},
                          "projects": {"demo": {"destino": str(proyecto), "modo": "compartido"}},
                          "contexto": config.Contexto(central)}
-        claude.ejecutar("restaurar", "demo", configuracion)
-        quedan = claude.ejecutar("estado", "demo", configuracion)
+        salida = io.StringIO()
+        with redirect_stdout(salida):
+            claude.ejecutar("apply", "demo", configuracion)
+        quedan = claude.ejecutar("status", "demo", configuracion)
 
         self.assertFalse(quedan)
+        self.assertIn("demo: 2 archivos aplicados", salida.getvalue())
 
     def test_estado_avisa_de_la_copia_desfasada_de_la_base(self) -> None:
         raiz = Path(tempfile.mkdtemp())
@@ -154,9 +157,9 @@ class RestaurarCompartidoTest(unittest.TestCase):
         configuracion = {"global": {"destino": str(raiz / "home"), "rutas": ["rules/core"]},
                          "projects": {"demo": {"destino": str(proyecto), "modo": "compartido"}},
                          "contexto": config.Contexto(central)}
-        claude.ejecutar("restaurar", "demo", configuracion)
+        claude.ejecutar("apply", "demo", configuracion)
         escribir(central / "global/rules/core/06.md", "nueva")
-        quedan = claude.ejecutar("estado", "demo", configuracion)
+        quedan = claude.ejecutar("status", "demo", configuracion)
 
         self.assertTrue(quedan)
 
@@ -176,17 +179,17 @@ class RutasPersonalesTest(unittest.TestCase):
             "contexto": config.Contexto(self.central)}
 
     def test_una_ruta_personal_no_llega_al_proyecto_compartido(self) -> None:
-        claude.ejecutar("restaurar", "demo", self.configuracion)
+        claude.ejecutar("apply", "demo", self.configuracion)
 
         self.assertTrue((self.proyecto / ".claude/rules/core/00.md").exists())
         self.assertFalse((self.proyecto / ".claude/skills/tareas-internas").exists())
-        self.assertFalse(claude.ejecutar("estado", "demo", self.configuracion))
+        self.assertFalse(claude.ejecutar("status", "demo", self.configuracion))
 
-    def test_restaurar_quita_la_copia_que_ya_tenia_el_proyecto(self) -> None:
+    def test_aplicar_quita_la_copia_que_ya_tenia_el_proyecto(self) -> None:
         escribir(self.proyecto / ".claude/skills/tareas-internas/SKILL.md")
 
-        self.assertTrue(claude.ejecutar("estado", "demo", self.configuracion))
-        claude.ejecutar("restaurar", "demo", self.configuracion)
+        self.assertTrue(claude.ejecutar("status", "demo", self.configuracion))
+        claude.ejecutar("apply", "demo", self.configuracion)
 
         self.assertFalse((self.proyecto / ".claude/skills/tareas-internas").exists())
 
@@ -194,7 +197,7 @@ class RutasPersonalesTest(unittest.TestCase):
 class BasePropiaDeClaudeTest(unittest.TestCase):
     """Los subagentes y ajustes de Claude viven en agents/claude/, no en global/."""
 
-    def test_restaurar_global_junta_global_y_agents_claude(self) -> None:
+    def test_aplicar_global_junta_global_y_agents_claude(self) -> None:
         raiz = Path(tempfile.mkdtemp())
         central, home = raiz / "central", raiz / "home"
         home.mkdir()
@@ -204,8 +207,8 @@ class BasePropiaDeClaudeTest(unittest.TestCase):
         configuracion = {"global": {"destino": str(home), "rutas": ["rules/core", "agents"],
                                     "claves_de_ajustes": ["permissions"]},
                          "contexto": config.Contexto(central)}
-        claude.ejecutar("restaurar", "global", configuracion)
-        quedan = claude.ejecutar("estado", "global", configuracion)
+        claude.ejecutar("apply", "global", configuracion)
+        quedan = claude.ejecutar("status", "global", configuracion)
 
         self.assertEqual("regla", (home / "rules/core/01.md").read_text(encoding="utf-8"))
         self.assertEqual("subagente", (home / "agents/auditor.md").read_text(encoding="utf-8"))
@@ -228,28 +231,28 @@ class EspejoGlobalTest(unittest.TestCase):
                                          "claves_de_ajustes": ["hooks"], "espejos": [str(self.espejo)]},
                               "contexto": config.Contexto(self.central)}
 
-    def test_restaurar_global_llega_al_espejo_con_sus_rutas(self) -> None:
-        claude.ejecutar("restaurar", "global", self.configuracion)
+    def test_aplicar_global_llega_al_espejo_con_sus_rutas(self) -> None:
+        claude.ejecutar("apply", "global", self.configuracion)
 
         self.assertEqual("regla", (self.espejo / "rules/core/01.md").read_text(encoding="utf-8"))
         comando = config.leer_json(self.espejo / "settings.json")["hooks"]["Stop"][0]["command"]
         self.assertEqual(f"python {self.espejo.as_posix()}/hooks/a.py", comando)
-        self.assertFalse(claude.ejecutar("estado", "global", self.configuracion))
+        self.assertFalse(claude.ejecutar("status", "global", self.configuracion))
 
     def test_estado_avisa_del_espejo_desfasado(self) -> None:
-        claude.ejecutar("restaurar", "global", self.configuracion)
+        claude.ejecutar("apply", "global", self.configuracion)
         escribir(self.espejo / "rules/core/01.md", "vieja")
 
-        self.assertTrue(claude.ejecutar("estado", "global", self.configuracion))
+        self.assertTrue(claude.ejecutar("status", "global", self.configuracion))
 
     def test_estado_informa_las_claves_de_ajustes_distintas(self) -> None:
-        claude.ejecutar("restaurar", "global", self.configuracion)
+        claude.ejecutar("apply", "global", self.configuracion)
         for carpeta in (self.home, self.espejo):
             config.escribir_json(carpeta / "settings.json", {"hooks": {}, "model": "opus"})
         salida = io.StringIO()
 
         with redirect_stdout(salida):
-            quedan = claude.ejecutar("estado", "global", self.configuracion)
+            quedan = claude.ejecutar("status", "global", self.configuracion)
 
         self.assertTrue(quedan)
         self.assertIn("global: 1 diferencias\n  distintos: settings.json (hooks)\n", salida.getvalue())
@@ -257,10 +260,10 @@ class EspejoGlobalTest(unittest.TestCase):
                       salida.getvalue())
 
     def test_guardar_no_trae_nada_del_espejo(self) -> None:
-        claude.ejecutar("restaurar", "global", self.configuracion)
+        claude.ejecutar("apply", "global", self.configuracion)
         escribir(self.espejo / "rules/core/01.md", "editada en el espejo")
 
-        claude.ejecutar("guardar", "global", self.configuracion)
+        claude.ejecutar("pull", "global", self.configuracion)
 
         self.assertEqual("regla", (self.central / "global/rules/core/01.md").read_text(encoding="utf-8"))
 
@@ -308,18 +311,18 @@ class BibliotecaPorFamiliasTest(unittest.TestCase):
                               self.biblioteca / "skills/creating-laravel-endpoints/SKILL.md"},
                          biblioteca.indice(self.configuracion["contexto"]))
 
-    def test_restaurar_copia_la_regla_de_su_familia_al_proyecto(self) -> None:
-        claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "restaurar")
+    def test_aplicar_copia_la_regla_de_su_familia_al_proyecto(self) -> None:
+        claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "apply")
 
         self.assertEqual("laravel", (self.proyecto / ".claude/rules/tech/laravel.md").read_text(encoding="utf-8"))
-        self.assertEqual([], claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "estado"))
+        self.assertEqual([], claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "status"))
 
     def test_el_fin_de_linea_no_cuenta_como_diferencia(self) -> None:
         (self.biblioteca / "tech/backend/laravel.md").write_bytes(b"uno\r\ndos\r\n")
         escribir(self.proyecto / ".claude/rules/tech/laravel.md")
         (self.proyecto / ".claude/rules/tech/laravel.md").write_bytes(b"uno\ndos\n")
 
-        self.assertEqual([], claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "estado"))
+        self.assertEqual([], claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "status"))
 
     def test_la_huella_no_depende_del_fin_de_linea(self) -> None:
         crlf, lf = self.proyecto / "crlf.md", self.proyecto / "lf.md"
@@ -342,11 +345,11 @@ class BibliotecaPorFamiliasTest(unittest.TestCase):
             biblioteca.indice(self.configuracion["contexto"])
 
     def test_guardar_lleva_el_cambio_a_su_familia(self) -> None:
-        claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "restaurar")
+        claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "apply")
         biblioteca.escribir_bloqueo(self.configuracion, "demo")
         escribir(self.proyecto / ".claude/rules/tech/laravel.md", "editada")
 
-        claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "guardar")
+        claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "pull")
 
         self.assertEqual("editada", (self.biblioteca / "tech/backend/laravel.md").read_text(encoding="utf-8"))
 
@@ -354,25 +357,25 @@ class BibliotecaPorFamiliasTest(unittest.TestCase):
         escribir(self.proyecto / ".claude/rules/tech/octane.md", "nueva")
         self.configuracion["projects"]["demo"]["mas"].append("octane")
 
-        claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "guardar")
+        claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "pull")
 
         self.assertTrue((self.biblioteca / "tech/backend/laravel.md").exists())
         self.assertEqual("nueva", (self.biblioteca / "tech/octane.md").read_text(encoding="utf-8"))
         self.assertIn("biblioteca: tech/octane.md no tiene familia", biblioteca.revisar(como_cargada(self.configuracion)))
 
-    def test_restaurar_no_deja_la_carpeta_vacia_de_una_skill_retirada(self) -> None:
+    def test_aplicar_no_deja_la_carpeta_vacia_de_una_skill_retirada(self) -> None:
         self.configuracion["projects"]["demo"]["mas"] = ["laravel", "creating-laravel-endpoints"]
-        claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "restaurar")
+        claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "apply")
         self.configuracion["projects"]["demo"]["mas"] = ["laravel"]
 
-        claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "restaurar")
+        claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "apply")
 
         self.assertFalse((self.proyecto / ".claude/skills/creating-laravel-endpoints").exists())
 
     def test_una_copia_antigua_del_proyecto_no_pisa_la_biblioteca(self) -> None:
         escribir(self.proyecto / ".claude/rules/tech/laravel.md", "copia antigua")
 
-        mensajes = claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "guardar")
+        mensajes = claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "pull")
 
         self.assertEqual("laravel", (self.biblioteca / "tech/backend/laravel.md").read_text(encoding="utf-8"))
         self.assertTrue(any("rules/tech/laravel.md" in m and "no se guarda" in m for m in mensajes))
@@ -452,10 +455,10 @@ class PasoAPrivadoTest(unittest.TestCase):
         configuracion = {"global": {"destino": str(raiz / "home"), "rutas": []},
                          "projects": {"demo": {"destino": str(proyecto), "modo": "compartido"}},
                          "contexto": config.Contexto(central)}
-        claude.ejecutar("restaurar", "demo", configuracion)
+        claude.ejecutar("apply", "demo", configuracion)
         configuracion["projects"]["demo"]["modo"] = "privado"
-        claude.ejecutar("restaurar", "demo", configuracion)
-        quedan = claude.ejecutar("estado", "demo", configuracion)
+        claude.ejecutar("apply", "demo", configuracion)
+        quedan = claude.ejecutar("status", "demo", configuracion)
 
         self.assertFalse(quedan)
 
@@ -492,7 +495,7 @@ class ValidarContraLaBaseTest(unittest.TestCase):
         escribir(self.home / "rules/core/00.md", "# Conducta de otra organización\n")
         self.configuracion["projects"]["demo"]["modo"] = "compartido"
         with redirect_stdout(io.StringIO()):
-            claude.ejecutar("restaurar", "demo", self.configuracion)
+            claude.ejecutar("apply", "demo", self.configuracion)
 
         fallo, salida = self.validar()
 

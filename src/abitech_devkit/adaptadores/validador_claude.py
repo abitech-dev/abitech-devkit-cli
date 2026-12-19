@@ -32,7 +32,7 @@ ARCHIVOS_CONOCIDOS = {"CLAUDE.md", "CLAUDE.local.md", "SKILL.md", "AGENTS.md", "
                       "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "LICENSE.md"}
 # Lo que solo existe en la máquina de quien configura el proyecto.
 FUERA_DEL_REPOSITORIO = (r"[A-Za-z]:[/\\][\w.-]|//wsl|~/\.claude"
-                         r"|\bdevkit (status|plan|pull|apply|check|test|estado|guardar|restaurar|validar|probar)\b")
+                         r"|\bdevkit (status|plan|pull|apply|check|test)\b")
 EXTENSIONES_DE_SCRIPT = (".py", ".php", ".js", ".sh", ".ps1")
 VARIABLE_DEL_PROYECTO = "${CLAUDE_PROJECT_DIR}"
 

@@ -48,11 +48,11 @@ from abitech_devkit.git import (
 from abitech_devkit.maquina import expandir
 
 NOMBRE = "claude"
-API_VERSION = 1
+API_VERSION = 2
 CAPACIDADES = frozenset({"reglas_por_ruta", "skills", "hooks", "subagentes"})
 DESTINOS_DE_LA_BIBLIOTECA = {"tech": "rules/tech", "practices": "rules/practices", "skills": "skills"}
 RUTAS_DE_PROYECTO = ["CLAUDE.md", ".claude"]
-# Se genera en cada `restaurar` desde la elección; no se guarda.
+# Se genera en cada `apply` desde la elección; no se guarda.
 ELECCION = ".claude/rules/project/choices.md"
 EXCLUIDAS_DE_GIT = ["CLAUDE.md", "CLAUDE.local.md", ".claude/"]
 # Ajustes de la base que un proyecto compartido lleva para su equipo.
@@ -156,7 +156,7 @@ def ajustes_globales(configuracion: dict[str, Any], sentido: str, destino: Path 
     destino = destino or home_global(configuracion)
     vivos_ruta = destino / "settings.json"
     vivos = leer_json(vivos_ruta)
-    if sentido == "guardar":
+    if sentido == "pull":
         claves, home = configuracion["global"].get("claves_de_ajustes", []), ruta_para_hooks(destino)
         editados = json.loads(json.dumps({c: vivos[c] for c in claves if c in vivos}).replace(home, MARCA_HOME))
         previos = dict(ajustes_por_capa(contexto))
@@ -394,7 +394,7 @@ def sincronizar_biblioteca(configuracion: dict[str, Any], etiqueta: str, proyect
     def elegida(relativa: str) -> bool:
         return any(relativa == r or relativa.startswith(f"{r}/") for r in piezas)
 
-    if accion == "estado":
+    if accion == "status":
         sobrantes = sorted(r.removeprefix(".claude/") for r in de_la_biblioteca(configuracion, proyecto)
                            if not elegida(r.removeprefix(".claude/")))
         adoptadas = adoptado(configuracion, etiqueta)
@@ -407,7 +407,7 @@ def sincronizar_biblioteca(configuracion: dict[str, Any], etiqueta: str, proyect
                     tipo = "biblioteca más nueva que lo adoptado" if actual != adoptadas[pieza] else "editada en el proyecto"
                 lineas.append(f"{tipo}: {relativa}")
         return lineas + [f"no elegido por el proyecto: {r}" for r in sobrantes]
-    if accion == "guardar":
+    if accion == "pull":
         # Lo que falta en el proyecto sigue en la biblioteca, que es de todos.
         adoptadas = adoptado(configuracion, etiqueta)
 
@@ -441,7 +441,7 @@ def sincronizar_biblioteca(configuracion: dict[str, Any], etiqueta: str, proyect
 
 
 def base_desfasada(configuracion: dict[str, Any], proyecto: Path) -> list[str]:
-    """Copias de la base en un proyecto compartido que `restaurar` cambiaría."""
+    """Copias de la base en un proyecto compartido que `apply` cambiaría."""
     contexto = configuracion["contexto"]
     fuera = {en_claude(r) for r in indice(contexto)}
     lineas = []
@@ -465,7 +465,7 @@ def sincronizar_espejos(accion: str, configuracion: dict[str, Any]) -> bool:
     for espejo in (expandir(ruta) for ruta in configuracion["global"].get("espejos", [])):
         if not disco().existe(espejo):
             print(f"global en {espejo.as_posix()}: no existe; se omite.")
-        elif accion == "estado":
+        elif accion == "status":
             lineas = [f"{tipo.replace('origen', 'repositorio')}: {r}" for origen, (rutas, ajenos) in grupos.items()
                       for tipo, lista in diferencias(origen, espejo, rutas, ajenos).items() for r in lista]
             lineas += linea_de_ajustes(configuracion, espejo)
@@ -475,16 +475,16 @@ def sincronizar_espejos(accion: str, configuracion: dict[str, Any]) -> bool:
             quedan = quedan or bool(lineas)
         else:
             total = sum(espejar(origen, espejo, rutas, ajenos) for origen, (rutas, ajenos) in grupos.items())
-            ajustes = "; ajustes actualizados" if ajustes_globales(configuracion, "restaurar", espejo) else ""
-            print(f"global en {espejo.as_posix()}: {total} archivos restaurados{ajustes}")
+            ajustes = "; ajustes actualizados" if ajustes_globales(configuracion, "apply", espejo) else ""
+            print(f"global en {espejo.as_posix()}: {total} archivos aplicados{ajustes}")
     return quedan
 
 
 def ejecutar(accion: str, etiqueta: str, configuracion: dict[str, Any]) -> bool:
-    """Devuelve True si quedan diferencias (solo para `estado`)."""
+    """Devuelve True si `status` halló diferencias."""
     quedan = ejecutar_en_destino(accion, etiqueta, configuracion)
     # Lo editado se guarda desde el destino principal; un espejo no se lee.
-    if etiqueta == "global" and accion != "guardar":
+    if etiqueta == "global" and accion != "pull":
         quedan = sincronizar_espejos(accion, configuracion) or quedan
     return quedan
 
@@ -498,8 +498,8 @@ def ejecutar_en_destino(accion: str, etiqueta: str, configuracion: dict[str, Any
         entrada = configuracion["projects"][etiqueta]
         destino, guardado = expandir(entrada["destino"]), config.carpeta_del_proyecto(configuracion, etiqueta)
         grupos = {guardado: (RUTAS_DE_PROYECTO, set())}
-    # Del destino global que falta no hay nada que guardar; `restaurar` lo crea.
-    if not disco().existe(destino) and (etiqueta != "global" or accion == "guardar"):
+    # Del destino global que falta no hay nada que guardar; `apply` lo crea.
+    if not disco().existe(destino) and (etiqueta != "global" or accion == "pull"):
         print(f"{etiqueta}: el destino {destino} no existe; se omite.")
         return False
     if etiqueta != "global":
@@ -507,7 +507,7 @@ def ejecutar_en_destino(accion: str, etiqueta: str, configuracion: dict[str, Any
                  | de_la_biblioteca(configuracion, destino))
         fuera |= {f".claude/{en_claude(r)}" for r in indice(contexto)}
 
-    if accion == "estado":
+    if accion == "status":
         cambios: dict[str, list[str]] = {}
         for origen, (rutas, ajenos) in grupos.items():
             for tipo, lista in diferencias(origen, destino, rutas, fuera | ajenos).items():
@@ -516,7 +516,7 @@ def ejecutar_en_destino(accion: str, etiqueta: str, configuracion: dict[str, Any
         if etiqueta == "global":
             lineas += linea_de_ajustes(configuracion, destino)
         else:
-            lineas += sincronizar_biblioteca(configuracion, etiqueta, destino, "estado")
+            lineas += sincronizar_biblioteca(configuracion, etiqueta, destino, "status")
         if etiqueta != "global" and configuracion["projects"][etiqueta]["modo"] == "compartido":
             lineas += base_desfasada(configuracion, destino)
         total = len(lineas)
@@ -532,14 +532,14 @@ def ejecutar_en_destino(accion: str, etiqueta: str, configuracion: dict[str, Any
                 print(f"  ATENCIÓN: ignorado por git en un proyecto compartido: {ruta}")
         return total > 0
 
-    total = sum(espejar(*((destino, origen) if accion == "guardar" else (origen, destino)), rutas, fuera | ajenos)
+    total = sum(espejar(*((destino, origen) if accion == "pull" else (origen, destino)), rutas, fuera | ajenos)
                 for origen, (rutas, ajenos) in grupos.items())
     extra = []
     if etiqueta == "global" and ajustes_globales(configuracion, accion):
         extra.append("ajustes actualizados")
     if etiqueta != "global":
         extra += sincronizar_biblioteca(configuracion, etiqueta, destino, accion)
-    if etiqueta != "global" and accion == "restaurar":
+    if etiqueta != "global" and accion == "apply":
         escribir_eleccion(configuracion, etiqueta, destino)
         escribir_bloqueo(configuracion, etiqueta)
         if escribir_puntero_local(destino, etiqueta, guardado.parent.parent):
@@ -564,7 +564,7 @@ def ejecutar_en_destino(accion: str, etiqueta: str, configuracion: dict[str, Any
             nuevas = excluir_de_git(destino, EXCLUIDAS_DE_GIT)
             extra += [f"copias de la base quitadas: {quitadas}"] if quitadas else []
             extra += [f"excluido de git: {', '.join(nuevas)}"] if nuevas else []
-    verbo = "guardados" if accion == "guardar" else "restaurados"
+    verbo = "guardados" if accion == "pull" else "aplicados"
     print(f"{etiqueta}: {total} archivos {verbo}" + (f"; {'; '.join(extra)}" if extra else ""))
     return False
 

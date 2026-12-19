@@ -135,8 +135,8 @@ devkit apply --si
 Repite el plan y termina con:
 
 ```text title="Salida"
-global: 1 archivos restaurados
-mi-app: 0 archivos restaurados; biblioteca copiada (1 cambios); CLAUDE.local.md actualizado; excluido de git: /CLAUDE.md, /CLAUDE.local.md, /.claude/
+global: 1 archivos aplicados
+mi-app: 0 archivos aplicados; biblioteca copiada (1 cambios); CLAUDE.local.md actualizado; excluido de git: /CLAUDE.md, /CLAUDE.local.md, /.claude/
 ```
 
 !!! info "Qué quedó escrito"

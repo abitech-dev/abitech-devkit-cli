@@ -55,22 +55,22 @@ class DosOrganizacionesTest(Registro):
         with redirect_stdout(io.StringIO()):
             return plan.calcular(configuracion, etiqueta)
 
-    def restaurar(self, configuracion: dict, etiqueta: str) -> None:
+    def aplicar(self, configuracion: dict, etiqueta: str) -> None:
         with redirect_stdout(io.StringIO()):
-            plan.restaurar(configuracion, etiqueta)
+            plan.aplicar(configuracion, etiqueta)
 
     def reglas_de_la_base(self, proyecto: Path) -> dict[str, str]:
         carpeta = proyecto / ".claude/rules/core"
         return {a.name: a.read_text(encoding="utf-8") for a in sorted(carpeta.glob("*.md"))}
 
     def test_el_compartido_de_la_segunda_no_recibe_la_base_de_la_principal(self) -> None:
-        self.restaurar(self.cargar(), "blog")
+        self.aplicar(self.cargar(), "blog")
 
         self.assertEqual({"04-idioma.md": "DE-PERSONAL\n", "30-mis-gustos.md": "mis gustos\n"},
                          self.reglas_de_la_base(self.blog))
 
     def test_el_compartido_de_la_principal_no_recibe_la_base_de_la_segunda(self) -> None:
-        self.restaurar(self.cargar(), "acme-api")
+        self.aplicar(self.cargar(), "acme-api")
 
         self.assertEqual({"00-acme.md": "regla interna de acme\n", "04-idioma.md": "REEMPLAZO-DE-ACME\n"},
                          self.reglas_de_la_base(self.api))
@@ -79,7 +79,7 @@ class DosOrganizacionesTest(Registro):
         configuracion = self.cargar()
 
         self.assertEqual([], biblioteca.errores_del_proyecto(configuracion, "blog"))
-        self.restaurar(configuracion, "blog")
+        self.aplicar(configuracion, "blog")
         self.assertEqual("markdown\n", (self.blog / ".claude/rules/tech/markdown.md").read_text(encoding="utf-8"))
 
     def editar_personal(self, editar) -> None:
@@ -94,7 +94,7 @@ class DosOrganizacionesTest(Registro):
         configuracion = self.cargar()
 
         self.assertEqual([], biblioteca.errores_del_proyecto(configuracion, "blog"))
-        self.restaurar(configuracion, "blog")
+        self.aplicar(configuracion, "blog")
         self.assertTrue((self.blog / ".claude/rules/tech/vue.md").exists())
 
     def test_el_plan_de_un_proyecto_no_depende_de_cual_es_la_principal(self) -> None:
@@ -106,7 +106,7 @@ class DosOrganizacionesTest(Registro):
                 self.assertEqual(desde_la_suya, desde_la_principal)
 
     def test_la_base_global_suma_las_dos_y_la_principal_gana(self) -> None:
-        self.restaurar(self.cargar(), "global")
+        self.aplicar(self.cargar(), "global")
 
         self.assertEqual({"00-acme.md": "regla interna de acme\n", "04-idioma.md": "REEMPLAZO-DE-ACME\n",
                           "30-mis-gustos.md": "mis gustos\n"},
@@ -116,7 +116,7 @@ class DosOrganizacionesTest(Registro):
         escribir(self.pack / "global/skills/del-pack/SKILL.md", "del pack\n")
         self.editar_personal(lambda datos: datos.update(paquetes=["base"]) or datos["global"]["rutas"].append("skills/del-pack"))
 
-        self.restaurar(self.cargar(), "global")
+        self.aplicar(self.cargar(), "global")
 
         self.assertTrue((self.home / ".claude/skills/del-pack/SKILL.md").exists())
 
@@ -212,7 +212,7 @@ class DosOrganizacionesTest(Registro):
         datos["paquetes"] = ["base"]
         config.escribir_toml(self.acme / "devkit.toml", datos, "")
 
-        self.restaurar(self.cargar(), "global")
+        self.aplicar(self.cargar(), "global")
 
         self.assertEqual("DEL-PACK-DE-ACME\n", self.reglas_de_la_base(self.home)["05-pack.md"])
 
@@ -225,7 +225,7 @@ class DosOrganizacionesTest(Registro):
     def test_check_de_un_proyecto_no_valida_la_base_de_otra_organizacion(self) -> None:
         escribir(self.personal / "global/rules/core/30-mis-gustos.md", "# Gustos\n" + "línea\n" * 205)
         for etiqueta in ("global", "acme-api"):
-            self.restaurar(self.cargar(), etiqueta)
+            self.aplicar(self.cargar(), etiqueta)
 
         fallo, salida = self.validar("acme-api")
 
@@ -234,7 +234,7 @@ class DosOrganizacionesTest(Registro):
 
     def test_check_valida_la_regla_de_su_base_editada_en_la_carpeta_global(self) -> None:
         for etiqueta in ("global", "acme-api", "blog"):
-            self.restaurar(self.cargar(), etiqueta)
+            self.aplicar(self.cargar(), etiqueta)
         escribir(self.home / ".claude/rules/core/00-acme.md", "# Acme\n" + "línea\n" * 205)
 
         self.assertTrue(self.validar("acme-api")[0])

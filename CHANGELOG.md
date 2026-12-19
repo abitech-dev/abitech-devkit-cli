@@ -49,6 +49,12 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Cambiado
 
+- El contrato de adaptadores pasa a la versión 2: `ejecutar` recibe el
+  verbo de la CLI (`status`, `pull` o `apply`) en lugar de `estado`,
+  `guardar` o `restaurar`. Un adaptador propio cambia esas tres cadenas y
+  declara `API_VERSION = 2`; con la 1, el motor lo rechaza y lo dice.
+- `apply` informa «archivos aplicados»; decía «archivos restaurados»,
+  también en el primer `apply`, que no restaura nada.
 - El pack `abitech` se llama `estandar`, sin alias del nombre anterior; la
   distribución sigue siendo `abitechdev-devkit-pack`. `init` lo declara con
   ese nombre y su plantilla. Para migrar, cambie `paquetes = ["abitech"]`

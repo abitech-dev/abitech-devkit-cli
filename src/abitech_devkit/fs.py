@@ -1,7 +1,7 @@
 """El disco del motor y el listado, la comparación y el espejo de lo administrado.
 
 Todo acceso a un destino pasa por `disco()`. En `simulado()` las escrituras
-quedan en memoria, así que `restaurar` da el plan sin tocar nada.
+quedan en memoria, así que `apply` da el plan sin tocar nada.
 """
 
 import os

@@ -6,7 +6,7 @@ de contenido, y el central lo activa por nombre.
 
 !!! note "Requisitos"
 
-    - Un repositorio central que ya restaura proyectos
+    - Un repositorio central con el que `devkit apply` ya configura proyectos
       ([tutorial](../tutoriales/primer-repositorio-central.md)).
     - El contrato que debe cumplir figura en
       [Contratos](../referencia/contratos.md#pack).

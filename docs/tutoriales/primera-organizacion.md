@@ -79,7 +79,7 @@ devkit apply global --si
 Muestra el plan y termina con:
 
 ```text title="Salida"
-global: 38 archivos restaurados; ajustes actualizados
+global: 38 archivos aplicados; ajustes actualizados
 ```
 
 `claude-global/` tiene ahora las reglas `core/` y `tech/`, los hooks y
@@ -151,7 +151,7 @@ devkit apply mi-app --si
 Muestra el plan y termina con:
 
 ```text title="Salida"
-mi-app: 1 archivos restaurados; biblioteca copiada (2 cambios); CLAUDE.local.md actualizado; excluido de git: /CLAUDE.md, /CLAUDE.local.md, /.claude/
+mi-app: 1 archivos aplicados; biblioteca copiada (2 cambios); CLAUDE.local.md actualizado; excluido de git: /CLAUDE.md, /CLAUDE.local.md, /.claude/
 mi-app: hook commit-msg instalado
 ```
 

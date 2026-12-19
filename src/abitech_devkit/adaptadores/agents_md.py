@@ -15,7 +15,7 @@ from abitech_devkit.maquina import expandir
 from abitech_devkit.modelo import Modelo, Regla, de_la_base, del_proyecto
 
 NOMBRE = "agents-md"
-API_VERSION = 1
+API_VERSION = 2
 # Las reglas por ruta llegan como índice en `AGENTS.md`.
 CAPACIDADES = frozenset({"indice_de_reglas", "skills"})
 MARCA = "<!-- Generado por devkit desde la configuración central; no se edita aquí. -->"
@@ -161,19 +161,19 @@ def ubicacion(configuracion: dict[str, Any], etiqueta: str) -> tuple[Path, Path]
 
 
 def ejecutar(accion: str, etiqueta: str, configuracion: dict[str, Any]) -> bool:
-    """Devuelve True si `estado` halló diferencias; `guardar` no aplica."""
+    """Devuelve True si `status` halló diferencias; `pull` no escribe nada."""
     registro, tope = ubicacion(configuracion, etiqueta)
     if not disco().existe(tope):
         print(f"{etiqueta} (agents-md): el destino {tope} no existe; se omite.")
         return False
     plan = plan_global(configuracion) if etiqueta == "global" else plan_proyecto(configuracion, etiqueta)
-    if accion == "estado":
+    if accion == "status":
         lineas = comparar(plan, registro)
         print(f"{etiqueta} (agents-md): {'sin diferencias' if not lineas else f'{len(lineas)} diferencias'}")
         for linea in lineas:
             print(f"  {linea}")
         return bool(lineas)
-    if accion == "guardar":
+    if accion == "pull":
         return False
     cambios, omitidos = aplicar(plan, registro, tope)
     extra = [f"omitido por ser del proyecto: {', '.join(omitidos)}"] if omitidos else []

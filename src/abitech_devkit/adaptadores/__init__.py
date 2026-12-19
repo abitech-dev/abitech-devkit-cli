@@ -12,7 +12,7 @@ from typing import Any, cast
 from abitech_devkit.errores import DevkitError
 
 GRUPO = "devkit.adaptadores"
-API_VERSION = 1
+API_VERSION = 2
 POR_DEFECTO = ["claude"]
 CAPACIDADES = frozenset({"reglas_por_ruta", "indice_de_reglas", "skills", "hooks", "subagentes"})
 # La primera carpeta de una ruta de la base y la capacidad que pide.
@@ -34,7 +34,7 @@ def funciones(configuracion: dict[str, Any], etiqueta: str, nombre: str) -> list
 
 
 def inactivos(configuracion: dict[str, Any], etiqueta: str) -> list[str]:
-    """Agentes instalados que el destino no usa; lo suyo se retira al restaurar."""
+    """Agentes instalados que el destino no usa; lo suyo se retira en `apply`."""
     return [a for a in instalados() if a not in activos(configuracion, etiqueta)]
 
 

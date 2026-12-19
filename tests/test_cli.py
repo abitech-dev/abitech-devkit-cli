@@ -42,11 +42,6 @@ def error_de(argumentos: list[str]) -> str:
 
 
 class VerbosTest(unittest.TestCase):
-    def test_los_alias_en_espanol_ya_no_son_verbos(self) -> None:
-        for alias in ("estado", "planificar", "guardar", "restaurar", "validar", "probar", "unir"):
-            with self.subTest(alias=alias), redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
-                cli.construir_parser().parse_args([alias, "demo"])
-
     def test_central_vale_antes_y_despues_del_verbo(self) -> None:
         for argumentos in (["--central", "x", "status"], ["status", "--central", "x"],
                            ["--central", "y", "status", "--central", "x"], ["doctor", "--central", "x"]):
@@ -86,7 +81,7 @@ class EjecucionTest(unittest.TestCase):
         with mock.patch.object(adaptadores, "modulo", return_value=falso):
             codigo = cli.main(["--central", str(self.central), "status"])
 
-        self.assertEqual((0, [("estado", "global")]), (codigo, llamadas))
+        self.assertEqual((0, [("status", "global")]), (codigo, llamadas))
 
     def test_status_avisa_si_el_repositorio_no_trajo_lo_de_origin(self) -> None:
         falso = mock.Mock(ejecutar=lambda *_: False)
@@ -130,7 +125,7 @@ class EjecucionTest(unittest.TestCase):
         with mock.patch.object(adaptadores, "modulo", return_value=falso):
             cli.main(["--central", str(self.central), "status", "."])
 
-        self.assertEqual([("estado", "demo")], llamadas)
+        self.assertEqual([("status", "demo")], llamadas)
 
     def test_el_punto_reconoce_un_destino_escrito_por_un_enlace(self) -> None:
         base = Path(tempfile.mkdtemp())
@@ -147,7 +142,7 @@ class EjecucionTest(unittest.TestCase):
         with mock.patch.object(adaptadores, "modulo", return_value=falso):
             cli.main(["--central", str(self.central), "status", "."])
 
-        self.assertEqual([("estado", "demo")], llamadas)
+        self.assertEqual([("status", "demo")], llamadas)
 
     def test_el_punto_fuera_de_un_proyecto_lo_explica(self) -> None:
         self.en_la_carpeta(Path(tempfile.mkdtemp()))

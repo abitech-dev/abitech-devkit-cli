@@ -54,9 +54,9 @@ class Central(unittest.TestCase):
         with redirect_stdout(io.StringIO()):
             return plan.calcular(configuracion, etiqueta)
 
-    def restaurar(self, configuracion: dict, etiqueta: str = "demo") -> None:
+    def aplicar(self, configuracion: dict, etiqueta: str = "demo") -> None:
         with redirect_stdout(io.StringIO()):
-            plan.restaurar(configuracion, etiqueta)
+            plan.aplicar(configuracion, etiqueta)
 
 
 class PlanTest(Central):
@@ -67,13 +67,13 @@ class PlanTest(Central):
 
         self.assertEqual(antes, fotografia(self.proyecto, self.central))
 
-    def test_el_plan_anuncia_lo_que_restaurar_cambia(self) -> None:
+    def test_el_plan_anuncia_lo_que_aplicar_cambia(self) -> None:
         for modo in ("compartido", "privado"):
             with self.subTest(modo=modo):
                 configuracion = self.configuracion(modo=modo, agentes=["claude", "agents-md"])
                 previsto = {cambio.ruta for cambio in self.calcular(configuracion)}
                 antes = fotografia(self.proyecto, self.central)
-                self.restaurar(configuracion)
+                self.aplicar(configuracion)
                 despues = fotografia(self.proyecto, self.central)
 
                 cambiados = {r for r in antes.keys() | despues.keys() if antes.get(r) != despues.get(r)}
@@ -107,9 +107,9 @@ class PlanTest(Central):
         self.assertNotIn(self.proyecto / ".git/hooks/commit-msg", rutas)
 
     def test_al_pasar_a_compartido_vuelve_a_git_lo_que_se_versiona(self) -> None:
-        self.restaurar(self.configuracion(modo="privado", agentes=["claude", "agents-md"]))
+        self.aplicar(self.configuracion(modo="privado", agentes=["claude", "agents-md"]))
 
-        self.restaurar(self.configuracion(modo="compartido", agentes=["claude", "agents-md"]))
+        self.aplicar(self.configuracion(modo="compartido", agentes=["claude", "agents-md"]))
 
         exclusion = (self.proyecto / ".git/info/exclude").read_text(encoding="utf-8").splitlines()
         self.assertIn("/CLAUDE.local.md", exclusion)
@@ -117,25 +117,25 @@ class PlanTest(Central):
             self.assertNotIn(versionada, exclusion)
 
     def test_el_compartido_deja_fuera_de_git_los_ajustes_de_la_maquina(self) -> None:
-        self.restaurar(self.configuracion(modo="compartido"))
+        self.aplicar(self.configuracion(modo="compartido"))
 
         exclusion = (self.proyecto / ".git/info/exclude").read_text(encoding="utf-8").splitlines()
         self.assertTrue((self.proyecto / ".claude/settings.local.json").is_file())
         self.assertIn("/.claude/settings.local.json", exclusion)
 
-    def test_tras_restaurar_el_plan_queda_vacio(self) -> None:
+    def test_tras_aplicar_el_plan_queda_vacio(self) -> None:
         for modo in ("compartido", "privado"):
             with self.subTest(modo=modo):
                 configuracion = self.configuracion(modo=modo, agentes=["claude", "agents-md"])
-                self.restaurar(configuracion)
+                self.aplicar(configuracion)
 
                 self.assertEqual([], self.calcular(configuracion))
 
-    def test_el_plan_del_global_tras_restaurar_queda_vacio(self) -> None:
+    def test_el_plan_del_global_tras_aplicar_queda_vacio(self) -> None:
         configuracion = self.configuracion()
         self.assertTrue(self.calcular(configuracion, "global"))
 
-        self.restaurar(configuracion, "global")
+        self.aplicar(configuracion, "global")
 
         self.assertEqual([], self.calcular(configuracion, "global"))
 

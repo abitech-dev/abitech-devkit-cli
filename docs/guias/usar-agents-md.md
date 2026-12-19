@@ -6,7 +6,7 @@ misma fuente que usa Claude Code.
 
 !!! note "Requisitos"
 
-    - Un repositorio central que ya restaura proyectos
+    - Un repositorio central con el que `devkit apply` ya configura proyectos
       ([tutorial](../tutoriales/primer-repositorio-central.md)).
     - `devkit` 0.2.0a10 o posterior; antes el adaptador se llamaba `codex`.
 

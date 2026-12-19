@@ -145,7 +145,7 @@ class CapasTest(unittest.TestCase):
         escribir(self.central / "global/rules/core/01.md", "de la organización")
 
         with redirect_stdout(io.StringIO()):
-            claude.ejecutar("restaurar", "global", self.configuracion)
+            claude.ejecutar("apply", "global", self.configuracion)
 
         self.assertEqual("de la organización", (self.home / "rules/core/01.md").read_text(encoding="utf-8"))
 
@@ -155,7 +155,7 @@ class CapasTest(unittest.TestCase):
         self.configuracion["contexto"] = config.Contexto(self.central, paquetes=(propio, self.pack))
 
         with redirect_stdout(io.StringIO()):
-            claude.ejecutar("restaurar", "global", self.configuracion)
+            claude.ejecutar("apply", "global", self.configuracion)
 
         self.assertEqual("del pack propio", (self.home / "rules/core/01.md").read_text(encoding="utf-8"))
 
@@ -167,10 +167,10 @@ class CapasTest(unittest.TestCase):
 
         self.assertIn("demo: tech/vue requiere tech/laravel", biblioteca.revisar(como_cargada(self.configuracion)))
 
-    def test_restaurar_global_junta_las_rutas_del_pack_y_del_central(self) -> None:
+    def test_aplicar_global_junta_las_rutas_del_pack_y_del_central(self) -> None:
         with redirect_stdout(io.StringIO()):
-            claude.ejecutar("restaurar", "global", self.configuracion)
-            quedan = claude.ejecutar("estado", "global", self.configuracion)
+            claude.ejecutar("apply", "global", self.configuracion)
+            quedan = claude.ejecutar("status", "global", self.configuracion)
 
         self.assertEqual("del pack", (self.home / "rules/core/01.md").read_text(encoding="utf-8"))
         self.assertEqual("privada", (self.home / "skills/privada/SKILL.md").read_text(encoding="utf-8"))
@@ -179,9 +179,9 @@ class CapasTest(unittest.TestCase):
 
     def test_guardar_global_devuelve_lo_editado_a_su_capa(self) -> None:
         with redirect_stdout(io.StringIO()):
-            claude.ejecutar("restaurar", "global", self.configuracion)
+            claude.ejecutar("apply", "global", self.configuracion)
             escribir(self.home / "rules/core/01.md", "editada")
-            claude.ejecutar("guardar", "global", self.configuracion)
+            claude.ejecutar("pull", "global", self.configuracion)
 
         self.assertEqual("editada", (self.pack / "global/rules/core/01.md").read_text(encoding="utf-8"))
         self.assertFalse((self.central / "global/rules/core").exists())
@@ -201,8 +201,8 @@ class CapasTest(unittest.TestCase):
         escribir(self.central / "global/rules/core/01.md", "de la organización")
 
         with redirect_stdout(io.StringIO()):
-            claude.ejecutar("restaurar", "global", self.configuracion)
-            quedan = claude.ejecutar("estado", "global", self.configuracion)
+            claude.ejecutar("apply", "global", self.configuracion)
+            quedan = claude.ejecutar("status", "global", self.configuracion)
 
         self.assertEqual("de la organización", (self.home / "rules/core/01.md").read_text(encoding="utf-8"))
         self.assertEqual("otra del pack", (self.home / "rules/core/02.md").read_text(encoding="utf-8"))
@@ -212,10 +212,10 @@ class CapasTest(unittest.TestCase):
         escribir(self.pack / "global/rules/core/02.md", "otra del pack")
         escribir(self.central / "global/rules/core/01.md", "de la organización")
         with redirect_stdout(io.StringIO()):
-            claude.ejecutar("restaurar", "global", self.configuracion)
+            claude.ejecutar("apply", "global", self.configuracion)
             escribir(self.home / "rules/core/02.md", "editada")
             escribir(self.home / "rules/core/03.md", "nueva")
-            claude.ejecutar("guardar", "global", self.configuracion)
+            claude.ejecutar("pull", "global", self.configuracion)
 
         self.assertEqual("editada", (self.pack / "global/rules/core/02.md").read_text(encoding="utf-8"))
         self.assertEqual("nueva", (self.central / "global/rules/core/03.md").read_text(encoding="utf-8"))
@@ -270,13 +270,13 @@ class AjustesPorCapasTest(unittest.TestCase):
             "projects": {"demo": {"destino": str(self.proyecto), "modo": "compartido"}},
             "contexto": config.Contexto(self.central, paquetes=(self.pack,))}
 
-    def restaurar(self) -> dict:
+    def aplicar(self) -> dict:
         with redirect_stdout(io.StringIO()):
-            claude.ejecutar("restaurar", "global", self.configuracion)
+            claude.ejecutar("apply", "global", self.configuracion)
         return config.leer_json(self.home / "settings.json")
 
     def test_la_clave_del_central_se_suma_a_las_del_pack(self) -> None:
-        ajustes = self.restaurar()
+        ajustes = self.aplicar()
 
         self.assertEqual({"deny": ["Read(x)"]}, ajustes["permissions"])
         self.assertEqual(self.plugins, ajustes["enabledPlugins"])
@@ -285,28 +285,28 @@ class AjustesPorCapasTest(unittest.TestCase):
     def test_la_clave_del_central_pisa_la_del_pack(self) -> None:
         config.escribir_json(self.ajustes_del_central, {"permissions": {"deny": ["Read(y)"]}})
 
-        self.assertEqual({"deny": ["Read(y)"]}, self.restaurar()["permissions"])
+        self.assertEqual({"deny": ["Read(y)"]}, self.aplicar()["permissions"])
 
-    def test_tras_restaurar_no_quedan_diferencias(self) -> None:
-        self.restaurar()
+    def test_tras_aplicar_no_quedan_diferencias(self) -> None:
+        self.aplicar()
 
         with redirect_stdout(io.StringIO()):
-            self.assertFalse(claude.ejecutar("estado", "global", self.configuracion))
+            self.assertFalse(claude.ejecutar("status", "global", self.configuracion))
 
     def test_guardar_lleva_cada_clave_a_la_capa_que_la_trae(self) -> None:
-        ajustes = self.restaurar()
+        ajustes = self.aplicar()
         ajustes["enabledPlugins"] = {"otro@mercado": True}
         ajustes["permissions"] = {"deny": ["Read(z)"]}
         config.escribir_json(self.home / "settings.json", ajustes)
         with redirect_stdout(io.StringIO()):
-            claude.ejecutar("guardar", "global", self.configuracion)
+            claude.ejecutar("pull", "global", self.configuracion)
 
         self.assertEqual({"enabledPlugins": {"otro@mercado": True}}, config.leer_json(self.ajustes_del_central))
         self.assertEqual({"permissions": {"deny": ["Read(z)"]}, "hooks": self.hooks},
                          config.leer_json(self.ajustes_del_pack))
 
     def test_guardar_sin_cambios_no_escribe_en_el_pack(self) -> None:
-        self.restaurar()
+        self.aplicar()
 
         self.assertEqual([], [ruta for _, ruta in plan.guardados(self.configuracion, "global")])
 

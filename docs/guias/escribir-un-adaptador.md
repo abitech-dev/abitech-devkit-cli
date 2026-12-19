@@ -6,7 +6,7 @@ un módulo de Python que el motor llama en cada `status`, `apply` y
 
 !!! note "Requisitos"
 
-    - Un repositorio central que ya restaura proyectos
+    - Un repositorio central con el que `devkit apply` ya configura proyectos
       ([tutorial](../tutoriales/primer-repositorio-central.md)).
     - El contrato que debe cumplir figura en
       [Contratos](../referencia/contratos.md#adaptador).
@@ -26,7 +26,7 @@ from abitech_devkit.fs import disco
 from abitech_devkit.modelo import del_proyecto
 
 NOMBRE = "mi-agente"
-API_VERSION = 1
+API_VERSION = 2
 CAPACIDADES = frozenset({"indice_de_reglas"})
 
 
@@ -41,11 +41,11 @@ def texto(etiqueta: str, configuracion: dict) -> bytes:
 
 
 def ejecutar(accion: str, etiqueta: str, configuracion: dict) -> bool:
-    if etiqueta == "global" or accion == "guardar":
+    if etiqueta == "global" or accion == "pull":
         return False
     destino, deseado = archivo(etiqueta, configuracion), texto(etiqueta, configuracion)
     distinto = not disco().existe(destino) or disco().leer(destino) != deseado
-    if accion == "estado":
+    if accion == "status":
         print(f"{etiqueta} (mi-agente): {'1 diferencias' if distinto else 'sin diferencias'}")
         return distinto
     if distinto:

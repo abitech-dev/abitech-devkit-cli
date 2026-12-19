@@ -65,7 +65,7 @@ parte en dos.
 
 - Cada adaptador declara sus capacidades. Lo que un agente no sabe cargar
   se avisa en el plan en lugar de omitirse en silencio.
-- `plan` ejecuta el mismo `restaurar` sobre un disco simulado, de modo que
+- `plan` ejecuta el mismo `apply` sobre un disco simulado, de modo que
   lo anunciado y lo escrito no pueden diferir.
 - Un manifiesto registra lo que generó cada adaptador. Apagar un agente
   retira solo eso y deja intacto lo que escribió el equipo.
