@@ -6,8 +6,8 @@ from pathlib import Path
 
 from abitech_devkit.fs import disco, escribir_texto
 
-# Segundos; sin red, `status` y el aviso de inicio no deben esperar más.
-ESPERA_DEL_REMOTO = 5
+# Sin red, `status` y el aviso de inicio no deben esperar más.
+SEGUNDOS_DE_ESPERA_DEL_REMOTO = 5
 # Identifica el hook que instala el motor; uno sin la marca es del proyecto.
 MARCA_DEL_HOOK = "# Instalado por devkit (devkit apply)."
 # Linux y macOS suelen traer solo `python3`; en Windows, `python3` puede ser
@@ -54,7 +54,7 @@ def git_en(proyecto: Path, *argumentos: str, espera: float | None = None) -> sub
 def esta_atrasado(repositorio: Path) -> bool | None:
     """Si `origin` tiene commits sin traer; None sin remoto o sin red."""
     try:
-        remoto = git_en(repositorio, "ls-remote", "origin", "HEAD", espera=ESPERA_DEL_REMOTO)
+        remoto = git_en(repositorio, "ls-remote", "origin", "HEAD", espera=SEGUNDOS_DE_ESPERA_DEL_REMOTO)
     except (OSError, subprocess.TimeoutExpired):
         return None
     if remoto.returncode != 0 or not remoto.stdout.strip():

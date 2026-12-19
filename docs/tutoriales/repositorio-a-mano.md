@@ -1,6 +1,6 @@
-# Primer repositorio central
+# Repositorio de configuración a mano
 
-Un repositorio central de prueba en diez minutos, en una carpeta aparte
+Un repositorio de configuración de prueba en diez minutos, en una carpeta aparte
 que no toca `~/.claude`. Lleva una regla global y una de biblioteca, un
 proyecto que recibe solo la suya y una edición que vuelve del proyecto al
 repositorio.
@@ -30,7 +30,7 @@ mkdir -p devkit-config/global/rules/core devkit-config/library/tech/backend mi-a
     $env:XDG_CONFIG_HOME = "$HOME/prueba-devkit/xdg"
     ```
 
-## 2. El repositorio central
+## 2. El repositorio de configuración
 
 Una regla de la base, que vale en todo proyecto:
 
@@ -95,7 +95,7 @@ git -C mi-app init -q
 devkit doctor
 ```
 
-`doctor` termina con `ok` en las líneas `máquina`, `central` y `config`.
+`doctor` termina con `ok` en las líneas `máquina`, `config` y `carga`.
 
 ## 4. Ver qué falta
 
@@ -104,9 +104,9 @@ devkit status
 ```
 
 ```text title="Salida"
-global: 1 diferencias
+global: 1 diferencia
   solo en el repositorio: rules/core/estilo.md
-mi-app (privado): 1 diferencias
+mi-app (privado): 1 diferencia
   solo en la biblioteca: rules/tech/python.md
 ```
 
@@ -117,10 +117,10 @@ devkit plan
 ```
 
 ```text title="Salida"
-global: 1 cambios
+global: 1 cambio
   crear: rules/core/estilo.md
 mi-app: 4 cambios
-  crear: <central>/devkit.lock
+  crear: <repositorio>/devkit.lock
   crear: .claude/rules/tech/python.md
   cambiar: .git/info/exclude
   crear: CLAUDE.local.md
@@ -135,8 +135,8 @@ devkit apply --si
 Repite el plan y termina con:
 
 ```text title="Salida"
-global: 1 archivos restaurados
-mi-app: 0 archivos restaurados; biblioteca copiada (1 cambios); CLAUDE.local.md actualizado; excluido de git: /CLAUDE.md, /CLAUDE.local.md, /.claude/
+global: 1 archivo aplicado
+mi-app: 0 archivos aplicados; biblioteca copiada (1 cambio); CLAUDE.local.md actualizado; excluido de git: /CLAUDE.md, /CLAUDE.local.md, /.claude/
 ```
 
 !!! info "Qué quedó escrito"
@@ -169,15 +169,20 @@ mi-app (privado): 2 diferencias
   editada en el proyecto: rules/tech/python.md
 ```
 
-`pull` lo trae al repositorio central: el `CLAUDE.md` a
-`projects/mi-app/` y la regla, a la biblioteca.
+`save` lo guarda en el repositorio de configuración: el `CLAUDE.md` en
+`projects/mi-app/` y la regla, en la biblioteca. Antes de escribir
+muestra cada archivo y pregunta.
 
 ```bash
-devkit pull mi-app
+devkit save mi-app
 ```
 
 ```text title="Salida"
-mi-app: 1 archivos guardados; biblioteca: 1 archivos guardados
+mi-app: 2 cambios en <repositorio>
+  cambiar: library/tech/backend/python.md
+  crear: projects/mi-app/CLAUDE.md
+¿Guardar estos cambios? [s/N] s
+mi-app: 1 archivo guardado; biblioteca: 1 archivo guardado
 ```
 
 Los dos quedan en `devkit-config/`, en `projects/mi-app/CLAUDE.md` y

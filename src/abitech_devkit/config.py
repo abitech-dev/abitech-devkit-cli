@@ -7,7 +7,6 @@ suma el `global` de cada organización entre el central y los packs.
 
 import copy
 import json
-import re
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, cast
@@ -19,9 +18,6 @@ from abitech_devkit.fs import archivos, disco, escribir_texto, leer_texto
 
 LISTAS_DE_LA_BASE = ("rutas", "rutas_personales", "plugins_personales")
 CONFIGURACION = "devkit.toml"
-# La 0.7.0 es la última que lo lee y lo convierte con `migrate`.
-FORMATO_RETIRADO = "devkit.json"
-CLAVE_SIMPLE = re.compile(r"^[A-Za-z0-9_-]+$")
 # Una lista más larga que esto va un elemento por línea.
 ANCHO_DE_LISTA = 60
 
@@ -78,9 +74,6 @@ def leer_repositorio(repositorio: Path) -> dict[str, Any] | None:
     """`devkit.toml` del repositorio tal como está escrito, o nada si no lo tiene."""
     if disco().existe(repositorio / CONFIGURACION):
         return leer_toml(repositorio / CONFIGURACION)
-    if disco().existe(repositorio / FORMATO_RETIRADO):
-        raise DevkitError(f"{repositorio / FORMATO_RETIRADO}: devkit ya no lee este formato. "
-                          f"Conviértalo a {CONFIGURACION} con `uvx abitechdev-devkit==0.7.0 migrate`.")
     return None
 
 
@@ -93,7 +86,7 @@ def de_una_organizacion(raiz: Path, escrito: dict[str, Any]) -> dict[str, Any]:
     proyectos = datos.pop("proyectos", {})
     datos.setdefault("global", {"rutas": []})
     datos["contexto"] = Contexto(raiz, (), tuple(paquetes.raices(datos.get("paquetes", []))))
-    return {**datos, "projects": proyectos, "escrito": escrito, "raiz": raiz,
+    return {**datos, "proyectos": proyectos, "escrito": escrito, "raiz": raiz,
             "carpetas": {etiqueta: raiz / "projects" / etiqueta for etiqueta in proyectos}}
 
 
@@ -123,12 +116,12 @@ def cargar(central: Path, maquina: dict[str, Any] | None = None) -> dict[str, An
         cargadas[nombre] = de_una_organizacion(raiz, datos)
         if "global" in datos:
             presentes.append(cargadas[nombre]["contexto"])
-    configuracion = {**principal, "global": copy.deepcopy(principal["global"]), "projects": {}, "carpetas": {}}
+    configuracion = {**principal, "global": copy.deepcopy(principal["global"]), "proyectos": {}, "carpetas": {}}
     for nombre, organizacion in cargadas.items():
-        for etiqueta, entrada in organizacion["projects"].items():
-            if etiqueta in configuracion["projects"]:
+        for etiqueta, entrada in organizacion["proyectos"].items():
+            if etiqueta in configuracion["proyectos"]:
                 raise DevkitError(f"Proyecto repetido: {etiqueta} (organización {nombre})")
-            configuracion["projects"][etiqueta] = entrada
+            configuracion["proyectos"][etiqueta] = entrada
             configuracion["carpetas"][etiqueta] = organizacion["carpetas"][etiqueta]
         if organizacion is not principal and "global" in organizacion["escrito"]:
             sumar_base(configuracion["global"], organizacion["global"])
@@ -140,7 +133,7 @@ def cargar(central: Path, maquina: dict[str, Any] | None = None) -> dict[str, An
                                               "rutas": configuracion["global"].get("rutas", [])}
         organizacion["global"] = {**organizacion["global"], **{
             clave: configuracion["global"][clave] for clave in ("destino", "espejos") if clave in configuracion["global"]}}
-        organizacion["sin_destino"] = [e for e in configuracion["sin_destino"] if e in organizacion["projects"]]
+        organizacion["sin_destino"] = [e for e in configuracion["sin_destino"] if e in organizacion["proyectos"]]
     return configuracion
 
 
@@ -160,7 +153,7 @@ def organizacion_de(configuracion: dict[str, Any], etiqueta: str) -> dict[str, A
     Para `global` es la que reúne las de todas.
     """
     for organizacion in configuracion.get("por_organizacion", {}).values():
-        if etiqueta in organizacion["projects"]:
+        if etiqueta in organizacion["proyectos"]:
             return cast(dict[str, Any], organizacion)
     return configuracion
 
@@ -223,10 +216,6 @@ def leer_toml(ruta: Path) -> dict[str, Any]:
     return datos_de_toml(leer_texto(ruta), ruta) if disco().existe(ruta) else {}
 
 
-def clave_toml(clave: str) -> str:
-    return clave if CLAVE_SIMPLE.match(clave) else json.dumps(clave, ensure_ascii=False)
-
-
 def valor_toml(valor: object) -> str:
     # Las secuencias de escape de JSON valen también en una cadena básica de TOML.
     if isinstance(valor, bool):
@@ -248,8 +237,8 @@ def a_toml(datos: dict[str, Any], ruta: tuple[str, ...] = ()) -> str:
     tablas = [(c, v) for c, v in datos.items() if isinstance(v, dict)]
     partes = []
     if ruta and (valores or not tablas):
-        partes.append(f"[{'.'.join(clave_toml(c) for c in ruta)}]\n")
-    partes += [f"{clave_toml(c)} = {valor_toml(v)}\n" for c, v in valores]
+        partes.append(f"[{'.'.join(maquina_local.clave_toml(c) for c in ruta)}]\n")
+    partes += [f"{maquina_local.clave_toml(c)} = {valor_toml(v)}\n" for c, v in valores]
     bloques = ["".join(partes)] if partes else []
     bloques += [a_toml(v, (*ruta, c)) for c, v in tablas]
     return "\n".join(b for b in bloques if b)

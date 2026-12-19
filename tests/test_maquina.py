@@ -100,13 +100,14 @@ class CentralTest(unittest.TestCase):
         with self.assertRaises(DevkitError) as error:
             maquina.ubicar_central({"central": str(self.raiz)}, self.raiz)
 
-        self.assertIn("no es un repositorio central", str(error.exception))
+        self.assertIn("no sirve como repositorio de configuración principal", str(error.exception))
 
     def test_sin_nada_dice_como_indicarlo(self) -> None:
         with self.assertRaises(DevkitError) as error:
             maquina.ubicar_central({}, self.raiz)
 
         self.assertIn("machine.toml", str(error.exception))
+        self.assertIn("No se encuentra el repositorio de configuración.", str(error.exception))
 
     def test_un_repositorio_con_global_y_sin_carpeta_global_es_central(self) -> None:
         escribir(self.raiz / "devkit.toml", 'paquetes = ["estandar"]\n\n[global]\ndestino = "~/.claude"\n')
@@ -229,14 +230,14 @@ class RutasDeLaMaquinaTest(unittest.TestCase):
         configuracion, _ = self.cargar({"destinos": {"fijo": "D:/otro", "suelto": "D:/suelto"},
                                         "espejos": ["//nuevo"]})
 
-        self.assertEqual("D:/otro", configuracion["projects"]["fijo"]["destino"])
-        self.assertEqual("D:/suelto", configuracion["projects"]["suelto"]["destino"])
+        self.assertEqual("D:/otro", configuracion["proyectos"]["fijo"]["destino"])
+        self.assertEqual("D:/suelto", configuracion["proyectos"]["suelto"]["destino"])
         self.assertEqual(["//nuevo"], configuracion["global"]["espejos"])
 
     def test_sin_destino_el_proyecto_queda_para_validar_y_se_marca(self) -> None:
         configuracion, _ = self.cargar({})
 
-        self.assertIn("suelto", configuracion["projects"])
+        self.assertIn("suelto", configuracion["proyectos"])
         self.assertEqual(["fijo", "suelto"], configuracion["sin_destino"])
         self.assertNotIn("espejos", configuracion["global"])
 
@@ -253,7 +254,7 @@ class RutasDeLaMaquinaTest(unittest.TestCase):
         configuracion, _ = self.cargar({"organizaciones": {"otra": str(organizacion)},
                                         "destinos": {"suelto": "C:/s"}})
 
-        self.assertIn("ajeno", configuracion["projects"])
+        self.assertIn("ajeno", configuracion["proyectos"])
         self.assertEqual(organizacion.resolve() / "projects" / "ajeno", configuracion["carpetas"]["ajeno"])
 
 

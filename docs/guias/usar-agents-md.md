@@ -6,9 +6,9 @@ misma fuente que usa Claude Code.
 
 !!! note "Requisitos"
 
-    - Un repositorio central que ya restaura proyectos
-      ([tutorial](../tutoriales/primer-repositorio-central.md)).
-    - `devkit` 0.2.0a10 o posterior; antes el adaptador se llamaba `codex`.
+    - Un repositorio de configuración con el que `devkit apply` ya configura
+      proyectos
+      ([tutorial](../tutoriales/repositorio-a-mano.md)).
 
 ## 1. Declarar el agente en el proyecto
 
@@ -52,7 +52,7 @@ otra-app (agents-md): 2 archivos generados
 por ruta:
 
 ```markdown
-<!-- Generado por devkit desde la configuración central; no se edita aquí. -->
+<!-- Generado por devkit desde el repositorio de configuración; no se edita aquí. -->
 
 ## Reglas por tipo de archivo
 

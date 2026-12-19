@@ -7,7 +7,7 @@
 
 <h1 align="center">DevKit CLI</h1>
 
-<p align="center">Sincroniza reglas, skills y hooks de agentes de IA entre una configuración central y cada proyecto</p>
+<p align="center">Sincroniza reglas, skills y hooks de agentes de IA entre un repositorio de configuración y cada proyecto</p>
 
 <p align="center">
   <a href="https://pypi.org/project/abitechdev-devkit/"><img alt="Versión publicada" src="https://img.shields.io/pypi/v/abitechdev-devkit?style=flat&color=1c6ccc&label=versi%C3%B3n"></a>
@@ -26,7 +26,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/diagramas/flujo-dark.svg">
-  <img alt="devkit copia del repositorio central a la carpeta global de cada agente y a cada proyecto, y trae de vuelta lo editado allí" src="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/diagramas/flujo.svg">
+  <img alt="devkit copia del repositorio de configuración a la carpeta global de cada agente y a cada proyecto, y trae de vuelta lo editado allí" src="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/diagramas/flujo.svg">
 </picture>
 
 Un agente de IA solo carga lo que está en su carpeta, así que una regla
@@ -42,7 +42,7 @@ que se editó allí.
       <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/destinos-dark.svg"><img alt="Destinos" src="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/destinos.svg" width="28"></picture><br><strong>Una fuente, varios destinos</strong><br>La carpeta global de cada agente y cada proyecto reciben solo lo suyo.
     </td>
     <td width="50%" valign="top">
-      <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/ida-y-vuelta-dark.svg"><img alt="Ida y vuelta" src="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/ida-y-vuelta.svg" width="28"></picture><br><strong>Ida y vuelta</strong><br><code>pull</code> trae lo editado en un proyecto y <code>status</code> muestra la diferencia antes.
+      <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/ida-y-vuelta-dark.svg"><img alt="Ida y vuelta" src="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/ida-y-vuelta.svg" width="28"></picture><br><strong>Ida y vuelta</strong><br><code>save</code> guarda lo editado en un proyecto y <code>status</code> muestra la diferencia antes.
     </td>
   </tr>
   <tr>
@@ -105,15 +105,15 @@ El ciclo de trabajo, sobre un proyecto o sobre todos:
 devkit status          # qué difiere en cada destino
 devkit plan mi-app     # qué escribiría apply
 devkit apply mi-app    # copia la versión guardada
-devkit pull mi-app     # trae lo editado al repositorio
+devkit save mi-app     # guarda lo editado en el repositorio
 ```
 
 | Verbo | Para qué |
 | --- | --- |
-| `status` | diferencias entre el repositorio central y cada destino |
+| `status` | diferencias entre el repositorio de configuración y cada destino |
 | `plan` | lo que `apply` crearía, cambiaría o borraría |
 | `apply` | aplica el plan, tras confirmar o con `--si` |
-| `pull` | trae al repositorio lo editado en el destino |
+| `save` | guarda en el repositorio lo editado en el destino, tras confirmar o con `--si` |
 | `check` | valida las reglas y mide su costo de contexto |
 | `test` | corre los casos de comportamiento de las reglas |
 | `doctor` | revisa versiones y rutas de la máquina |
@@ -122,14 +122,14 @@ devkit pull mi-app     # trae lo editado al repositorio
 | `detect` | propone las reglas de un proyecto según su stack |
 | `add` | declara un proyecto y anota su carpeta en la máquina |
 
-Los siete primeros actúan sobre `global`, un proyecto o `todo`, que es el valor por
-defecto, y `test` pide un proyecto. El detalle figura en la [referencia de comandos](https://abitech-dev.github.io/abitech-devkit-cli/referencia/comandos/).
+Los cinco primeros actúan sobre `global`, un proyecto o `todo`, que es el valor por
+defecto; `test` pide un proyecto y `doctor` no lleva objetivo. El detalle figura en la [referencia de comandos](https://abitech-dev.github.io/abitech-devkit-cli/referencia/comandos/).
 
 ### Configuración
 
 | Archivo | Dónde vive | Qué guarda |
 | --- | --- | --- |
-| [`devkit.toml`](https://abitech-dev.github.io/abitech-devkit-cli/referencia/devkit-toml/) | repositorio central y de cada organización | qué lleva cada destino |
+| [`devkit.toml`](https://abitech-dev.github.io/abitech-devkit-cli/referencia/devkit-toml/) | cada repositorio de configuración | qué lleva cada destino |
 | `devkit.lock` | junto a `devkit.toml` | la huella de cada pieza adoptada |
 | [`machine.toml`](https://abitech-dev.github.io/abitech-devkit-cli/referencia/machine-toml/) | `~/.config/devkit/` | las rutas de esta máquina, fuera de git |
 
@@ -152,7 +152,7 @@ mi-proyecto = "~/dev/mi-proyecto"
 ### Packs
 
 Un pack trae la base, la biblioteca y los perfiles como paquete de
-Python, y el repositorio central lo activa con `paquetes = ["<pack>"]`.
+Python, y el repositorio de configuración lo activa con `paquetes = ["<pack>"]`.
 El pack `estandar`, en español, figura en
 [packages/pack](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/pack/README.md);
 cómo crear uno, en la [guía](https://abitech-dev.github.io/abitech-devkit-cli/guias/crear-un-pack/).

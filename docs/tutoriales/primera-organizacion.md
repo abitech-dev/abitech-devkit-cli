@@ -1,4 +1,4 @@
-# Configuración de una organización
+# Crear un repositorio de configuración
 
 Este tutorial crea con `devkit init`, en quince minutos, el repositorio de
 configuración de una organización. Trae las reglas comunes del pack
@@ -79,7 +79,7 @@ devkit apply global --si
 Muestra el plan y termina con:
 
 ```text title="Salida"
-global: 38 archivos restaurados; ajustes actualizados
+global: 38 archivos aplicados; ajustes actualizados
 ```
 
 `claude-global/` tiene ahora las reglas `core/` y `tech/`, los hooks y
@@ -151,7 +151,7 @@ devkit apply mi-app --si
 Muestra el plan y termina con:
 
 ```text title="Salida"
-mi-app: 1 archivos restaurados; biblioteca copiada (2 cambios); CLAUDE.local.md actualizado; excluido de git: /CLAUDE.md, /CLAUDE.local.md, /.claude/
+mi-app: 1 archivo aplicado; biblioteca copiada (2 cambios); CLAUDE.local.md actualizado; excluido de git: /CLAUDE.md, /CLAUDE.local.md, /.claude/
 mi-app: hook commit-msg instalado
 ```
 
@@ -185,7 +185,7 @@ devkit plan global
 ```
 
 ```text title="Salida"
-global: 1 cambios
+global: 1 cambio
   cambiar: rules/core/04-language-standards.md
 ```
 

@@ -4,14 +4,14 @@ import unittest
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent / "src/abitech_devkit_pack"
-# La base viaja a los proyectos compartidos, donde no hay repositorio central.
-DE_LA_MAQUINA = re.compile(r"[A-Za-z]:/\w|~/\.claude/skills/|\bsync\.py\b|devkit\.(json|toml)|abitech-devkit-config")
+# La base viaja a los proyectos compartidos, sin repositorio de configuración.
+DE_LA_MAQUINA = re.compile(r"[A-Za-z]:/\w|~/\.claude/skills/|devkit\.(json|toml)|abitech-devkit-config")
 # Un patrón de `paths` no es una referencia.
 PERMITIDAS = {("rules/core/06-ai-instructions.md", '  - "devkit.toml"')}
 
 
 class BaseAutocontenidaTest(unittest.TestCase):
-    def test_ninguna_regla_ni_skill_de_la_base_nombra_el_repositorio_central(self) -> None:
+    def test_ninguna_regla_ni_skill_de_la_base_nombra_el_repositorio(self) -> None:
         halladas = []
         for archivo in sorted((RAIZ / "global").rglob("*.md")):
             relativa = archivo.relative_to(RAIZ / "global").as_posix()

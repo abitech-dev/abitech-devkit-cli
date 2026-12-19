@@ -1,7 +1,7 @@
 import unittest
 from unittest import mock
 
-from test_eleccion import Biblioteca, como_cargada
+from test_biblioteca import Biblioteca, como_cargada
 
 from abitech_devkit import biblioteca, esquema
 from abitech_devkit.config import escribir_json, escribir_toml
@@ -104,7 +104,7 @@ class EsquemasDelPaqueteTest(unittest.TestCase):
 class RevisarContraLosEsquemasTest(Biblioteca):
     def test_un_proyecto_sin_modo(self) -> None:
         configuracion = self.configuracion(extends=["laravel-base"])
-        del configuracion["projects"]["demo"]["modo"]
+        del configuracion["proyectos"]["demo"]["modo"]
 
         self.assertIn("demo: falta «modo»", biblioteca.revisar(como_cargada(configuracion)))
 

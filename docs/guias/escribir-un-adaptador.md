@@ -2,12 +2,13 @@
 
 Un adaptador lleva la configuración al formato de otro agente de IA. Es
 un módulo de Python que el motor llama en cada `status`, `apply` y
-`pull`.
+`save`.
 
 !!! note "Requisitos"
 
-    - Un repositorio central que ya restaura proyectos
-      ([tutorial](../tutoriales/primer-repositorio-central.md)).
+    - Un repositorio de configuración con el que `devkit apply` ya configura
+      proyectos
+      ([tutorial](../tutoriales/repositorio-a-mano.md)).
     - El contrato que debe cumplir figura en
       [Contratos](../referencia/contratos.md#adaptador).
 
@@ -21,17 +22,17 @@ El ejemplo junta las instrucciones y las reglas del proyecto en
 
 from pathlib import Path
 
-from abitech_devkit.config import expandir
 from abitech_devkit.fs import disco
+from abitech_devkit.maquina import expandir
 from abitech_devkit.modelo import del_proyecto
 
 NOMBRE = "mi-agente"
-API_VERSION = 1
+API_VERSION = 2
 CAPACIDADES = frozenset({"indice_de_reglas"})
 
 
 def archivo(etiqueta: str, configuracion: dict) -> Path:
-    return expandir(configuracion["projects"][etiqueta]["destino"]) / "MI-AGENTE.md"
+    return expandir(configuracion["proyectos"][etiqueta]["destino"]) / "MI-AGENTE.md"
 
 
 def texto(etiqueta: str, configuracion: dict) -> bytes:
@@ -41,16 +42,16 @@ def texto(etiqueta: str, configuracion: dict) -> bytes:
 
 
 def ejecutar(accion: str, etiqueta: str, configuracion: dict) -> bool:
-    if etiqueta == "global" or accion == "guardar":
+    if etiqueta == "global" or accion == "save":
         return False
     destino, deseado = archivo(etiqueta, configuracion), texto(etiqueta, configuracion)
     distinto = not disco().existe(destino) or disco().leer(destino) != deseado
-    if accion == "estado":
-        print(f"{etiqueta} (mi-agente): {'1 diferencias' if distinto else 'sin diferencias'}")
+    if accion == "status":
+        print(f"{etiqueta} (mi-agente): {'1 diferencia' if distinto else 'sin diferencias'}")
         return distinto
     if distinto:
         disco().escribir(destino, deseado)
-    print(f"{etiqueta} (mi-agente): {int(distinto)} archivos generados")
+    print(f"{etiqueta} (mi-agente): {'1 archivo generado' if distinto else 'sin cambios'}")
     return False
 
 
@@ -101,7 +102,7 @@ devkit status mi-app
 ```
 
 ```text title="Salida"
-mi-app (mi-agente): 1 archivos generados
+mi-app (mi-agente): 1 archivo generado
 ...
 mi-app (mi-agente): sin diferencias
 ```

@@ -7,6 +7,13 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Añadido
 
+- `--yes` y `-y` valen como `--si` en `apply` y `save`, y la pregunta
+  `[s/N]` acepta también `y` y `yes`. La ayuda y los errores de uso de
+  argparse salen en español: «uso», «argumentos», «opciones»,
+  «argumentos desconocidos», «faltan argumentos» y «opción no válida».
+- `devkit --help` agrupa los verbos en Empezar, A diario y Calidad, y la
+  ayuda de cada verbo dice para qué sirve y trae ejemplos. `devkit` sin
+  verbo muestra esa ayuda y sale con 0.
 - El README del pack `estandar` dice para quién es, qué impone cada pieza
   y cómo reemplazarla o quitarla, y que los hooks necesitan `python` en
   el PATH. Una prueba ata sus conteos a los archivos del pack.
@@ -49,6 +56,30 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Cambiado
 
+- `pull` se llama `save`, sin alias: en git, `pull` trae lo del remoto, y
+  este verbo hace lo contrario. Como `apply`, `save` muestra cada archivo
+  que crea, cambia o borra en el repositorio de configuración, con una
+  línea `ATENCIÓN` si borra, y escribe tras confirmar o con `--si`. Fuera
+  de una terminal y sin `--si` no escribe y sale con 1. `save --pr` hace
+  lo que hacía `pull --pr`. Para migrar:
+  - En scripts y CI, `devkit pull` pasa a `devkit save --si`.
+  - `devkit apply <proyecto>` renueva el `CLAUDE.local.md` de cada
+    proyecto, que nombraba `devkit pull`.
+- La ayuda, los mensajes y la documentación llaman «repositorio de
+  configuración» al repositorio que crea `init`, y «principal» al primero
+  que anota `join` en la máquina; «central» deja de ser un término
+  público. `doctor` muestra ese repositorio en la línea `config` y si la
+  configuración carga en la línea `carga`. La opción `--central`, la
+  variable `DEVKIT_CENTRAL` y la clave `central` de `machine.toml` no
+  cambian.
+- El contrato de adaptadores pasa a la versión 2: `ejecutar` recibe el
+  verbo de la CLI (`status`, `apply` o `save`) en lugar de `estado`,
+  `guardar` o `restaurar`, y lee los proyectos en `configuracion["proyectos"]`,
+  como en `devkit.toml`, no en `configuracion["projects"]`. Un adaptador
+  propio cambia esas cadenas y declara `API_VERSION = 2`; con la 1, el
+  motor lo rechaza y lo dice.
+- `apply` informa «archivos aplicados»; decía «archivos restaurados»,
+  también en el primer `apply`, que no restaura nada.
 - El pack `abitech` se llama `estandar`, sin alias del nombre anterior; la
   distribución sigue siendo `abitechdev-devkit-pack`. `init` lo declara con
   ese nombre y su plantilla. Para migrar, cambie `paquetes = ["abitech"]`
@@ -128,9 +159,19 @@ y [Semantic Versioning](https://semver.org/lang/es/).
     y el tope es de 20 000 tokens.
 - `[organizaciones]` en `devkit.toml`. Cada máquina anota sus
   organizaciones en `machine.toml`, como ya hace `devkit join`.
+- El aviso para un repositorio con `devkit.json`, que indicaba convertirlo
+  con `uvx abitechdev-devkit==0.7.0 migrate`. Ahora recibe el error de que
+  le falta `devkit.toml`.
 
 ### Corregido
 
+- Los conteos concuerdan con el número: «1 archivo aplicado», «1
+  diferencia», «1 cambio», «1 error». El hook `check_config_drift.py`
+  reconoce «1 diferencia», y una prueba pasa la salida real de `status`
+  por sus expresiones.
+- `check` revisa la configuración una vez y recorre la biblioteca un
+  número fijo de veces, sea cual sea el número de proyectos. La revisaba
+  una vez más por proyecto, y con 40 proyectos tardaba unos 30 segundos.
 - Un compartido excluye con `claudeMdExcludes` la regla de la base que
   `rutas` nombra por archivo, como `rules/core/00-ejemplo.md` de `init`
   sin packs; el patrón terminaba en `/**` y Claude Code la cargaba dos

@@ -13,12 +13,15 @@ from abitech_devkit.fs import contenido, disco, leer_texto
 from abitech_devkit.git import excluir_de_git, incluir_en_git
 from abitech_devkit.maquina import expandir
 from abitech_devkit.modelo import Modelo, Regla, de_la_base, del_proyecto
+from abitech_devkit.texto import contar
 
 NOMBRE = "agents-md"
-API_VERSION = 1
+API_VERSION = 2
 # Las reglas por ruta llegan como índice en `AGENTS.md`.
 CAPACIDADES = frozenset({"indice_de_reglas", "skills"})
-MARCA = "<!-- Generado por devkit desde la configuración central; no se edita aquí. -->"
+MARCA = "<!-- Generado por devkit desde el repositorio de configuración; no se edita aquí. -->"
+# Los AGENTS.md generados hasta la 0.10 llevan esta otra.
+MARCA_ANTERIOR = "<!-- Generado por devkit desde la configuración central; no se edita aquí. -->"
 MANIFIESTO = ".devkit-instalado.json"
 EXCLUIDAS_DE_GIT = ["AGENTS.md", ".agents/"]
 # Codex deja de leer el AGENTS.md al pasar de 32 KiB (`project_doc_max_bytes`).
@@ -33,10 +36,6 @@ def home_codex() -> Path:
 
 def home_agentes() -> Path:
     return Path.home() / ".agents"
-
-
-def leer(archivo: Path) -> str:
-    return leer_texto(archivo)
 
 
 def documento(cuerpos: list[str], indexadas: dict[str, Regla]) -> str:
@@ -78,7 +77,7 @@ def plan_proyecto(configuracion: dict[str, Any], etiqueta: str) -> dict[Path, Pa
 
     Todas sus reglas van al índice; `AGENTS.md` lleva su `CLAUDE.md`.
     """
-    destino = expandir(configuracion["projects"][etiqueta]["destino"])
+    destino = expandir(configuracion["proyectos"][etiqueta]["destino"])
     modelo = del_proyecto(configuracion, etiqueta)
     indexadas = {f".agents/rules/{regla.clave}": regla for regla in modelo.reglas}
     plan = archivos_de_skills(modelo, destino / ".agents" / "skills")
@@ -87,12 +86,8 @@ def plan_proyecto(configuracion: dict[str, Any], etiqueta: str) -> dict[Path, Pa
     return plan
 
 
-def agents_md_global(configuracion: dict[str, Any]) -> str:
-    return cast(str, plan_global(configuracion)[home_codex() / "AGENTS.md"])
-
-
 def agents_md_proyecto(configuracion: dict[str, Any], etiqueta: str) -> str:
-    destino = expandir(configuracion["projects"][etiqueta]["destino"])
+    destino = expandir(configuracion["proyectos"][etiqueta]["destino"])
     return cast(str, plan_proyecto(configuracion, etiqueta)[destino / "AGENTS.md"])
 
 
@@ -112,7 +107,7 @@ def deseado(origen: Path | str) -> bytes:
 def es_ajeno(destino: Path, instalados: set[str]) -> bool:
     """Un `AGENTS.md` que no generó el motor es del equipo."""
     return (destino.name == "AGENTS.md" and disco().existe(destino) and destino.as_posix() not in instalados
-            and MARCA not in leer(destino))
+            and not any(marca in leer_texto(destino) for marca in (MARCA, MARCA_ANTERIOR)))
 
 
 def borrar(archivo: Path, tope: Path) -> int:
@@ -156,34 +151,34 @@ def ubicacion(configuracion: dict[str, Any], etiqueta: str) -> tuple[Path, Path]
     """El manifiesto del destino y la carpeta de la que no se borra nada."""
     if etiqueta == "global":
         return home_agentes() / MANIFIESTO, home_agentes().parent
-    destino = expandir(configuracion["projects"][etiqueta]["destino"])
+    destino = expandir(configuracion["proyectos"][etiqueta]["destino"])
     return destino / ".agents" / MANIFIESTO, destino
 
 
 def ejecutar(accion: str, etiqueta: str, configuracion: dict[str, Any]) -> bool:
-    """Devuelve True si `estado` halló diferencias; `guardar` no aplica."""
+    """Devuelve True si `status` halló diferencias; `save` no escribe nada."""
     registro, tope = ubicacion(configuracion, etiqueta)
     if not disco().existe(tope):
         print(f"{etiqueta} (agents-md): el destino {tope} no existe; se omite.")
         return False
     plan = plan_global(configuracion) if etiqueta == "global" else plan_proyecto(configuracion, etiqueta)
-    if accion == "estado":
+    if accion == "status":
         lineas = comparar(plan, registro)
-        print(f"{etiqueta} (agents-md): {'sin diferencias' if not lineas else f'{len(lineas)} diferencias'}")
+        print(f"{etiqueta} (agents-md): {'sin diferencias' if not lineas else contar(len(lineas), 'diferencia')}")
         for linea in lineas:
             print(f"  {linea}")
         return bool(lineas)
-    if accion == "guardar":
+    if accion == "save":
         return False
     cambios, omitidos = aplicar(plan, registro, tope)
     extra = [f"omitido por ser del proyecto: {', '.join(omitidos)}"] if omitidos else []
-    if etiqueta != "global" and configuracion["projects"][etiqueta]["modo"] == "privado":
+    if etiqueta != "global" and configuracion["proyectos"][etiqueta]["modo"] == "privado":
         nuevas = excluir_de_git(tope, EXCLUIDAS_DE_GIT)
         extra += [f"excluido de git: {', '.join(nuevas)}"] if nuevas else []
     elif etiqueta != "global":
         versionadas = incluir_en_git(tope, EXCLUIDAS_DE_GIT)
         extra += [f"vuelve a git: {', '.join(versionadas)}"] if versionadas else []
-    print(f"{etiqueta} (agents-md): {cambios} archivos generados" + (f"; {'; '.join(extra)}" if extra else ""))
+    print(f"{etiqueta} (agents-md): {contar(cambios, 'archivo generado')}" + (f"; {'; '.join(extra)}" if extra else ""))
     return False
 
 
@@ -194,4 +189,4 @@ def retirar(etiqueta: str, configuracion: dict[str, Any]) -> None:
         return
     quitados = sum(borrar(Path(s), tope) for s in leer_json(registro).get("archivos", []))
     borrar(registro, tope)
-    print(f"{etiqueta} (agents-md): {quitados} archivos retirados")
+    print(f"{etiqueta} (agents-md): {contar(quitados, 'archivo retirado')}")

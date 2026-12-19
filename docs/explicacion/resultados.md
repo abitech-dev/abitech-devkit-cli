@@ -56,7 +56,7 @@ las reglas por ruta y cada proyecto lleva solo las de su stack.
 
 ## Cómo reproducirlo
 
-Desde una copia de este repositorio, con `uv sync`, el central indicado
+Desde una copia de este repositorio, con `uv sync`, el repositorio de configuración indicado
 en [machine.toml](../referencia/machine-toml.md) y los proyectos clonados:
 
 ```bash

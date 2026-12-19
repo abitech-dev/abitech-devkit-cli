@@ -5,7 +5,7 @@ los que declara `paquetes`, porque sus hooks corren en la máquina.
 """
 
 import sysconfig
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from importlib.metadata import EntryPoint, entry_points
 from pathlib import Path
 from typing import Any
@@ -21,15 +21,20 @@ def paquete(punto: EntryPoint) -> str:
     return dist.name if dist else punto.value
 
 
-def registrados() -> dict[str, EntryPoint]:
-    """Cada pack instalado con su *entry point*; un nombre repetido es error."""
+def por_nombre(registrados: Iterable[EntryPoint], tipo: str) -> dict[str, EntryPoint]:
+    """Cada *entry point* por su nombre; un nombre repetido es error."""
     puntos: dict[str, EntryPoint] = {}
-    for punto in entry_points(group=GRUPO):
+    for punto in registrados:
         if punto.name in puntos:
-            raise DevkitError(f"Dos paquetes registran el pack {punto.name} "
+            raise DevkitError(f"Dos paquetes registran el {tipo} {punto.name} "
                              f"({paquete(puntos[punto.name])} y {paquete(punto)}); desinstale uno.")
         puntos[punto.name] = punto
     return puntos
+
+
+def registrados() -> dict[str, EntryPoint]:
+    """Cada pack instalado con su *entry point*."""
+    return por_nombre(entry_points(group=GRUPO), "pack")
 
 
 def raiz(nombre: str, punto: EntryPoint) -> Path:

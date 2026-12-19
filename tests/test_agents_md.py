@@ -41,7 +41,7 @@ class Repositorio(unittest.TestCase):
 
     def configuracion(self, **proyecto) -> dict:
         return {"global": {"destino": str(self.home / ".claude"), "rutas": ["rules/core", "skills/testing-changes"]},
-                "projects": {"demo": {"destino": str(self.proyecto), "modo": "privado",
+                "proyectos": {"demo": {"destino": str(self.proyecto), "modo": "privado",
                                       "mas": ["laravel", "creating-laravel-endpoints"], **proyecto}},
                 "contexto": config.Contexto(self.raiz)}
 
@@ -60,8 +60,8 @@ class AgentsDelProyectoTest(Repositorio):
 
         self.assertNotIn("Codex", texto)
 
-    def test_restaurar_escribe_reglas_skills_y_las_saca_de_git(self) -> None:
-        agents_md.ejecutar("restaurar", "demo", self.configuracion())
+    def test_aplicar_escribe_reglas_skills_y_las_saca_de_git(self) -> None:
+        agents_md.ejecutar("apply", "demo", self.configuracion())
 
         self.assertIn("Comandos del proyecto.", (self.proyecto / "AGENTS.md").read_text(encoding="utf-8"))
         self.assertIn("# Laravel", (self.proyecto / ".agents/rules/tech/laravel.md").read_text(encoding="utf-8"))
@@ -69,7 +69,7 @@ class AgentsDelProyectoTest(Repositorio):
         exclusion = (self.proyecto / ".git/info/exclude").read_text(encoding="utf-8")
         self.assertIn("/AGENTS.md", exclusion)
         self.assertIn("/.agents/", exclusion)
-        self.assertFalse(agents_md.ejecutar("estado", "demo", self.configuracion()))
+        self.assertFalse(agents_md.ejecutar("status", "demo", self.configuracion()))
 
     def test_validar_acepta_un_agents_md_que_cabe(self) -> None:
         self.assertFalse(agents_md.validar(self.configuracion(), "demo"))
@@ -85,28 +85,29 @@ class AgentsDelProyectoTest(Repositorio):
         self.assertIn("AGENTS.md pesa", salida.getvalue())
 
     def test_estado_avisa_si_el_agents_md_se_edito_a_mano(self) -> None:
-        agents_md.ejecutar("restaurar", "demo", self.configuracion())
+        agents_md.ejecutar("apply", "demo", self.configuracion())
         escribir(self.proyecto / "AGENTS.md", agents_md.MARCA + "\neditado")
 
-        self.assertTrue(agents_md.ejecutar("estado", "demo", self.configuracion()))
+        self.assertTrue(agents_md.ejecutar("status", "demo", self.configuracion()))
 
     def test_no_pisa_un_agents_md_propio_del_proyecto(self) -> None:
         escribir(self.proyecto / "AGENTS.md", "# Del equipo\n")
 
-        agents_md.ejecutar("restaurar", "demo", self.configuracion())
+        agents_md.ejecutar("apply", "demo", self.configuracion())
 
         self.assertEqual("# Del equipo\n", (self.proyecto / "AGENTS.md").read_text(encoding="utf-8"))
 
-    def test_un_agents_md_con_la_marca_de_sync_py_es_ajeno(self) -> None:
-        viejo = "<!-- Generado por sync.py desde abitech-devkit-config; no se edita aquí. -->\nviejo"
-        escribir(self.proyecto / "AGENTS.md", viejo)
+    def test_reconoce_la_marca_de_versiones_anteriores(self) -> None:
+        anterior = "<!-- Generado por devkit desde la configuración central; no se edita aquí. -->"
+        escribir(self.proyecto / "AGENTS.md", anterior + "\nviejo\n")
 
-        agents_md.ejecutar("restaurar", "demo", self.configuracion())
+        agents_md.ejecutar("apply", "demo", self.configuracion())
 
-        self.assertEqual(viejo, (self.proyecto / "AGENTS.md").read_text(encoding="utf-8"))
+        texto = (self.proyecto / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertTrue(texto.startswith(agents_md.MARCA))
 
     def test_retirar_quita_lo_generado_y_deja_lo_ajeno(self) -> None:
-        agents_md.ejecutar("restaurar", "demo", self.configuracion())
+        agents_md.ejecutar("apply", "demo", self.configuracion())
         escribir(self.proyecto / ".agents/skills/ajena/SKILL.md")
 
         agents_md.retirar("demo", self.configuracion())
@@ -118,19 +119,19 @@ class AgentsDelProyectoTest(Repositorio):
 
 class AgentsGlobalTest(Repositorio):
     def test_incluye_las_reglas_core_y_indexa_las_que_tienen_ruta(self) -> None:
-        agents_md.ejecutar("restaurar", "global", self.configuracion())
+        agents_md.ejecutar("apply", "global", self.configuracion())
 
         texto = (self.home / ".codex/AGENTS.md").read_text(encoding="utf-8")
         self.assertIn("Sin relleno.", texto)
         self.assertNotIn("# Config", texto)
         self.assertIn("`**/AGENTS.md` → `", texto)
         self.assertTrue((self.home / ".agents/skills/testing-changes/SKILL.md").exists())
-        self.assertFalse(agents_md.ejecutar("estado", "global", self.configuracion()))
+        self.assertFalse(agents_md.ejecutar("status", "global", self.configuracion()))
 
     def test_no_toca_las_skills_de_terceros(self) -> None:
         escribir(self.home / ".agents/skills/aws-cdk/SKILL.md", "tercero")
 
-        agents_md.ejecutar("restaurar", "global", self.configuracion())
+        agents_md.ejecutar("apply", "global", self.configuracion())
         agents_md.retirar("global", self.configuracion())
 
         self.assertEqual("tercero", (self.home / ".agents/skills/aws-cdk/SKILL.md").read_text(encoding="utf-8"))

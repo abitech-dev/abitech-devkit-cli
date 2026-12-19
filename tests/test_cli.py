@@ -42,11 +42,6 @@ def error_de(argumentos: list[str]) -> str:
 
 
 class VerbosTest(unittest.TestCase):
-    def test_los_alias_en_espanol_ya_no_son_verbos(self) -> None:
-        for alias in ("estado", "planificar", "guardar", "restaurar", "validar", "probar", "unir"):
-            with self.subTest(alias=alias), redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
-                cli.construir_parser().parse_args([alias, "demo"])
-
     def test_central_vale_antes_y_despues_del_verbo(self) -> None:
         for argumentos in (["--central", "x", "status"], ["status", "--central", "x"],
                            ["--central", "y", "status", "--central", "x"], ["doctor", "--central", "x"]):
@@ -65,6 +60,76 @@ class VerbosTest(unittest.TestCase):
         argumentos = cli.construir_parser().parse_args(["test", "demo", "--muestras", "3"])
 
         self.assertEqual(("demo", ["--muestras", "3"]), (argumentos.objetivo, argumentos.opciones))
+
+    def test_yes_y_y_son_alias_de_si(self) -> None:
+        for argumentos in (["apply", "--yes"], ["apply", "-y"], ["save", "demo", "--yes"], ["save", "-y"]):
+            with self.subTest(argumentos=argumentos):
+                self.assertTrue(cli.construir_parser().parse_args(argumentos).si)
+
+    def ayuda(self, *argumentos: str) -> str:
+        salida = io.StringIO()
+        with redirect_stdout(salida), self.assertRaises(SystemExit):
+            cli.construir_parser().parse_args([*argumentos, "--help"])
+        return salida.getvalue()
+
+    def test_la_ayuda_esta_en_espanol(self) -> None:
+        for argumentos in ((), ("status",), ("test",), ("add",)):
+            with self.subTest(argumentos=argumentos):
+                ayuda = self.ayuda(*argumentos)
+
+                self.assertTrue(ayuda.startswith("uso: devkit"), ayuda)
+                self.assertIn("opciones:", ayuda)
+                self.assertIn("-h, --help", ayuda)
+                self.assertIn("muestra esta ayuda y sale", ayuda)
+                for ingles in ("usage:", "options:", "positional arguments", "show this help"):
+                    self.assertNotIn(ingles, ayuda)
+
+    def test_cada_verbo_dice_para_que_sirve_y_da_un_ejemplo(self) -> None:
+        for verbo in cli.VERBOS:
+            with self.subTest(verbo=verbo):
+                ayuda = self.ayuda(verbo)
+
+                self.assertIn(cli.VERBOS[verbo].descripcion.split()[0], ayuda)
+                self.assertIn(f"ejemplos:\n  devkit {verbo}", ayuda)
+
+    def test_la_ayuda_general_agrupa_los_verbos_por_momento_de_uso(self) -> None:
+        ayuda = self.ayuda()
+
+        posiciones = [ayuda.index(f"\n{grupo}:\n") for grupo in ("Empezar", "A diario", "Calidad")]
+        self.assertEqual(sorted(posiciones), posiciones)
+        for verbo in cli.VERBOS:
+            self.assertIn(f"\n  {verbo} ", ayuda)
+
+    def test_sin_verbo_imprime_la_ayuda(self) -> None:
+        salida = io.StringIO()
+
+        with redirect_stdout(salida):
+            codigo = cli.main([])
+
+        self.assertEqual(0, codigo)
+        self.assertTrue(salida.getvalue().startswith("uso: devkit"))
+        self.assertIn("A diario:", salida.getvalue())
+
+    def error_de_uso(self, *argumentos: str) -> str:
+        errores = io.StringIO()
+        with redirect_stderr(errores), self.assertRaises(SystemExit) as salida:
+            cli.construir_parser().parse_args(list(argumentos))
+        self.assertEqual(2, salida.exception.code)
+        return errores.getvalue()
+
+    def test_los_errores_de_uso_estan_en_espanol(self) -> None:
+        casos = {("apply", "--json"): "argumentos desconocidos: --json",
+                 ("bogus",): "opción no válida: 'bogus' (elija entre ",
+                 ("test",): "faltan argumentos: objetivo",
+                 ("add", "--nombre"): "argumento --nombre: falta su valor",
+                 ("pull",): "pull se llama ahora save"}
+        for argumentos, esperado in casos.items():
+            with self.subTest(argumentos=argumentos):
+                error = self.error_de_uso(*argumentos)
+
+                self.assertIn(esperado, error)
+                self.assertIn("uso: devkit", error)
+                self.assertIn("devkit", error.splitlines()[-1].split(": error: ")[0])
 
 
 class EjecucionTest(unittest.TestCase):
@@ -86,7 +151,7 @@ class EjecucionTest(unittest.TestCase):
         with mock.patch.object(adaptadores, "modulo", return_value=falso):
             codigo = cli.main(["--central", str(self.central), "status"])
 
-        self.assertEqual((0, [("estado", "global")]), (codigo, llamadas))
+        self.assertEqual((0, [("status", "global")]), (codigo, llamadas))
 
     def test_status_avisa_si_el_repositorio_no_trajo_lo_de_origin(self) -> None:
         falso = mock.Mock(ejecutar=lambda *_: False)
@@ -130,7 +195,7 @@ class EjecucionTest(unittest.TestCase):
         with mock.patch.object(adaptadores, "modulo", return_value=falso):
             cli.main(["--central", str(self.central), "status", "."])
 
-        self.assertEqual([("estado", "demo")], llamadas)
+        self.assertEqual([("status", "demo")], llamadas)
 
     def test_el_punto_reconoce_un_destino_escrito_por_un_enlace(self) -> None:
         base = Path(tempfile.mkdtemp())
@@ -147,7 +212,7 @@ class EjecucionTest(unittest.TestCase):
         with mock.patch.object(adaptadores, "modulo", return_value=falso):
             cli.main(["--central", str(self.central), "status", "."])
 
-        self.assertEqual([("estado", "demo")], llamadas)
+        self.assertEqual([("status", "demo")], llamadas)
 
     def test_el_punto_fuera_de_un_proyecto_lo_explica(self) -> None:
         self.en_la_carpeta(Path(tempfile.mkdtemp()))
@@ -156,14 +221,14 @@ class EjecucionTest(unittest.TestCase):
 
         self.assertIn("Ningún proyecto tiene su destino en", mensaje)
 
-    def test_pull_con_pr_pide_un_proyecto(self) -> None:
+    def test_save_con_pr_pide_un_proyecto(self) -> None:
         for objetivo in ("todo", "global"):
             with self.subTest(objetivo=objetivo):
-                mensaje = error_de(["--central", str(self.central), "pull", objetivo, "--pr"])
+                mensaje = error_de(["--central", str(self.central), "save", objetivo, "--pr"])
 
-                self.assertIn("pull --pr pide un proyecto", mensaje)
+                self.assertIn("save --pr pide un proyecto", mensaje)
 
-    def test_pull_con_pr_lo_hace_la_propuesta(self) -> None:
+    def test_save_con_pr_lo_hace_la_propuesta(self) -> None:
         proyecto = Path(tempfile.mkdtemp())
         escribir_central(self.central, {
             "global": {"destino": str(Path(tempfile.mkdtemp())), "rutas": []},
@@ -171,7 +236,7 @@ class EjecucionTest(unittest.TestCase):
         })
 
         with mock.patch.object(cli.propuesta, "proponer", return_value=0) as proponer:
-            codigo = cli.main(["--central", str(self.central), "pull", "demo", "--pr"])
+            codigo = cli.main(["--central", str(self.central), "save", "demo", "--pr"])
 
         self.assertEqual((0, "demo"), (codigo, proponer.call_args.args[1]))
 
@@ -213,6 +278,26 @@ class EjecucionTest(unittest.TestCase):
         self.assertEqual(1, codigo)
         self.assertIn("suelto (sin destino en esta máquina):", salida.getvalue())
         self.assertIn("«nada» no es una regla ni una skill", salida.getvalue())
+
+    def llamadas_de_check(self, proyectos: int) -> tuple[int, int]:
+        """Las veces que `check` revisa la organización y recorre una biblioteca."""
+        (self.central / "library/tech/backend").mkdir(parents=True, exist_ok=True)
+        (self.central / "library/tech/backend/laravel.md").write_text("# Laravel\n", encoding="utf-8")
+        config.escribir_toml(self.central / "devkit.toml", {
+            "global": {"destino": str(Path(tempfile.mkdtemp())), "rutas": []},
+            "proyectos": {f"p{n}": {"modo": "privado", "mas": ["laravel"]} for n in range(proyectos)},
+        }, "")
+        with mock.patch.object(cli.biblioteca, "revisar_organizacion", wraps=cli.biblioteca.revisar_organizacion) as revisar, \
+                mock.patch.object(cli.biblioteca, "indice_de", wraps=cli.biblioteca.indice_de) as indice, \
+                mock.patch.object(paquetes, "registrados", return_value={}), redirect_stdout(io.StringIO()):
+            cli.main(["--central", str(self.central), "check"])
+        return revisar.call_count, indice.call_count
+
+    def test_check_revisa_la_configuracion_una_vez_sea_cual_sea_el_numero_de_proyectos(self) -> None:
+        pocos, muchos = self.llamadas_de_check(2), self.llamadas_de_check(8)
+
+        self.assertEqual((1, 1), (pocos[0], muchos[0]))
+        self.assertEqual(pocos[1], muchos[1])
 
     def con_una_regla_larga_en_la_base(self) -> None:
         config.escribir_toml(self.central / "devkit.toml", {
@@ -410,6 +495,12 @@ class EjecucionTest(unittest.TestCase):
         self.assertEqual(0, self.aplicar(terminal=True, respuesta="s")[0])
         self.assertTrue((home / "rules/core/00.md").exists())
 
+    def test_apply_en_terminal_acepta_y_como_respuesta(self) -> None:
+        home = self.con_una_regla()
+
+        self.assertEqual(0, self.aplicar(terminal=True, respuesta="y")[0])
+        self.assertTrue((home / "rules/core/00.md").exists())
+
     def test_apply_sin_respuesta_no_escribe(self) -> None:
         # En Windows el dispositivo nulo dice ser una terminal y no responde.
         home = self.con_una_regla()
@@ -436,6 +527,62 @@ class EjecucionTest(unittest.TestCase):
         self.assertIn("Interrumpido; nada más se escribió.", errores.getvalue())
         self.assertNotIn("Traceback", errores.getvalue())
         self.assertEqual([], list(home.iterdir()))
+
+    def guardar(self, *opciones: str, terminal: bool = False, respuesta: str = "") -> tuple[int, str]:
+        salida = io.StringIO()
+        with redirect_stdout(salida), mock.patch.object(cli.sys.stdin, "isatty", return_value=terminal), \
+                mock.patch("builtins.input", return_value=respuesta):
+            codigo = cli.main(["--central", str(self.central), "save", "global", *opciones])
+        return codigo, salida.getvalue()
+
+    def con_una_regla_editada(self) -> Path:
+        """Un global con la regla editada, otra nueva y sin una que el repositorio tiene."""
+        home = self.con_una_regla()
+        (home / "rules/core").mkdir(parents=True)
+        (home / "rules/core/00.md").write_text("editada", encoding="utf-8")
+        (home / "rules/core/01.md").write_text("nueva", encoding="utf-8")
+        (self.central / "global/rules/core/02.md").write_text("vieja", encoding="utf-8")
+        return home
+
+    def test_save_sin_terminal_ni_si_muestra_lo_que_guardaria_y_no_escribe(self) -> None:
+        self.con_una_regla_editada()
+
+        codigo, salida = self.guardar()
+
+        self.assertEqual(1, codigo)
+        self.assertIn(f"global: 3 cambios en {self.central.resolve()}", salida)
+        self.assertIn("  cambiar: global/rules/core/00.md\n", salida)
+        self.assertIn("  crear: global/rules/core/01.md\n", salida)
+        self.assertIn("  borrar: global/rules/core/02.md\n", salida)
+        self.assertIn("ATENCIÓN: se borra 1 archivo del repositorio", salida)
+        self.assertIn("use --si para guardar", salida)
+        self.assertEqual("regla", (self.central / "global/rules/core/00.md").read_text(encoding="utf-8"))
+        self.assertTrue((self.central / "global/rules/core/02.md").exists())
+
+    def test_save_con_si_guarda_sin_preguntar(self) -> None:
+        self.con_una_regla_editada()
+
+        codigo, _ = self.guardar("--si")
+
+        self.assertEqual(0, codigo)
+        self.assertEqual("editada", (self.central / "global/rules/core/00.md").read_text(encoding="utf-8"))
+        self.assertFalse((self.central / "global/rules/core/02.md").exists())
+
+    def test_save_en_terminal_guarda_solo_si_se_confirma(self) -> None:
+        self.con_una_regla_editada()
+
+        codigo, salida = self.guardar(terminal=True, respuesta="n")
+        self.assertEqual((1, "regla"), (codigo, (self.central / "global/rules/core/00.md").read_text(encoding="utf-8")))
+        self.assertIn("Nada escrito.", salida)
+        self.assertEqual(0, self.guardar(terminal=True, respuesta="s")[0])
+        self.assertEqual("editada", (self.central / "global/rules/core/00.md").read_text(encoding="utf-8"))
+
+    def test_save_sin_cambios_no_pregunta(self) -> None:
+        home = self.con_una_regla()
+        (home / "rules/core").mkdir(parents=True)
+        (home / "rules/core/00.md").write_text("regla", encoding="utf-8")
+
+        self.assertEqual((0, "global: sin cambios\n"), self.guardar())
 
     def respaldos(self) -> Path:
         return self.central / "devkit" / "respaldos"
@@ -532,7 +679,7 @@ class EjecucionTest(unittest.TestCase):
         with redirect_stdout(salida):
             codigo = cli.main(["--central", str(self.central), "plan"])
 
-        self.assertEqual((1, "global: 1 cambios\n  crear: rules/core/00.md\n"), (codigo, salida.getvalue()))
+        self.assertEqual((1, "global: 1 cambio\n  crear: rules/core/00.md\n"), (codigo, salida.getvalue()))
         self.assertEqual([], list(home.iterdir()))
 
     def test_plan_sin_cambios_termina_en_cero(self) -> None:
@@ -583,7 +730,7 @@ class EjecucionTest(unittest.TestCase):
     def test_un_proyecto_nombrado_sin_carpeta_sale_con_2_y_dice_como_corregirlo(self) -> None:
         proyecto, _ = self.con_carpetas_que_faltan()
 
-        for verbo in ("status", "plan", "apply", "pull"):
+        for verbo in ("status", "plan", "apply", "save"):
             with self.subTest(verbo=verbo):
                 mensaje = error_de(["--central", str(self.central), verbo, "demo"])
 
@@ -600,12 +747,12 @@ class EjecucionTest(unittest.TestCase):
         self.assertIn(f"espejos en {maquina.ruta()}", mensaje)
         self.assertFalse(espejo.exists())
 
-    def test_pull_global_no_revisa_los_espejos_que_no_lee(self) -> None:
+    def test_save_global_no_revisa_los_espejos_que_no_lee(self) -> None:
         _, espejo = self.con_carpetas_que_faltan()
         errores = io.StringIO()
 
         with redirect_stdout(io.StringIO()), redirect_stderr(errores):
-            codigo = cli.main(["--central", str(self.central), "pull", "global"])
+            codigo = cli.main(["--central", str(self.central), "save", "global"])
 
         self.assertEqual((0, ""), (codigo, errores.getvalue()))
         self.assertFalse(espejo.exists())
@@ -652,14 +799,6 @@ class EjecucionTest(unittest.TestCase):
         self.assertEqual(organizacion.resolve(), maquina.expandir(datos["organizaciones"]["acme"]))
         self.assertIn("acme", salida.getvalue())
         self.assertIn("erp", salida.getvalue())
-
-    def test_doctor_dice_donde_esta_el_central(self) -> None:
-        salida = io.StringIO()
-
-        with redirect_stdout(salida):
-            cli.main(["--central", str(self.central), "doctor"])
-
-        self.assertIn(f"central  {self.central.resolve()} ok", salida.getvalue())
 
 
 class ConfiguracionInvalidaTest(unittest.TestCase):
@@ -731,8 +870,8 @@ class ConfiguracionInvalidaTest(unittest.TestCase):
         self.assertEqual(0, codigo)
 
 
-class PullSobreUnPackTest(unittest.TestCase):
-    """`pull` no escribe en un pack instalado, que la próxima versión pisaría."""
+class SaveSobreUnPackTest(unittest.TestCase):
+    """`save` no escribe en un pack instalado, que la próxima versión pisaría."""
 
     def setUp(self) -> None:
         self.central = Path(tempfile.mkdtemp()) / "central"
@@ -751,21 +890,37 @@ class PullSobreUnPackTest(unittest.TestCase):
             parche.start()
             self.addCleanup(parche.stop)
 
-    def pull(self) -> int:
+    def guardar(self) -> int:
         with redirect_stdout(io.StringIO()):
-            return cli.main(["--central", str(self.central), "pull", "global"])
+            return cli.main(["--central", str(self.central), "save", "global", "--si"])
 
     def test_se_detiene_sin_tocar_el_pack_instalado(self) -> None:
         with mock.patch.object(paquetes, "es_copia_instalada", return_value=True):
-            mensaje = error_de(["--central", str(self.central), "pull", "global"])
+            mensaje = error_de(["--central", str(self.central), "save", "global", "--si"])
 
         self.assertIn("rules", mensaje)
         self.assertIn("a.md", mensaje)
         self.assertEqual("del pack\n", (self.pack / "global/rules/a.md").read_text(encoding="utf-8"))
 
+    def test_save_con_pr_se_detiene_antes_de_la_propuesta(self) -> None:
+        proyecto = Path(tempfile.mkdtemp())
+        escribir_central(self.central, {
+            "paquetes": ["falso"],
+            "global": {"destino": self.home.as_posix(), "rutas": ["rules/a.md"]},
+            "proyectos": {"demo": {"modo": "privado", "destino": str(proyecto)}},
+        })
+        pisada = [("cambiar", self.pack / "global/rules/a.md")]
+        with (mock.patch.object(paquetes, "es_copia_instalada", return_value=True),
+              mock.patch.object(cli.plan, "guardados", return_value=pisada),
+              mock.patch.object(cli.propuesta, "proponer") as proponer):
+            mensaje = error_de(["--central", str(self.central), "save", "demo", "--pr"])
+
+        self.assertIn("pack instalado", mensaje)
+        proponer.assert_not_called()
+
     def test_guarda_en_un_pack_editable(self) -> None:
         with mock.patch.object(paquetes, "es_copia_instalada", return_value=False):
-            self.assertEqual(0, self.pull())
+            self.assertEqual(0, self.guardar())
 
         self.assertEqual("editada\n", (self.pack / "global/rules/a.md").read_text(encoding="utf-8"))
 

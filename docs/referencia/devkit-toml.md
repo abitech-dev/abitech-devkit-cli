@@ -1,8 +1,7 @@
 # devkit.toml
 
 Las claves de `devkit.toml`, el archivo que declara qué lleva cada
-destino. Cada repositorio de configuración, el central y cada
-organización, tiene el suyo. `devkit check` valida el de cada
+destino. Cada repositorio de configuración tiene el suyo. `devkit check` valida el de cada
 organización tal como está escrito, sin claves fuera del esquema
 [`devkit.schema.json`](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/src/abitech_devkit/esquemas/devkit.schema.json).
 
@@ -34,7 +33,7 @@ agentes = ["claude", "agents-md"]
 | Clave | Tipo | Qué es |
 | --- | --- | --- |
 | `paquetes` | lista de nombres | packs que se usan, de mayor a menor prioridad; cada organización usa los suyos |
-| `global` | tabla | obligatoria; la base de la organización, que la hace también central |
+| `global` | tabla | obligatoria; la base de la organización |
 | `proyectos` | tabla nombre → tabla | cada proyecto, por su nombre |
 
 ## `[global]`
@@ -61,7 +60,7 @@ bases de todas las organizaciones presentes. Suma sus `rutas`,
 `rutas_personales` y `plugins_personales` y sus packs. Ante un mismo
 archivo manda el orden por organización entera: el `global/` de la
 principal, sus packs, el `global/` de la segunda, sus packs. Una skill que solo trae una organización se
-declara en su repositorio, no en el central.
+declara en su repositorio, no en el principal.
 
 ## `[proyectos.<nombre>]`
 
@@ -83,7 +82,7 @@ que detiene a todos los verbos.
 Lo que lleva un proyecto es la unión de sus perfiles, más `mas`, menos
 `menos`. Un nombre de `mas` que es a la vez regla y skill cuenta como
 regla. Un error en la configuración del objetivo detiene `status`, `plan`,
-`apply` y `pull` antes de escribir; ver [Comandos](comandos.md).
+`apply` y `save` antes de escribir; ver [Comandos](comandos.md).
 
 ## Rutas
 

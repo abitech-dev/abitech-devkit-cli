@@ -12,7 +12,7 @@ hide:
 
 # Las instrucciones de sus agentes de IA, <span>en un solo lugar</span>
 
-<p class="dk-hero__lema">Reglas, skills y hooks en un repositorio central.
+<p class="dk-hero__lema">Reglas, skills y hooks en un repositorio de configuración.
 <code>devkit</code> lleva a cada agente y a cada proyecto solo lo suyo, y
 trae de vuelta lo que se edita allí.</p>
 
@@ -30,7 +30,7 @@ trae de vuelta lo que se edita allí.</p>
     devkit doctor
     ```
 
-    Con el motor solo, `init`, `apply`, `status`, `pull` y `check`
+    Con el motor solo, `init`, `apply`, `status`, `save` y `check`
     funcionan con las reglas de su organización. `test` necesita un pack
     que traiga su probador de casos.
 
@@ -59,14 +59,14 @@ Qué escribiría `apply`.
 
 Copia la versión guardada.
 </div>
-<div markdown>`pull`
+<div markdown>`save`
 
-Trae lo editado al repositorio.
+Guarda lo editado en el repositorio.
 </div>
 </div>
 
-![devkit copia del repositorio central a la carpeta global de cada agente y a cada proyecto, y trae de vuelta lo editado allí](diagramas/flujo.svg#only-light)
-![devkit copia del repositorio central a la carpeta global de cada agente y a cada proyecto, y trae de vuelta lo editado allí](diagramas/flujo-dark.svg#only-dark)
+![devkit copia del repositorio de configuración a la carpeta global de cada agente y a cada proyecto, y trae de vuelta lo editado allí](diagramas/flujo.svg#only-light)
+![devkit copia del repositorio de configuración a la carpeta global de cada agente y a cada proyecto, y trae de vuelta lo editado allí](diagramas/flujo-dark.svg#only-dark)
 
 ## Qué resuelve
 
@@ -78,7 +78,7 @@ Trae lo editado al repositorio.
 
 -   :material-swap-horizontal:{ .lg } __Ida y vuelta__
 
-    `status` muestra la diferencia y `pull` guarda lo editado en un
+    `status` muestra la diferencia y `save` guarda lo editado en un
     proyecto.
 
 -   :material-domain:{ .lg } __Una configuración por organización__
@@ -108,8 +108,8 @@ Trae lo editado al repositorio.
 
     ---
 
-    - [:octicons-arrow-right-24: Configuración de una organización](tutoriales/primera-organizacion.md)
-    - [:octicons-arrow-right-24: Primer repositorio central](tutoriales/primer-repositorio-central.md)
+    - [:octicons-arrow-right-24: Crear un repositorio de configuración](tutoriales/primera-organizacion.md)
+    - [:octicons-arrow-right-24: Repositorio de configuración a mano](tutoriales/repositorio-a-mano.md)
 
 -   :material-hammer-wrench:{ .lg } __Lograr una tarea__
 

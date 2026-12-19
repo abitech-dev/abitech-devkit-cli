@@ -1,4 +1,4 @@
-"""Guarda lo editado en una rama nueva y abre su PR (`devkit pull --pr`).
+"""Guarda lo editado en una rama nueva y abre su PR (`devkit save --pr`).
 
 Trabaja en un worktree de la rama principal del remoto, así no toca la copia
 del central en uso. La rama lleva también la tabla del proyecto y su huella.
@@ -18,6 +18,7 @@ from abitech_devkit import alta, biblioteca, config, fs
 from abitech_devkit.errores import DevkitError
 from abitech_devkit.fs import escribir_texto, leer_texto
 from abitech_devkit.git import es_de_wsl, git_en
+from abitech_devkit.texto import contar
 
 
 def git(carpeta: Path, *argumentos: str) -> str:
@@ -74,7 +75,7 @@ def llevar_declaracion(origen: Path, copia: Path, etiqueta: str) -> bool:
 def proponer(configuracion: dict[str, Any], etiqueta: str, guardar: Callable[[dict[str, Any]], object]) -> int:
     carpeta = config.carpeta_del_proyecto(configuracion, etiqueta)
     if es_de_wsl(carpeta):
-        raise DevkitError("pull --pr no admite una central dentro de WSL; use pull sin --pr.")
+        raise DevkitError("save --pr no admite un repositorio de configuración dentro de WSL; use save sin --pr.")
     repositorio = Path(git(carpeta, "rev-parse", "--show-toplevel")).resolve()
     git(repositorio, "fetch", "-q", "origin")
     base = rama_principal(repositorio)
@@ -90,8 +91,8 @@ def proponer(configuracion: dict[str, Any], etiqueta: str, guardar: Callable[[di
             guardar(en_copia)
         fuera = [ruta.as_posix() for _, ruta in simulado.cambios() if not dentro(ruta, copia)]
         if fuera:
-            raise DevkitError(f"{etiqueta}: pull --pr guarda solo dentro de {repositorio.as_posix()}, y esto "
-                             f"caería fuera de ella: {', '.join(fuera)}. Use pull sin --pr.")
+            raise DevkitError(f"{etiqueta}: save --pr guarda solo dentro de {repositorio.as_posix()}, y esto "
+                             f"caería fuera de ella: {', '.join(fuera)}. Use save sin --pr.")
         guardar(en_copia)
         if llevar_declaracion(carpeta.parent.parent, carpetas[etiqueta].parent.parent, etiqueta):
             biblioteca.escribir_bloqueo(en_copia, etiqueta)
@@ -105,9 +106,9 @@ def proponer(configuracion: dict[str, Any], etiqueta: str, guardar: Callable[[di
         confirmado = True
         git(copia, "push", "-q", "-u", "origin", rama)
         subido = True
-        cuerpo = "Guardado con `devkit pull --pr`:\n\n" + "\n".join(f"- `{a}`" for a in archivos)
+        cuerpo = "Guardado con `devkit save --pr`:\n\n" + "\n".join(f"- `{a}`" for a in archivos)
         enlace = abrir_pr(repositorio, rama, titulo, cuerpo) if shutil.which("gh") else "abra el PR en el remoto"
-        print(f"{etiqueta}: {len(archivos)} archivos en la rama {rama}; {enlace}")
+        print(f"{etiqueta}: {contar(len(archivos), 'archivo')} en la rama {rama}; {enlace}")
         return 0
     finally:
         git_en(repositorio, "worktree", "remove", "--force", str(copia))

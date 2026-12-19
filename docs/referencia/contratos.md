@@ -25,16 +25,16 @@ del pack en `paquetes`.
 
 Prioridad entre capas:
 
-- Por archivo, en la base, la biblioteca y los perfiles. El central pisa
-  al pack, y un pack anterior en `paquetes` pisa a uno posterior. Un
+- Por archivo, en la base, la biblioteca y los perfiles. El repositorio de configuración
+  pisa al pack, y un pack anterior en `paquetes` pisa a uno posterior. Un
   proyecto solo ve las capas de su organización. En la base global, cada
   organización entra entera tras la anterior: su `global/` y luego sus
-  packs, empezando por el central.
+  packs, empezando por la principal.
 - Un archivo que solo está en el destino pertenece a la primera capa que
-  tiene su entrada de `rutas`; `pull` lo guarda allí.
+  tiene su entrada de `rutas`; `save` lo guarda allí.
 - Por clave de primer nivel en `agents/claude/settings.json`. Cada clave de
-  `claves_de_ajustes` sale de la primera capa que la trae, y `pull` la
-  guarda allí; la que ninguna trae va al central. Un central que solo
+  `claves_de_ajustes` sale de la primera capa que la trae, y `save` la
+  guarda allí; la que ninguna trae va al repositorio. Un repositorio que solo
   quiere sumar `enabledPlugins` lleva un `settings.json` con esa clave y
   sigue recibiendo los permisos y hooks del pack.
 
@@ -90,7 +90,7 @@ sale con 2 sin correrlo.
 ### catalog.json
 
 Cada clave es una pieza de la biblioteca (`tech/laravel`,
-`practices/release/tag`). Una entrada del central pisa la del pack.
+`practices/release/tag`). Una entrada del repositorio de configuración pisa la del pack.
 
 | Clave | Tipo | Qué es |
 | --- | --- | --- |
@@ -134,9 +134,9 @@ point* es el del agente en `agentes`.
 | Atributo | Tipo | Qué es |
 | --- | --- | --- |
 | `NOMBRE` | `str` | el mismo nombre del *entry point* |
-| `API_VERSION` | `int` | `1` |
+| `API_VERSION` | `int` | `2` |
 | `CAPACIDADES` | `frozenset[str]` | lo que el agente sabe cargar, de la tabla siguiente |
-| `ejecutar(accion, etiqueta, configuracion) -> bool` | función | `accion` es `estado`, `guardar` o `restaurar`; devuelve `True` si `estado` halló diferencias |
+| `ejecutar(accion, etiqueta, configuracion) -> bool` | función | `accion` es el verbo `status`, `apply` o `save`; devuelve `True` si `status` halló diferencias |
 | `retirar(etiqueta, configuracion) -> None` | función, opcional | quita lo suyo cuando el destino deja de usar el agente |
 | `validar(configuracion, etiqueta) -> bool` | función, opcional | `check` la corre tras los errores de configuración de un proyecto con carpeta en la máquina; devuelve `True` si halló errores |
 | `validar_base(configuracion) -> bool` | función, opcional | `check` sin objetivo o con `global` la corre una vez por organización, también en la CI; valida su base y su biblioteca desde las capas y devuelve `True` si halló errores |
@@ -144,7 +144,7 @@ point* es el del agente en `agentes`.
 
 `etiqueta` es `global` o el nombre de un proyecto. Toda lectura y
 escritura pasa por `abitech_devkit.fs.disco()`, para que `plan` simule
-`restaurar` sin escribir.
+`apply` sin escribir.
 
 | Capacidad | El agente carga… | Sin ella |
 | --- | --- | --- |
@@ -158,7 +158,7 @@ Adaptadores incluidos:
 
 | Nombre | Capacidades | Escribe |
 | --- | --- | --- |
-| `claude` | todas | `~/.claude/`, `CLAUDE.md` y `.claude/` del proyecto |
+| `claude` | `reglas_por_ruta`, `skills`, `hooks` y `subagentes` | `~/.claude/`, `CLAUDE.md` y `.claude/` del proyecto |
 | `agents-md` | `indice_de_reglas`, `skills` | `AGENTS.md` y `.agents/`; global en `~/.codex/AGENTS.md` y `~/.agents/` |
 
 Errores al cargar:

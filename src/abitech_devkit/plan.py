@@ -1,7 +1,7 @@
-"""Qué cambia `restaurar` en un destino, y `restaurar` mismo.
+"""Qué cambia `apply` en un destino, y `apply` mismo.
 
 Los adaptadores leen y escriben por `fs.disco()`. El plan corre el mismo
-`restaurar` sobre el disco simulado, así que anuncia lo que hará sin tocar nada.
+`apply` sobre el disco simulado, así que anuncia lo que hará sin tocar nada.
 """
 
 import io
@@ -12,29 +12,29 @@ from typing import Any, NamedTuple
 
 from abitech_devkit import adaptadores, config, fs, git, maquina
 
-# Carpeta del respaldo para lo que `restaurar` escribe fuera del destino.
+# Carpeta del respaldo para lo que `apply` escribe fuera del destino.
 FUERA_DEL_DESTINO = "fuera-del-destino"
 
 
 def instalar_hook_de_commits(configuracion: dict[str, Any], etiqueta: str) -> None:
     """La norma de commits la revisa git, sea cual sea el agente."""
-    destino = maquina.expandir(configuracion["projects"][etiqueta]["destino"])
+    destino = maquina.expandir(configuracion["proyectos"][etiqueta]["destino"])
     hook = configuracion["global"].get("verificador_de_commits")
     if hook and fs.disco().existe(destino):
         verificador = configuracion["contexto"].ubicar("global", hook) / hook
         if not fs.disco().existe(verificador):
-            print(f"{etiqueta}: hook commit-msg omitido; ni el central ni un pack traen {hook}")
+            print(f"{etiqueta}: hook commit-msg omitido; ni el repositorio de configuración ni un pack traen {hook}")
             return
         estado = git.instalar_commit_msg(destino, verificador)
         if estado != "al día":
             print(f"{etiqueta}: hook commit-msg {estado}")
 
 
-def restaurar(configuracion: dict[str, Any], etiqueta: str) -> None:
+def aplicar(configuracion: dict[str, Any], etiqueta: str) -> None:
     """Escribe en el destino lo de cada agente activo y retira lo de los inactivos."""
     configuracion = config.organizacion_de(configuracion, etiqueta)
     for agente in adaptadores.activos(configuracion, etiqueta):
-        adaptadores.modulo(agente).ejecutar("restaurar", etiqueta, configuracion)
+        adaptadores.modulo(agente).ejecutar("apply", etiqueta, configuracion)
     for agente in adaptadores.inactivos(configuracion, etiqueta):
         retirar = getattr(adaptadores.modulo(agente), "retirar", None)
         if retirar:
@@ -62,10 +62,10 @@ def claves_distintas(antes: bytes, despues: bytes) -> tuple[str, ...]:
 
 
 def calcular(configuracion: dict[str, Any], etiqueta: str) -> list[Cambio]:
-    """Cada archivo que `restaurar` crearía, cambiaría o borraría."""
+    """Cada archivo que `apply` crearía, cambiaría o borraría."""
     # Lo que narran los adaptadores describe escrituras que aquí no ocurren.
     with fs.simulado() as disco, redirect_stdout(io.StringIO()):
-        restaurar(configuracion, etiqueta)
+        aplicar(configuracion, etiqueta)
     return [Cambio(operacion, ruta, claves_distintas(ruta.read_bytes(), disco.leer(ruta))
                    if operacion == "cambiar" and ruta.suffix == ".json" else ())
             for operacion, ruta in disco.cambios()]
@@ -81,16 +81,16 @@ def respaldar(cambios: list[Cambio], destino: Path, carpeta: Path) -> int:
 
 
 def guardados(configuracion: dict[str, Any], etiqueta: str) -> list[tuple[str, Path]]:
-    """Cada archivo que `guardar` crearía, cambiaría o borraría en el repositorio."""
+    """Cada archivo que `save` crearía, cambiaría o borraría en el repositorio."""
     configuracion = config.organizacion_de(configuracion, etiqueta)
     with fs.simulado() as disco, redirect_stdout(io.StringIO()):
         for agente in adaptadores.activos(configuracion, etiqueta):
-            adaptadores.modulo(agente).ejecutar("guardar", etiqueta, configuracion)
+            adaptadores.modulo(agente).ejecutar("save", etiqueta, configuracion)
     return disco.cambios()
 
 
 def destino_de(configuracion: dict[str, Any], etiqueta: str) -> Path:
-    entrada = configuracion["global"] if etiqueta == "global" else configuracion["projects"][etiqueta]
+    entrada = configuracion["global"] if etiqueta == "global" else configuracion["proyectos"][etiqueta]
     return maquina.expandir(entrada["destino"])
 
 

@@ -9,10 +9,11 @@ from importlib.metadata import EntryPoint, entry_points
 from types import ModuleType
 from typing import Any, cast
 
+from abitech_devkit import paquetes
 from abitech_devkit.errores import DevkitError
 
 GRUPO = "devkit.adaptadores"
-API_VERSION = 1
+API_VERSION = 2
 POR_DEFECTO = ["claude"]
 CAPACIDADES = frozenset({"reglas_por_ruta", "indice_de_reglas", "skills", "hooks", "subagentes"})
 # La primera carpeta de una ruta de la base y la capacidad que pide.
@@ -24,7 +25,7 @@ def activos(configuracion: dict[str, Any], etiqueta: str) -> list[str]:
     de_la_base = configuracion["global"].get("agentes", POR_DEFECTO)
     if etiqueta == "global":
         return cast(list[str], de_la_base)
-    return cast(list[str], configuracion["projects"][etiqueta].get("agentes", de_la_base))
+    return cast(list[str], configuracion["proyectos"][etiqueta].get("agentes", de_la_base))
 
 
 def funciones(configuracion: dict[str, Any], etiqueta: str, nombre: str) -> list[Callable[..., bool]]:
@@ -34,7 +35,7 @@ def funciones(configuracion: dict[str, Any], etiqueta: str, nombre: str) -> list
 
 
 def inactivos(configuracion: dict[str, Any], etiqueta: str) -> list[str]:
-    """Agentes instalados que el destino no usa; lo suyo se retira al restaurar."""
+    """Agentes instalados que el destino no usa; lo suyo se retira en `apply`."""
     return [a for a in instalados() if a not in activos(configuracion, etiqueta)]
 
 
@@ -55,20 +56,9 @@ def avisos(configuracion: dict[str, Any], etiqueta: str) -> list[str]:
     return lineas
 
 
-def paquete(punto: EntryPoint) -> str:
-    dist = getattr(punto, "dist", None)
-    return dist.name if dist else punto.value
-
-
 def registrados() -> dict[str, EntryPoint]:
-    """Cada adaptador instalado con su *entry point*; un nombre repetido es error."""
-    puntos: dict[str, EntryPoint] = {}
-    for punto in entry_points(group=GRUPO):
-        if punto.name in puntos:
-            raise DevkitError(f"Dos paquetes registran el adaptador {punto.name} "
-                             f"({paquete(puntos[punto.name])} y {paquete(punto)}); desinstale uno.")
-        puntos[punto.name] = punto
-    return puntos
+    """Cada adaptador instalado con su *entry point*."""
+    return paquetes.por_nombre(entry_points(group=GRUPO), "adaptador")
 
 
 def instalados() -> list[str]:
@@ -96,5 +86,5 @@ def modulo(nombre: str) -> ModuleType:
     if nombre not in puntos:
         raise DevkitError(f"Agente sin adaptador en devkit.toml: {nombre}; instalados: {', '.join(sorted(puntos))}.")
     cargado = puntos[nombre].load()
-    validar_contrato(nombre, cargado, paquete(puntos[nombre]))
+    validar_contrato(nombre, cargado, paquetes.paquete(puntos[nombre]))
     return cast(ModuleType, cargado)

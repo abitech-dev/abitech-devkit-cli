@@ -120,7 +120,7 @@ devkit join otra-devkit-config
 ```
 
 ```text title="Salida"
-join: esta máquina suma la organización otra (<carpeta>/otra-devkit-config) junto a <carpeta>/acme-devkit-config (en <carpeta>/machine.toml).
+join: esta máquina suma la organización otra (<carpeta>/otra-devkit-config) junto a la principal, <carpeta>/acme-devkit-config (en <carpeta>/machine.toml).
 ```
 
 El primero sigue como principal. Los proyectos de las dos llegan con el
@@ -176,4 +176,4 @@ consulta se omite a los 5 segundos.
 | `init` termina con «no está vacía» | la carpeta ya tiene archivos; use una carpeta nueva |
 | `join` termina con «Esta máquina ya tiene la organización» | otra carpeta con el mismo nombre ya está en `[organizaciones]`; edite `machine.toml` |
 | `apply <proyecto>` dice «no tiene destino en esta máquina» | falta anotar su carpeta; corra `devkit add` en ella |
-| `pull` se detiene con un pack instalado desde PyPI | el pack se edita en su repositorio, instalado con `--with-editable` |
+| `save` se detiene con un pack instalado desde PyPI | el pack se edita en su repositorio, instalado con `--with-editable` |

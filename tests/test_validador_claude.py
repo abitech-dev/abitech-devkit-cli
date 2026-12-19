@@ -144,7 +144,7 @@ class OtrasOrganizacionesTest(Proyecto):
         informe = self.validar(base_de_la_maquina=self.de_la_maquina(), muestras=["app/x.py"])
 
         self.assertEqual(([], []), (informe.errores, informe.avisos))
-        self.assertIn(": 1 archivos", informe.costos[0])
+        self.assertIn(": 1 archivo,", informe.costos[0])
 
     def test_la_base_de_otra_organizacion_editada_no_se_valida(self) -> None:
         escribir(self.home / "rules/core/99-otra.md", self.larga + "editada\n")
@@ -288,7 +288,7 @@ class ProyectoAutocontenidoTest(Proyecto):
         self.assertEqual([], [e for e in errores if "no viaja" in e])
 
     def test_nombrar_el_comando_devkit_en_una_regla_del_proyecto_es_error(self) -> None:
-        escribir(self.proyecto / ".claude/rules/project/architecture.md", "# Arquitectura\n\nTras editar, `devkit pull`.\n")
+        escribir(self.proyecto / ".claude/rules/project/architecture.md", "# Arquitectura\n\nTras editar, `devkit save`.\n")
 
         self.assertEqual(1, len(self.errores()))
 

@@ -7,7 +7,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest import mock
 
-from test_eleccion import escribir
+from test_biblioteca import escribir
 
 from abitech_devkit import cli, config, deteccion, esquema, maquina
 

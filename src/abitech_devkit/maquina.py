@@ -15,6 +15,7 @@ from abitech_devkit.errores import DevkitError, datos_de_toml, sin_bom
 from abitech_devkit.fs import escribir_atomico
 
 VARIABLE_DEL_CENTRAL = "DEVKIT_CENTRAL"
+CLAVE_SIMPLE = re.compile(r"^[A-Za-z0-9_-]+$")
 
 
 def ruta() -> Path:
@@ -45,7 +46,7 @@ def es_central(carpeta: Path) -> bool:
 
 
 def no_es_central(carpeta: Path) -> str:
-    return f"{carpeta} no es un repositorio central: a su devkit.toml le falta [global]."
+    return f"{carpeta} no sirve como repositorio de configuración principal, porque a su devkit.toml le falta [global]."
 
 
 def ubicar_central(maquina: dict[str, Any], desde: Path, indicada: str | None = None) -> Path:
@@ -59,7 +60,7 @@ def ubicar_central(maquina: dict[str, Any], desde: Path, indicada: str | None = 
     for carpeta in (desde.resolve(), *desde.resolve().parents):
         if es_central(carpeta):
             return carpeta
-    raise DevkitError(f"No se encuentra el repositorio central. Clónelo y súmelo con `devkit join <ruta>`, "
+    raise DevkitError(f"No se encuentra el repositorio de configuración. Clónelo y súmelo con `devkit join <ruta>`, "
                      f"que lo anota en {ruta()}, o indíquelo con {VARIABLE_DEL_CENTRAL} o --central.")
 
 
@@ -72,7 +73,7 @@ def unir(central: Path, archivo: Path) -> None:
     if actual and expandir(actual) == central:
         return
     if actual:
-        raise DevkitError(f"Esta máquina ya usa {actual} como central. Cámbielo en {archivo} "
+        raise DevkitError(f"Esta máquina ya usa {actual} como repositorio principal. Cámbielo en {archivo} "
                          f"si quiere usar {central}.")
     previo = archivo.read_text(encoding="utf-8") if archivo.exists() else ""
     # Una clave suelta va antes de toda tabla; al inicio siempre es válida.
@@ -99,10 +100,14 @@ def sumar_organizacion(repositorio: Path, archivo: Path) -> None:
     anotar(archivo, "organizaciones", nombre, repositorio.as_posix())
 
 
+def clave_toml(clave: str) -> str:
+    """La clave tal cual si TOML la admite sin comillas; si no, entre comillas."""
+    return clave if CLAVE_SIMPLE.match(clave) else json.dumps(clave, ensure_ascii=False)
+
+
 def anotar(archivo: Path, tabla: str, clave: str, valor: str) -> None:
     """Agrega `clave = valor` a una tabla de `machine.toml` sin tocar lo demás."""
-    clave = clave if re.fullmatch(r"[A-Za-z0-9_-]+", clave) else json.dumps(clave, ensure_ascii=False)
-    linea = f"{clave} = {json.dumps(valor, ensure_ascii=False)}\n"
+    linea = f"{clave_toml(clave)} = {json.dumps(valor, ensure_ascii=False)}\n"
     texto = sin_bom(archivo.read_text(encoding="utf-8")) if archivo.exists() else ""
     encabezado = re.search(rf"^\[{re.escape(tabla)}\][ \t]*\r?\n", texto, re.MULTILINE)
     if encabezado:
@@ -124,9 +129,9 @@ def aplicar(configuracion: dict[str, Any], maquina: dict[str, Any], conocidos: A
     if "espejos" in maquina:
         configuracion["global"]["espejos"] = maquina["espejos"]
     for etiqueta, destino in destinos.items():
-        if etiqueta in configuracion["projects"]:
-            configuracion["projects"][etiqueta]["destino"] = destino
-    desconocidos = sorted(set(destinos) - set(configuracion["projects"]) - conocidos - {"global"})
+        if etiqueta in configuracion["proyectos"]:
+            configuracion["proyectos"][etiqueta]["destino"] = destino
+    desconocidos = sorted(set(destinos) - set(configuracion["proyectos"]) - conocidos - {"global"})
     if desconocidos:
         print(f"{ruta()}: destinos de proyectos que no existen: {', '.join(desconocidos)}")
-    return sorted(e for e, p in configuracion["projects"].items() if "destino" not in p)
+    return sorted(e for e, p in configuracion["proyectos"].items() if "destino" not in p)

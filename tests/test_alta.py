@@ -8,7 +8,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
-from test_eleccion import escribir
+from test_biblioteca import escribir
 
 from abitech_devkit import alta, biblioteca, cli, config, maquina, plan
 
@@ -366,7 +366,7 @@ class AddTest(unittest.TestCase):
 
         configuracion = config.cargar(self.central, maquina.leer())
 
-        self.assertEqual(str(self.proyecto.as_posix()), configuracion["projects"]["mi-app"]["destino"])
+        self.assertEqual(str(self.proyecto.as_posix()), configuracion["proyectos"]["mi-app"]["destino"])
 
 
 

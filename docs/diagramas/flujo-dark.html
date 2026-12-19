@@ -21,7 +21,7 @@
     <div class="diagram-container">
       <svg viewBox="0 96 960 328" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="flujo-dark-title flujo-dark-desc">
         <title id="flujo-dark-title">Cómo sincroniza devkit la configuración de los agentes</title>
-        <desc id="flujo-dark-desc">devkit copia del repositorio central a la carpeta global de cada agente y a cada proyecto, trae de vuelta lo editado allí y toma de machine.toml las rutas de la máquina.</desc>
+        <desc id="flujo-dark-desc">devkit copia del repositorio de configuración a la carpeta global de cada agente y a cada proyecto, trae de vuelta lo editado allí y toma de machine.toml las rutas de la máquina.</desc>
         <defs>
           <marker id="flujo-dark-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#a2acb7"/></marker>
           <marker id="flujo-dark-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5aa9f2"/></marker>
@@ -36,8 +36,9 @@
         <line x1="460" y1="344" x2="460" y2="296" stroke="#a2acb7" stroke-width="1.2" marker-end="url(#flujo-dark-arrow)"/>
         <rect x="40" y="168" width="200" height="96" rx="6" fill="#080e16"/>
         <rect x="40" y="168" width="200" height="96" rx="6" fill="#121921" stroke="#e3e8ee" stroke-width="1"/>
-        <text x="140.0" y="214.0" fill="#e3e8ee" font-size="16" font-family="'Inter', system-ui, sans-serif" text-anchor="middle" font-weight="600">Repositorio central</text>
-        <text x="140.0" y="232.0" fill="#a2acb7" font-size="12" font-family="'JetBrains Mono', ui-monospace, monospace" text-anchor="middle">reglas, skills, hooks</text>
+        <text x="140.0" y="202.0" fill="#e3e8ee" font-size="16" font-family="'Inter', system-ui, sans-serif" text-anchor="middle" font-weight="600">Repositorio de</text>
+        <text x="140.0" y="222.0" fill="#e3e8ee" font-size="16" font-family="'Inter', system-ui, sans-serif" text-anchor="middle" font-weight="600">configuración</text>
+        <text x="140.0" y="244.0" fill="#a2acb7" font-size="12" font-family="'JetBrains Mono', ui-monospace, monospace" text-anchor="middle">reglas, skills, hooks</text>
         <rect x="340" y="136" width="240" height="160" rx="6" fill="#080e16"/>
         <rect x="340" y="136" width="240" height="160" rx="6" fill="rgba(90,169,242,0.12)" stroke="#5aa9f2" stroke-width="1.4"/>
         <text x="460.0" y="214.0" fill="#e3e8ee" font-size="16" font-family="'Inter', system-ui, sans-serif" text-anchor="middle" font-weight="600">devkit</text>
@@ -58,7 +59,7 @@
         <line x1="56" y1="344" x2="88" y2="344" stroke="#5aa9f2" stroke-width="1.4" marker-end="url(#flujo-dark-arrow-accent)"/>
         <text x="100" y="348" fill="#a2acb7" font-size="11" font-family="'Inter', system-ui, sans-serif">apply copia al destino</text>
         <line x1="56" y1="368" x2="88" y2="368" stroke="#a2acb7" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#flujo-dark-arrow)"/>
-        <text x="100" y="372" fill="#a2acb7" font-size="11" font-family="'Inter', system-ui, sans-serif">pull trae lo editado</text>
+        <text x="100" y="372" fill="#a2acb7" font-size="11" font-family="'Inter', system-ui, sans-serif">save guarda lo editado</text>
       </svg>
     </div>
   </div>

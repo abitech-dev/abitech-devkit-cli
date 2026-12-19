@@ -49,6 +49,6 @@ jobs:
       - name: Instalar devkit
         run: python -m pip install --quiet -r requirements.txt
 
-      # Con su [global], este repositorio hace de central.
+      # Con su [global], este repositorio se valida solo, sin machine.toml.
       - name: Revisar los proyectos
         run: devkit --central . check

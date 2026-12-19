@@ -56,7 +56,7 @@ falta.
 ## Qué impone y cómo cambiarlo
 
 Cada pieza se reemplaza con un archivo de la misma ruta en `global/` del
-central, o con un pack propio declarado antes en `paquetes`. Para quitar
+repositorio de configuración, o con un pack propio declarado antes en `paquetes`. Para quitar
 una regla de la base, `rutas` nombra los archivos que sí se instalan en
 lugar de su carpeta.
 
@@ -67,13 +67,13 @@ lugar de su carpeta.
 | `core/02` y hook `check_comments.py` | comentarios sin historia, de hasta 80 caracteres por línea y 2 líneas seguidas | la misma ruta; las frases propias de un proyecto van en `.claude/hooks/comment-phrases.txt` |
 | `core/00`, `01`, `05`, `06`, `07` y `08` | conducta, nombres, seguridad, dónde va cada pieza, diseño con prueba primero y cómo escribir instrucciones | la misma ruta, o fuera de `rutas` |
 | `rules/tech` | integración continua, documentación, README, repositorio y pruebas | la misma ruta, o fuera de `rutas` |
-| Hooks `format_edited_file.py` y `check_config_drift.py` | formato del archivo editado y aviso de desfase al abrir sesión | una clave `hooks` propia en `agents/claude/settings.json` del central, que reemplaza la del pack |
-| `permissions` de `settings.json` | pide permiso antes de comandos destructivos y de leer `.env`; niega leer claves privadas | una clave `permissions` propia en `agents/claude/settings.json` del central |
+| Hooks `format_edited_file.py` y `check_config_drift.py` | formato del archivo editado y aviso de desfase al abrir sesión | una clave `hooks` propia en `agents/claude/settings.json` del repositorio de configuración, que reemplaza la del pack |
+| `permissions` de `settings.json` | pide permiso antes de comandos destructivos y de leer `.env`; niega leer claves privadas | una clave `permissions` propia en `agents/claude/settings.json` del repositorio de configuración |
 | Biblioteca por perfil | las reglas del stack de cada proyecto | `menos` y `mas` en el proyecto, o un perfil propio en `profiles/` |
 | Revisión de `check` | avisa de historial, títulos en mayúsculas y prosa de más de 80 caracteres en reglas propias | solo avisa; no cambia el código de salida |
 
 El pack no habilita plugins de Claude Code. Quien los quiera los declara
-en `enabledPlugins` de `agents/claude/settings.json` del central, sin
+en `enabledPlugins` de `agents/claude/settings.json` del repositorio de configuración, sin
 copiar el resto del archivo.
 
 ## Contenido

@@ -54,7 +54,7 @@ distributions only ship `python3`; `devkit doctor` warns when it is missing.
 
 ## What it enforces and how to change it
 
-Each piece is replaced by a file with the same path in the central
+Each piece is replaced by a file with the same path in the configuration
 repository's `global/`, or by an own pack declared earlier in `paquetes`.
 To drop a base rule, `rutas` names the files to install instead of their
 folder.
@@ -66,13 +66,13 @@ folder.
 | `core/02` and the `check_comments.py` hook | comments without history, up to 80 characters per line and 2 consecutive lines | the same path; a project's own phrases go in `.claude/hooks/comment-phrases.txt` |
 | `core/00`, `01`, `05`, `06`, `07` and `08` | conduct, naming, security, where each piece goes, test-first design and how to write instructions | the same path, or out of `rutas` |
 | `rules/tech` | continuous integration, documentation, README, repository and testing | the same path, or out of `rutas` |
-| `format_edited_file.py` and `check_config_drift.py` hooks | formatting of the edited file and a drift notice when a session starts | an own `hooks` key in the central `agents/claude/settings.json`, which replaces the pack's |
-| `permissions` in `settings.json` | asks before destructive commands and before reading `.env`; denies reading private keys | an own `permissions` key in the central `agents/claude/settings.json` |
+| `format_edited_file.py` and `check_config_drift.py` hooks | formatting of the edited file and a drift notice when a session starts | an own `hooks` key in the configuration repository's `agents/claude/settings.json`, which replaces the pack's |
+| `permissions` in `settings.json` | asks before destructive commands and before reading `.env`; denies reading private keys | an own `permissions` key in the configuration repository's `agents/claude/settings.json` |
 | Library by profile | the rules for each project's stack | `menos` and `mas` in the project, or an own profile in `profiles/` |
 | `check` review | warns about history, upper-case titles and prose over 80 characters in own rules | warnings only; the exit code does not change |
 
 The pack enables no Claude Code plugins. Whoever wants them declares them
-in `enabledPlugins` of the central `agents/claude/settings.json`, without
+in `enabledPlugins` of the configuration repository's `agents/claude/settings.json`, without
 copying the rest of the file.
 
 ## Contents

@@ -3,6 +3,8 @@ import tomllib
 import unittest
 from pathlib import Path
 
+from test_config import Repositorios
+
 from abitech_devkit import biblioteca, config
 from abitech_devkit.adaptadores import claude
 from abitech_devkit.errores import DevkitError
@@ -16,10 +18,14 @@ def escribir(ruta: Path, texto: str = "x") -> None:
 def como_cargada(configuracion: dict) -> dict:
     """La configuración hecha a mano con lo que `config.cargar` le suma para revisarla."""
     escrito = {clave: valor for clave, valor in configuracion.items()
-               if clave not in ("projects", "contexto", "carpetas", "sin_destino")}
+               if clave not in ("proyectos", "contexto", "carpetas", "sin_destino")}
     proyectos = {etiqueta: {clave: valor for clave, valor in entrada.items() if clave != "destino"}
-                 for etiqueta, entrada in configuracion["projects"].items()}
+                 for etiqueta, entrada in configuracion["proyectos"].items()}
     return {**configuracion, "escrito": {**escrito, "proyectos": proyectos}, "raiz": configuracion["contexto"].raiz}
+
+
+def generales(configuracion: dict) -> list[str]:
+    return biblioteca.generales(biblioteca.revisar(configuracion), configuracion["proyectos"])
 
 
 class Biblioteca(unittest.TestCase):
@@ -43,7 +49,7 @@ class Biblioteca(unittest.TestCase):
 
     def configuracion(self, **proyecto) -> dict:
         return {"global": {"destino": str(self.raiz / "home"), "rutas": []},
-                "projects": {"demo": {"destino": str(self.proyecto), "modo": "privado", **proyecto}},
+                "proyectos": {"demo": {"destino": str(self.proyecto), "modo": "privado", **proyecto}},
                 "contexto": config.Contexto(self.raiz)}
 
 
@@ -77,7 +83,7 @@ class ResolverEleccionTest(Biblioteca):
     def test_las_practicas_se_copian_al_proyecto(self) -> None:
         configuracion = self.configuracion(extends=["laravel-base"], practicas=["branching/trunk-based"])
 
-        claude.sincronizar_biblioteca(configuracion, "demo", self.proyecto, "restaurar")
+        claude.sincronizar_biblioteca(configuracion, "demo", self.proyecto, "apply")
 
         self.assertEqual("trunk", (self.proyecto / ".claude/rules/practices/branching/trunk-based.md")
                          .read_text(encoding="utf-8"))
@@ -86,7 +92,7 @@ class ResolverEleccionTest(Biblioteca):
         escribir(self.proyecto / ".claude/rules/practices/branching/environment-branches.md")
         configuracion = self.configuracion(extends=["laravel-base"], practicas=["branching/trunk-based"])
 
-        claude.sincronizar_biblioteca(configuracion, "demo", self.proyecto, "restaurar")
+        claude.sincronizar_biblioteca(configuracion, "demo", self.proyecto, "apply")
 
         self.assertFalse((self.proyecto / ".claude/rules/practices/branching/environment-branches.md").exists())
 
@@ -154,19 +160,19 @@ class RevisarConfiguracionTest(Biblioteca):
         for nombre in ("global", "todo"):
             with self.subTest(nombre=nombre):
                 configuracion = self.configuracion(extends=["laravel-base"])
-                configuracion["projects"] = {nombre: configuracion["projects"]["demo"]}
+                configuracion["proyectos"] = {nombre: configuracion["proyectos"]["demo"]}
 
-                errores = biblioteca.errores_generales(como_cargada(configuracion))
+                errores = generales(como_cargada(configuracion))
 
                 self.assertIn(f"proyecto «{nombre}»: el nombre está reservado para los objetivos "
                               "de los verbos (global, todo y .)", errores)
 
     def test_un_proyecto_con_nombre_fuera_del_patron_es_un_error(self) -> None:
         configuracion = self.configuracion(extends=["laravel-base"])
-        configuracion["projects"] = {"api.v2": configuracion["projects"]["demo"]}
+        configuracion["proyectos"] = {"api.v2": configuracion["proyectos"]["demo"]}
 
         self.assertIn("proyecto «api.v2»: el nombre solo admite letras, números, guion y guion bajo, "
-                      "sin empezar por guion", biblioteca.errores_generales(como_cargada(configuracion)))
+                      "sin empezar por guion", generales(como_cargada(configuracion)))
 
 
 class CasosDeLaBibliotecaTest(Biblioteca):
@@ -183,35 +189,35 @@ class CasosDeLaBibliotecaTest(Biblioteca):
 
 
 class EleccionVisibleYBloqueoTest(Biblioteca):
-    def restaurar(self, configuracion: dict) -> None:
+    def aplicar(self, configuracion: dict) -> None:
         escribir(self.raiz / "projects/demo/CLAUDE.md")
-        claude.ejecutar("restaurar", "demo", configuracion)
+        claude.ejecutar("apply", "demo", configuracion)
 
     def test_genera_la_eleccion_para_la_ia(self) -> None:
         configuracion = self.configuracion(extends=["laravel-inertia-vue"], practicas=["branching/trunk-based"])
 
-        self.restaurar(configuracion)
+        self.aplicar(configuracion)
 
         texto = (self.proyecto / ".claude/rules/project/choices.md").read_text(encoding="utf-8")
         self.assertIn("branching/trunk-based", texto)
         self.assertNotIn("laravel-inertia-vue", texto)
 
     def test_la_eleccion_no_nombra_lo_que_no_viaja_con_el_proyecto(self) -> None:
-        self.restaurar(self.configuracion(practicas=["branching/trunk-based"]))
+        self.aplicar(self.configuracion(practicas=["branching/trunk-based"]))
 
         texto = (self.proyecto / ".claude/rules/project/choices.md").read_text(encoding="utf-8")
-        for ajeno in ("sync.py", "devkit.toml", "abitech-devkit-config"):
+        for ajeno in ("devkit.toml", "abitech-devkit-config"):
             self.assertNotIn(ajeno, texto)
 
     def test_un_perfil_sin_practicas_no_genera_eleccion(self) -> None:
         escribir(self.proyecto / ".claude/rules/project/choices.md", "vieja")
 
-        self.restaurar(self.configuracion(extends=["laravel-inertia-vue"]))
+        self.aplicar(self.configuracion(extends=["laravel-inertia-vue"]))
 
         self.assertFalse((self.proyecto / ".claude/rules/project/choices.md").exists())
 
     def test_la_eleccion_no_repite_las_reglas_que_ya_cargan(self) -> None:
-        self.restaurar(self.configuracion(mas=["laravel"], practicas=["branching/trunk-based"]))
+        self.aplicar(self.configuracion(mas=["laravel"], practicas=["branching/trunk-based"]))
 
         texto = (self.proyecto / ".claude/rules/project/choices.md").read_text(encoding="utf-8")
         self.assertIn("branching/trunk-based", texto)
@@ -219,28 +225,47 @@ class EleccionVisibleYBloqueoTest(Biblioteca):
         self.assertNotIn("Perfiles", texto)
 
     def test_sin_practicas_no_genera_eleccion(self) -> None:
-        self.restaurar(self.configuracion(mas=["laravel"]))
+        self.aplicar(self.configuracion(mas=["laravel"]))
 
         self.assertFalse((self.proyecto / ".claude/rules/project/choices.md").exists())
 
     def test_la_eleccion_generada_no_vuelve_al_repositorio(self) -> None:
         configuracion = self.configuracion(extends=["laravel-base"])
-        self.restaurar(configuracion)
+        self.aplicar(configuracion)
 
-        claude.ejecutar("guardar", "demo", configuracion)
+        claude.ejecutar("save", "demo", configuracion)
 
         self.assertFalse((self.raiz / "projects/demo/.claude/rules/project/choices.md").exists())
 
     def test_estado_avisa_que_la_biblioteca_cambio_desde_que_se_adopto(self) -> None:
         configuracion = self.configuracion(extends=["laravel-base"])
-        self.restaurar(configuracion)
+        self.aplicar(configuracion)
         bloqueo = tomllib.loads((self.raiz / "devkit.lock").read_text(encoding="utf-8"))
         self.assertIn("tech/laravel.md", bloqueo["proyectos"]["demo"]["biblioteca"])
         escribir(self.biblioteca / "tech/backend/laravel.md", "versión nueva")
 
-        avisos = claude.sincronizar_biblioteca(configuracion, "demo", self.proyecto, "estado")
+        avisos = claude.sincronizar_biblioteca(configuracion, "demo", self.proyecto, "status")
 
         self.assertIn("biblioteca más nueva que lo adoptado: rules/tech/laravel.md", avisos)
+
+
+class BloqueoTest(Repositorios):
+    def test_lee_la_huella_del_bloqueo_de_la_organizacion(self) -> None:
+        configuracion = self.cargar()
+
+        self.assertEqual(self.organizacion.resolve() / "devkit.lock", biblioteca.ruta_del_bloqueo(configuracion, "ajeno"))
+        self.assertEqual({"tech/octane.md": "b2"}, biblioteca.adoptado(configuracion, "ajeno"))
+
+    def test_apply_escribe_la_huella_en_el_bloqueo_de_la_organizacion(self) -> None:
+        configuracion = self.cargar()
+        (self.central / "library/tech/backend").mkdir(parents=True)
+        (self.central / "library/tech/backend/octane.md").write_text("octane", encoding="utf-8")
+
+        biblioteca.escribir_bloqueo(configuracion, "ajeno")
+
+        bloqueo = tomllib.loads((self.organizacion / "devkit.lock").read_text(encoding="utf-8"))
+        self.assertEqual(["tech/octane.md"], list(bloqueo["proyectos"]["ajeno"]["biblioteca"]))
+        self.assertTrue((self.organizacion / "devkit.lock").read_text(encoding="utf-8").startswith("#"))
 
 
 if __name__ == "__main__":

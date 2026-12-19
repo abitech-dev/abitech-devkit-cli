@@ -15,6 +15,7 @@ from typing import Any
 
 from abitech_devkit.errores import DevkitError, datos_de_json
 from abitech_devkit.fs import leer_texto
+from abitech_devkit.texto import contar
 
 # Pasado el límite oficial baja la adherencia y Claude Code avisa.
 MAX_LINEAS_REGLA = 200
@@ -32,7 +33,7 @@ ARCHIVOS_CONOCIDOS = {"CLAUDE.md", "CLAUDE.local.md", "SKILL.md", "AGENTS.md", "
                       "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "LICENSE.md"}
 # Lo que solo existe en la máquina de quien configura el proyecto.
 FUERA_DEL_REPOSITORIO = (r"[A-Za-z]:[/\\][\w.-]|//wsl|~/\.claude"
-                         r"|\bdevkit (status|plan|pull|apply|check|test|estado|guardar|restaurar|validar|probar)\b")
+                         r"|\bdevkit (status|plan|apply|save|check|test)\b")
 EXTENSIONES_DE_SCRIPT = (".py", ".php", ".js", ".sh", ".ps1")
 VARIABLE_DEL_PROYECTO = "${CLAUDE_PROJECT_DIR}"
 
@@ -49,7 +50,7 @@ class Informe:
     def lineas(self) -> list[str]:
         """Lo que imprime `check`, con los avisos primero."""
         return ([f"AVISO  {a}" for a in self.avisos] + [f"ERROR  {e}" for e in self.errores]
-                + [f"{len(self.errores)} errores, {len(self.avisos)} avisos"] + self.costos)
+                + [f"{contar(len(self.errores), 'error')}, {contar(len(self.avisos), 'aviso')}"] + self.costos)
 
 
 def expandir_llaves(patron: str) -> list[str]:
@@ -434,7 +435,7 @@ def validar_proyecto(raiz: Path, base: dict[str, Path], *, home: Path, compartid
         cargadas = cargadas_al_tocar(muestra, candidatas, fijas)
         peso = sum(archivo.stat().st_size for archivo in cargadas)
         tokens = peso / CARACTERES_POR_TOKEN
-        informe.costos.append(f"costo al tocar {muestra}: {len(cargadas)} archivos, {peso / 1024:.1f} KB, "
+        informe.costos.append(f"costo al tocar {muestra}: {contar(len(cargadas), 'archivo')}, {peso / 1024:.1f} KB, "
                               f"~{tokens / 1000:.1f}k tokens")
         if tokens > tope:
             informe.errores.append(f"{muestra}: ~{tokens / 1000:.1f}k tokens al tocarlo, "

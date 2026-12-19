@@ -6,6 +6,7 @@ Cada pieza tiene una clave neutra (`tech/django.md`, `practices/release/tag.md`,
 
 import hashlib
 import re
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any, cast
 
@@ -95,16 +96,20 @@ def es_skill(nombre: str, mapa: dict[str, Path]) -> bool:
     return any(r.startswith(f"skills/{nombre}/") for r in mapa)
 
 
-def eleccion(configuracion: dict[str, Any], etiqueta: str) -> dict[str, Any]:
-    """Lo de los perfiles del proyecto (`extends`), con `mas` y sin `menos`."""
-    entrada = configuracion["projects"][etiqueta]
+def eleccion(configuracion: dict[str, Any], etiqueta: str, mapa: dict[str, Path] | None = None) -> dict[str, Any]:
+    """Lo de los perfiles del proyecto (`extends`), con `mas` y sin `menos`.
+
+    `mapa` es el índice de la biblioteca, si ya se calculó.
+    """
+    entrada = configuracion["proyectos"][etiqueta]
     reunido = {"reglas": set(), "skills": set(),
                "practicas": set(entrada.get("practicas", []))}
     contexto = configuracion["contexto"]
     for perfil in entrada.get("extends", []):
         for clave, valores in leer_perfil(contexto, perfil).items():
             reunido[clave] |= valores
-    mapa = indice(contexto) if entrada.get("mas") else {}
+    if mapa is None:
+        mapa = indice(contexto) if entrada.get("mas") else {}
     for nombre in entrada.get("mas", []):
         reunido["skills" if es_skill(nombre, mapa) and not es_regla(nombre, mapa) else "reglas"].add(nombre)
     for nombre in entrada.get("menos", []):
@@ -113,9 +118,9 @@ def eleccion(configuracion: dict[str, Any], etiqueta: str) -> dict[str, Any]:
     return {clave: sorted(valores) for clave, valores in reunido.items()}
 
 
-def piezas_de(configuracion: dict[str, Any], etiqueta: str) -> list[str]:
+def piezas_de(configuracion: dict[str, Any], etiqueta: str, mapa: dict[str, Path] | None = None) -> list[str]:
     """Claves de la biblioteca que lleva el proyecto."""
-    elegido = eleccion(configuracion, etiqueta)
+    elegido = eleccion(configuracion, etiqueta, mapa)
     return ([f"tech/{nombre}.md" for nombre in elegido["reglas"]]
             + [f"practices/{nombre}.md" for nombre in elegido["practicas"]]
             + [f"skills/{nombre}" for nombre in elegido["skills"]])
@@ -164,19 +169,19 @@ def revisar_organizacion(configuracion: dict[str, Any]) -> list[str]:
     rutas = configuracion["global"]["rutas"]
     errores += [f"global: la ruta personal «{r}» no está en rutas"
                 for r in configuracion["global"].get("rutas_personales", []) if r not in rutas]
-    errores += [f"proyecto «{etiqueta}»: {rechazo}" for etiqueta in configuracion["projects"]
+    errores += [f"proyecto «{etiqueta}»: {rechazo}" for etiqueta in configuracion["proyectos"]
                 if (rechazo := rechazo_del_nombre(etiqueta))]
     de_un_proyecto = esquema.cargar("devkit")["properties"]["proyectos"]["additionalProperties"]
     for etiqueta, entrada in proyectos.items():
         errores += esquema.validar(entrada, de_un_proyecto, etiqueta)
-    for etiqueta in configuracion["projects"]:
+    for etiqueta in configuracion["proyectos"]:
         try:
-            elegido = eleccion(configuracion, etiqueta)
+            elegido = eleccion(configuracion, etiqueta, mapa)
         except DevkitError as error:
             errores.append(f"{etiqueta}: {error}")
             continue
-        errores += nombres_desconocidos(configuracion, etiqueta)
-        ids = {r.removesuffix(".md") for r in piezas_de(configuracion, etiqueta)}
+        errores += nombres_desconocidos(configuracion, etiqueta, mapa)
+        ids = {r.removesuffix(".md") for r in piezas_de(configuracion, etiqueta, mapa)}
         for practica in elegido["practicas"]:
             if f"practices/{practica}.md" not in mapa:
                 errores.append(f"{etiqueta}: la práctica «{practica}» no existe en la biblioteca")
@@ -203,33 +208,36 @@ def revisar_organizacion(configuracion: dict[str, Any]) -> list[str]:
     return errores
 
 
-def nombres_desconocidos(configuracion: dict[str, Any], etiqueta: str) -> list[str]:
+def nombres_desconocidos(configuracion: dict[str, Any], etiqueta: str, mapa: dict[str, Path]) -> list[str]:
     """Lo de `mas` y `menos` ausente de la biblioteca, como `tech/python` por `python`."""
-    entrada, mapa = configuracion["projects"][etiqueta], indice(configuracion["contexto"])
+    entrada = configuracion["proyectos"][etiqueta]
     return [f"{etiqueta}: «{nombre}» no es una regla ni una skill de la biblioteca"
             for nombre in entrada.get("mas", []) + entrada.get("menos", [])
             if not es_regla(nombre, mapa) and not es_skill(nombre, mapa)]
 
 
-def errores_generales(configuracion: dict[str, Any]) -> list[str]:
-    """Los errores de `revisar` en la biblioteca, el catálogo y los perfiles."""
-    prefijos = tuple(p for e in configuracion["projects"] for p in (f"{e}: ", f"{e}."))
-    return [error for error in revisar(configuracion) if not error.startswith(prefijos)]
-
-
 def errores_del_proyecto(configuracion: dict[str, Any], etiqueta: str) -> list[str]:
     """Los errores de `revisar` de un proyecto, sin su nombre delante."""
-    propios = []
-    for error in revisar(config.organizacion_de(configuracion, etiqueta)):
-        for prefijo in (f"{etiqueta}: ", f"{etiqueta}."):
-            if error.startswith(prefijo):
-                propios.append(error.removeprefix(prefijo))
-    return propios
+    return del_proyecto(revisar(config.organizacion_de(configuracion, etiqueta)), etiqueta)
+
+
+def generales(errores: list[str], proyectos: Iterable[str]) -> list[str]:
+    """Los errores de la biblioteca, el catálogo y los perfiles, que no
+    nombran a ninguno de los proyectos."""
+    prefijos = tuple(p for e in proyectos for p in (f"{e}: ", f"{e}."))
+    return [error for error in errores if not error.startswith(prefijos)]
+
+
+def del_proyecto(errores: list[str], etiqueta: str) -> list[str]:
+    """Los errores que nombran al proyecto, sin su nombre delante."""
+    prefijos = (f"{etiqueta}: ", f"{etiqueta}.")
+    return [error.removeprefix(next(p for p in prefijos if error.startswith(p)))
+            for error in errores if error.startswith(prefijos)]
 
 
 def revisar_bloqueos(configuracion: dict[str, Any]) -> list[str]:
     """Cada `devkit.lock` contra su esquema."""
-    rutas = {ruta_del_bloqueo(configuracion, etiqueta) for etiqueta in configuracion["projects"]}
+    rutas = {ruta_del_bloqueo(configuracion, etiqueta) for etiqueta in configuracion["proyectos"]}
     errores = []
     for ruta in sorted(r for r in rutas if disco().existe(r)):
         errores += esquema.validar(leer_toml(ruta), esquema.cargar("devkit-lock"), str(ruta))

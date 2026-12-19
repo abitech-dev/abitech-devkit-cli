@@ -38,12 +38,12 @@ class DescubrimientoTest(unittest.TestCase):
         self.assertEqual(["cursor"], adaptadores.instalados())
 
     def test_rechaza_un_plugin_de_otra_version_del_contrato(self) -> None:
-        self.registrar(adaptador("cursor", API_VERSION=2))
+        self.registrar(adaptador("cursor", API_VERSION=1))
 
         with self.assertRaises(DevkitError) as error:
             adaptadores.modulo("cursor")
 
-        self.assertIn("cursor cumple la versión 2 del contrato y este devkit admite la 1", str(error.exception))
+        self.assertIn("cursor cumple la versión 1 del contrato y este devkit admite la 2", str(error.exception))
 
     def test_rechaza_un_plugin_sin_capacidades(self) -> None:
         self.registrar(adaptador("cursor", CAPACIDADES=None))
@@ -78,7 +78,7 @@ class DescubrimientoTest(unittest.TestCase):
 
     def test_retira_lo_de_un_plugin_instalado_que_el_destino_no_usa(self) -> None:
         self.registrar(adaptador("claude"), adaptador("cursor"))
-        configuracion = {"global": {"agentes": ["claude"]}, "projects": {}}
+        configuracion = {"global": {"agentes": ["claude"]}, "proyectos": {}}
 
         self.assertEqual(["cursor"], adaptadores.inactivos(configuracion, "global"))
 

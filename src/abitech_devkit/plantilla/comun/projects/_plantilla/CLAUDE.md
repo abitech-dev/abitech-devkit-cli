@@ -32,7 +32,7 @@ una frase. -->
 
 ## 5. Configuración de Claude Code
 
-<!-- Sin rutas de la máquina ni el nombre del repositorio central: un
+<!-- Sin rutas de la máquina ni el nombre del repositorio de configuración: un
 proyecto compartido es autocontenido (core/06). Eso va en
 CLAUDE.local.md, que escribe la sincronización. -->
 
