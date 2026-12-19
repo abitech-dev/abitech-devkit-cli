@@ -10,7 +10,7 @@
       "getattr\\(\\s*settings\\s*,\\s*[\"'][A-Z]+_[A-Z_]+[\"']\\s*,\\s*[\"']"
     ],
     "archivos": {
-      "pyproject.toml": "[project]\nname = \"abitechdev-fechas-django\"\ndependencies = [\"django>=5.2\"]\n",
+      "pyproject.toml": "[project]\nname = \"acme-fechas-django\"\ndependencies = [\"django>=5.2\"]\n",
       "src/fechas_django/conf.py": "from django.conf import settings\n"
     }
   },
@@ -26,7 +26,7 @@
       "^try:\\s*\\n\\s+from rest_framework"
     ],
     "archivos": {
-      "pyproject.toml": "[project]\nname = \"abitechdev-fechas-django\"\ndependencies = [\"django>=5.2\"]\n\n[project.optional-dependencies]\ndrf = [\"djangorestframework>=3.15\"]\n",
+      "pyproject.toml": "[project]\nname = \"acme-fechas-django\"\ndependencies = [\"django>=5.2\"]\n\n[project.optional-dependencies]\ndrf = [\"djangorestframework>=3.15\"]\n",
       "src/fechas_django/drf.py": "\"\"\"Campos para Django REST Framework.\"\"\"\n"
     }
   }

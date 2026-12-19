@@ -46,6 +46,10 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Cambiado
 
+- La base y la biblioteca del pack `abitech` no nombran a ABItech:
+  `tech/readme.md` y las plantillas de `preparing-repositories` piden
+  `<titular>`, `<marca>`, `<vendor>` y `<dueño>` en lugar de «ABItech Perú»,
+  `abitechdev` y `abitech-dev`. Una prueba del pack lo vigila.
 - `agents/claude/settings.json` se combina por clave de primer nivel: cada
   clave de `claves_de_ajustes` sale de la primera capa que la trae, y
   `pull` la devuelve allí. Un central suma `enabledPlugins` sin copiar los
@@ -98,6 +102,11 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   pack `abitech` con sus casos de comportamiento. La plantilla de `init`
   deja de nombrarla. Un central que la usa quita
   `skills/naming-repositories` de `rutas` o la trae en su `global/`.
+- Los scripts del README de un paquete publicado de `preparing-repositories`
+  (`logo_paquete.py`, `plantilla_paquete.py`, `ejemplo_paquete.py` y
+  `license-tabler.txt`) y la sección «Logo del paquete» de su
+  `templates.md`. Generaban la identidad visual de ABItech y dependían del
+  plugin `diagram-design`.
 - `skills/configuring-ai-setup/scripts/validate.py` del pack `abitech`, sin
   salida de compatibilidad: lo hace `devkit check`. Para migrar:
   - Una CI que llama a `.../configuring-ai-setup/scripts/validate.py` por
