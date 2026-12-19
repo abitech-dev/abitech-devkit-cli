@@ -79,10 +79,6 @@ class HookCommitMsgTest(unittest.TestCase):
         self.assertFalse(self.hook(raiz).exists())
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class IgnoradosTest(unittest.TestCase):
     def test_lista_lo_que_gitignore_deja_fuera(self) -> None:
         raiz = repositorio()
@@ -137,3 +133,7 @@ class AtrasoTest(unittest.TestCase):
 
     def test_sin_remoto_no_se_sabe(self) -> None:
         self.assertIsNone(git.esta_atrasado(repositorio()))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -9,7 +9,7 @@ from pathlib import Path
 from types import ModuleType
 from unittest import mock
 
-from test_eleccion import como_cargada, escribir
+from test_biblioteca import como_cargada, escribir
 
 from abitech_devkit import biblioteca, config, esquema, modelo, paquetes, plan
 from abitech_devkit.adaptadores import claude

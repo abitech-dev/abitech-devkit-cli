@@ -3,6 +3,8 @@ import tomllib
 import unittest
 from pathlib import Path
 
+from test_config import Repositorios
+
 from abitech_devkit import biblioteca, config
 from abitech_devkit.adaptadores import claude
 from abitech_devkit.errores import DevkitError
@@ -241,6 +243,25 @@ class EleccionVisibleYBloqueoTest(Biblioteca):
         avisos = claude.sincronizar_biblioteca(configuracion, "demo", self.proyecto, "estado")
 
         self.assertIn("biblioteca más nueva que lo adoptado: rules/tech/laravel.md", avisos)
+
+
+class BloqueoTest(Repositorios):
+    def test_lee_la_huella_del_bloqueo_de_la_organizacion(self) -> None:
+        configuracion = self.cargar()
+
+        self.assertEqual(self.organizacion.resolve() / "devkit.lock", biblioteca.ruta_del_bloqueo(configuracion, "ajeno"))
+        self.assertEqual({"tech/octane.md": "b2"}, biblioteca.adoptado(configuracion, "ajeno"))
+
+    def test_apply_escribe_la_huella_en_el_bloqueo_de_la_organizacion(self) -> None:
+        configuracion = self.cargar()
+        (self.central / "library/tech/backend").mkdir(parents=True)
+        (self.central / "library/tech/backend/octane.md").write_text("octane", encoding="utf-8")
+
+        biblioteca.escribir_bloqueo(configuracion, "ajeno")
+
+        bloqueo = tomllib.loads((self.organizacion / "devkit.lock").read_text(encoding="utf-8"))
+        self.assertEqual(["tech/octane.md"], list(bloqueo["proyectos"]["ajeno"]["biblioteca"]))
+        self.assertTrue((self.organizacion / "devkit.lock").read_text(encoding="utf-8").startswith("#"))
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 import unittest
 from unittest import mock
 
-from test_eleccion import Biblioteca, como_cargada
+from test_biblioteca import Biblioteca, como_cargada
 
 from abitech_devkit import biblioteca, esquema
 from abitech_devkit.config import escribir_json, escribir_toml

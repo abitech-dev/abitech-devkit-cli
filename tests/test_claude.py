@@ -5,7 +5,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest import mock
 
-from test_eleccion import como_cargada
+from test_biblioteca import como_cargada
 
 from abitech_devkit import (
     adaptadores,
@@ -45,6 +45,14 @@ class CopiarBaseTest(unittest.TestCase):
 
         self.assertFalse((self.proyecto / ".claude/rules/tech/retirada.md").exists())
 
+    def test_en_un_compartido_la_copia_de_la_base_no_cuenta_como_biblioteca(self) -> None:
+        escribir(self.proyecto / ".claude/rules/tech/testing.md")
+        self.configuracion["projects"] = {"demo": {"mas": ["laravel"]}}
+
+        pendientes = claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "estado")
+
+        self.assertEqual([], pendientes)
+
 
 class ExclusionDeLaBaseTest(unittest.TestCase):
     """Un compartido no carga dos veces la base que ya lleva copiada."""
@@ -62,18 +70,6 @@ class ExclusionDeLaBaseTest(unittest.TestCase):
         prefijo = f"**{home.resolve().as_posix().split(':', 1)[-1]}"
         self.assertEqual([f"{prefijo}/rules/core/**", f"{prefijo}/rules/tech/testing.md"],
                          config.leer_json(raiz / "proyecto/.claude/settings.local.json")["claudeMdExcludes"])
-
-
-class StackCompartidoTest(CopiarBaseTest):
-    def setUp(self) -> None:
-        super().setUp()
-        escribir(self.proyecto / ".claude/rules/tech/testing.md")
-        self.configuracion["projects"] = {"demo": {"mas": ["laravel"]}}
-
-    def test_la_copia_de_la_base_no_cuenta_como_biblioteca(self) -> None:
-        pendientes = claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "estado")
-
-        self.assertEqual([], pendientes)
 
 
 class PluginsDeLaBaseTest(unittest.TestCase):
@@ -364,9 +360,22 @@ class BibliotecaPorFamiliasTest(unittest.TestCase):
         self.assertEqual("nueva", (self.biblioteca / "tech/octane.md").read_text(encoding="utf-8"))
         self.assertIn("biblioteca: tech/octane.md no tiene familia", biblioteca.revisar(como_cargada(self.configuracion)))
 
+    def test_restaurar_no_deja_la_carpeta_vacia_de_una_skill_retirada(self) -> None:
+        self.configuracion["projects"]["demo"]["mas"] = ["laravel", "creating-laravel-endpoints"]
+        claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "restaurar")
+        self.configuracion["projects"]["demo"]["mas"] = ["laravel"]
 
-if __name__ == "__main__":
-    unittest.main()
+        claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "restaurar")
+
+        self.assertFalse((self.proyecto / ".claude/skills/creating-laravel-endpoints").exists())
+
+    def test_una_copia_antigua_del_proyecto_no_pisa_la_biblioteca(self) -> None:
+        escribir(self.proyecto / ".claude/rules/tech/laravel.md", "copia antigua")
+
+        mensajes = claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "guardar")
+
+        self.assertEqual("laravel", (self.biblioteca / "tech/backend/laravel.md").read_text(encoding="utf-8"))
+        self.assertTrue(any("rules/tech/laravel.md" in m and "no se guarda" in m for m in mensajes))
 
 
 class PunteroLocalTest(unittest.TestCase):
@@ -414,17 +423,6 @@ class PunteroLocalTest(unittest.TestCase):
         self.assertEqual(1, texto.count(claude.INICIO_DEL_PUNTERO))
 
 
-class SkillRetiradaTest(BibliotecaPorFamiliasTest):
-    def test_restaurar_no_deja_la_carpeta_vacia_de_una_skill_retirada(self) -> None:
-        self.configuracion["projects"]["demo"]["mas"] = ["laravel", "creating-laravel-endpoints"]
-        claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "restaurar")
-        self.configuracion["projects"]["demo"]["mas"] = ["laravel"]
-
-        claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "restaurar")
-
-        self.assertFalse((self.proyecto / ".claude/skills/creating-laravel-endpoints").exists())
-
-
 class QuitarBaseTest(unittest.TestCase):
     def test_el_proyecto_privado_no_conserva_carpetas_vacias_de_la_base(self) -> None:
         raiz = Path(tempfile.mkdtemp())
@@ -442,16 +440,6 @@ class QuitarBaseTest(unittest.TestCase):
         self.assertFalse((proyecto / ".claude/rules/core").exists())
         self.assertFalse((proyecto / ".claude/skills").exists())
         self.assertTrue((proyecto / ".claude/rules/project/domain.md").exists())
-
-
-class GuardarSinAdoptarTest(BibliotecaPorFamiliasTest):
-    def test_una_copia_antigua_del_proyecto_no_pisa_la_biblioteca(self) -> None:
-        escribir(self.proyecto / ".claude/rules/tech/laravel.md", "copia antigua")
-
-        mensajes = claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "guardar")
-
-        self.assertEqual("laravel", (self.biblioteca / "tech/backend/laravel.md").read_text(encoding="utf-8"))
-        self.assertTrue(any("rules/tech/laravel.md" in m and "no se guarda" in m for m in mensajes))
 
 
 class PasoAPrivadoTest(unittest.TestCase):
@@ -597,3 +585,7 @@ class ProbadorDeLaBaseTest(unittest.TestCase):
 
         self.assertFalse(fallo)
         self.assertIn("--modelo haiku", self.llamada.read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    unittest.main()
