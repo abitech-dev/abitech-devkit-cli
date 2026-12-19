@@ -580,6 +580,16 @@ class ProbadorDeLaBaseTest(unittest.TestCase):
 
         self.assertIn("`claude`", str(error.exception))
 
+    def test_si_el_probador_no_pudo_correr_sale_con_error(self) -> None:
+        escribir(self.scripts / "rule-cases.json", "[]")
+        escribir(self.scripts / "check_rule_behavior.py", "raise SystemExit(2)\n")
+
+        with mock.patch.object(claude.shutil, "which", return_value="claude"), \
+                self.assertRaises(DevkitError) as error:
+            claude.probar(self.configuracion, "demo", [])
+
+        self.assertIn("no pudo correr los casos", str(error.exception))
+
     def test_corre_el_probador_de_la_capa_con_las_opciones(self) -> None:
         escribir(self.scripts / "rule-cases.json", "[]")
 

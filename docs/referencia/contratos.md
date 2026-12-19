@@ -75,7 +75,9 @@ python check_rule_behavior.py <carpeta del proyecto> --casos <archivo.json> [opc
 - Las opciones son las que siguen al proyecto en `devkit test`.
 - El probador suma sus propios casos, como `rule-cases.json` junto a él, y
   los del proyecto en `.claude/rule-cases.json`.
-- Sale con 0 si todos pasan y con otro código si alguno falla.
+- Sale con 0 si todos pasan, con 2 si no pudo correrlos, como sin sesión
+  de `claude`, y con otro código si alguno falla. Con 2, `test` también
+  sale con 2.
 
 Sin probador en ninguna capa, sin casos o sin `claude` en el PATH, `test`
 sale con 2 sin correrlo.

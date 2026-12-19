@@ -611,4 +611,6 @@ def probar(configuracion: dict[str, Any], etiqueta: str, opciones: list[str]) ->
         extra.write_text(json.dumps(casos, ensure_ascii=False), encoding="utf-8")
         salida = subprocess.run([sys.executable, str(script), str(destino), "--casos", str(extra), *opciones],
                                 check=False)
+    if salida.returncode == 2:
+        raise DevkitError(f"{etiqueta}: el probador no pudo correr los casos; su mensaje dice por qué.")
     return salida.returncode != 0
