@@ -15,6 +15,7 @@ exclude_docs: |
 
 theme:
   name: material
+  custom_dir: overrides
   language: es
   logo: imagenes/icono.svg
   favicon: imagenes/icono.svg
@@ -62,6 +63,12 @@ extra:
     - icon: fontawesome/brands/python
       link: https://pypi.org/project/abitechdev-devkit/
       name: PyPI
+    - icon: material/history
+      link: https://github.com/abitech-dev/abitech-devkit-cli/blob/main/CHANGELOG.md
+      name: CHANGELOG
+    - icon: material/bug-outline
+      link: https://github.com/abitech-dev/abitech-devkit-cli/issues
+      name: Incidencias
 
 markdown_extensions:
   - admonition

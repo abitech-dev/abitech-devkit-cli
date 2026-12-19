@@ -1,0 +1,10 @@
+{% extends "main.html" %}
+
+{% block content %}
+  <h1>Página no encontrada</h1>
+  <p>La dirección no existe. Puede que la página haya cambiado de nombre.</p>
+  <p>
+    <a href="{{ config.site_url }}">Ir al inicio</a> ·
+    <a href="{{ config.site_url }}tutoriales/primeros-pasos/">Primeros pasos</a>
+  </p>
+{% endblock %}
