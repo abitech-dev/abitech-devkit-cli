@@ -36,20 +36,6 @@ paquetes = ["abitech"]
 That repository's `global/`, `library/`, `profiles/` and `agents/` folders
 take precedence over the pack, to add its own pieces or replace one.
 
-### As a Claude Code plugin
-
-Without devkit, the skills, the subagent and the hooks come as a plugin,
-from a Claude Code session:
-
-```text
-/plugin marketplace add abitech-dev/abitech-devkit-cli
-/plugin install abitech@abitech-devkit
-```
-
-The rules do not travel in the plugin, because Claude Code does not accept
-rules with `paths` in a plugin; devkit brings them. With devkit installed it
-is not needed, and both together run each hook twice.
-
 ## Contents
 
 | Folder | What it brings |

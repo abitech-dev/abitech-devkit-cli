@@ -16,7 +16,6 @@ uv run python -m unittest discover -s tests
 uv run python -m unittest discover -s packages/pack/tests
 uvx ruff@0.17.7 check
 uvx mypy@2.4.1
-uvx skillsaw@0.23.0 lint .
 ```
 
 `uv sync` instala las dos distribuciones del espacio de trabajo en modo
@@ -79,9 +78,8 @@ Una versión reúne los cambios de varios PR; no se publica una por PR.
 
 1. Un PR cambia `## [Sin publicar]` por la versión con su fecha, por ejemplo
    `## [0.2.0] - 2027-01-15`, deja arriba una sección `[Sin publicar]` vacía
-   y sube `version` en `pyproject.toml`, `packages/pack/pyproject.toml` y el
-   `plugin.json` del pack.
-2. Unirlo es la aprobación. `release.yml` comprueba que los tres números
+   y sube `version` en `pyproject.toml` y `packages/pack/pyproject.toml`.
+2. Unirlo es la aprobación. `release.yml` comprueba que los dos números
    coincidan, construye las distribuciones, genera el SBOM y firma la
    procedencia.
 3. El mismo flujo sube a TestPyPI y luego a PyPI con *trusted publishing*,

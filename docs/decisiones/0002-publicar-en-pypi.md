@@ -53,5 +53,6 @@ Siguen las tres prácticas de la guía
 
 ## Nota posterior
 
-`abitechdev-devkit-vscode` se retiró del repositorio en la 0.11.0. Esta
-decisión se conserva tal como se tomó.
+`abitechdev-devkit-vscode` y el plugin de Claude Code del pack, con su
+`plugin.json`, se retiraron en la 0.11.0. Esta decisión se conserva tal
+como se tomó.

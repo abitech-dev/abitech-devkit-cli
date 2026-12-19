@@ -36,20 +36,6 @@ Las carpetas `global/`, `library/`, `profiles/` y `agents/` de ese
 repositorio van por encima del pack, para sumar piezas propias o
 reemplazar alguna.
 
-### Como plugin de Claude Code
-
-Sin devkit, las skills, el subagente y los hooks llegan como plugin, desde
-una sesión de Claude Code:
-
-```text
-/plugin marketplace add abitech-dev/abitech-devkit-cli
-/plugin install abitech@abitech-devkit
-```
-
-Las reglas no viajan en el plugin, porque Claude Code no admite reglas con
-`paths` en un plugin; para ellas se usa devkit. Con devkit ya instalado no
-hace falta, y los dos juntos corren cada hook dos veces.
-
 ## Contenido
 
 | Carpeta | Qué trae |

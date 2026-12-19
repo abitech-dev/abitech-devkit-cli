@@ -81,6 +81,9 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 - La distribución `abitechdev-devkit-vscode` y su comando `devkit-vscode`.
   El repositorio entrega dos distribuciones, el motor y el pack. Los perfiles
   de VS Code dejan de ser parte del producto.
+- El plugin y el marketplace de Claude Code del pack (`/plugin install
+  abitech@abitech-devkit`). El pack llega por devkit, que trae también las
+  reglas; quien lo usaba como plugin lo desinstala con `/plugin uninstall`.
 - `skills/configuring-ai-setup/scripts/validate.py` del pack `abitech`, sin
   salida de compatibilidad: lo hace `devkit check`. Para migrar:
   - Una CI que llama a `.../configuring-ai-setup/scripts/validate.py` por
