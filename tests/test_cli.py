@@ -121,7 +121,8 @@ class VerbosTest(unittest.TestCase):
         casos = {("apply", "--json"): "argumentos desconocidos: --json",
                  ("bogus",): "opción no válida: 'bogus' (elija entre ",
                  ("test",): "faltan argumentos: objetivo",
-                 ("add", "--nombre"): "argumento --nombre: falta su valor"}
+                 ("add", "--nombre"): "argumento --nombre: falta su valor",
+                 ("pull",): "pull se llama ahora save"}
         for argumentos, esperado in casos.items():
             with self.subTest(argumentos=argumentos):
                 error = self.error_de_uso(*argumentos)

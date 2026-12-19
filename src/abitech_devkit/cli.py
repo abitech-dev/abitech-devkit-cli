@@ -147,6 +147,8 @@ class Parser(argparse.ArgumentParser):
     def error(self, message: str) -> NoReturn:
         for patron, traduccion in ERRORES_DE_USO:
             message = patron.sub(traduccion, message)
+        if "'pull'" in message:
+            message += "\npull se llama ahora save; use devkit save, o devkit save --si sin terminal."
         self.print_usage(sys.stderr)
         self.exit(2, f"{self.prog}: error: {message}\n")
 
