@@ -20,16 +20,16 @@ procedimiento y sus comprobaciones.
 - [ ] 6. scripts/check_rule_behavior.py <raiz>   (si cambió lo que una regla ordena)
 - [ ] 7. scripts/check_hooks.py <raiz> "<prompt>" <herramienta>   (si cambió un hook)
 - [ ] 8. Cambio grande: subagente `auditing-instructions`
-- [ ] 9. Guardar en el repositorio central y commit (`CLAUDE.local.md`)
+- [ ] 9. Guardar en el repositorio de configuración y commit (`CLAUDE.local.md`)
 ```
 
-**Proyecto nuevo.** Se da de alta en el repositorio central con su
+**Proyecto nuevo.** Se da de alta en el repositorio de configuración con su
 perfil, lo que suma o quita, sus prácticas (skill
 `choosing-delivery-strategy`) y sus muestras; el procedimiento está en
 el README de ese repositorio. Una tecnología sin regla se escribe en el
 proyecto y al guardar pasa a la biblioteca, nunca a la base global.
 
-**Sincronización.** La ruta del repositorio central y los comandos de
+**Sincronización.** La ruta del repositorio de configuración y los comandos de
 este proyecto están en su `CLAUDE.local.md`, que no se versiona.
 
 Los scripts se ejecutan, no se leen:
@@ -61,7 +61,7 @@ su copia.
 comprueba la respuesta contra patrones. Casos de la base en
 `scripts/rule-cases.json`, del proyecto en `.claude/rule-cases.json` y de
 la biblioteca junto a cada regla (`<regla>.cases.json`), que suma
-la prueba del repositorio central. Un caso vale si falla sin su regla. Uno que
+la prueba del repositorio de configuración. Un caso vale si falla sin su regla. Uno que
 falla con ella delata una regla ambigua: se corrige la regla, no el caso.
 
 **check_hooks.py** — sesión real con `--debug hooks`: pasa si el hook
@@ -75,7 +75,7 @@ sesión cita su motivo. Probar cada vía (Bash y PowerShell).
   no esa tecnología.
 - `@import` en `CLAUDE.md` ordena pero no ahorra contexto; los
   comentarios HTML de bloque sí se quitan antes de cargar.
-- Restaurar desde el repositorio central pisa lo editado en el destino
+- Aplicar desde el repositorio de configuración pisa lo editado en el destino
   sin guardar: se guarda primero.
 - Skill con efectos sin `disable-model-invocation: true`: puede lanzarse
   sola.
