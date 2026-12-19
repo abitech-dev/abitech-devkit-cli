@@ -36,6 +36,7 @@ from abitech_devkit import (
     propuesta,
 )
 from abitech_devkit.errores import DevkitError
+from abitech_devkit.texto import contar
 
 
 class Verbo(NamedTuple):
@@ -279,7 +280,7 @@ def mostrar_planes(nombre: str, configuracion: dict[str, Any]) -> dict[str, list
             print(f"{etiqueta}: el destino {destino} no existe; se omite.")
             continue
         cambios = plan.calcular(configuracion, etiqueta)
-        print(f"{etiqueta}: {f'{len(cambios)} cambios' if cambios else 'sin cambios'}")
+        print(f"{etiqueta}: {contar(len(cambios), 'cambio') if cambios else 'sin cambios'}")
         for cambio in cambios:
             claves = f" ({', '.join(cambio.claves)})" if cambio.claves else ""
             print(f"  {cambio.operacion}: {plan.mostrada(cambio.ruta, destino)}{claves}")
@@ -370,7 +371,7 @@ def mostrar_guardados(nombre: str, configuracion: dict[str, Any]) -> list[str]:
             print(f"{etiqueta}: el destino {destino} no existe; se omite.")
             continue
         cambios, repositorio = plan.guardados(configuracion, etiqueta), config.organizacion_de(configuracion, etiqueta)["raiz"]
-        print(f"{etiqueta}: {f'{len(cambios)} cambios en {repositorio}' if cambios else 'sin cambios'}")
+        print(f"{etiqueta}: {contar(len(cambios), 'cambio') + f' en {repositorio}' if cambios else 'sin cambios'}")
         for operacion, ruta in cambios:
             print(f"  {operacion}: {plan.mostrada(ruta, repositorio)}")
         borrados = sum(operacion == "borrar" for operacion, _ in cambios)

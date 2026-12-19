@@ -18,6 +18,7 @@ from abitech_devkit import alta, biblioteca, config, fs
 from abitech_devkit.errores import DevkitError
 from abitech_devkit.fs import escribir_texto, leer_texto
 from abitech_devkit.git import es_de_wsl, git_en
+from abitech_devkit.texto import contar
 
 
 def git(carpeta: Path, *argumentos: str) -> str:
@@ -107,7 +108,7 @@ def proponer(configuracion: dict[str, Any], etiqueta: str, guardar: Callable[[di
         subido = True
         cuerpo = "Guardado con `devkit save --pr`:\n\n" + "\n".join(f"- `{a}`" for a in archivos)
         enlace = abrir_pr(repositorio, rama, titulo, cuerpo) if shutil.which("gh") else "abra el PR en el remoto"
-        print(f"{etiqueta}: {len(archivos)} archivos en la rama {rama}; {enlace}")
+        print(f"{etiqueta}: {contar(len(archivos), 'archivo')} en la rama {rama}; {enlace}")
         return 0
     finally:
         git_en(repositorio, "worktree", "remove", "--force", str(copia))

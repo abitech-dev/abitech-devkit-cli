@@ -13,6 +13,7 @@ from abitech_devkit.fs import contenido, disco, leer_texto
 from abitech_devkit.git import excluir_de_git, incluir_en_git
 from abitech_devkit.maquina import expandir
 from abitech_devkit.modelo import Modelo, Regla, de_la_base, del_proyecto
+from abitech_devkit.texto import contar
 
 NOMBRE = "agents-md"
 API_VERSION = 2
@@ -161,7 +162,7 @@ def ejecutar(accion: str, etiqueta: str, configuracion: dict[str, Any]) -> bool:
     plan = plan_global(configuracion) if etiqueta == "global" else plan_proyecto(configuracion, etiqueta)
     if accion == "status":
         lineas = comparar(plan, registro)
-        print(f"{etiqueta} (agents-md): {'sin diferencias' if not lineas else f'{len(lineas)} diferencias'}")
+        print(f"{etiqueta} (agents-md): {'sin diferencias' if not lineas else contar(len(lineas), 'diferencia')}")
         for linea in lineas:
             print(f"  {linea}")
         return bool(lineas)
@@ -175,7 +176,7 @@ def ejecutar(accion: str, etiqueta: str, configuracion: dict[str, Any]) -> bool:
     elif etiqueta != "global":
         versionadas = incluir_en_git(tope, EXCLUIDAS_DE_GIT)
         extra += [f"vuelve a git: {', '.join(versionadas)}"] if versionadas else []
-    print(f"{etiqueta} (agents-md): {cambios} archivos generados" + (f"; {'; '.join(extra)}" if extra else ""))
+    print(f"{etiqueta} (agents-md): {contar(cambios, 'archivo generado')}" + (f"; {'; '.join(extra)}" if extra else ""))
     return False
 
 
@@ -186,4 +187,4 @@ def retirar(etiqueta: str, configuracion: dict[str, Any]) -> None:
         return
     quitados = sum(borrar(Path(s), tope) for s in leer_json(registro).get("archivos", []))
     borrar(registro, tope)
-    print(f"{etiqueta} (agents-md): {quitados} archivos retirados")
+    print(f"{etiqueta} (agents-md): {contar(quitados, 'archivo retirado')}")

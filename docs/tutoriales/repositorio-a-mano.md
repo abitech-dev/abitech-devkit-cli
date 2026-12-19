@@ -104,9 +104,9 @@ devkit status
 ```
 
 ```text title="Salida"
-global: 1 diferencias
+global: 1 diferencia
   solo en el repositorio: rules/core/estilo.md
-mi-app (privado): 1 diferencias
+mi-app (privado): 1 diferencia
   solo en la biblioteca: rules/tech/python.md
 ```
 
@@ -117,7 +117,7 @@ devkit plan
 ```
 
 ```text title="Salida"
-global: 1 cambios
+global: 1 cambio
   crear: rules/core/estilo.md
 mi-app: 4 cambios
   crear: <repositorio>/devkit.lock
@@ -135,8 +135,8 @@ devkit apply --si
 Repite el plan y termina con:
 
 ```text title="Salida"
-global: 1 archivos aplicados
-mi-app: 0 archivos aplicados; biblioteca copiada (1 cambios); CLAUDE.local.md actualizado; excluido de git: /CLAUDE.md, /CLAUDE.local.md, /.claude/
+global: 1 archivo aplicado
+mi-app: 0 archivos aplicados; biblioteca copiada (1 cambio); CLAUDE.local.md actualizado; excluido de git: /CLAUDE.md, /CLAUDE.local.md, /.claude/
 ```
 
 !!! info "Qué quedó escrito"
@@ -182,7 +182,7 @@ mi-app: 2 cambios en <repositorio>
   cambiar: library/tech/backend/python.md
   crear: projects/mi-app/CLAUDE.md
 ¿Guardar estos cambios? [s/N] s
-mi-app: 1 archivos guardados; biblioteca: 1 archivos guardados
+mi-app: 1 archivo guardado; biblioteca: 1 archivo guardado
 ```
 
 Los dos quedan en `devkit-config/`, en `projects/mi-app/CLAUDE.md` y

@@ -47,7 +47,7 @@ def ejecutar(accion: str, etiqueta: str, configuracion: dict) -> bool:
     destino, deseado = archivo(etiqueta, configuracion), texto(etiqueta, configuracion)
     distinto = not disco().existe(destino) or disco().leer(destino) != deseado
     if accion == "status":
-        print(f"{etiqueta} (mi-agente): {'1 diferencias' if distinto else 'sin diferencias'}")
+        print(f"{etiqueta} (mi-agente): {'1 diferencia' if distinto else 'sin diferencias'}")
         return distinto
     if distinto:
         disco().escribir(destino, deseado)
@@ -102,7 +102,7 @@ devkit status mi-app
 ```
 
 ```text title="Salida"
-mi-app (mi-agente): 1 archivos generados
+mi-app (mi-agente): 1 archivo generado
 ...
 mi-app (mi-agente): sin diferencias
 ```

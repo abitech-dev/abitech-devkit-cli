@@ -151,7 +151,7 @@ devkit apply mi-app --si
 Muestra el plan y termina con:
 
 ```text title="Salida"
-mi-app: 1 archivos aplicados; biblioteca copiada (2 cambios); CLAUDE.local.md actualizado; excluido de git: /CLAUDE.md, /CLAUDE.local.md, /.claude/
+mi-app: 1 archivo aplicado; biblioteca copiada (2 cambios); CLAUDE.local.md actualizado; excluido de git: /CLAUDE.md, /CLAUDE.local.md, /.claude/
 mi-app: hook commit-msg instalado
 ```
 
@@ -185,7 +185,7 @@ devkit plan global
 ```
 
 ```text title="Salida"
-global: 1 cambios
+global: 1 cambio
   cambiar: rules/core/04-language-standards.md
 ```
 

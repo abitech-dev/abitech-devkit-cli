@@ -46,6 +46,7 @@ from abitech_devkit.git import (
     versionados,
 )
 from abitech_devkit.maquina import expandir
+from abitech_devkit.texto import contar
 
 NOMBRE = "claude"
 API_VERSION = 2
@@ -421,7 +422,7 @@ def sincronizar_biblioteca(configuracion: dict[str, Any], etiqueta: str, proyect
         for relativa in nuevos:
             destino = en_destino.get(relativa) or ruta_nueva_en_la_biblioteca(contexto, relativa)
             disco().copiar(claude / relativa, destino)
-        mensajes = [f"biblioteca: {len(nuevos)} archivos guardados"] if nuevos else []
+        mensajes = [f"biblioteca: {contar(len(nuevos), 'archivo guardado')}"] if nuevos else []
         return mensajes + [f"ATENCIÓN: {r} difiere de la biblioteca sin haberla adoptado; no se guarda"
                            for r in antiguas]
     for relativa in cambios["solo en el proyecto"]:
@@ -438,7 +439,7 @@ def sincronizar_biblioteca(configuracion: dict[str, Any], etiqueta: str, proyect
             total += 1
             if not disco().hijos(retirado.parent):
                 disco().quitar_carpeta(retirado.parent)
-    return [f"biblioteca copiada ({total} cambios)"] if total else []
+    return [f"biblioteca copiada ({contar(total, 'cambio')})"] if total else []
 
 
 def base_desfasada(configuracion: dict[str, Any], proyecto: Path) -> list[str]:
@@ -470,14 +471,14 @@ def sincronizar_espejos(accion: str, configuracion: dict[str, Any]) -> bool:
             lineas = [f"{tipo.replace('origen', 'repositorio')}: {r}" for origen, (rutas, ajenos) in grupos.items()
                       for tipo, lista in diferencias(origen, espejo, rutas, ajenos).items() for r in lista]
             lineas += linea_de_ajustes(configuracion, espejo)
-            print(f"global en {espejo.as_posix()}: {f'{len(lineas)} diferencias' if lineas else 'sin diferencias'}")
+            print(f"global en {espejo.as_posix()}: {contar(len(lineas), 'diferencia') if lineas else 'sin diferencias'}")
             for linea in lineas:
                 print(f"  {linea}")
             quedan = quedan or bool(lineas)
         else:
             total = sum(espejar(origen, espejo, rutas, ajenos) for origen, (rutas, ajenos) in grupos.items())
             ajustes = "; ajustes actualizados" if ajustes_globales(configuracion, "apply", espejo) else ""
-            print(f"global en {espejo.as_posix()}: {total} archivos aplicados{ajustes}")
+            print(f"global en {espejo.as_posix()}: {contar(total, 'archivo aplicado')}{ajustes}")
     return quedan
 
 
@@ -522,7 +523,7 @@ def ejecutar_en_destino(accion: str, etiqueta: str, configuracion: dict[str, Any
             lineas += base_desfasada(configuracion, destino)
         total = len(lineas)
         modo = "" if etiqueta == "global" else f" ({configuracion['proyectos'][etiqueta]['modo']})"
-        print(f"{etiqueta}{modo}: {'sin diferencias' if not total else f'{total} diferencias'}")
+        print(f"{etiqueta}{modo}: {'sin diferencias' if not total else contar(total, 'diferencia')}")
         for linea in lineas:
             print(f"  {linea}")
         if etiqueta != "global" and configuracion["proyectos"][etiqueta]["modo"] == "privado":
@@ -546,7 +547,7 @@ def ejecutar_en_destino(accion: str, etiqueta: str, configuracion: dict[str, Any
         if escribir_puntero_local(destino, etiqueta, guardado.parent.parent):
             extra.append(f"{PUNTERO_LOCAL} actualizado")
         if configuracion["proyectos"][etiqueta]["modo"] == "compartido":
-            extra.append(f"base copiada ({copiar_base(configuracion, destino)} cambios)")
+            extra.append(f"base copiada ({contar(copiar_base(configuracion, destino), 'cambio')})")
             # Los hooks y plugins de la base viven también en la versión guardada.
             ajustes = destino / ".claude" / "settings.json"
             if disco().existe(ajustes):
@@ -565,8 +566,8 @@ def ejecutar_en_destino(accion: str, etiqueta: str, configuracion: dict[str, Any
             nuevas = excluir_de_git(destino, EXCLUIDAS_DE_GIT)
             extra += [f"copias de la base quitadas: {quitadas}"] if quitadas else []
             extra += [f"excluido de git: {', '.join(nuevas)}"] if nuevas else []
-    verbo = "guardados" if accion == "save" else "aplicados"
-    print(f"{etiqueta}: {total} archivos {verbo}" + (f"; {'; '.join(extra)}" if extra else ""))
+    hecho = "archivo guardado" if accion == "save" else "archivo aplicado"
+    print(f"{etiqueta}: {contar(total, hecho)}" + (f"; {'; '.join(extra)}" if extra else ""))
     return False
 
 

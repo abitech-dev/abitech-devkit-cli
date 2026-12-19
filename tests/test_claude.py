@@ -255,8 +255,8 @@ class EspejoGlobalTest(unittest.TestCase):
             quedan = claude.ejecutar("status", "global", self.configuracion)
 
         self.assertTrue(quedan)
-        self.assertIn("global: 1 diferencias\n  distintos: settings.json (hooks)\n", salida.getvalue())
-        self.assertIn(f"global en {self.espejo.as_posix()}: 1 diferencias\n  distintos: settings.json (hooks)\n",
+        self.assertIn("global: 1 diferencia\n  distintos: settings.json (hooks)\n", salida.getvalue())
+        self.assertIn(f"global en {self.espejo.as_posix()}: 1 diferencia\n  distintos: settings.json (hooks)\n",
                       salida.getvalue())
 
     def test_guardar_no_trae_nada_del_espejo(self) -> None:
@@ -509,7 +509,7 @@ class ValidarContraLaBaseTest(unittest.TestCase):
 
         salida = self.validar()[1]
 
-        self.assertIn("costo al tocar app/x.py: 1 archivos", salida)
+        self.assertIn("costo al tocar app/x.py: 1 archivo,", salida)
 
 
 class SinSkillDeValidacionTest(unittest.TestCase):

@@ -678,7 +678,7 @@ class EjecucionTest(unittest.TestCase):
         with redirect_stdout(salida):
             codigo = cli.main(["--central", str(self.central), "plan"])
 
-        self.assertEqual((1, "global: 1 cambios\n  crear: rules/core/00.md\n"), (codigo, salida.getvalue()))
+        self.assertEqual((1, "global: 1 cambio\n  crear: rules/core/00.md\n"), (codigo, salida.getvalue()))
         self.assertEqual([], list(home.iterdir()))
 
     def test_plan_sin_cambios_termina_en_cero(self) -> None:

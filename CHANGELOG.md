@@ -162,6 +162,10 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Corregido
 
+- Los conteos concuerdan con el número: «1 archivo aplicado», «1
+  diferencia», «1 cambio», «1 error». El hook `check_config_drift.py`
+  reconoce «1 diferencia», y una prueba pasa la salida real de `status`
+  por sus expresiones.
 - `check` revisa la configuración una vez y recorre la biblioteca un
   número fijo de veces, sea cual sea el número de proyectos. La revisaba
   una vez más por proyecto, y con 40 proyectos tardaba unos 30 segundos.
