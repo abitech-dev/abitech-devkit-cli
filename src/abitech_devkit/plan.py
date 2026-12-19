@@ -18,7 +18,7 @@ FUERA_DEL_DESTINO = "fuera-del-destino"
 
 def instalar_hook_de_commits(configuracion: dict[str, Any], etiqueta: str) -> None:
     """La norma de commits la revisa git, sea cual sea el agente."""
-    destino = maquina.expandir(configuracion["projects"][etiqueta]["destino"])
+    destino = maquina.expandir(configuracion["proyectos"][etiqueta]["destino"])
     hook = configuracion["global"].get("verificador_de_commits")
     if hook and fs.disco().existe(destino):
         verificador = configuracion["contexto"].ubicar("global", hook) / hook
@@ -90,7 +90,7 @@ def guardados(configuracion: dict[str, Any], etiqueta: str) -> list[tuple[str, P
 
 
 def destino_de(configuracion: dict[str, Any], etiqueta: str) -> Path:
-    entrada = configuracion["global"] if etiqueta == "global" else configuracion["projects"][etiqueta]
+    entrada = configuracion["global"] if etiqueta == "global" else configuracion["proyectos"][etiqueta]
     return maquina.expandir(entrada["destino"])
 
 

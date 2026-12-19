@@ -33,7 +33,7 @@ def exigir_piezas(contexto: config.Contexto, perfil: str | None, mas: list[str])
 def exigir_entrada_aceptada(configuracion: dict[str, Any], nombre: str, entrada: dict[str, Any]) -> None:
     """Se detiene si `check` rechazaría la entrada del proyecto, como una
     regla sin lo que requiere."""
-    con_ella = {**configuracion, "projects": {**configuracion["projects"], nombre: entrada}}
+    con_ella = {**configuracion, "proyectos": {**configuracion["proyectos"], nombre: entrada}}
     errores = biblioteca.errores_del_proyecto(con_ella, nombre)
     if not errores:
         return

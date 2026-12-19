@@ -495,7 +495,7 @@ def ejecutar_en_destino(accion: str, etiqueta: str, configuracion: dict[str, Any
         destino, fuera = home_global(configuracion), set()
         grupos = por_origen(contexto, configuracion["global"]["rutas"])
     else:
-        entrada = configuracion["projects"][etiqueta]
+        entrada = configuracion["proyectos"][etiqueta]
         destino, guardado = expandir(entrada["destino"]), config.carpeta_del_proyecto(configuracion, etiqueta)
         grupos = {guardado: (RUTAS_DE_PROYECTO, set())}
     # Del destino global que falta no hay nada que guardar; `apply` lo crea.
@@ -517,17 +517,17 @@ def ejecutar_en_destino(accion: str, etiqueta: str, configuracion: dict[str, Any
             lineas += linea_de_ajustes(configuracion, destino)
         else:
             lineas += sincronizar_biblioteca(configuracion, etiqueta, destino, "status")
-        if etiqueta != "global" and configuracion["projects"][etiqueta]["modo"] == "compartido":
+        if etiqueta != "global" and configuracion["proyectos"][etiqueta]["modo"] == "compartido":
             lineas += base_desfasada(configuracion, destino)
         total = len(lineas)
-        modo = "" if etiqueta == "global" else f" ({configuracion['projects'][etiqueta]['modo']})"
+        modo = "" if etiqueta == "global" else f" ({configuracion['proyectos'][etiqueta]['modo']})"
         print(f"{etiqueta}{modo}: {'sin diferencias' if not total else f'{total} diferencias'}")
         for linea in lineas:
             print(f"  {linea}")
-        if etiqueta != "global" and configuracion["projects"][etiqueta]["modo"] == "privado":
+        if etiqueta != "global" and configuracion["proyectos"][etiqueta]["modo"] == "privado":
             for archivo in versionados(destino, RUTAS_DE_PROYECTO):
                 print(f"  ATENCIÓN: versionado en un proyecto privado: {archivo}")
-        if etiqueta != "global" and configuracion["projects"][etiqueta]["modo"] == "compartido":
+        if etiqueta != "global" and configuracion["proyectos"][etiqueta]["modo"] == "compartido":
             for ruta in ignorados_del_compartido(destino):
                 print(f"  ATENCIÓN: ignorado por git en un proyecto compartido: {ruta}")
         return total > 0
@@ -544,7 +544,7 @@ def ejecutar_en_destino(accion: str, etiqueta: str, configuracion: dict[str, Any
         escribir_bloqueo(configuracion, etiqueta)
         if escribir_puntero_local(destino, etiqueta, guardado.parent.parent):
             extra.append(f"{PUNTERO_LOCAL} actualizado")
-        if configuracion["projects"][etiqueta]["modo"] == "compartido":
+        if configuracion["proyectos"][etiqueta]["modo"] == "compartido":
             extra.append(f"base copiada ({copiar_base(configuracion, destino)} cambios)")
             # Los hooks y plugins de la base viven también en la versión guardada.
             ajustes = destino / ".claude" / "settings.json"
@@ -608,7 +608,7 @@ def validar_base(configuracion: dict[str, Any]) -> bool:
 
 def validar(configuracion: dict[str, Any], etiqueta: str) -> bool:
     """El proyecto contra la base de su organización, con el costo de sus `muestras`."""
-    entrada, contexto = configuracion["projects"][etiqueta], configuracion["contexto"]
+    entrada, contexto = configuracion["proyectos"][etiqueta], configuracion["contexto"]
     informe = validador_claude.validar_proyecto(
         expandir(entrada["destino"]), base_de(contexto, configuracion["global"]["rutas"]),
         home=home_global(configuracion), compartido=entrada["modo"] == "compartido", central=contexto.raiz.name,
@@ -621,7 +621,7 @@ def validar(configuracion: dict[str, Any], etiqueta: str) -> bool:
 def probar(configuracion: dict[str, Any], etiqueta: str, opciones: list[str]) -> bool:
     """Casos de la base, del proyecto y de su elección en la biblioteca, con el
     probador que trae la base de su organización."""
-    destino = expandir(configuracion["projects"][etiqueta]["destino"])
+    destino = expandir(configuracion["proyectos"][etiqueta]["destino"])
     script = configuracion["contexto"].ubicar("global", PROBADOR) / PROBADOR
     if not disco().existe(script):
         raise DevkitError(f"{etiqueta}: ningún pack de su organización trae el probador de casos ({PROBADOR}) "

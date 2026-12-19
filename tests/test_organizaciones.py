@@ -171,7 +171,7 @@ class DosOrganizacionesTest(Registro):
 
         configuracion = self.cargar()
 
-        self.assertEqual(["acme-api"], list(configuracion["projects"]))
+        self.assertEqual(["acme-api"], list(configuracion["proyectos"]))
 
     def test_una_organizacion_sin_global_usa_su_contexto_y_da_error(self) -> None:
         self.editar_personal(lambda datos: datos.pop("global"))

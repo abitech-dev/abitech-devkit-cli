@@ -78,7 +78,7 @@ class DescubrimientoTest(unittest.TestCase):
 
     def test_retira_lo_de_un_plugin_instalado_que_el_destino_no_usa(self) -> None:
         self.registrar(adaptador("claude"), adaptador("cursor"))
-        configuracion = {"global": {"agentes": ["claude"]}, "projects": {}}
+        configuracion = {"global": {"agentes": ["claude"]}, "proyectos": {}}
 
         self.assertEqual(["cursor"], adaptadores.inactivos(configuracion, "global"))
 

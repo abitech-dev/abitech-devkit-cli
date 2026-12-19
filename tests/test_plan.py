@@ -46,7 +46,7 @@ class Central(unittest.TestCase):
     def configuracion(self, **proyecto) -> dict:
         return {"global": {"destino": str(self.home / ".claude"), "rutas": ["rules/core", "hooks"],
                            "verificador_de_commits": "hooks/check_commit_message.py"},
-                "projects": {"demo": {"destino": str(self.proyecto), "modo": "compartido", "mas": ["laravel"],
+                "proyectos": {"demo": {"destino": str(self.proyecto), "modo": "compartido", "mas": ["laravel"],
                                       **proyecto}},
                 "contexto": config.Contexto(self.central)}
 
@@ -180,7 +180,7 @@ class CapacidadesTest(unittest.TestCase):
 
     def test_avisa_lo_que_un_agente_no_admite(self) -> None:
         configuracion = {"global": {"rutas": ["rules/core", "hooks", "agents", "skills/x"], "agentes": ["agents-md"]},
-                         "projects": {}}
+                         "proyectos": {}}
 
         avisos = adaptadores.avisos(configuracion, "global")
 
@@ -189,7 +189,7 @@ class CapacidadesTest(unittest.TestCase):
                           "agents-md no admite subagentes; no recibe: agents"], avisos)
 
     def test_claude_lo_admite_todo(self) -> None:
-        configuracion = {"global": {"rutas": ["rules/core", "hooks", "agents"]}, "projects": {}}
+        configuracion = {"global": {"rutas": ["rules/core", "hooks", "agents"]}, "proyectos": {}}
 
         self.assertEqual([], adaptadores.avisos(configuracion, "global"))
 

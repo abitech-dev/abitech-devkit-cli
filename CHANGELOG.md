@@ -51,8 +51,10 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 - El contrato de adaptadores pasa a la versión 2: `ejecutar` recibe el
   verbo de la CLI (`status`, `pull` o `apply`) en lugar de `estado`,
-  `guardar` o `restaurar`. Un adaptador propio cambia esas tres cadenas y
-  declara `API_VERSION = 2`; con la 1, el motor lo rechaza y lo dice.
+  `guardar` o `restaurar`, y lee los proyectos en `configuracion["proyectos"]`,
+  como en `devkit.toml`, no en `configuracion["projects"]`. Un adaptador
+  propio cambia esas cadenas y declara `API_VERSION = 2`; con la 1, el
+  motor lo rechaza y lo dice.
 - `apply` informa «archivos aplicados»; decía «archivos restaurados»,
   también en el primer `apply`, que no restaura nada.
 - El pack `abitech` se llama `estandar`, sin alias del nombre anterior; la

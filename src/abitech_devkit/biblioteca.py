@@ -97,7 +97,7 @@ def es_skill(nombre: str, mapa: dict[str, Path]) -> bool:
 
 def eleccion(configuracion: dict[str, Any], etiqueta: str) -> dict[str, Any]:
     """Lo de los perfiles del proyecto (`extends`), con `mas` y sin `menos`."""
-    entrada = configuracion["projects"][etiqueta]
+    entrada = configuracion["proyectos"][etiqueta]
     reunido = {"reglas": set(), "skills": set(),
                "practicas": set(entrada.get("practicas", []))}
     contexto = configuracion["contexto"]
@@ -164,12 +164,12 @@ def revisar_organizacion(configuracion: dict[str, Any]) -> list[str]:
     rutas = configuracion["global"]["rutas"]
     errores += [f"global: la ruta personal «{r}» no está en rutas"
                 for r in configuracion["global"].get("rutas_personales", []) if r not in rutas]
-    errores += [f"proyecto «{etiqueta}»: {rechazo}" for etiqueta in configuracion["projects"]
+    errores += [f"proyecto «{etiqueta}»: {rechazo}" for etiqueta in configuracion["proyectos"]
                 if (rechazo := rechazo_del_nombre(etiqueta))]
     de_un_proyecto = esquema.cargar("devkit")["properties"]["proyectos"]["additionalProperties"]
     for etiqueta, entrada in proyectos.items():
         errores += esquema.validar(entrada, de_un_proyecto, etiqueta)
-    for etiqueta in configuracion["projects"]:
+    for etiqueta in configuracion["proyectos"]:
         try:
             elegido = eleccion(configuracion, etiqueta)
         except DevkitError as error:
@@ -205,7 +205,7 @@ def revisar_organizacion(configuracion: dict[str, Any]) -> list[str]:
 
 def nombres_desconocidos(configuracion: dict[str, Any], etiqueta: str) -> list[str]:
     """Lo de `mas` y `menos` ausente de la biblioteca, como `tech/python` por `python`."""
-    entrada, mapa = configuracion["projects"][etiqueta], indice(configuracion["contexto"])
+    entrada, mapa = configuracion["proyectos"][etiqueta], indice(configuracion["contexto"])
     return [f"{etiqueta}: «{nombre}» no es una regla ni una skill de la biblioteca"
             for nombre in entrada.get("mas", []) + entrada.get("menos", [])
             if not es_regla(nombre, mapa) and not es_skill(nombre, mapa)]
@@ -213,7 +213,7 @@ def nombres_desconocidos(configuracion: dict[str, Any], etiqueta: str) -> list[s
 
 def errores_generales(configuracion: dict[str, Any]) -> list[str]:
     """Los errores de `revisar` en la biblioteca, el catálogo y los perfiles."""
-    prefijos = tuple(p for e in configuracion["projects"] for p in (f"{e}: ", f"{e}."))
+    prefijos = tuple(p for e in configuracion["proyectos"] for p in (f"{e}: ", f"{e}."))
     return [error for error in revisar(configuracion) if not error.startswith(prefijos)]
 
 
@@ -229,7 +229,7 @@ def errores_del_proyecto(configuracion: dict[str, Any], etiqueta: str) -> list[s
 
 def revisar_bloqueos(configuracion: dict[str, Any]) -> list[str]:
     """Cada `devkit.lock` contra su esquema."""
-    rutas = {ruta_del_bloqueo(configuracion, etiqueta) for etiqueta in configuracion["projects"]}
+    rutas = {ruta_del_bloqueo(configuracion, etiqueta) for etiqueta in configuracion["proyectos"]}
     errores = []
     for ruta in sorted(r for r in rutas if disco().existe(r)):
         errores += esquema.validar(leer_toml(ruta), esquema.cargar("devkit-lock"), str(ruta))

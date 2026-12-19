@@ -31,7 +31,7 @@ CAPACIDADES = frozenset({"indice_de_reglas"})
 
 
 def archivo(etiqueta: str, configuracion: dict) -> Path:
-    return expandir(configuracion["projects"][etiqueta]["destino"]) / "MI-AGENTE.md"
+    return expandir(configuracion["proyectos"][etiqueta]["destino"]) / "MI-AGENTE.md"
 
 
 def texto(etiqueta: str, configuracion: dict) -> bytes:

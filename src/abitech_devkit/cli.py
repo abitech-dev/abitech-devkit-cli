@@ -95,7 +95,7 @@ def construir_parser() -> argparse.ArgumentParser:
 
 def objetivos(configuracion: dict[str, Any], nombre: str) -> list[str]:
     sin_destino = configuracion["sin_destino"]
-    todos = ["global", *[p for p in configuracion["projects"] if p not in sin_destino]]
+    todos = ["global", *[p for p in configuracion["proyectos"] if p not in sin_destino]]
     elegidos = [t for t in todos if nombre in ("todo", t)]
     if not elegidos:
         if nombre in sin_destino:
@@ -111,7 +111,7 @@ def proyecto_de_la_carpeta(configuracion: dict[str, Any], carpeta: Path) -> str:
         return destino == ruta or destino in ruta.parents
 
     destinos = [(Path(os.path.expanduser(p["destino"])), etiqueta)
-                for etiqueta, p in configuracion["projects"].items() if "destino" in p]
+                for etiqueta, p in configuracion["proyectos"].items() if "destino" in p]
     dentro = [(d, e) for d, e in destinos if contiene(d, carpeta)]
     if not dentro:
         # Un enlace en el camino, como /var en macOS. Resolver tarda segundos
@@ -129,7 +129,7 @@ def exigir_configuracion_valida(configuracion: dict[str, Any], nombre: str) -> N
     """Detiene el verbo antes de escribir si la configuración del objetivo
     tiene errores; los de otro proyecto no lo detienen."""
     elegidos = set(objetivos(configuracion, nombre))
-    ajenos = tuple(prefijo for etiqueta in configuracion["projects"] if etiqueta not in elegidos
+    ajenos = tuple(prefijo for etiqueta in configuracion["proyectos"] if etiqueta not in elegidos
                    for prefijo in (f"{etiqueta}: ", f"{etiqueta}."))
     # Un proyecto se revisa con su organización; lo de otra no lo detiene.
     revisada = configuracion if nombre in ("todo", "global") else config.organizacion_de(configuracion, nombre)
@@ -539,7 +539,7 @@ def agregar(configuracion: dict[str, Any], argumentos: argparse.Namespace) -> in
     carpeta = carpeta_de(argumentos.ruta)
     nombre = argumentos.nombre or carpeta.name
     alta.exigir_nombre_valido(nombre)
-    if nombre in configuracion["projects"]:
+    if nombre in configuracion["proyectos"]:
         return anotar_declarado(configuracion, nombre, carpeta, argumentos)
     configuracion = organizacion_elegida(configuracion, nombre, argumentos.organizacion)
     contexto, central = configuracion["contexto"], configuracion["raiz"]
@@ -556,8 +556,8 @@ def agregar(configuracion: dict[str, Any], argumentos: argparse.Namespace) -> in
     # entra si no queda un CLAUDE.md guardado.
     propia = alta.tiene_configuracion(carpeta)
     if propia:
-        sincronizar("pull", nombre, {**configuracion, "projects": {
-            **configuracion["projects"], nombre: {**entrada, "destino": carpeta.as_posix()}}})
+        sincronizar("pull", nombre, {**configuracion, "proyectos": {
+            **configuracion["proyectos"], nombre: {**entrada, "destino": carpeta.as_posix()}}})
     de_plantilla = alta.copiar_plantilla(central, nombre)
     if propia:
         print(f"add: {carpeta} ya tiene CLAUDE.md o .claude/; se guarda lo suyo"

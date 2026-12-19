@@ -366,7 +366,7 @@ class AddTest(unittest.TestCase):
 
         configuracion = config.cargar(self.central, maquina.leer())
 
-        self.assertEqual(str(self.proyecto.as_posix()), configuracion["projects"]["mi-app"]["destino"])
+        self.assertEqual(str(self.proyecto.as_posix()), configuracion["proyectos"]["mi-app"]["destino"])
 
 
 

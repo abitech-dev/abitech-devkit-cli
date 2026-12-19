@@ -39,7 +39,7 @@ class OrganizacionesTest(unittest.TestCase):
     def test_suma_los_proyectos_de_cada_organizacion(self) -> None:
         configuracion = self.cargar()
 
-        self.assertEqual(sorted(configuracion["projects"]), ["erp", "propio"])
+        self.assertEqual(sorted(configuracion["proyectos"]), ["erp", "propio"])
 
     def test_guarda_cada_proyecto_en_el_repositorio_de_su_organizacion(self) -> None:
         configuracion = self.cargar()
@@ -63,7 +63,7 @@ class OrganizacionesTest(unittest.TestCase):
 
         configuracion = self.cargar()
 
-        self.assertEqual(sorted(configuracion["projects"]), ["erp", "propio"])
+        self.assertEqual(sorted(configuracion["proyectos"]), ["erp", "propio"])
 
     def test_rechaza_una_organizacion_con_el_nombre_de_la_principal(self) -> None:
         self.maquina["organizaciones"] = {"central": str(self.organizacion)}
@@ -123,7 +123,7 @@ class OrganizacionesTest(unittest.TestCase):
         with redirect_stdout(salida):
             configuracion = self.cargar()
 
-        self.assertEqual(sorted(configuracion["projects"]), ["erp", "propio"])
+        self.assertEqual(sorted(configuracion["proyectos"]), ["erp", "propio"])
         self.assertIn("ausente", salida.getvalue())
 
     def test_la_organizacion_que_es_el_principal_no_se_carga_dos_veces(self) -> None:
@@ -133,7 +133,7 @@ class OrganizacionesTest(unittest.TestCase):
         with redirect_stderr(io.StringIO()):
             configuracion = config.cargar(self.central, maquina)
 
-        self.assertEqual(sorted(configuracion["projects"]), ["erp", "propio"])
+        self.assertEqual(sorted(configuracion["proyectos"]), ["erp", "propio"])
         self.assertEqual([self.organizacion.resolve()], [o.raiz for o in configuracion["contexto"].organizaciones])
 
 
@@ -177,7 +177,7 @@ class Repositorios(unittest.TestCase):
 
 class CargaTest(Repositorios):
     def test_suma_los_proyectos_de_cada_organizacion(self) -> None:
-        self.assertEqual({"ajeno": AJENO, "propio": PROPIO}, self.cargar()["projects"])
+        self.assertEqual({"ajeno": AJENO, "propio": PROPIO}, self.cargar()["proyectos"])
 
     def test_un_central_con_devkit_toml_se_reconoce(self) -> None:
         self.assertTrue(maquina.es_central(self.central))

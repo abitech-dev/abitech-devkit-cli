@@ -74,7 +74,7 @@ def plan_proyecto(configuracion: dict[str, Any], etiqueta: str) -> dict[Path, Pa
 
     Todas sus reglas van al índice; `AGENTS.md` lleva su `CLAUDE.md`.
     """
-    destino = expandir(configuracion["projects"][etiqueta]["destino"])
+    destino = expandir(configuracion["proyectos"][etiqueta]["destino"])
     modelo = del_proyecto(configuracion, etiqueta)
     indexadas = {f".agents/rules/{regla.clave}": regla for regla in modelo.reglas}
     plan = archivos_de_skills(modelo, destino / ".agents" / "skills")
@@ -84,7 +84,7 @@ def plan_proyecto(configuracion: dict[str, Any], etiqueta: str) -> dict[Path, Pa
 
 
 def agents_md_proyecto(configuracion: dict[str, Any], etiqueta: str) -> str:
-    destino = expandir(configuracion["projects"][etiqueta]["destino"])
+    destino = expandir(configuracion["proyectos"][etiqueta]["destino"])
     return cast(str, plan_proyecto(configuracion, etiqueta)[destino / "AGENTS.md"])
 
 
@@ -148,7 +148,7 @@ def ubicacion(configuracion: dict[str, Any], etiqueta: str) -> tuple[Path, Path]
     """El manifiesto del destino y la carpeta de la que no se borra nada."""
     if etiqueta == "global":
         return home_agentes() / MANIFIESTO, home_agentes().parent
-    destino = expandir(configuracion["projects"][etiqueta]["destino"])
+    destino = expandir(configuracion["proyectos"][etiqueta]["destino"])
     return destino / ".agents" / MANIFIESTO, destino
 
 
@@ -169,7 +169,7 @@ def ejecutar(accion: str, etiqueta: str, configuracion: dict[str, Any]) -> bool:
         return False
     cambios, omitidos = aplicar(plan, registro, tope)
     extra = [f"omitido por ser del proyecto: {', '.join(omitidos)}"] if omitidos else []
-    if etiqueta != "global" and configuracion["projects"][etiqueta]["modo"] == "privado":
+    if etiqueta != "global" and configuracion["proyectos"][etiqueta]["modo"] == "privado":
         nuevas = excluir_de_git(tope, EXCLUIDAS_DE_GIT)
         extra += [f"excluido de git: {', '.join(nuevas)}"] if nuevas else []
     elif etiqueta != "global":

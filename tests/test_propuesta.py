@@ -45,7 +45,7 @@ def central_con_origen() -> tuple[Path, Path]:
 
 
 def configuracion(central: Path) -> dict:
-    return {"projects": {"demo": {"modo": "privado"}}, "carpetas": {"demo": central / "projects/demo"},
+    return {"proyectos": {"demo": {"modo": "privado"}}, "carpetas": {"demo": central / "projects/demo"},
             "contexto": config.Contexto(central.resolve())}
 
 

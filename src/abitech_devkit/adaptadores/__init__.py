@@ -25,7 +25,7 @@ def activos(configuracion: dict[str, Any], etiqueta: str) -> list[str]:
     de_la_base = configuracion["global"].get("agentes", POR_DEFECTO)
     if etiqueta == "global":
         return cast(list[str], de_la_base)
-    return cast(list[str], configuracion["projects"][etiqueta].get("agentes", de_la_base))
+    return cast(list[str], configuracion["proyectos"][etiqueta].get("agentes", de_la_base))
 
 
 def funciones(configuracion: dict[str, Any], etiqueta: str, nombre: str) -> list[Callable[..., bool]]:

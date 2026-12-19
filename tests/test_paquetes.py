@@ -130,7 +130,7 @@ class CapasTest(unittest.TestCase):
         self.configuracion = {
             "global": {"destino": str(self.home), "rutas": ["rules/core", "skills/privada", "settings.json"],
                        "claves_de_ajustes": ["permissions"]},
-            "projects": {"demo": {"destino": str(self.proyecto), "modo": "privado", "extends": ["web"]}},
+            "proyectos": {"demo": {"destino": str(self.proyecto), "modo": "privado", "extends": ["web"]}},
             "contexto": self.contexto}
 
     def test_la_biblioteca_junta_el_pack_y_el_central(self) -> None:
@@ -163,7 +163,7 @@ class CapasTest(unittest.TestCase):
         self.assertEqual(["laravel", "vue"], biblioteca.eleccion(self.configuracion, "demo")["reglas"])
 
     def test_el_catalogo_del_pack_cuenta_al_revisar(self) -> None:
-        self.configuracion["projects"]["demo"] = {"modo": "privado", "mas": ["vue"]}
+        self.configuracion["proyectos"]["demo"] = {"modo": "privado", "mas": ["vue"]}
 
         self.assertIn("demo: tech/vue requiere tech/laravel", biblioteca.revisar(como_cargada(self.configuracion)))
 
@@ -234,7 +234,7 @@ class CapasTest(unittest.TestCase):
     def test_un_proyecto_compartido_recibe_la_base_de_todas_las_capas(self) -> None:
         escribir(self.pack / "global/rules/core/02.md", "otra del pack")
         escribir(self.central / "global/rules/core/01.md", "de la organización")
-        self.configuracion["projects"]["demo"]["modo"] = "compartido"
+        self.configuracion["proyectos"]["demo"]["modo"] = "compartido"
 
         with redirect_stdout(io.StringIO()):
             claude.copiar_base(self.configuracion, self.proyecto)
@@ -267,7 +267,7 @@ class AjustesPorCapasTest(unittest.TestCase):
         self.configuracion = {
             "global": {"destino": str(self.home), "rutas": ["hooks"],
                        "claves_de_ajustes": ["permissions", "hooks", "enabledPlugins"]},
-            "projects": {"demo": {"destino": str(self.proyecto), "modo": "compartido"}},
+            "proyectos": {"demo": {"destino": str(self.proyecto), "modo": "compartido"}},
             "contexto": config.Contexto(self.central, paquetes=(self.pack,))}
 
     def aplicar(self) -> dict:
@@ -351,7 +351,7 @@ class RevisionDeUnPackTest(Registro):
         self.registrar(pack("acme", self.raiz / "pack", revisar_regla=revisar_regla), pack("otro", self.raiz / "otro"))
         self.configuracion = {"global": {"destino": str(self.raiz / "home"), "rutas": ["rules/core"]},
                               "paquetes": ["acme", "otro"],
-                              "projects": {"demo": {"destino": str(self.proyecto), "modo": "privado"}},
+                              "proyectos": {"demo": {"destino": str(self.proyecto), "modo": "privado"}},
                               "contexto": config.Contexto(self.raiz / "central", (), (self.raiz / "pack",))}
 
     def salida_de(self, validar) -> str:

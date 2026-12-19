@@ -86,7 +86,7 @@ def de_una_organizacion(raiz: Path, escrito: dict[str, Any]) -> dict[str, Any]:
     proyectos = datos.pop("proyectos", {})
     datos.setdefault("global", {"rutas": []})
     datos["contexto"] = Contexto(raiz, (), tuple(paquetes.raices(datos.get("paquetes", []))))
-    return {**datos, "projects": proyectos, "escrito": escrito, "raiz": raiz,
+    return {**datos, "proyectos": proyectos, "escrito": escrito, "raiz": raiz,
             "carpetas": {etiqueta: raiz / "projects" / etiqueta for etiqueta in proyectos}}
 
 
@@ -116,12 +116,12 @@ def cargar(central: Path, maquina: dict[str, Any] | None = None) -> dict[str, An
         cargadas[nombre] = de_una_organizacion(raiz, datos)
         if "global" in datos:
             presentes.append(cargadas[nombre]["contexto"])
-    configuracion = {**principal, "global": copy.deepcopy(principal["global"]), "projects": {}, "carpetas": {}}
+    configuracion = {**principal, "global": copy.deepcopy(principal["global"]), "proyectos": {}, "carpetas": {}}
     for nombre, organizacion in cargadas.items():
-        for etiqueta, entrada in organizacion["projects"].items():
-            if etiqueta in configuracion["projects"]:
+        for etiqueta, entrada in organizacion["proyectos"].items():
+            if etiqueta in configuracion["proyectos"]:
                 raise DevkitError(f"Proyecto repetido: {etiqueta} (organización {nombre})")
-            configuracion["projects"][etiqueta] = entrada
+            configuracion["proyectos"][etiqueta] = entrada
             configuracion["carpetas"][etiqueta] = organizacion["carpetas"][etiqueta]
         if organizacion is not principal and "global" in organizacion["escrito"]:
             sumar_base(configuracion["global"], organizacion["global"])
@@ -133,7 +133,7 @@ def cargar(central: Path, maquina: dict[str, Any] | None = None) -> dict[str, An
                                               "rutas": configuracion["global"].get("rutas", [])}
         organizacion["global"] = {**organizacion["global"], **{
             clave: configuracion["global"][clave] for clave in ("destino", "espejos") if clave in configuracion["global"]}}
-        organizacion["sin_destino"] = [e for e in configuracion["sin_destino"] if e in organizacion["projects"]]
+        organizacion["sin_destino"] = [e for e in configuracion["sin_destino"] if e in organizacion["proyectos"]]
     return configuracion
 
 
@@ -153,7 +153,7 @@ def organizacion_de(configuracion: dict[str, Any], etiqueta: str) -> dict[str, A
     Para `global` es la que reúne las de todas.
     """
     for organizacion in configuracion.get("por_organizacion", {}).values():
-        if etiqueta in organizacion["projects"]:
+        if etiqueta in organizacion["proyectos"]:
             return cast(dict[str, Any], organizacion)
     return configuracion
 

@@ -104,7 +104,7 @@ class EsquemasDelPaqueteTest(unittest.TestCase):
 class RevisarContraLosEsquemasTest(Biblioteca):
     def test_un_proyecto_sin_modo(self) -> None:
         configuracion = self.configuracion(extends=["laravel-base"])
-        del configuracion["projects"]["demo"]["modo"]
+        del configuracion["proyectos"]["demo"]["modo"]
 
         self.assertIn("demo: falta «modo»", biblioteca.revisar(como_cargada(configuracion)))
 

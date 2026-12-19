@@ -47,7 +47,7 @@ class CopiarBaseTest(unittest.TestCase):
 
     def test_en_un_compartido_la_copia_de_la_base_no_cuenta_como_biblioteca(self) -> None:
         escribir(self.proyecto / ".claude/rules/tech/testing.md")
-        self.configuracion["projects"] = {"demo": {"mas": ["laravel"]}}
+        self.configuracion["proyectos"] = {"demo": {"mas": ["laravel"]}}
 
         pendientes = claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "status")
 
@@ -138,7 +138,7 @@ class RestaurarCompartidoTest(unittest.TestCase):
         config.escribir_json(central / "projects/demo/.claude/settings.json", {"permissions": {}})
         proyecto.mkdir()
         configuracion = {"global": {"destino": str(raiz / "home"), "rutas": []},
-                         "projects": {"demo": {"destino": str(proyecto), "modo": "compartido"}},
+                         "proyectos": {"demo": {"destino": str(proyecto), "modo": "compartido"}},
                          "contexto": config.Contexto(central)}
         salida = io.StringIO()
         with redirect_stdout(salida):
@@ -155,7 +155,7 @@ class RestaurarCompartidoTest(unittest.TestCase):
         escribir(central / "projects/demo/CLAUDE.md")
         proyecto.mkdir()
         configuracion = {"global": {"destino": str(raiz / "home"), "rutas": ["rules/core"]},
-                         "projects": {"demo": {"destino": str(proyecto), "modo": "compartido"}},
+                         "proyectos": {"demo": {"destino": str(proyecto), "modo": "compartido"}},
                          "contexto": config.Contexto(central)}
         claude.ejecutar("apply", "demo", configuracion)
         escribir(central / "global/rules/core/06.md", "nueva")
@@ -175,7 +175,7 @@ class RutasPersonalesTest(unittest.TestCase):
         self.configuracion = {
             "global": {"destino": str(raiz / "home"), "rutas": ["rules/core", "skills/tareas-internas"],
                        "rutas_personales": ["skills/tareas-internas"]},
-            "projects": {"demo": {"destino": str(self.proyecto), "modo": "compartido"}},
+            "proyectos": {"demo": {"destino": str(self.proyecto), "modo": "compartido"}},
             "contexto": config.Contexto(self.central)}
 
     def test_una_ruta_personal_no_llega_al_proyecto_compartido(self) -> None:
@@ -274,18 +274,18 @@ class EspejoGlobalTest(unittest.TestCase):
 
 class AgentesActivosTest(unittest.TestCase):
     def test_sin_declarar_solo_claude(self) -> None:
-        configuracion = {"global": {}, "projects": {"demo": {}}}
+        configuracion = {"global": {}, "proyectos": {"demo": {}}}
         self.assertEqual(["claude"], adaptadores.activos(configuracion, "demo"))
         self.assertEqual(["claude"], adaptadores.activos(configuracion, "global"))
 
     def test_el_proyecto_hereda_los_de_global_y_puede_cambiarlos(self) -> None:
         configuracion = {"global": {"agentes": ["claude", "agents-md"]},
-                         "projects": {"heredado": {}, "propio": {"agentes": ["claude"]}}}
+                         "proyectos": {"heredado": {}, "propio": {"agentes": ["claude"]}}}
         self.assertEqual(["claude", "agents-md"], adaptadores.activos(configuracion, "heredado"))
         self.assertEqual(["claude"], adaptadores.activos(configuracion, "propio"))
 
     def test_los_agentes_apagados_se_retiran(self) -> None:
-        configuracion = {"global": {}, "projects": {"demo": {}}}
+        configuracion = {"global": {}, "proyectos": {"demo": {}}}
         self.assertEqual(["agents-md"], adaptadores.inactivos(configuracion, "demo"))
 
 
@@ -301,7 +301,7 @@ class BibliotecaPorFamiliasTest(unittest.TestCase):
         escribir(self.biblioteca / "skills/creating-laravel-endpoints/SKILL.md", "skill")
         self.proyecto.mkdir()
         self.configuracion = {"global": {"destino": str(raiz / "home"), "rutas": []},
-                              "projects": {"demo": {"mas": ["laravel"]}}, "contexto": config.Contexto(raiz)}
+                              "proyectos": {"demo": {"mas": ["laravel"]}}, "contexto": config.Contexto(raiz)}
 
     def test_el_indice_da_la_ruta_plana_del_proyecto(self) -> None:
         self.assertEqual({"tech/laravel.md": self.biblioteca / "tech/backend/laravel.md",
@@ -355,7 +355,7 @@ class BibliotecaPorFamiliasTest(unittest.TestCase):
 
     def test_una_regla_nueva_queda_sin_familia_hasta_ubicarla(self) -> None:
         escribir(self.proyecto / ".claude/rules/tech/octane.md", "nueva")
-        self.configuracion["projects"]["demo"]["mas"].append("octane")
+        self.configuracion["proyectos"]["demo"]["mas"].append("octane")
 
         claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "pull")
 
@@ -364,9 +364,9 @@ class BibliotecaPorFamiliasTest(unittest.TestCase):
         self.assertIn("biblioteca: tech/octane.md no tiene familia", biblioteca.revisar(como_cargada(self.configuracion)))
 
     def test_aplicar_no_deja_la_carpeta_vacia_de_una_skill_retirada(self) -> None:
-        self.configuracion["projects"]["demo"]["mas"] = ["laravel", "creating-laravel-endpoints"]
+        self.configuracion["proyectos"]["demo"]["mas"] = ["laravel", "creating-laravel-endpoints"]
         claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "apply")
-        self.configuracion["projects"]["demo"]["mas"] = ["laravel"]
+        self.configuracion["proyectos"]["demo"]["mas"] = ["laravel"]
 
         claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "apply")
 
@@ -453,10 +453,10 @@ class PasoAPrivadoTest(unittest.TestCase):
         escribir(central / "projects/demo/CLAUDE.md")
         proyecto.mkdir()
         configuracion = {"global": {"destino": str(raiz / "home"), "rutas": []},
-                         "projects": {"demo": {"destino": str(proyecto), "modo": "compartido"}},
+                         "proyectos": {"demo": {"destino": str(proyecto), "modo": "compartido"}},
                          "contexto": config.Contexto(central)}
         claude.ejecutar("apply", "demo", configuracion)
-        configuracion["projects"]["demo"]["modo"] = "privado"
+        configuracion["proyectos"]["demo"]["modo"] = "privado"
         claude.ejecutar("apply", "demo", configuracion)
         quedan = claude.ejecutar("status", "demo", configuracion)
 
@@ -470,7 +470,7 @@ class ValidarContraLaBaseTest(unittest.TestCase):
         self.raiz = Path(tempfile.mkdtemp()).resolve()
         self.home, self.proyecto = self.raiz / "home", self.raiz / "proyecto"
         self.configuracion = {"global": {"destino": str(self.home), "rutas": ["rules/core", "rules/tech"]},
-                              "projects": {"demo": {"destino": str(self.proyecto), "modo": "privado"}},
+                              "proyectos": {"demo": {"destino": str(self.proyecto), "modo": "privado"}},
                               "contexto": config.Contexto(self.raiz / "central")}
 
     def validar(self) -> tuple[bool, str]:
@@ -493,7 +493,7 @@ class ValidarContraLaBaseTest(unittest.TestCase):
     def test_la_copia_de_un_compartido_se_compara_con_su_organizacion(self) -> None:
         escribir(self.raiz / "central/global/rules/core/00.md", "# Conducta\n")
         escribir(self.home / "rules/core/00.md", "# Conducta de otra organización\n")
-        self.configuracion["projects"]["demo"]["modo"] = "compartido"
+        self.configuracion["proyectos"]["demo"]["modo"] = "compartido"
         with redirect_stdout(io.StringIO()):
             claude.ejecutar("apply", "demo", self.configuracion)
 
@@ -504,7 +504,7 @@ class ValidarContraLaBaseTest(unittest.TestCase):
 
     def test_mide_el_costo_de_sus_muestras(self) -> None:
         escribir(self.raiz / "central/global/rules/core/00.md", "# Conducta\n")
-        self.configuracion["projects"]["demo"]["muestras"] = ["app/x.py"]
+        self.configuracion["proyectos"]["demo"]["muestras"] = ["app/x.py"]
         self.proyecto.mkdir()
 
         salida = self.validar()[1]
@@ -521,7 +521,7 @@ class SinSkillDeValidacionTest(unittest.TestCase):
         (raiz / "proyecto").mkdir()
         (raiz / "home").mkdir()
         self.configuracion = {"global": {"destino": str(raiz / "home"), "rutas": []},
-                              "projects": {"demo": {"destino": str(raiz / "proyecto"), "modo": "privado"}},
+                              "proyectos": {"demo": {"destino": str(raiz / "proyecto"), "modo": "privado"}},
                               "contexto": config.Contexto(raiz / "central")}
 
     def test_validar_no_necesita_la_skill(self) -> None:
@@ -552,7 +552,7 @@ class ProbadorDeLaBaseTest(unittest.TestCase):
                  f"pathlib.Path({str(self.llamada)!r}).write_text(' '.join(sys.argv[1:]), encoding='utf-8')\n")
         (self.raiz / "proyecto").mkdir()
         self.configuracion = {"global": {"destino": str(self.raiz / "home"), "rutas": []},
-                              "projects": {"demo": {"destino": str(self.raiz / "proyecto"), "modo": "privado"}},
+                              "proyectos": {"demo": {"destino": str(self.raiz / "proyecto"), "modo": "privado"}},
                               "contexto": config.Contexto(self.raiz / "central", (), (self.raiz / "pack",))}
 
     def test_sin_casos_lo_explica(self) -> None:

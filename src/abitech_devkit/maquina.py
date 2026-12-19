@@ -129,9 +129,9 @@ def aplicar(configuracion: dict[str, Any], maquina: dict[str, Any], conocidos: A
     if "espejos" in maquina:
         configuracion["global"]["espejos"] = maquina["espejos"]
     for etiqueta, destino in destinos.items():
-        if etiqueta in configuracion["projects"]:
-            configuracion["projects"][etiqueta]["destino"] = destino
-    desconocidos = sorted(set(destinos) - set(configuracion["projects"]) - conocidos - {"global"})
+        if etiqueta in configuracion["proyectos"]:
+            configuracion["proyectos"][etiqueta]["destino"] = destino
+    desconocidos = sorted(set(destinos) - set(configuracion["proyectos"]) - conocidos - {"global"})
     if desconocidos:
         print(f"{ruta()}: destinos de proyectos que no existen: {', '.join(desconocidos)}")
-    return sorted(e for e, p in configuracion["projects"].items() if "destino" not in p)
+    return sorted(e for e, p in configuracion["proyectos"].items() if "destino" not in p)

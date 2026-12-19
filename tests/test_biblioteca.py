@@ -18,9 +18,9 @@ def escribir(ruta: Path, texto: str = "x") -> None:
 def como_cargada(configuracion: dict) -> dict:
     """La configuración hecha a mano con lo que `config.cargar` le suma para revisarla."""
     escrito = {clave: valor for clave, valor in configuracion.items()
-               if clave not in ("projects", "contexto", "carpetas", "sin_destino")}
+               if clave not in ("proyectos", "contexto", "carpetas", "sin_destino")}
     proyectos = {etiqueta: {clave: valor for clave, valor in entrada.items() if clave != "destino"}
-                 for etiqueta, entrada in configuracion["projects"].items()}
+                 for etiqueta, entrada in configuracion["proyectos"].items()}
     return {**configuracion, "escrito": {**escrito, "proyectos": proyectos}, "raiz": configuracion["contexto"].raiz}
 
 
@@ -45,7 +45,7 @@ class Biblioteca(unittest.TestCase):
 
     def configuracion(self, **proyecto) -> dict:
         return {"global": {"destino": str(self.raiz / "home"), "rutas": []},
-                "projects": {"demo": {"destino": str(self.proyecto), "modo": "privado", **proyecto}},
+                "proyectos": {"demo": {"destino": str(self.proyecto), "modo": "privado", **proyecto}},
                 "contexto": config.Contexto(self.raiz)}
 
 
@@ -156,7 +156,7 @@ class RevisarConfiguracionTest(Biblioteca):
         for nombre in ("global", "todo"):
             with self.subTest(nombre=nombre):
                 configuracion = self.configuracion(extends=["laravel-base"])
-                configuracion["projects"] = {nombre: configuracion["projects"]["demo"]}
+                configuracion["proyectos"] = {nombre: configuracion["proyectos"]["demo"]}
 
                 errores = biblioteca.errores_generales(como_cargada(configuracion))
 
@@ -165,7 +165,7 @@ class RevisarConfiguracionTest(Biblioteca):
 
     def test_un_proyecto_con_nombre_fuera_del_patron_es_un_error(self) -> None:
         configuracion = self.configuracion(extends=["laravel-base"])
-        configuracion["projects"] = {"api.v2": configuracion["projects"]["demo"]}
+        configuracion["proyectos"] = {"api.v2": configuracion["proyectos"]["demo"]}
 
         self.assertIn("proyecto «api.v2»: el nombre solo admite letras, números, guion y guion bajo, "
                       "sin empezar por guion", biblioteca.errores_generales(como_cargada(configuracion)))

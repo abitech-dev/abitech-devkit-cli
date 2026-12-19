@@ -41,7 +41,7 @@ class Repositorio(unittest.TestCase):
 
     def configuracion(self, **proyecto) -> dict:
         return {"global": {"destino": str(self.home / ".claude"), "rutas": ["rules/core", "skills/testing-changes"]},
-                "projects": {"demo": {"destino": str(self.proyecto), "modo": "privado",
+                "proyectos": {"demo": {"destino": str(self.proyecto), "modo": "privado",
                                       "mas": ["laravel", "creating-laravel-endpoints"], **proyecto}},
                 "contexto": config.Contexto(self.raiz)}
 
