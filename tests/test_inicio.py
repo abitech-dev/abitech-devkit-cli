@@ -161,7 +161,8 @@ class InitSinElPackAbitechTest(unittest.TestCase):
         self.assertNotIn("verificador_de_commits", datos["global"])
         reglas = [r for ruta in datos["global"]["rutas"] for r in (self.repositorio / "global").glob(f"{ruta}*")]
         self.assertTrue(reglas)
-        self.assertTrue(all(r.read_text(encoding="utf-8").startswith("---\npaths:") for r in reglas))
+        self.assertTrue(all(r.parent.name == "core" and r.read_text(encoding="utf-8").startswith("# ")
+                            for r in reglas))
 
     def test_sin_packs_requirements_fija_solo_el_motor(self) -> None:
         self.devkit("init", str(self.repositorio))
@@ -201,6 +202,33 @@ class InitSinElPackAbitechTest(unittest.TestCase):
         self.assertEqual(0, aplicado[0], aplicado[1])
         self.assertEqual(1, len(copiadas))
         self.assertEqual((0, 0), (estado[0], revision[0]), estado[1] + revision[1])
+
+    def test_sin_packs_el_primer_check_sale_sin_avisos(self) -> None:
+        self.devkit("init", str(self.repositorio))
+
+        codigo, salida = self.devkit("--central", str(self.repositorio), "check")
+
+        self.assertEqual(0, codigo, salida)
+        self.assertIn("global:\n  0 errores, 0 avisos", salida)
+
+    def test_sin_packs_un_proyecto_se_aplica_valida_y_guarda(self) -> None:
+        (self.home / ".claude").mkdir(parents=True)
+        proyecto = self.base / "mi-app"
+        (proyecto / "app").mkdir(parents=True)
+        (proyecto / "app/main.py").write_text("", encoding="utf-8")
+        self.devkit("init", str(self.repositorio))
+        self.devkit("apply", "global", "--si")
+
+        pasos = [self.devkit("add", str(proyecto), "--modo", "compartido"), self.devkit("apply", "mi-app", "--si")]
+        regla = proyecto / ".claude/rules/project/dominio.md"
+        regla.parent.mkdir(parents=True, exist_ok=True)
+        regla.write_text('---\npaths:\n  - "app/**"\n---\n\n# Dominio\n', encoding="utf-8")
+        pasos += [self.devkit("check", "mi-app"), self.devkit("pull", "mi-app"), self.devkit("check")]
+
+        self.assertEqual([0] * 5, [codigo for codigo, _ in pasos], "\n".join(salida for _, salida in pasos))
+        self.assertIn("0 errores, 0 avisos", pasos[2][1])
+        self.assertTrue((self.repositorio / "projects/mi-app/.claude/rules/project/dominio.md").exists())
+        self.assertTrue((proyecto / ".claude/rules/core/00-ejemplo.md").exists())
 
     def test_con_otro_pack_lo_declara_sin_rutas_del_pack(self) -> None:
         self.instalados["acme"] = pack_instalado("acme", self.base / "pack", "acme-devkit-pack")

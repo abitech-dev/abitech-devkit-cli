@@ -5,13 +5,15 @@ Uno compartido se versiona para el equipo con una copia literal de la base.
 """
 
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 from typing import Any
 
-from abitech_devkit import config
+from abitech_devkit import config, paquetes
+from abitech_devkit.adaptadores import validador_claude
 from abitech_devkit.biblioteca import (
     adoptado,
     casos_de_la_biblioteca,
@@ -23,6 +25,7 @@ from abitech_devkit.biblioteca import (
     piezas_de,
 )
 from abitech_devkit.config import escribir_json, leer_json
+from abitech_devkit.errores import DevkitError
 from abitech_devkit.fs import (
     IGNORADOS,
     archivos,
@@ -64,6 +67,8 @@ INICIO_DEL_PUNTERO, FIN_DEL_PUNTERO = "<!-- devkit:inicio -->", "<!-- devkit:fin
 # Lo propio de Claude Code vive en agents/claude/ y no en global/.
 # Cada archivo sale de la primera capa que lo tiene.
 PROPIAS_DE_CLAUDE = ("agents", "settings.json")
+# El probador de casos que corre `test`; lo trae un pack.
+PROBADOR = "skills/configuring-ai-setup/scripts/check_rule_behavior.py"
 
 
 def en_claude(clave: str) -> str:
@@ -209,7 +214,9 @@ def copiar_base(configuracion: dict[str, Any], proyecto: Path) -> int:
     home = home_global(configuracion).as_posix().split(":", 1)[-1]
     locales_ruta = proyecto / ".claude" / "settings.local.json"
     locales = leer_json(locales_ruta)
-    exclusiones = [f"**{home}/rules/{r.split('/', 1)[1]}/**" for r in rutas_globales if r.startswith("rules/")]
+    # Una ruta de `rutas` nombra una carpeta o una sola regla.
+    exclusiones = [f"**{home}/{r}" + ("" if r.endswith(".md") else "/**")
+                   for r in rutas_globales if r.startswith("rules/")]
     if locales.get("claudeMdExcludes") != exclusiones:
         locales["claudeMdExcludes"] = exclusiones
         escribir_json(locales_ruta, locales)
@@ -535,43 +542,75 @@ def ejecutar_en_destino(accion: str, etiqueta: str, configuracion: dict[str, Any
     return False
 
 
-def script_de_validacion(configuracion: dict[str, Any], etiqueta: str, nombre: str) -> Path | None:
-    """El script de la skill `configuring-ai-setup` instalada en la base global."""
-    script = home_global(configuracion) / "skills/configuring-ai-setup/scripts" / nombre
-    if disco().existe(script):
-        return script
-    print(f"{etiqueta}: falta {script}. Instale la skill configuring-ai-setup en la base, "
-          "con el pack abitech o en `rutas` de [global], y aplique `devkit apply global`.")
-    return None
+def base_de(contexto: config.Contexto, rutas: list[str]) -> dict[str, Path]:
+    """Cada archivo de la base por su ruta, desde la capa que lo trae."""
+    return {r: origen / r for origen, (de_la_capa, ajenos) in por_origen(contexto, rutas).items()
+            for r in archivos(origen, de_la_capa, ajenos)}
+
+
+def revisiones(configuracion: dict[str, Any]) -> list[validador_claude.Revision]:
+    """Lo que cada pack de la organización revisa además en una regla."""
+    return paquetes.funciones(configuracion.get("paquetes", []), "revisar_regla")
+
+
+def base_de_la_maquina(configuracion: dict[str, Any]) -> dict[str, Path]:
+    """La base de todas las organizaciones cargadas, que reúne la carpeta global."""
+    reunida = configuracion.get("base_de_la_maquina")
+    if reunida is None:
+        return base_de(configuracion["contexto"], configuracion["global"]["rutas"])
+    return base_de(reunida["contexto"], reunida["rutas"])
+
+
+def imprimir_informe(informe: validador_claude.Informe) -> None:
+    for linea in informe.lineas():
+        print(f"  {linea}")
+
+
+def validar_base(configuracion: dict[str, Any]) -> bool:
+    """La base y la biblioteca de la organización, desde sus capas; vale en la CI."""
+    contexto = configuracion["contexto"]
+    informe = validador_claude.validar_base(
+        base_de(contexto, configuracion["global"]["rutas"]),
+        {en_claude(clave): archivo for clave, archivo in indice(contexto).items()},
+        ajustes=origen_de(contexto, "settings.json") / "settings.json", marca=MARCA_HOME,
+        revisiones=revisiones(configuracion), home=home_global(configuracion),
+        base_de_la_maquina=base_de_la_maquina(configuracion))
+    imprimir_informe(informe)
+    return bool(informe.errores)
 
 
 def validar(configuracion: dict[str, Any], etiqueta: str) -> bool:
-    """Corre el validador en el proyecto con el costo de sus `muestras`."""
-    entrada = configuracion["projects"][etiqueta]
-    destino = expandir(entrada["destino"])
-    validador = script_de_validacion(configuracion, etiqueta, "validate.py")
-    if validador is None:
-        return True
-    comando = [sys.executable, str(validador), str(destino), "--base", str(home_global(configuracion)),
-               "--tope", str(config.TOPE_DE_TOKENS)]
-    if entrada.get("muestras"):
-        comando += ["--costo", *entrada["muestras"]]
-    salida = subprocess.run(comando, capture_output=True, text=True, encoding="utf-8", check=False)
-    lineas = [linea for linea in salida.stdout.splitlines() if linea.strip() and not linea.startswith("     ")]
-    for linea in lineas:
-        print(f"  {linea.strip()}")
-    return salida.returncode != 0
+    """El proyecto contra la base de su organización, con el costo de sus `muestras`."""
+    entrada, contexto = configuracion["projects"][etiqueta], configuracion["contexto"]
+    informe = validador_claude.validar_proyecto(
+        expandir(entrada["destino"]), base_de(contexto, configuracion["global"]["rutas"]),
+        home=home_global(configuracion), compartido=entrada["modo"] == "compartido", central=contexto.raiz.name,
+        muestras=entrada.get("muestras", []), revisiones=revisiones(configuracion),
+        base_de_la_maquina=base_de_la_maquina(configuracion))
+    imprimir_informe(informe)
+    return bool(informe.errores)
 
 
 def probar(configuracion: dict[str, Any], etiqueta: str, opciones: list[str]) -> bool:
-    """Casos de la base, del proyecto y de su elección en la biblioteca."""
+    """Casos de la base, del proyecto y de su elección en la biblioteca, con el
+    probador que trae la base de su organización."""
     destino = expandir(configuracion["projects"][etiqueta]["destino"])
-    script = script_de_validacion(configuracion, etiqueta, "check_rule_behavior.py")
-    if script is None:
-        return True
+    script = configuracion["contexto"].ubicar("global", PROBADOR) / PROBADOR
+    if not disco().existe(script):
+        raise DevkitError(f"{etiqueta}: ningún pack de su organización trae el probador de casos ({PROBADOR}) "
+                          "ni está en global/ del central, así que `test` no tiene con qué correr. "
+                          "`check` valida sin él.")
+    casos = casos_de_la_biblioteca(configuracion, etiqueta)
+    if not (casos or script.with_name("rule-cases.json").exists() or (destino / ".claude/rule-cases.json").exists()):
+        raise DevkitError(f"{etiqueta}: ningún caso de comportamiento para probar; la base, la biblioteca "
+                          "elegida y el proyecto no traen ninguno.")
+    if shutil.which("claude") is None:
+        raise DevkitError("test abre sesiones de Claude Code y necesita `claude` en el PATH.")
     with tempfile.TemporaryDirectory() as carpeta:
-        casos = Path(carpeta) / "biblioteca.json"
-        casos.write_text(json.dumps(casos_de_la_biblioteca(configuracion, etiqueta), ensure_ascii=False),
-                         encoding="utf-8")
-        salida = subprocess.run([sys.executable, str(script), str(destino), "--casos", str(casos), *opciones], check=False)
+        extra = Path(carpeta) / "biblioteca.json"
+        extra.write_text(json.dumps(casos, ensure_ascii=False), encoding="utf-8")
+        salida = subprocess.run([sys.executable, str(script), str(destino), "--casos", str(extra), *opciones],
+                                check=False)
+    if salida.returncode == 2:
+        raise DevkitError(f"{etiqueta}: el probador no pudo correr los casos; su mensaje dice por qué.")
     return salida.returncode != 0

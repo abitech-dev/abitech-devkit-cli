@@ -16,6 +16,12 @@ from pathlib import Path
 sys.stdout.reconfigure(encoding="utf-8")
 
 TIEMPO_MAXIMO = 300
+# Lo que responde `claude -p` cuando la máquina no inició sesión.
+SIN_SESION = "Not logged in"
+
+
+class SinSesion(Exception):
+    pass
 
 
 def casos(raiz: Path, extra: list[Path] = ()) -> list[dict]:
@@ -32,6 +38,8 @@ def responder(raiz: Path, prompt: str, modelo: str) -> str:
         ["claude", "-p", prompt, "--model", modelo, "--allowedTools", "Read", "--max-turns", "8"],
         cwd=raiz, capture_output=True, text=True, encoding="utf-8", timeout=TIEMPO_MAXIMO, check=False,
     )
+    if salida.returncode != 0 and SIN_SESION in f"{salida.stdout}{salida.stderr}":
+        raise SinSesion
     return salida.stdout.strip()
 
 
@@ -76,6 +84,14 @@ def main() -> int:
     if not lista:
         print("Sin casos.")
         return 1
+    try:
+        return probar(raiz, lista, modelo, muestras)
+    except SinSesion:
+        print("claude no tiene sesión en esta máquina; ábrala con `claude` y /login, y repita.")
+        return 2
+
+
+def probar(raiz: Path, lista: list[dict], modelo: str, muestras: int) -> int:
     fallidos = 0
     for caso in lista:
         corridas = [(r, fallos(caso, r)) for r in (responder(raiz, caso["prompt"], modelo) for _ in range(muestras))]

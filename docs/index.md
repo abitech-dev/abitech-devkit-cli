@@ -30,6 +30,10 @@ trae de vuelta lo que se edita allí.</p>
     devkit doctor
     ```
 
+    Con el motor solo, `init`, `apply`, `status`, `pull` y `check`
+    funcionan con las reglas de su organización. `test` necesita un pack
+    que traiga su probador de casos.
+
 === "Con el pack de abitech"
 
     ```bash

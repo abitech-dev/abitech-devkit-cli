@@ -214,6 +214,37 @@ class EjecucionTest(unittest.TestCase):
         self.assertIn("suelto (sin destino en esta máquina):", salida.getvalue())
         self.assertIn("«nada» no es una regla ni una skill", salida.getvalue())
 
+    def con_una_regla_larga_en_la_base(self) -> None:
+        config.escribir_toml(self.central / "devkit.toml", {
+            "global": {"destino": str(Path(tempfile.mkdtemp())), "rutas": ["rules/core"]},
+            "proyectos": {"suelto": {"modo": "privado"}},
+        }, "")
+        (self.central / "global/rules/core").mkdir(parents=True)
+        (self.central / "global/rules/core/00-larga.md").write_text("# Larga\n" + "línea\n" * 210, encoding="utf-8")
+
+    def test_check_sin_destinos_valida_la_base_con_el_motor(self) -> None:
+        self.con_una_regla_larga_en_la_base()
+        salida = io.StringIO()
+
+        with mock.patch.object(paquetes, "registrados", return_value={}), redirect_stdout(salida):
+            codigo = cli.main(["--central", str(self.central), "check"])
+
+        self.assertEqual(1, codigo)
+        self.assertIn("global:", salida.getvalue())
+        self.assertIn("00-larga.md: 212 líneas (máximo 200)", salida.getvalue())
+
+    def test_check_de_un_proyecto_no_valida_la_base(self) -> None:
+        self.con_una_regla_larga_en_la_base()
+        proyecto = Path(tempfile.mkdtemp())
+        escribir_central(self.central, {**config.leer_toml(self.central / "devkit.toml"),
+                                        "proyectos": {"demo": {"modo": "privado", "destino": str(proyecto)}}})
+        salida = io.StringIO()
+
+        with redirect_stdout(salida):
+            codigo = cli.main(["--central", str(self.central), "check", "demo"])
+
+        self.assertEqual(0, codigo, salida.getvalue())
+
     def test_check_rechaza_las_rutas_de_una_maquina_en_devkit_toml(self) -> None:
         config.escribir_toml(self.central / "devkit.toml", {
             "global": {"destino": "~/.claude", "rutas": [], "espejos": ["//wsl/home"]},
@@ -265,6 +296,21 @@ class EjecucionTest(unittest.TestCase):
             mensaje = error_de(["--central", str(self.central), "test", "demo"])
 
         self.assertIn("ningún agente de demo sabe probar", mensaje)
+
+    def test_test_sin_packs_sale_con_2_y_lo_explica(self) -> None:
+        escribir_central(self.central, {
+            "global": {"destino": str(Path(tempfile.mkdtemp())), "rutas": []},
+            "proyectos": {"demo": {"modo": "privado", "destino": str(Path(tempfile.mkdtemp()))}},
+        })
+        errores = io.StringIO()
+
+        with mock.patch.object(paquetes, "registrados", return_value={}), redirect_stderr(errores), \
+                redirect_stdout(io.StringIO()):
+            codigo = cli.main(["--central", str(self.central), "test", "demo"])
+
+        self.assertEqual(2, codigo)
+        self.assertIn("ningún pack de su organización trae el probador", errores.getvalue())
+        self.assertNotIn("Traceback", errores.getvalue())
 
     def con_un_nombre_desconocido(self) -> Path:
         """Un proyecto que pide `tech/python` en lugar de `python`."""

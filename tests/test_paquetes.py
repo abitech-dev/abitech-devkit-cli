@@ -255,5 +255,48 @@ class CopiaInstaladaTest(unittest.TestCase):
         self.assertFalse(paquetes.es_copia_instalada(Path(tempfile.mkdtemp())))
 
 
+class RevisionDeUnPackTest(Registro):
+    """Un pack suma avisos propios a cada regla que valida `check`."""
+
+    def setUp(self) -> None:
+        self.raiz = Path(tempfile.mkdtemp()).resolve()
+        self.proyecto = self.raiz / "proyecto"
+        escribir(self.raiz / "pack/global/rules/core/00.md", "# Conducta\n")
+        escribir(self.proyecto / ".claude/rules/project/dominio.md", "---\npaths:\n  - \"*.md\"\n---\n\n# Dominio\n")
+        escribir(self.proyecto / "LEEME.md", "")
+
+        def revisar_regla(relativa: str, texto: str) -> list[str]:
+            return [f"revisada {relativa}"] if texto.startswith(("#", "---")) else []
+
+        self.registrar(pack("acme", self.raiz / "pack", revisar_regla=revisar_regla), pack("otro", self.raiz / "otro"))
+        self.configuracion = {"global": {"destino": str(self.raiz / "home"), "rutas": ["rules/core"]},
+                              "paquetes": ["acme", "otro"],
+                              "projects": {"demo": {"destino": str(self.proyecto), "modo": "privado"}},
+                              "contexto": config.Contexto(self.raiz / "central", (), (self.raiz / "pack",))}
+
+    def salida_de(self, validar) -> str:
+        salida = io.StringIO()
+        with redirect_stdout(salida):
+            validar()
+        return salida.getvalue()
+
+    def test_revisa_las_reglas_del_proyecto(self) -> None:
+        salida = self.salida_de(lambda: claude.validar(self.configuracion, "demo"))
+
+        self.assertIn("dominio.md: revisada rules/project/dominio.md", salida)
+
+    def test_revisa_las_reglas_de_la_base(self) -> None:
+        salida = self.salida_de(lambda: claude.validar_base(self.configuracion))
+
+        self.assertIn("00.md: revisada rules/core/00.md", salida)
+
+    def test_un_pack_no_declarado_no_revisa(self) -> None:
+        self.configuracion["paquetes"] = ["otro"]
+
+        salida = self.salida_de(lambda: claude.validar(self.configuracion, "demo"))
+
+        self.assertNotIn("revisada", salida)
+
+
 if __name__ == "__main__":
     unittest.main()

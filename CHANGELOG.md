@@ -7,6 +7,17 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Añadido
 
+- El pack `abitech` declara `revisar_regla`: `check` avisa de historial
+  en una regla (un ticket o una fecha), de títulos en mayúsculas y, en las
+  reglas propias de un proyecto, de la prosa de más de 80 caracteres.
+- Un pack puede sumar avisos propios a cada regla que valida `check` con
+  la función opcional `revisar_regla(relativa, texto)`, documentada en
+  «Contratos de packs y adaptadores».
+- `check` sin objetivo o con `global` valida con el motor la base y la
+  biblioteca de cada organización desde el central y sus packs: líneas,
+  frontmatter, skills, referencias, nombres, frases repetidas y los hooks
+  de `agents/claude/settings.json`. `devkit --central . check` lo hace en
+  la CI sin `~/.claude` y sin scripts de un pack.
 - `apply` respalda cada archivo que va a borrar o cambiar, también
   `settings.json`, en `respaldos/<fecha>/` junto a `machine.toml`, y dice
   dónde quedó. El plan avisa cuántos archivos borra. El primer
@@ -55,14 +66,45 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   antes sus proyectos tomaban la base de la principal.
 - Una organización con `[global]` y sin `paquetes` ya no recibe los
   packs de la principal; declara en su `devkit.toml` los que usa.
+- `check <proyecto>` valida con el motor y ya no necesita
+  `skills/configuring-ai-setup/scripts/validate.py` en `~/.claude`: funciona
+  con solo el motor instalado. Compara el proyecto con la base de su
+  organización leída de sus capas, no con `~/.claude`, y no repite en cada
+  proyecto los avisos de la base. De `~/.claude` valida las reglas
+  personales y las de la base de su organización editadas allí sin
+  guardar, también con `check global`; la base de otra organización solo
+  cuenta en el costo. El costo de cada muestra sale como `costo al tocar
+  <muestra>`.
 
 ### Eliminado
 
+- `skills/configuring-ai-setup/scripts/validate.py` del pack `abitech`, sin
+  salida de compatibilidad: lo hace `devkit check`. Para migrar:
+  - Una CI que llama a `.../configuring-ai-setup/scripts/validate.py` por
+    su ruta borra ese paso; `devkit --central . check` ya valida la base y
+    la biblioteca.
+  - `validate.py <raiz> --costo <archivo>` pasa a `devkit check
+    <proyecto>`, con el archivo en `muestras` de `devkit.toml`.
+  - `--base`, `--biblioteca` y `--tope` sobran: la base sale de las capas
+    y el tope es de 20 000 tokens.
 - `[organizaciones]` en `devkit.toml`. Cada máquina anota sus
   organizaciones en `machine.toml`, como ya hace `devkit join`.
 
 ### Corregido
 
+- Un compartido excluye con `claudeMdExcludes` la regla de la base que
+  `rutas` nombra por archivo, como `rules/core/00-ejemplo.md` de `init`
+  sin packs; el patrón terminaba en `/**` y Claude Code la cargaba dos
+  veces.
+- `test` busca el probador de casos en la base de la organización, en el
+  central o en sus packs, y no en `~/.claude`. Sin probador sale con 2 y un
+  mensaje que no nombra un pack; salía con 1. Sin casos o sin `claude` en
+  el PATH también sale con 2 y dice qué falta, sin traza. Sin sesión de
+  `claude`, el probador del pack `abitech` sale con 2 y lo dice, en lugar
+  de dar por fallidos todos los casos.
+- `check` de un proyecto compartido de una organización secundaria ya no
+  avisa «la copia del proyecto difiere de la global» cuando su copia es la
+  de su organización; la comparaba con `~/.claude`, que reúne las de todas.
 - Una organización de `machine.toml` con el nombre de la principal es un
   error; la reemplazaba sin aviso.
 - Una ruta relativa en `[organizaciones]` de `machine.toml` parte de la
@@ -117,7 +159,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   `machine.toml` a mano.
 - `init` sin el pack `abitech` crea un repositorio que funciona con solo el
   motor: `paquetes` con los packs instalados y una regla de ejemplo en
-  `global/`. Mira los packs antes de escribir; fallaba con «Pack sin
+  `global/`, sin `paths` como toda regla de `rules/core/`, con la que el
+  primer `check` sale sin avisos. Mira los packs antes de escribir; fallaba con «Pack sin
   instalar» tras dejar el repositorio y `machine.toml` a medias.
 
 ## [0.10.6] - 2026-12-18

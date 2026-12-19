@@ -1,8 +1,12 @@
+import io
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src/abitech_devkit_pack/global/skills/configuring-ai-setup/scripts"))
 import check_rule_behavior
@@ -38,6 +42,21 @@ class CasosExtraTest(unittest.TestCase):
 
         self.assertIn("practices/release/tag", reglas)
         self.assertIn("core/01", reglas)
+
+
+
+class SinSesionTest(unittest.TestCase):
+    def test_sin_sesion_de_claude_sale_con_2_y_lo_dice(self) -> None:
+        respuesta = subprocess.CompletedProcess([], 1, stdout="Not logged in · Please run /login\n", stderr="")
+        salida = io.StringIO()
+
+        with mock.patch.object(check_rule_behavior.subprocess, "run", return_value=respuesta), \
+                mock.patch.object(sys, "argv", ["check_rule_behavior.py", tempfile.mkdtemp()]), redirect_stdout(salida):
+            codigo = check_rule_behavior.main()
+
+        self.assertEqual(2, codigo)
+        self.assertIn("claude no tiene sesión", salida.getvalue())
+        self.assertNotIn("FALLA", salida.getvalue())
 
 
 if __name__ == "__main__":

@@ -18,8 +18,6 @@ from abitech_devkit.errores import DevkitError, datos_de_json, datos_de_toml
 from abitech_devkit.fs import archivos, disco, escribir_texto, leer_texto
 
 LISTAS_DE_LA_BASE = ("rutas", "rutas_personales", "plugins_personales")
-# Lo que pesan las reglas al tocar una muestra; pasarlo es error (core/08).
-TOPE_DE_TOKENS = 20_000
 CONFIGURACION = "devkit.toml"
 # La 0.7.0 es la última que lo lee y lo convierte con `migrate`.
 FORMATO_RETIRADO = "devkit.json"
@@ -138,6 +136,8 @@ def cargar(central: Path, maquina: dict[str, Any] | None = None) -> dict[str, An
     configuracion["por_organizacion"] = cargadas
     configuracion["sin_destino"] = maquina_local.aplicar(configuracion, maquina, proyectos_de_la_maquina(maquina))
     for organizacion in cargadas.values():
+        organizacion["base_de_la_maquina"] = {"contexto": configuracion["contexto"],
+                                              "rutas": configuracion["global"].get("rutas", [])}
         organizacion["global"] = {**organizacion["global"], **{
             clave: configuracion["global"][clave] for clave in ("destino", "espejos") if clave in configuracion["global"]}}
         organizacion["sin_destino"] = [e for e in configuracion["sin_destino"] if e in organizacion["projects"]]

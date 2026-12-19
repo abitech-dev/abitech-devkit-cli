@@ -26,7 +26,7 @@ error si se nombra.
 | `plan` | `[objetivo]` | lo que `apply` crearía, cambiaría o borraría, sin escribir | hay cambios |
 | `apply` | `[objetivo] [--si]` | muestra el plan y, confirmado o con `--si`, respalda lo que borra o cambia y copia la versión guardada al destino | no se confirmó |
 | `pull` | `[objetivo] [--pr]` | trae al repositorio lo editado en el destino; con `--pr`, en una rama nueva con su PR | — |
-| `check` | `[objetivo]` | validador y costo de contexto de cada proyecto, con sus `muestras` | algún proyecto no pasa |
+| `check` | `[objetivo]` | valida la base, la biblioteca y cada proyecto, con el costo de sus `muestras` | algo no pasa |
 | `test` | `<proyecto> [opciones…]` | casos de comportamiento de las reglas; las opciones van al probador | algún caso falla |
 | `doctor` | | versiones y rutas que necesita el motor, los packs instalados y si la configuración carga | falta Python 3.11 o git, un pack no cumple el contrato, o el central no se encuentra o no carga |
 | `join` | `<ruta>` | anota el repositorio clonado como principal de esta máquina o, si ya tiene uno, lo suma como otra organización; lista los proyectos sin carpeta, que se anotan con `add` | — |
@@ -77,7 +77,8 @@ escribió.»; lo ya escrito queda.
   `[global]` declara `verificador_de_commits` y el central o un pack traen
   ese script. Respeta un `commit-msg` propio y `core.hooksPath`.
 - `check` y `test` corren el `validar` y el `probar` de cada agente activo
-  que los declara.
+  que los declara. `check` sin objetivo o con `global` corre además su
+  `validar_base` en cada organización.
 - `pull <proyecto> --pr` guarda en una copia aparte (`git worktree`) sacada
   de la rama principal de `origin`, hace el commit, sube la rama
   `devkit/guardar-<proyecto>-<fecha>` y abre el PR con `gh`, si está
@@ -87,9 +88,14 @@ escribió.»; lo ya escrito queda.
   proyecto en `devkit.lock`; las tablas de otros proyectos no viajan. Se
   detiene sin escribir si el guardado caería fuera de esa central, como una
   pieza de un pack, y no admite una central dentro de WSL.
-- `check` y `test` llaman a los scripts de la skill `configuring-ai-setup`
-  instalada en la base global, que trae el pack de abitech. El tope de
-  costo de `check` es de 20 000 tokens.
+- `check <proyecto>` valida con el motor, sin scripts de un pack, las
+  reglas, skills, `CLAUDE.md` y hooks del proyecto. Las compara con la base
+  de su organización, leída de sus capas y no de `~/.claude`, y mide el
+  costo de cada una de sus `muestras`; pasar de 20 000 tokens es error.
+- `test` corre el probador de casos que trae la base de la organización,
+  en su central o en un pack como el de abitech, y abre sesiones con
+  `claude`. Sin probador, sin casos o sin `claude` en el PATH sale con 2 y
+  dice qué falta; `check` no lo necesita.
 - `status`, `plan`, `apply` y `pull` se detienen sin escribir ante un
   error de `devkit.toml` que toque al objetivo: un valor fuera del esquema,
   como un `modo` mal escrito o una tabla desconocida, un perfil que no
@@ -105,9 +111,11 @@ escribió.»; lo ya escrito queda.
   `espejos` de `[global]` o `[organizaciones]`, dice que va en
   `machine.toml`.
 - `check` sin objetivo revisa además la configuración de los proyectos sin
-  destino en esta máquina. Así una integración continua sin
-  `machine.toml`, como la de una organización con su `[global]` y sus
-  `paquetes`, valida el repositorio solo con `devkit --central . check`.
+  destino en esta máquina, y la base y la biblioteca de cada organización
+  tal como están en el central y sus packs. Así una integración continua
+  sin `machine.toml`, como la de una organización con su `[global]` y sus
+  `paquetes`, valida el repositorio solo con `devkit --central . check`,
+  sin la skill `configuring-ai-setup`.
 - Con el agente `agents-md`, `check` exige que el `AGENTS.md` de cada
   proyecto quepa en los 32 KiB que lee Codex.
 - `join` escribe solo la clave `central` de [machine.toml](machine-toml.md),
