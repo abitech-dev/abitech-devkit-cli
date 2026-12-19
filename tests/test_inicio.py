@@ -161,7 +161,8 @@ class InitSinElPackAbitechTest(unittest.TestCase):
         self.assertNotIn("verificador_de_commits", datos["global"])
         reglas = [r for ruta in datos["global"]["rutas"] for r in (self.repositorio / "global").glob(f"{ruta}*")]
         self.assertTrue(reglas)
-        self.assertTrue(all(r.read_text(encoding="utf-8").startswith("---\npaths:") for r in reglas))
+        self.assertTrue(all(r.parent.name == "core" and r.read_text(encoding="utf-8").startswith("# ")
+                            for r in reglas))
 
     def test_sin_packs_requirements_fija_solo_el_motor(self) -> None:
         self.devkit("init", str(self.repositorio))
@@ -201,6 +202,14 @@ class InitSinElPackAbitechTest(unittest.TestCase):
         self.assertEqual(0, aplicado[0], aplicado[1])
         self.assertEqual(1, len(copiadas))
         self.assertEqual((0, 0), (estado[0], revision[0]), estado[1] + revision[1])
+
+    def test_sin_packs_el_primer_check_sale_sin_avisos(self) -> None:
+        self.devkit("init", str(self.repositorio))
+
+        codigo, salida = self.devkit("--central", str(self.repositorio), "check")
+
+        self.assertEqual(0, codigo, salida)
+        self.assertIn("global:\n  0 errores, 0 avisos", salida)
 
     def test_sin_packs_un_proyecto_se_aplica_valida_y_guarda(self) -> None:
         (self.home / ".claude").mkdir(parents=True)

@@ -157,7 +157,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   `machine.toml` a mano.
 - `init` sin el pack `abitech` crea un repositorio que funciona con solo el
   motor: `paquetes` con los packs instalados y una regla de ejemplo en
-  `global/`. Mira los packs antes de escribir; fallaba con «Pack sin
+  `global/`, sin `paths` como toda regla de `rules/core/`, con la que el
+  primer `check` sale sin avisos. Mira los packs antes de escribir; fallaba con «Pack sin
   instalar» tras dejar el repositorio y `machine.toml` a medias.
 
 ## [0.10.6] - 2026-12-18
