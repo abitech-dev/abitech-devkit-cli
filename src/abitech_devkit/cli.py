@@ -699,8 +699,10 @@ def agregar(configuracion: dict[str, Any], argumentos: argparse.Namespace) -> in
     # entra si no queda un CLAUDE.md guardado.
     propia = alta.tiene_configuracion(carpeta)
     if propia:
-        sincronizar("save", nombre, {**configuracion, "proyectos": {
-            **configuracion["proyectos"], nombre: {**entrada, "destino": carpeta.as_posix()}}})
+        con_el_proyecto = {**configuracion, "proyectos": {
+            **configuracion["proyectos"], nombre: {**entrada, "destino": carpeta.as_posix()}}}
+        exigir_packs_editables(con_el_proyecto, nombre)
+        sincronizar("save", nombre, con_el_proyecto)
     de_plantilla = alta.copiar_plantilla(central, nombre)
     if propia:
         print(f"add: {carpeta} ya tiene CLAUDE.md o .claude/; se guarda lo suyo"
@@ -801,7 +803,7 @@ def ejecutar_verbo(argumentos: argparse.Namespace) -> int:
     if argumentos.pr:
         if argumentos.objetivo in ("todo", "global"):
             raise DevkitError("save --pr pide un proyecto.")
-        objetivos(configuracion, argumentos.objetivo)
+        exigir_packs_editables(configuracion, argumentos.objetivo)
         return propuesta.proponer(config.organizacion_de(configuracion, argumentos.objetivo), argumentos.objetivo,
                                   lambda en_copia: sincronizar(verbo, argumentos.objetivo, en_copia))
     return guardar(argumentos.objetivo, configuracion, argumentos.si)

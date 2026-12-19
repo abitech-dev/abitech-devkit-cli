@@ -902,6 +902,22 @@ class SaveSobreUnPackTest(unittest.TestCase):
         self.assertIn("a.md", mensaje)
         self.assertEqual("del pack\n", (self.pack / "global/rules/a.md").read_text(encoding="utf-8"))
 
+    def test_save_con_pr_se_detiene_antes_de_la_propuesta(self) -> None:
+        proyecto = Path(tempfile.mkdtemp())
+        escribir_central(self.central, {
+            "paquetes": ["falso"],
+            "global": {"destino": self.home.as_posix(), "rutas": ["rules/a.md"]},
+            "proyectos": {"demo": {"modo": "privado", "destino": str(proyecto)}},
+        })
+        pisada = [("cambiar", self.pack / "global/rules/a.md")]
+        with (mock.patch.object(paquetes, "es_copia_instalada", return_value=True),
+              mock.patch.object(cli.plan, "guardados", return_value=pisada),
+              mock.patch.object(cli.propuesta, "proponer") as proponer):
+            mensaje = error_de(["--central", str(self.central), "save", "demo", "--pr"])
+
+        self.assertIn("pack instalado", mensaje)
+        proponer.assert_not_called()
+
     def test_guarda_en_un_pack_editable(self) -> None:
         with mock.patch.object(paquetes, "es_copia_instalada", return_value=False):
             self.assertEqual(0, self.guardar())
