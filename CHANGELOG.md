@@ -7,6 +7,9 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Añadido
 
+- El pack `abitech` declara `revisar_regla`: `check` avisa de historial
+  en una regla (un ticket o una fecha), de títulos en mayúsculas y, en las
+  reglas propias de un proyecto, de la prosa de más de 80 caracteres.
 - Un pack puede sumar avisos propios a cada regla que valida `check` con
   la función opcional `revisar_regla(relativa, texto)`, documentada en
   «Contratos de packs y adaptadores».
