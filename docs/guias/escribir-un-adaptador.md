@@ -51,7 +51,7 @@ def ejecutar(accion: str, etiqueta: str, configuracion: dict) -> bool:
         return distinto
     if distinto:
         disco().escribir(destino, deseado)
-    print(f"{etiqueta} (mi-agente): {int(distinto)} archivos generados")
+    print(f"{etiqueta} (mi-agente): {'1 archivo generado' if distinto else 'sin cambios'}")
     return False
 
 
