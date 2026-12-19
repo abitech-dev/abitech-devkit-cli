@@ -8,7 +8,26 @@ license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{ name = "ABItech" }]
 keywords = ["claude-code", "agents-md", "ai-agents", "rules", "skills"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Natural Language :: Spanish",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development",
+]
 dependencies = []
+
+[project.urls]
+Homepage = "https://abitech-dev.github.io/abitech-devkit-cli/referencia/contenido-del-pack/"
+Documentation = "https://abitech-dev.github.io/abitech-devkit-cli/"
+Repository = "https://github.com/abitech-dev/abitech-devkit-cli/tree/main/packages/pack"
+Issues = "https://github.com/abitech-dev/abitech-devkit-cli/issues"
+Changelog = "https://github.com/abitech-dev/abitech-devkit-cli/blob/main/CHANGELOG.md"
 
 [project.entry-points."devkit.packs"]
 estandar = "abitech_devkit_pack"

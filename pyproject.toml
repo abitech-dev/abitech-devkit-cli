@@ -1,7 +1,7 @@
 [project]
 name = "abitechdev-devkit"
 version = "0.10.6"
-description = "Sincroniza reglas, skills y hooks de agentes de IA entre una configuración central y cada proyecto"
+description = "Mantiene iguales las reglas, skills y hooks de los agentes de IA en todos los proyectos de una persona o de un equipo"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
@@ -11,6 +11,7 @@ keywords = ["claude-code", "agents-md", "ai-agents", "configuration"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Environment :: Console",
+    "Intended Audience :: Developers",
     "Natural Language :: Spanish",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3 :: Only",
@@ -23,7 +24,10 @@ classifiers = [
 dependencies = []
 
 [project.urls]
+Homepage = "https://abitech-dev.github.io/abitech-devkit-cli/"
+Documentation = "https://abitech-dev.github.io/abitech-devkit-cli/"
 Repository = "https://github.com/abitech-dev/abitech-devkit-cli"
+Issues = "https://github.com/abitech-dev/abitech-devkit-cli/issues"
 Changelog = "https://github.com/abitech-dev/abitech-devkit-cli/blob/main/CHANGELOG.md"
 
 [project.scripts]
