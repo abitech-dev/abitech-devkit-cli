@@ -33,8 +33,8 @@ class AjustesTest(unittest.TestCase):
 # El pack sirve a cualquier organización; la marca de quien lo mantiene
 # vive en su repositorio de configuración.
 MARCA = re.compile(r"abitech", re.IGNORECASE)
-# El módulo Python, el nombre del pack y el repositorio de devkit no son la marca.
-NOMBRES_DEL_PRODUCTO = re.compile(r"abitech_devkit_pack|pack `abitech`|https://(raw\.githubusercontent|github)\.com/abitech-dev/abitech-devkit-cli/\S*")
+# El módulo Python y el repositorio de devkit no son la marca.
+NOMBRES_DEL_PRODUCTO = re.compile(r"abitech_devkit_pack|https://(raw\.githubusercontent|github)\.com/abitech-dev/abitech-devkit-cli/\S*")
 
 
 class NeutralidadTest(unittest.TestCase):

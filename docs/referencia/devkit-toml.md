@@ -9,7 +9,7 @@ organización tal como está escrito, sin claves fuera del esquema
 ## Ejemplo
 
 ```toml
-paquetes = ["abitech"]
+paquetes = ["estandar"]
 
 [global]
 destino = "~/.claude"

@@ -11,7 +11,7 @@ keywords = ["claude-code", "agents-md", "ai-agents", "rules", "skills"]
 dependencies = []
 
 [project.entry-points."devkit.packs"]
-abitech = "abitech_devkit_pack"
+estandar = "abitech_devkit_pack"
 
 [build-system]
 requires = ["hatchling>=1.27"]

@@ -19,7 +19,7 @@ Spanish-language rules, skills, hooks, profiles and practices for AI agents, rea
 It is the content `devkit` copies to each agent. It brings a base that
 applies in every project and a library each project picks from by profile. It is part
 of DevKit CLI, installs next to the engine and registers in the
-`devkit.packs` entry point group under the name `abitech`. The content is
+`devkit.packs` entry point group under the name `estandar`. The content is
 written in Spanish.
 
 ## Who it is for
@@ -43,7 +43,7 @@ uv tool install abitechdev-devkit --with abitechdev-devkit-pack
 The configuration repository declares it in its `devkit.toml`:
 
 ```toml
-paquetes = ["abitech"]
+paquetes = ["estandar"]
 ```
 
 That repository's `global/`, `library/`, `profiles/` and `agents/` folders

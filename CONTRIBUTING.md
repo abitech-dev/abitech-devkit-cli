@@ -19,7 +19,7 @@ uvx mypy@2.4.1
 ```
 
 `uv sync` instala las dos distribuciones del espacio de trabajo en modo
-editable, con el comando `devkit` y el pack `abitech`.
+editable, con el comando `devkit` y el pack `estandar`.
 
 El sitio de documentación sale de `docs/` y de `mkdocs.yml`. Se revisa en
 local con:

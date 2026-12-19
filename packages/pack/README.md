@@ -19,7 +19,7 @@ Reglas, skills, hooks, perfiles y prácticas en español para agentes de IA, lis
 Es el contenido que `devkit` copia a cada agente. Trae una base que rige
 en todo proyecto y una biblioteca de la que cada proyecto elige por perfil.
 Forma parte de DevKit CLI, se instala junto al motor y se registra en el
-grupo de *entry points* `devkit.packs` con el nombre `abitech`.
+grupo de *entry points* `devkit.packs` con el nombre `estandar`.
 
 ## Para quién es
 
@@ -42,7 +42,7 @@ uv tool install abitechdev-devkit --with abitechdev-devkit-pack
 El repositorio de configuración lo declara en su `devkit.toml`:
 
 ```toml
-paquetes = ["abitech"]
+paquetes = ["estandar"]
 ```
 
 Las carpetas `global/`, `library/`, `profiles/` y `agents/` de ese

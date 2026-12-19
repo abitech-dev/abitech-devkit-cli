@@ -93,7 +93,7 @@ escribió.»; lo ya escrito queda.
   de su organización, leída de sus capas y no de `~/.claude`, y mide el
   costo de cada una de sus `muestras`; pasar de 20 000 tokens es error.
 - `test` corre el probador de casos que trae la base de la organización,
-  en su central o en un pack como el de abitech, y abre sesiones con
+  en su central o en un pack como `estandar`, y abre sesiones con
   `claude`. Sin probador, sin casos o sin `claude` en el PATH sale con 2 y
   dice qué falta; `check` no lo necesita.
 - `status`, `plan`, `apply` y `pull` se detienen sin escribir ante un
@@ -125,7 +125,7 @@ escribió.»; lo ya escrito queda.
 - `init` escribe `devkit.toml` con `[global]`, `projects/_plantilla/`,
   `requirements.txt` con la versión del motor y de cada pack declarado, la
   CI que corre `devkit --central . check`, Dependabot y el README. Antes de
-  escribir mira qué packs hay instalados. Con el pack `abitech`, lo declara
+  escribir mira qué packs hay instalados. Con el pack `estandar`, lo declara
   en `paquetes` con las rutas de su base y el README lleva su diagrama.
   Con otro pack, lo declara; sin ninguno, deja `paquetes = []`. En los dos
   casos la base empieza con una regla de ejemplo,

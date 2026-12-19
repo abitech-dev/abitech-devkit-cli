@@ -4,7 +4,7 @@ from pathlib import Path
 
 from abitech_devkit_pack.revision import revisar_regla
 
-NOMBRE = "abitech"
+NOMBRE = "estandar"
 API_VERSION = 1
 RAIZ = Path(__file__).resolve().parent
 

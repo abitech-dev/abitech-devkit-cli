@@ -33,7 +33,7 @@ uv tool install abitechdev-devkit
 devkit doctor
 ```
 
-El pack de abitech, con reglas, skills y perfiles en español, se instala
+El pack `estandar`, con reglas, skills y perfiles en español, se instala
 aparte; sus pasos están en
 [packages/pack](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/pack/README.md).
 Los cambios de cada versión figuran en el

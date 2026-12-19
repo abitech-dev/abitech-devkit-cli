@@ -34,14 +34,14 @@ trae de vuelta lo que se edita allí.</p>
     funcionan con las reglas de su organización. `test` necesita un pack
     que traiga su probador de casos.
 
-=== "Con el pack de abitech"
+=== "Con el pack estandar"
 
     ```bash
     uv tool install abitechdev-devkit --with abitechdev-devkit-pack
     devkit doctor
     ```
 
-    El pack trae la base, la biblioteca y los perfiles de abitech, en
+    El pack `estandar` trae una base, una biblioteca y perfiles en
     español.
 
 ## El ciclo de trabajo

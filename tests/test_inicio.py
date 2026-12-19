@@ -52,10 +52,10 @@ class InitTest(unittest.TestCase):
         self.assertIn(f"abitechdev-devkit=={__version__}\n", requisitos)
         self.assertIn(f"abitechdev-devkit-pack=={version('abitechdev-devkit-pack')}\n", requisitos)
 
-    def test_con_el_pack_abitech_lo_declara(self) -> None:
+    def test_con_el_pack_estandar_lo_declara(self) -> None:
         self.devkit("init", str(self.repositorio))
 
-        self.assertEqual(["abitech"], config.leer_toml(self.repositorio / "devkit.toml")["paquetes"])
+        self.assertEqual(["estandar"], config.leer_toml(self.repositorio / "devkit.toml")["paquetes"])
 
     def test_la_plantilla_lleva_el_nombre_de_la_carpeta(self) -> None:
         self.devkit("init", str(self.repositorio))
@@ -136,8 +136,8 @@ class InitTest(unittest.TestCase):
         self.assertEqual(["notas.txt"], [p.name for p in self.repositorio.iterdir()])
 
 
-class InitSinElPackAbitechTest(unittest.TestCase):
-    """`init` con solo el motor o con un pack que no es el de abitech."""
+class InitSinElPackEstandarTest(unittest.TestCase):
+    """`init` con solo el motor o con un pack que no es `estandar`."""
 
     def setUp(self) -> None:
         self.base = Path(tempfile.mkdtemp())
@@ -186,7 +186,7 @@ class InitSinElPackAbitechTest(unittest.TestCase):
     def test_sin_packs_el_readme_y_la_ci_no_nombran_un_pack(self) -> None:
         self.devkit("init", str(self.repositorio))
 
-        self.assertNotIn("pack abitech", self.leer("README.md"))
+        self.assertNotIn("pack estandar", self.leer("README.md"))
         self.assertNotIn("flujo.svg", self.leer("README.md"))
         for relativa in (".github/workflows/ci.yml", ".github/dependabot.yml", "requirements.txt"):
             with self.subTest(relativa=relativa):
