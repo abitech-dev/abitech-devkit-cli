@@ -105,10 +105,6 @@ jobs:
       - name: Pruebas del pack
         run: python -m unittest discover -s packages/pack/tests
 
-      - name: Validar la base y la biblioteca del pack
-        working-directory: packages/pack/src/abitech_devkit_pack
-        run: python global/skills/configuring-ai-setup/scripts/validate.py --base global --biblioteca library .
-
       - name: Comando instalado
         run: devkit --version
 

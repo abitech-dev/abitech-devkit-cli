@@ -78,6 +78,15 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Eliminado
 
+- `skills/configuring-ai-setup/scripts/validate.py` del pack `abitech`, sin
+  salida de compatibilidad: lo hace `devkit check`. Para migrar:
+  - Una CI que llama a `.../configuring-ai-setup/scripts/validate.py` por
+    su ruta borra ese paso; `devkit --central . check` ya valida la base y
+    la biblioteca.
+  - `validate.py <raiz> --costo <archivo>` pasa a `devkit check
+    <proyecto>`, con el archivo en `muestras` de `devkit.toml`.
+  - `--base`, `--biblioteca` y `--tope` sobran: la base sale de las capas
+    y el tope es de 20 000 tokens.
 - `[organizaciones]` en `devkit.toml`. Cada máquina anota sus
   organizaciones en `machine.toml`, como ya hace `devkit join`.
 

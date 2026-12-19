@@ -108,7 +108,7 @@ que la IA no deduce del código y cuya ausencia la haría equivocarse.
   - La base de la máquina se excluye con `claudeMdExcludes` y los hooks
     globales ceden ante la copia del proyecto: nada corre dos veces.
   - Una skill de `~/.claude` tapa a la del proyecto con el mismo nombre.
-    Son la misma copia; `validate.py` avisa si divergen.
+    Son la misma copia; `devkit check` avisa si divergen.
 - **Plugins de uso general** (diseño de interfaz, por ejemplo) van en la
   base: `enabledPlugins` del `settings.json` global, versionado en el
   repositorio central.

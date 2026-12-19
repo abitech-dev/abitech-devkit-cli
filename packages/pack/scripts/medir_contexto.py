@@ -14,10 +14,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from abitech_devkit import config, maquina
-
-SCRIPTS = Path(__file__).resolve().parents[1] / "src/abitech_devkit_pack/global/skills/configuring-ai-setup/scripts"
-sys.path.insert(0, str(SCRIPTS))
-import validate  # noqa: E402
+from abitech_devkit.adaptadores import claude
+from abitech_devkit.adaptadores import validador_claude as validador
 
 
 @dataclass(frozen=True)
@@ -34,13 +32,12 @@ def muestras_de(configuracion: dict) -> list[Muestra]:
         raiz = maquina.expandir(proyecto.get("destino", ""))
         if not proyecto.get("muestras") or not proyecto.get("destino") or not raiz.exists():
             continue
-        excluidos = validate.exclusiones(raiz)
-        reglas = [r for base in (validate.GLOBAL, raiz / ".claude") for r in validate.reglas_en(base)
-                  if not validate.excluida(r, excluidos)]
-        instrucciones = [validate.GLOBAL / "CLAUDE.md", raiz / "CLAUDE.md", raiz / ".claude" / "CLAUDE.md"]
-        todo = sum(r.stat().st_size for r in reglas + [f for f in instrucciones if f.exists()])
+        organizacion = config.organizacion_de(configuracion, etiqueta)
+        base = claude.base_de_la_maquina(organizacion)
+        reglas, fijas = validador.cargables(raiz, base, claude.home_global(organizacion), validador.excluidos_de(raiz))
+        todo = sum(r.stat().st_size for r in reglas + fijas)
         for muestra in proyecto["muestras"]:
-            cargadas = validate.cargadas_al_tocar(raiz, muestra, excluidos)
+            cargadas = validador.cargadas_al_tocar(muestra, reglas, fijas)
             filas.append(Muestra(etiqueta, sum(r.stat().st_size for r in cargadas), todo))
     return filas
 
@@ -54,8 +51,8 @@ def resumir(filas: list[Muestra]) -> dict[str, float]:
         "cargado": sum(f.cargado for f in filas) / sum(f.todo for f in filas),
         "minimo": min(proporciones),
         "maximo": max(proporciones),
-        "tokens": statistics.median(f.cargado for f in filas) / validate.CARACTERES_POR_TOKEN,
-        "tokens_todo": statistics.median(f.todo for f in filas) / validate.CARACTERES_POR_TOKEN,
+        "tokens": statistics.median(f.cargado for f in filas) / validador.CARACTERES_POR_TOKEN,
+        "tokens_todo": statistics.median(f.todo for f in filas) / validador.CARACTERES_POR_TOKEN,
     }
 
 
