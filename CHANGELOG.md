@@ -7,6 +7,20 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Añadido
 
+- El sitio se ordena en seis pestañas, que son Inicio, Empezar, Guías, Cómo
+  funciona, Referencia y Extender. Suma las páginas «Conceptos», «Antes de
+  adoptarlo», «Sumarse a un equipo y trabajar a diario» y «Contenido del
+  pack», una portada nueva, una página 404 en español y metadatos para
+  redes sociales.
+- «Arquitectura y orquestación» explica con dos diagramas de dónde sale
+  cada regla y qué recorrido hace un cambio en un equipo, y lista las
+  tecnologías y los límites conocidos.
+- Los dos tutoriales se unen en «Primeros pasos», con pasos para Bash y
+  PowerShell y un commit que rechaza el hook. «Repositorio de
+  configuración a mano» pasa a la guía «Empezar sin el pack»; las
+  direcciones de los tutoriales anteriores dejan de existir.
+- Las dos distribuciones declaran en PyPI el sitio, la documentación,
+  las incidencias y el changelog, y el pack, sus clasificadores.
 - `--yes` y `-y` valen como `--si` en `apply` y `save`, y la pregunta
   `[s/N]` acepta también `y` y `yes`. La ayuda y los errores de uso de
   argparse salen en español: «uso», «argumentos», «opciones»,
@@ -49,7 +63,7 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   biblioteca y los perfiles de esa organización.
 - `--central` vale también después del verbo, como en
   `devkit status --central .`.
-- La guía «Guardar mis preferencias personales» dice dónde van las reglas,
+- La guía «Guardar sus preferencias personales» dice dónde van las reglas,
   skills, permisos y notas propias para que `apply` no los toque, qué
   carpetas son de devkit y cómo versionar una regla personal en una
   segunda organización sin que llegue a un proyecto compartido.

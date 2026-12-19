@@ -57,6 +57,15 @@ casos (`<regla>.cases.json`) se prueba con
 que abre sesiones reales de Claude Code. El contenido no nombra clientes:
 los ejemplos usan `acme` y `contoso`.
 
+## Escribir la documentación
+
+El sitio vive en `docs/` y se sirve con
+`uvx --from mkdocs-material==9.8.2 mkdocs serve`. Los bloques que se
+ejecutan usan nombres fijos, `acme` para la organización y `mi-app` para
+el proyecto, y una frase al lado dice que se cambian; `<organización>` y
+`<proyecto>` solo aparecen en prosa y en tablas. Cada salida que muestra
+una página se copia de una ejecución real.
+
 ## Mensajes de commit
 
 Se usan [Conventional Commits](https://www.conventionalcommits.org/es/v1.0.0/),
@@ -79,6 +88,9 @@ Una versión reúne los cambios de varios PR; no se publica una por PR.
 1. Un PR cambia `## [Sin publicar]` por la versión con su fecha, por ejemplo
    `## [0.2.0] - 2027-01-15`, deja arriba una sección `[Sin publicar]` vacía
    y sube `version` en `pyproject.toml` y `packages/pack/pyproject.toml`.
+   Si la versión cambia algún mensaje del comando, el mismo PR vuelve a
+   copiar las salidas de «Primeros pasos» y de la portada del sitio desde
+   una ejecución real.
 2. Unirlo es la aprobación. `release.yml` comprueba que los dos números
    coincidan, construye las distribuciones, genera el SBOM y firma la
    procedencia.
