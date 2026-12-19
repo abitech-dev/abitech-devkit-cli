@@ -65,13 +65,21 @@ que se editó allí.
 
 ## Resultados medidos
 
-| Medida | Con devkit | Sin devkit |
-| --- | --- | --- |
-| Respuestas que siguen la convención de la regla | **96 %** | 6 % |
-| Tokens de reglas por archivo tocado, mediana | **10,5k** | 30,7k |
+Cada cifra tiene un dueño. El motor reparte desde una sola fuente 172
+copias de 41 reglas de la biblioteca entre 24 proyectos, y `apply` deja
+listo un proyecto en unos 2 s. El pack trae reglas con casos que cambian la
+respuesta del agente:
 
-Medido en 600 sesiones de Claude Code, con 60 casos de 42 reglas de la
-biblioteca, y en 89 archivos de 22 proyectos reales. Método, límites y cómo
+| Medida | Con la regla | Sin la regla |
+| --- | --- | --- |
+| Respuestas que siguen la convención de la regla | **98 %** | 5 % |
+
+Claude Code carga las reglas por ruta, y `check` vigila ese presupuesto de
+contexto. Son unos 5k tokens fijos y unos 10k al tocar un archivo, con un
+tope de 20k.
+
+Medido en Claude Code con `claude-haiku-5-5`, en 600 sesiones de 60 casos de
+42 de las 48 reglas de la biblioteca. Fecha, método, límites y cómo
 reproducirlo en [Resultados medidos](https://abitech-dev.github.io/abitech-devkit-cli/explicacion/resultados/).
 
 ## Inicio rápido

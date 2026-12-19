@@ -64,13 +64,21 @@ each project, what belongs there, and brings back what was edited there.
 
 ## Measured results
 
-| Measure | With devkit | Without devkit |
-| --- | --- | --- |
-| Answers that follow the rule's convention | **96%** | 6% |
-| Rule tokens per touched file, median | **10.5k** | 30.7k |
+Each figure has an owner. The engine hands out, from a single source, 172
+copies of 41 library rules across 24 projects, and `apply` sets up a project
+in about 2 s. The pack brings rules with cases that change the agent's
+answer:
 
-Measured over 600 Claude Code sessions, with 60 cases from 42 library
-rules, and over 89 files in 22 real projects. Method, limits and how to
+| Measure | With the rule | Without the rule |
+| --- | --- | --- |
+| Answers that follow the rule's convention | **98%** | 5% |
+
+Claude Code loads the rules by path, and `check` watches that context
+budget. It is about 5k fixed tokens and about 10k when a file is touched,
+with a 20k cap.
+
+Measured on Claude Code with `claude-haiku-5-5`, over 600 sessions of 60
+cases from 42 of the 48 library rules. Date, method, limits and how to
 reproduce it (in Spanish) in [Resultados medidos](https://abitech-dev.github.io/abitech-devkit-cli/explicacion/resultados/).
 
 ## Quick start
