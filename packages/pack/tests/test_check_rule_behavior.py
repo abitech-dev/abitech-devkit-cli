@@ -44,6 +44,31 @@ class CasosExtraTest(unittest.TestCase):
         self.assertIn("core/01", reglas)
 
 
+class ResponderTest(unittest.TestCase):
+    def responder(self, salida: str, aislada: bool) -> tuple[check_rule_behavior.Respuesta, mock.MagicMock]:
+        respuesta = subprocess.CompletedProcess([], 0, stdout=salida, stderr="")
+        with mock.patch.object(check_rule_behavior.subprocess, "run", return_value=respuesta) as run:
+            return check_rule_behavior.responder(Path("."), "tarea", "claude-haiku-5-5", aislada=aislada), run
+
+    def test_lee_el_texto_y_el_costo_del_json(self) -> None:
+        respuesta, _ = self.responder(json.dumps({"result": " hecho \n", "total_cost_usd": 0.004}), False)
+
+        self.assertEqual(check_rule_behavior.Respuesta("hecho", 0.004), respuesta)
+
+    def test_aislada_deja_fuera_la_configuracion_de_usuario(self) -> None:
+        _, run = self.responder("{}", True)
+
+        orden, entorno = run.call_args.args[0], run.call_args.kwargs["env"]
+        self.assertIn("project,local", orden)
+        self.assertIn("--strict-mcp-config", orden)
+        self.assertEqual("1", entorno["CLAUDE_CODE_DISABLE_AUTO_MEMORY"])
+
+    def test_sin_aislar_carga_la_configuracion_de_usuario(self) -> None:
+        _, run = self.responder("{}", False)
+
+        self.assertNotIn("--setting-sources", run.call_args.args[0])
+        self.assertIsNone(run.call_args.kwargs["env"])
+
 
 class SinSesionTest(unittest.TestCase):
     def test_sin_sesion_de_claude_sale_con_2_y_lo_dice(self) -> None:

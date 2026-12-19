@@ -55,6 +55,14 @@ class CajaTest(unittest.TestCase):
         self.assertTrue((caja / ".claude/rules/practices/release/tag.md").exists())
 
 
+class CajasTest(unittest.TestCase):
+    def test_una_carpeta_bajo_el_usuario_heredaria_su_configuracion(self) -> None:
+        self.assertTrue(check_library_cases.dentro_del_usuario(Path.home() / "tmp"))
+
+    def test_una_carpeta_fuera_del_usuario_vale(self) -> None:
+        self.assertFalse(check_library_cases.dentro_del_usuario(Path(Path.home().anchor) / "cajas"))
+
+
 class VeredictoTest(unittest.TestCase):
     def test_pasa_si_cumple_con_la_regla_y_falla_sin_ella(self) -> None:
         self.assertEqual("PASA", check_library_cases.veredicto(con=3, sin=0, muestras=3))

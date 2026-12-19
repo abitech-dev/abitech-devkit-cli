@@ -4,7 +4,11 @@ Un caso vale si la sesión cumple con la regla y no sin ella. La regla carga
 por `paths`, así que el caso trae sus `archivos` y su prompt manda leer uno.
 
     python check_library_cases.py [--solo tech/react] [--muestras 5]
-                                  [--modelo haiku] [--paralelo 4]
+                                  [--modelo haiku] [--paralelo 4] [--cajas RUTA]
+
+Las sesiones no cargan la configuración de usuario. Las cajas van fuera de la
+carpeta del usuario, porque Claude Code sube de carpeta en carpeta y leería
+las reglas de `~/.claude`.
 """
 
 import json
@@ -12,6 +16,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -63,21 +68,27 @@ def casos() -> list[dict]:
     return lista
 
 
-def correr(caso: dict, muestras: int, modelo: str) -> tuple[str, int, int, list[str]]:
-    aciertos, ejemplos = {}, []
+def dentro_del_usuario(cajas: Path) -> bool:
+    return cajas.resolve().is_relative_to(Path.home().resolve())
+
+
+def correr(caso: dict, muestras: int, modelo: str, cajas: Path) -> tuple[str, int, int, list[str], float]:
+    aciertos, ejemplos, costo = {}, [], 0.0
     for con_la_regla in (True, False):
-        caja = Path(tempfile.mkdtemp(prefix="caso-"))
+        caja = Path(tempfile.mkdtemp(prefix="caso-", dir=cajas))
         try:
             armar_caja(caja, caso, con_la_regla)
-            respuestas = [comportamiento.responder(caja, caso["prompt"], modelo) for _ in range(muestras)]
+            respuestas = [comportamiento.responder(caja, caso["prompt"], modelo, aislada=True) for _ in range(muestras)]
         finally:
             # En Windows la sesión puede tener aún un archivo abierto.
             shutil.rmtree(caja, ignore_errors=True)
-        resultados = [comportamiento.fallos(caso, r) for r in respuestas]
+        costo += sum(r.costo_usd for r in respuestas)
+        resultados = [comportamiento.fallos(caso, r.texto) for r in respuestas]
         aciertos[con_la_regla] = sum(not f for f in resultados)
         etiqueta = "con" if con_la_regla else "sin"
-        ejemplos += [f"{etiqueta}: {'; '.join(f) or 'cumple'} | {r[:140]!r}" for r, f in zip(respuestas, resultados, strict=True)]
-    return veredicto(aciertos[True], aciertos[False], muestras), aciertos[True], aciertos[False], ejemplos
+        ejemplos += [f"{etiqueta}: {'; '.join(f) or 'cumple'} | {r.texto[:140]!r}"
+                     for r, f in zip(respuestas, resultados, strict=True)]
+    return veredicto(aciertos[True], aciertos[False], muestras), aciertos[True], aciertos[False], ejemplos, costo
 
 
 def main() -> int:
@@ -86,19 +97,30 @@ def main() -> int:
     muestras, argumentos = comportamiento.opcion(argumentos, "--muestras", "5")
     solo, argumentos = comportamiento.opcion(argumentos, "--solo", None)
     paralelo, argumentos = comportamiento.opcion(argumentos, "--paralelo", "4")
-    lista, muestras = comportamiento.filtrar(casos(), solo), int(muestras)
+    cajas, argumentos = comportamiento.opcion(argumentos, "--cajas", tempfile.gettempdir())
+    lista, muestras, cajas = comportamiento.filtrar(casos(), solo), int(muestras), Path(cajas)
     if not lista:
         print("Sin casos.")
         return 1
+    if dentro_del_usuario(cajas):
+        print(f"{cajas} queda dentro de la carpeta del usuario; elija otra con --cajas.")
+        return 2
+    cajas.mkdir(parents=True, exist_ok=True)
+    inicio = time.monotonic()
     with ThreadPoolExecutor(max_workers=int(paralelo)) as grupo:
-        resultados = list(grupo.map(lambda caso: correr(caso, muestras, modelo), lista))
+        resultados = list(grupo.map(lambda caso: correr(caso, muestras, modelo, cajas), lista))
+    minutos = (time.monotonic() - inicio) / 60
     malos = 0
-    for caso, (estado, con, sin, ejemplos) in zip(lista, resultados, strict=True):
+    for caso, (estado, con, sin, ejemplos, _) in zip(lista, resultados, strict=True):
         malos += estado != "PASA"
         print(f"{estado:13}  {caso['regla']}: {caso['nombre']} (con {con}/{muestras}, sin {sin}/{muestras})")
         for ejemplo in ejemplos if estado != "PASA" else []:
             print(f"               {ejemplo}")
+    con_total, sin_total = sum(r[1] for r in resultados), sum(r[2] for r in resultados)
+    sesiones, costo = len(lista) * muestras * 2, sum(r[4] for r in resultados)
     print(f"\n{len(lista) - malos} de {len(lista)} casos pasan y distinguen su regla ({modelo})")
+    print(f"cumplen con la regla {con_total} de {sesiones // 2}; sin ella, {sin_total} de {sesiones // 2}")
+    print(f"{sesiones} sesiones en {minutos:.0f} min; costo estimado US$ {costo:.2f}")
     return 1 if malos else 0
 
 

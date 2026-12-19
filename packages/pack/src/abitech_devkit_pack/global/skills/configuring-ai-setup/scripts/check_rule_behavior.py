@@ -8,9 +8,11 @@ Con `--muestras N` pasa por mayoría, porque un modelo no es determinista.
 """
 
 import json
+import os
 import re
 import subprocess
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8")
@@ -18,6 +20,8 @@ sys.stdout.reconfigure(encoding="utf-8")
 TIEMPO_MAXIMO = 300
 # Lo que responde `claude -p` cuando la máquina no inició sesión.
 SIN_SESION = "Not logged in"
+# Deja fuera la configuración de usuario: reglas, hooks, skills y MCP.
+AISLADA = ("--setting-sources", "project,local", "--strict-mcp-config")
 
 
 class SinSesion(Exception):
@@ -33,14 +37,28 @@ def casos(raiz: Path, extra: list[Path] = ()) -> list[dict]:
     return lista
 
 
-def responder(raiz: Path, prompt: str, modelo: str) -> str:
+@dataclass(frozen=True)
+class Respuesta:
+    texto: str
+    costo_usd: float
+
+
+def responder(raiz: Path, prompt: str, modelo: str, aislada: bool = False) -> Respuesta:
+    """Una sesión de `claude -p`; `aislada` no carga la configuración de usuario."""
+    orden = ["claude", "-p", prompt, "--model", modelo, "--allowedTools", "Read", "--max-turns", "8",
+             "--output-format", "json", "--no-session-persistence", *(AISLADA if aislada else ())]
+    entorno = {**os.environ, "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1"} if aislada else None
     salida = subprocess.run(
-        ["claude", "-p", prompt, "--model", modelo, "--allowedTools", "Read", "--max-turns", "8"],
-        cwd=raiz, capture_output=True, text=True, encoding="utf-8", timeout=TIEMPO_MAXIMO, check=False,
+        orden, cwd=raiz, env=entorno, capture_output=True, text=True, encoding="utf-8",
+        timeout=TIEMPO_MAXIMO, check=False,
     )
     if salida.returncode != 0 and SIN_SESION in f"{salida.stdout}{salida.stderr}":
         raise SinSesion
-    return salida.stdout.strip()
+    try:
+        datos = json.loads(salida.stdout)
+    except ValueError:
+        return Respuesta(salida.stdout.strip(), 0.0)
+    return Respuesta(str(datos.get("result", "")).strip(), float(datos.get("total_cost_usd") or 0))
 
 
 def aprueba(aciertos: int, muestras: int) -> bool:
@@ -94,7 +112,8 @@ def main() -> int:
 def probar(raiz: Path, lista: list[dict], modelo: str, muestras: int) -> int:
     fallidos = 0
     for caso in lista:
-        corridas = [(r, fallos(caso, r)) for r in (responder(raiz, caso["prompt"], modelo) for _ in range(muestras))]
+        textos = (responder(raiz, caso["prompt"], modelo).texto for _ in range(muestras))
+        corridas = [(r, fallos(caso, r)) for r in textos]
         aciertos = sum(not problemas for _, problemas in corridas)
         paso = aprueba(aciertos, muestras)
         fallidos += not paso
