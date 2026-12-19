@@ -7,7 +7,6 @@ suma el `global` de cada organización entre el central y los packs.
 
 import copy
 import json
-import re
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, cast
@@ -19,7 +18,6 @@ from abitech_devkit.fs import archivos, disco, escribir_texto, leer_texto
 
 LISTAS_DE_LA_BASE = ("rutas", "rutas_personales", "plugins_personales")
 CONFIGURACION = "devkit.toml"
-CLAVE_SIMPLE = re.compile(r"^[A-Za-z0-9_-]+$")
 # Una lista más larga que esto va un elemento por línea.
 ANCHO_DE_LISTA = 60
 
@@ -218,10 +216,6 @@ def leer_toml(ruta: Path) -> dict[str, Any]:
     return datos_de_toml(leer_texto(ruta), ruta) if disco().existe(ruta) else {}
 
 
-def clave_toml(clave: str) -> str:
-    return clave if CLAVE_SIMPLE.match(clave) else json.dumps(clave, ensure_ascii=False)
-
-
 def valor_toml(valor: object) -> str:
     # Las secuencias de escape de JSON valen también en una cadena básica de TOML.
     if isinstance(valor, bool):
@@ -243,8 +237,8 @@ def a_toml(datos: dict[str, Any], ruta: tuple[str, ...] = ()) -> str:
     tablas = [(c, v) for c, v in datos.items() if isinstance(v, dict)]
     partes = []
     if ruta and (valores or not tablas):
-        partes.append(f"[{'.'.join(clave_toml(c) for c in ruta)}]\n")
-    partes += [f"{clave_toml(c)} = {valor_toml(v)}\n" for c, v in valores]
+        partes.append(f"[{'.'.join(maquina_local.clave_toml(c) for c in ruta)}]\n")
+    partes += [f"{maquina_local.clave_toml(c)} = {valor_toml(v)}\n" for c, v in valores]
     bloques = ["".join(partes)] if partes else []
     bloques += [a_toml(v, (*ruta, c)) for c, v in tablas]
     return "\n".join(b for b in bloques if b)

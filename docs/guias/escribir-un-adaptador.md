@@ -21,8 +21,8 @@ El ejemplo junta las instrucciones y las reglas del proyecto en
 
 from pathlib import Path
 
-from abitech_devkit.config import expandir
 from abitech_devkit.fs import disco
+from abitech_devkit.maquina import expandir
 from abitech_devkit.modelo import del_proyecto
 
 NOMBRE = "mi-agente"

@@ -9,6 +9,7 @@ from importlib.metadata import EntryPoint, entry_points
 from types import ModuleType
 from typing import Any, cast
 
+from abitech_devkit import paquetes
 from abitech_devkit.errores import DevkitError
 
 GRUPO = "devkit.adaptadores"
@@ -55,20 +56,9 @@ def avisos(configuracion: dict[str, Any], etiqueta: str) -> list[str]:
     return lineas
 
 
-def paquete(punto: EntryPoint) -> str:
-    dist = getattr(punto, "dist", None)
-    return dist.name if dist else punto.value
-
-
 def registrados() -> dict[str, EntryPoint]:
-    """Cada adaptador instalado con su *entry point*; un nombre repetido es error."""
-    puntos: dict[str, EntryPoint] = {}
-    for punto in entry_points(group=GRUPO):
-        if punto.name in puntos:
-            raise DevkitError(f"Dos paquetes registran el adaptador {punto.name} "
-                             f"({paquete(puntos[punto.name])} y {paquete(punto)}); desinstale uno.")
-        puntos[punto.name] = punto
-    return puntos
+    """Cada adaptador instalado con su *entry point*."""
+    return paquetes.por_nombre(entry_points(group=GRUPO), "adaptador")
 
 
 def instalados() -> list[str]:
@@ -96,5 +86,5 @@ def modulo(nombre: str) -> ModuleType:
     if nombre not in puntos:
         raise DevkitError(f"Agente sin adaptador en devkit.toml: {nombre}; instalados: {', '.join(sorted(puntos))}.")
     cargado = puntos[nombre].load()
-    validar_contrato(nombre, cargado, paquete(puntos[nombre]))
+    validar_contrato(nombre, cargado, paquetes.paquete(puntos[nombre]))
     return cast(ModuleType, cargado)

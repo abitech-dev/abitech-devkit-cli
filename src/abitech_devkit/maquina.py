@@ -15,6 +15,7 @@ from abitech_devkit.errores import DevkitError, datos_de_toml, sin_bom
 from abitech_devkit.fs import escribir_atomico
 
 VARIABLE_DEL_CENTRAL = "DEVKIT_CENTRAL"
+CLAVE_SIMPLE = re.compile(r"^[A-Za-z0-9_-]+$")
 
 
 def ruta() -> Path:
@@ -99,10 +100,14 @@ def sumar_organizacion(repositorio: Path, archivo: Path) -> None:
     anotar(archivo, "organizaciones", nombre, repositorio.as_posix())
 
 
+def clave_toml(clave: str) -> str:
+    """La clave tal cual si TOML la admite sin comillas; si no, entre comillas."""
+    return clave if CLAVE_SIMPLE.match(clave) else json.dumps(clave, ensure_ascii=False)
+
+
 def anotar(archivo: Path, tabla: str, clave: str, valor: str) -> None:
     """Agrega `clave = valor` a una tabla de `machine.toml` sin tocar lo demás."""
-    clave = clave if re.fullmatch(r"[A-Za-z0-9_-]+", clave) else json.dumps(clave, ensure_ascii=False)
-    linea = f"{clave} = {json.dumps(valor, ensure_ascii=False)}\n"
+    linea = f"{clave_toml(clave)} = {json.dumps(valor, ensure_ascii=False)}\n"
     texto = sin_bom(archivo.read_text(encoding="utf-8")) if archivo.exists() else ""
     encabezado = re.search(rf"^\[{re.escape(tabla)}\][ \t]*\r?\n", texto, re.MULTILINE)
     if encabezado:

@@ -49,8 +49,7 @@ def exigir_entrada_aceptada(configuracion: dict[str, Any], nombre: str, entrada:
 
 def bloque(nombre: str, entrada: dict[str, Any]) -> str:
     """La tabla del proyecto en TOML, con las claves en el orden de la referencia."""
-    clave = nombre if re.fullmatch(r"[A-Za-z0-9_-]+", nombre) else json.dumps(nombre, ensure_ascii=False)
-    lineas = [f"[proyectos.{clave}]"]
+    lineas = [f"[proyectos.{maquina.clave_toml(nombre)}]"]
     lineas += [f"{c} = {json.dumps(entrada[c], ensure_ascii=False)}" for c in ("modo", "extends", "mas") if c in entrada]
     return "\n".join(lineas) + "\n"
 

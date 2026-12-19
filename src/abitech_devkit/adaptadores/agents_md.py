@@ -35,10 +35,6 @@ def home_agentes() -> Path:
     return Path.home() / ".agents"
 
 
-def leer(archivo: Path) -> str:
-    return leer_texto(archivo)
-
-
 def documento(cuerpos: list[str], indexadas: dict[str, Regla]) -> str:
     partes = [MARCA, *[c.strip() for c in cuerpos if c.strip()]]
     if indexadas:
@@ -112,7 +108,7 @@ def deseado(origen: Path | str) -> bytes:
 def es_ajeno(destino: Path, instalados: set[str]) -> bool:
     """Un `AGENTS.md` que no generó el motor es del equipo."""
     return (destino.name == "AGENTS.md" and disco().existe(destino) and destino.as_posix() not in instalados
-            and MARCA not in leer(destino))
+            and MARCA not in leer_texto(destino))
 
 
 def borrar(archivo: Path, tope: Path) -> int:
