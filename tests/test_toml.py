@@ -1,12 +1,9 @@
-import io
 import tempfile
 import tomllib
 import unittest
-from contextlib import redirect_stderr
 from pathlib import Path
 
-from abitech_devkit import biblioteca, cli, config, maquina
-from abitech_devkit.errores import DevkitError
+from abitech_devkit import biblioteca, config, maquina
 
 GLOBAL = {"destino": "~/.claude", "rutas": ["rules/core", "hooks"], "agentes": ["claude"]}
 PROPIO = {"modo": "compartido", "extends": ["laravel-package"],
@@ -59,24 +56,6 @@ class CargaTest(Repositorios):
 
     def test_un_central_con_devkit_toml_se_reconoce(self) -> None:
         self.assertTrue(maquina.es_central(self.central))
-
-    def test_un_devkit_json_ya_no_se_lee_y_explica_como_convertirlo(self) -> None:
-        for repositorio in (self.central, self.organizacion):
-            with self.subTest(repositorio=repositorio.name):
-                (repositorio / "devkit.toml").rename(repositorio / "devkit.json")
-
-                with self.assertRaises(DevkitError) as error:
-                    self.cargar()
-
-                self.assertIn(f"{repositorio.resolve() / 'devkit.json'}", str(error.exception))
-                self.assertIn("abitechdev-devkit==0.7.0 migrate", str(error.exception))
-                (repositorio / "devkit.json").rename(repositorio / "devkit.toml")
-
-    def test_migrate_ya_no_es_un_verbo(self) -> None:
-        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as salida:
-            cli.construir_parser().parse_args(["migrate"])
-
-        self.assertEqual(2, salida.exception.code)
 
 
 class BloqueoTest(Repositorios):

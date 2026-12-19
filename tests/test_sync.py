@@ -382,7 +382,6 @@ class PunteroLocalTest(unittest.TestCase):
         self.assertIn("devkit pull demo", texto)
         self.assertIn("devkit plan demo", texto)
         self.assertIn("devkit apply demo --si", texto)
-        self.assertNotIn("sync.py", texto)
 
     def test_nombra_el_repositorio_de_la_organizacion_que_lo_guarda(self) -> None:
         organizacion = Path(tempfile.mkdtemp()) / "acme-devkit-config"

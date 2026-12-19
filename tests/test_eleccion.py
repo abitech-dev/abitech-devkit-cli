@@ -200,7 +200,7 @@ class EleccionVisibleYBloqueoTest(Biblioteca):
         self.restaurar(self.configuracion(practicas=["branching/trunk-based"]))
 
         texto = (self.proyecto / ".claude/rules/project/choices.md").read_text(encoding="utf-8")
-        for ajeno in ("sync.py", "devkit.toml", "abitech-devkit-config"):
+        for ajeno in ("devkit.toml", "abitech-devkit-config"):
             self.assertNotIn(ajeno, texto)
 
     def test_un_perfil_sin_practicas_no_genera_eleccion(self) -> None:

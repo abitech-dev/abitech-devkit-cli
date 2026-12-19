@@ -19,8 +19,6 @@ from abitech_devkit.fs import archivos, disco, escribir_texto, leer_texto
 
 LISTAS_DE_LA_BASE = ("rutas", "rutas_personales", "plugins_personales")
 CONFIGURACION = "devkit.toml"
-# La 0.7.0 es la última que lo lee y lo convierte con `migrate`.
-FORMATO_RETIRADO = "devkit.json"
 CLAVE_SIMPLE = re.compile(r"^[A-Za-z0-9_-]+$")
 # Una lista más larga que esto va un elemento por línea.
 ANCHO_DE_LISTA = 60
@@ -78,9 +76,6 @@ def leer_repositorio(repositorio: Path) -> dict[str, Any] | None:
     """`devkit.toml` del repositorio tal como está escrito, o nada si no lo tiene."""
     if disco().existe(repositorio / CONFIGURACION):
         return leer_toml(repositorio / CONFIGURACION)
-    if disco().existe(repositorio / FORMATO_RETIRADO):
-        raise DevkitError(f"{repositorio / FORMATO_RETIRADO}: devkit ya no lee este formato. "
-                          f"Conviértalo a {CONFIGURACION} con `uvx abitechdev-devkit==0.7.0 migrate`.")
     return None
 
 

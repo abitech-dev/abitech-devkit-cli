@@ -71,13 +71,6 @@ class HookCommitMsgTest(unittest.TestCase):
         self.assertEqual("omitido: el proyecto ya tiene commit-msg", git.instalar_commit_msg(raiz, VERIFICADOR))
         self.assertEqual("#!/bin/sh\nexit 0\n", self.hook(raiz).read_text(encoding="utf-8"))
 
-    def test_un_hook_con_la_marca_de_sync_py_es_del_proyecto(self) -> None:
-        raiz = repositorio()
-        marca = "# Instalado por abitech-devkit-config (sync.py restaurar)."
-        self.hook(raiz).write_text(f"#!/bin/sh\n{marca}\nexec python viejo.py\n", encoding="utf-8")
-
-        self.assertEqual("omitido: el proyecto ya tiene commit-msg", git.instalar_commit_msg(raiz, VERIFICADOR))
-
     def test_respeta_core_hookspath(self) -> None:
         raiz = repositorio()
         subprocess.run(["git", "config", "core.hooksPath", ".husky"], cwd=raiz, check=True)
