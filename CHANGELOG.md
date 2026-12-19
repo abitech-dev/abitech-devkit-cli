@@ -93,6 +93,11 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 - El plugin y el marketplace de Claude Code del pack (`/plugin install
   abitech@abitech-devkit`). El pack llega por devkit, que trae también las
   reglas; quien lo usaba como plugin lo desinstala con `/plugin uninstall`.
+- La skill `naming-repositories` y las reglas 5 y 6 de `core/01`, el
+  estándar de nombres de repositorios y paquetes de ABItech, salen del
+  pack `abitech` con sus casos de comportamiento. La plantilla de `init`
+  deja de nombrarla. Un central que la usa quita
+  `skills/naming-repositories` de `rutas` o la trae en su `global/`.
 - `skills/configuring-ai-setup/scripts/validate.py` del pack `abitech`, sin
   salida de compatibilidad: lo hace `devkit check`. Para migrar:
   - Una CI que llama a `.../configuring-ai-setup/scripts/validate.py` por

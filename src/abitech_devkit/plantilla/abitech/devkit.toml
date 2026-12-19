@@ -14,7 +14,6 @@ rutas = [
     "skills/testing-changes",
     "skills/committing-changes",
     "skills/writing-documentation",
-    "skills/naming-repositories",
     "skills/choosing-delivery-strategy",
     "skills/preparing-repositories",
     "skills/adding-projects",

@@ -29,7 +29,7 @@ su API, con versiones que no rompen sin aviso y procedencia verificable.
 | `uv.lock` en el paquete publicado | rangos en `dependencies`; el lock solo para la CI del repositorio |
 | Dependencia opcional en `dependencies` | `[project.optional-dependencies]` (`pip install pkg[drf]`) e import dentro de la función |
 | `settings.MI_CLAVE` suelta del host | un solo diccionario `<PAQUETE>` en `settings`, leído por una función con defaults |
-| Nombre sin marca o distinto entre repo y PyPI | `abitechdev-<producto>-<framework>` (`core/01`, regla 6) |
+| Nombre sin marca o distinto entre repo y PyPI | `<marca>-<producto>-<framework>` |
 
 ## Reglas
 

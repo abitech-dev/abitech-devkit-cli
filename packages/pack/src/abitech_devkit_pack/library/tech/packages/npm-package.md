@@ -29,7 +29,7 @@ verificable.
 | `npm publish` desde una laptop o con un token guardado | GitHub Actions con *trusted publishing* (OIDC) y `--provenance` |
 | Dependencia entre paquetes del monorepo con versión fija | protocolo `workspace:^` |
 | El contrato de plugins en `dependencies` del plugin | `peerDependencies` con el rango que soporta |
-| Nombre sin scope o con la marca en el nombre | `@<marca>/<producto>-<componente>` (`core/01`, regla 6) |
+| Nombre sin scope o con la marca en el nombre | `@<marca>/<producto>-<componente>` |
 
 ## Reglas
 
