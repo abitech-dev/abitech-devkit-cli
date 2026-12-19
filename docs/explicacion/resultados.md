@@ -27,12 +27,16 @@ en Windows.
 
 ### Pack
 
-| Medida | Con la regla | Sin la regla |
+| Respuestas que siguen la convención de la regla | Con la regla | Sin la regla |
 | --- | --- | --- |
-| Respuestas que siguen la convención de la regla | **98 %** (293 de 300) | 5 % (16 de 300) |
+| `claude-haiku-5-5`, 60 casos, 600 sesiones | **98 %** (293 de 300) | 5 % (16 de 300) |
+| `claude-haiku-5-5`, un caso por regla | 98 % (206 de 210) | 6 % (12 de 210) |
+| `claude-sonnet-5-5`, un caso por regla, 252 sesiones | **94 %** (119 de 126) | 18 % (23 de 126) |
 
-Lo prueban 60 casos de 42 de las 48 reglas de la biblioteca, con Claude
-Haiku. De las 14 reglas de la base, 4 tienen casos, que esta cifra no cuenta.
+Lo prueban 60 casos de 42 de las 48 reglas de la biblioteca. La muestra de
+Sonnet toma el primer caso de cada regla; la segunda fila da Haiku sobre esos
+mismos 42 casos. De las 14 reglas de la base, 4 tienen casos, que estas
+cifras no cuentan.
 
 ### Claude Code
 
@@ -53,7 +57,8 @@ factor de [la calibración](#el-presupuesto-de-contexto).
 
 | Medida | Fecha | Motor y pack | Commit |
 | --- | --- | --- | --- |
-| Efecto de cada regla | 2026-12-19 | 0.10.6 | `98cab09` |
+| Efecto de cada regla con Haiku | 2026-12-19 | 0.10.6 | `98cab09` |
+| Efecto de cada regla con Sonnet | 2026-12-19 | 0.10.6 | `b17165d` |
 | Cifras del motor | 2026-12-19 | 0.10.6 | `535c4d1` |
 | Contexto en los proyectos del autor, en bytes | 2026-12-18 | 0.10.6 | `568b093` |
 | Calibración y contexto del proyecto de ejemplo | 2026-12-19 | 0.10.6 | `d0dfde5` |
@@ -73,16 +78,43 @@ patrones que la respuesta debe tener o no tener.
   `--strict-mcp-config` y sin memoria automática, en carpetas fuera de la
   carpeta del usuario. Siguen cargando los plugins que la instalación de
   Claude Code administra por su cuenta.
-- **Corrida.** Modelo `claude-haiku-5-5`, 60 casos, 600 sesiones en
-  19 minutos con 4 en paralelo y un costo estimado de US$ 1,85,
-  según el `total_cost_usd` de cada sesión.
-- **Resultado.** Con la regla cumplen 293 de 300 respuestas; sin ella, 16 de
-  300. Distinguen su regla 57 de los 60 casos. Los otros tres, de
-  `tech/tanstack-query`, `tech/python-package` y `tech/react-testing`, se
-  cumplen a menudo también sin la regla. Quedan como están, porque
-  corregirlos y medir solo esos inflaría la cifra.
-- **Datos.** La salida de cada caso está en
-  [efecto-reglas.txt](datos/efecto-reglas.txt).
+- **Costo.** El de cada corrida es la suma del `total_cost_usd` que estima
+  Claude Code en cada sesión.
+
+### Haiku, todos los casos
+
+Modelo `claude-haiku-5-5`, 60 casos y 5 sesiones por brazo. Fueron 600
+sesiones en 19 minutos, con 4 en paralelo, y US$ 1,85.
+
+Con la regla cumplen 293 de 300 respuestas; sin ella, 16 de 300. Distinguen
+su regla 57 de los 60 casos. Los otros tres, de `tech/tanstack-query`,
+`tech/python-package` y `tech/react-testing`, se cumplen a menudo también
+sin la regla. Quedan como están, porque corregirlos y medir solo esos
+inflaría la cifra. La salida de cada caso está en
+[efecto-reglas-haiku.txt](datos/efecto-reglas-haiku.txt).
+
+### Sonnet, un caso por regla
+
+Modelo `claude-sonnet-5-5`, el primer caso de cada una de las 42 reglas y 3
+sesiones por brazo, con `--uno-por-regla`. El primero de cada archivo de
+casos se elige sin mirar ningún resultado, y la muestra cabe en el tope de
+gasto que fija `--tope-usd`. Fueron 252 sesiones en 7 minutos, con 4 en
+paralelo, y US$ 10,51. Con 3 sesiones, un caso pasa si cumple en 2 con la
+regla y en menos de 2 sin ella.
+
+Con la regla cumplen 119 de 126 respuestas; sin ella, 23 de 126. Distinguen
+su regla 32 de los 42 casos.
+
+- Ocho casos se cumplen también sin la regla, porque Sonnet ya sigue esas
+  convenciones. Son los de `practices/release/tag`, `tech/blade`,
+  `tech/channels`, `tech/seo`, `tech/tanstack-query`, `tech/web-security`,
+  `tech/react-testing` y `tech/vue-testing`.
+- Dos casos fallan con la regla. En `tech/react-hook-form` la respuesta no
+  usa `z.email()`. En `tech/python-package` guarda el nombre del ajuste en
+  una constante y el patrón espera el texto literal en `getattr`.
+
+La salida de cada caso está en
+[efecto-reglas-sonnet.txt](datos/efecto-reglas-sonnet.txt).
 
 ### Límites
 
@@ -90,8 +122,9 @@ patrones que la respuesta debe tener o no tener.
   se corrigieron para que distingan su regla, así que la cifra dice que cada
   regla cambia la respuesta, no cuánto cumple un agente en trabajo real. Son
   tareas de una respuesta, juzgadas por patrones.
-- **Solo Haiku.** Un modelo mayor sigue más convenciones sin ayuda, así que
-  la diferencia puede ser menor con Sonnet u Opus.
+- **Modelos.** Con Sonnet, la respuesta sin la regla cumple más a menudo
+  que con Haiku, y la muestra de Sonnet cubre un caso por regla. Opus no se
+  midió.
 - **Convención, no funcionamiento.** Mide si la respuesta sigue la regla, no
   si el código funciona.
 
@@ -153,12 +186,15 @@ adoptó. En ese repositorio, Grep llega antes que el mapa.
 
 Desde una copia de este repositorio, con `uv sync`.
 
-El efecto de cada regla abre 600 sesiones de Claude Code. `--cajas` indica
+El efecto de cada regla abre 600 sesiones de Claude Code con Haiku y 252
+con Sonnet. `--cajas` indica
 una carpeta fuera de la del usuario; en Linux y macOS basta la temporal:
 
 ```bash
 uv run python packages/pack/scripts/check_library_cases.py \
   --muestras 5 --modelo claude-haiku-5-5 --cajas /tmp/cajas
+uv run python packages/pack/scripts/check_library_cases.py --uno-por-regla \
+  --muestras 3 --modelo claude-sonnet-5-5 --cajas /tmp/cajas --tope-usd 14
 ```
 
 Las cifras del motor y del contexto salen de la máquina donde se corren. El

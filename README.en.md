@@ -69,17 +69,18 @@ copies of 41 library rules across 24 projects, and `apply` sets up a project
 in about 2 s. The pack brings rules with cases that change the agent's
 answer:
 
-| Measure | With the rule | Without the rule |
+| Answers that follow the rule's convention | With the rule | Without the rule |
 | --- | --- | --- |
-| Answers that follow the rule's convention | **98%** | 5% |
+| `claude-haiku-5-5`, 60 cases, 600 sessions | **98%** | 5% |
+| `claude-sonnet-5-5`, one case per rule, 252 sessions | **94%** | 18% |
 
 Claude Code loads the rules by path, and `check` watches that context
 budget. It is about 8k fixed tokens and about 16k when a file is touched,
 with a 31k cap.
 
-Measured on Claude Code with `claude-haiku-5-5`, over 600 sessions of 60
-cases from 42 of the 48 library rules. Date, method, limits and how to
-reproduce it (in Spanish) in [Resultados medidos](https://abitech-dev.github.io/abitech-devkit-cli/explicacion/resultados/).
+Measured on Claude Code on 2026-12-19, with cases from 42 of the 48 library
+rules. The commit, method, limits and how to reproduce it (in Spanish) are in
+[Resultados medidos](https://abitech-dev.github.io/abitech-devkit-cli/explicacion/resultados/).
 
 ## Quick start
 

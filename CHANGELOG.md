@@ -64,8 +64,9 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 - «Resultados medidos» rotula cada cifra por su dueño (motor, pack o Claude
   Code), con columnas «Con la regla» y «Sin la regla», la fecha, la versión
   y el commit de cada medición. Las 600 sesiones se repiten con
-  `claude-haiku-5-5` sin la configuración de usuario y su salida por caso
-  queda versionada.
+  `claude-haiku-5-5` sin la configuración de usuario, más una muestra de un
+  caso por regla con `claude-sonnet-5-5`. La salida por caso de las dos
+  corridas queda versionada.
 - `devkit test` no guarda las sesiones de `claude -p` en el historial.
 - `pull` se llama `save`, sin alias: en git, `pull` trae lo del remoto, y
   este verbo hace lo contrario. Como `apply`, `save` muestra cada archivo

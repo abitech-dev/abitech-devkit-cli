@@ -70,17 +70,18 @@ copias de 41 reglas de la biblioteca entre 24 proyectos, y `apply` deja
 listo un proyecto en unos 2 s. El pack trae reglas con casos que cambian la
 respuesta del agente:
 
-| Medida | Con la regla | Sin la regla |
+| Respuestas que siguen la convención de la regla | Con la regla | Sin la regla |
 | --- | --- | --- |
-| Respuestas que siguen la convención de la regla | **98 %** | 5 % |
+| `claude-haiku-5-5`, 60 casos, 600 sesiones | **98 %** | 5 % |
+| `claude-sonnet-5-5`, un caso por regla, 252 sesiones | **94 %** | 18 % |
 
 Claude Code carga las reglas por ruta, y `check` vigila ese presupuesto de
 contexto. Son unos 8k tokens fijos y unos 16k al tocar un archivo, con un
 tope de 31k.
 
-Medido en Claude Code con `claude-haiku-5-5`, en 600 sesiones de 60 casos de
-42 de las 48 reglas de la biblioteca. Fecha, método, límites y cómo
-reproducirlo en [Resultados medidos](https://abitech-dev.github.io/abitech-devkit-cli/explicacion/resultados/).
+Medido en Claude Code el 2026-12-19, con casos de 42 de las 48 reglas de la
+biblioteca. El commit, el método, los límites y cómo reproducirlo figuran en
+[Resultados medidos](https://abitech-dev.github.io/abitech-devkit-cli/explicacion/resultados/).
 
 ## Inicio rápido
 
