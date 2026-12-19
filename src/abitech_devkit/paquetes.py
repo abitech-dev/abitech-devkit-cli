@@ -5,8 +5,10 @@ los que declara `paquetes`, porque sus hooks corren en la máquina.
 """
 
 import sysconfig
+from collections.abc import Callable
 from importlib.metadata import EntryPoint, entry_points
 from pathlib import Path
+from typing import Any
 
 from abitech_devkit.errores import DevkitError
 
@@ -49,6 +51,13 @@ def es_copia_instalada(raiz: Path) -> bool:
     instalado en modo editable vive en su repositorio."""
     instalaciones = {Path(sysconfig.get_paths()[clave]).resolve() for clave in ("purelib", "platlib")}
     return any(raiz.resolve().is_relative_to(carpeta) for carpeta in instalaciones)
+
+
+def funciones(nombres: list[str], nombre: str) -> list[Callable[..., Any]]:
+    """La función opcional `nombre` de cada pack declarado que la trae, en su orden."""
+    puntos = registrados()
+    return [funcion for pack in nombres if pack in puntos
+            if callable(funcion := getattr(puntos[pack].load(), nombre, None))]
 
 
 def raices(nombres: list[str]) -> list[Path]:

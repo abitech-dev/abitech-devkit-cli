@@ -7,6 +7,9 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Añadido
 
+- Un pack puede sumar avisos propios a cada regla que valida `check` con
+  la función opcional `revisar_regla(relativa, texto)`, documentada en
+  «Contratos de packs y adaptadores».
 - `check` sin objetivo o con `global` valida con el motor la base y la
   biblioteca de cada organización desde el central y sus packs: líneas,
   frontmatter, skills, referencias, nombres, frases repetidas y los hooks

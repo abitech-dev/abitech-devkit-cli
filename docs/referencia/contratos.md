@@ -14,6 +14,7 @@ del pack en `paquetes`.
 | `NOMBRE` | `str` | el mismo nombre del *entry point* |
 | `API_VERSION` | `int` | `1` |
 | `RAIZ` | `Path` | carpeta con `global/`, `library/`, `profiles/` y `agents/`, o las que use |
+| `revisar_regla(relativa, texto) -> list[str]` | función, opcional | revisión propia del pack en cada regla que valida `check`; ver [Revisión propia](#revisión-propia) |
 
 | Carpeta | Contenido |
 | --- | --- |
@@ -31,6 +32,33 @@ Prioridad entre capas:
   packs, empezando por el central.
 - Un archivo que solo está en el destino pertenece a la primera capa que
   tiene su entrada de `rutas`; `pull` lo guarda allí.
+
+### Revisión propia
+
+El motor valida lo que vale para cualquier organización: los límites de
+Claude Code, el frontmatter, las referencias, los nombres, los hooks, las
+copias de la base y el costo de contexto. Un pack suma lo que pide su
+propia norma de escritura con `revisar_regla`.
+
+- `check` la llama con cada regla que valida el adaptador `claude`: las de
+  la base y la biblioteca con `global`, y las de cada proyecto con su
+  carpeta. No la llama con las reglas personales de `~/.claude`.
+- Solo la llaman los proyectos y la base de una organización que declara
+  el pack en `paquetes`, en su orden.
+- `relativa` es la ruta de la regla como en la base: `rules/core/00-x.md`,
+  `rules/tech/laravel.md` para una pieza de la biblioteca y
+  `rules/project/x.md` para una propia del proyecto.
+- `texto` es la regla entera, con su frontmatter y fines de línea LF.
+- Devuelve avisos, cada uno en una frase y sin la ruta, que el motor
+  antepone. Un aviso no cambia el código de salida; los errores los fija
+  el motor.
+
+```python
+def revisar_regla(relativa: str, texto: str) -> list[str]:
+    if relativa.startswith("rules/project/") and "TODO" in texto:
+        return ["deja un TODO; la regla dice lo vigente"]
+    return []
+```
 
 ### catalog.json
 

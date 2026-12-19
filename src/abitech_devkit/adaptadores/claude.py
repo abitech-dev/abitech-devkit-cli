@@ -11,7 +11,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from abitech_devkit import config
+from abitech_devkit import config, paquetes
 from abitech_devkit.adaptadores import validador_claude
 from abitech_devkit.biblioteca import (
     adoptado,
@@ -552,6 +552,11 @@ def base_de(contexto: config.Contexto, rutas: list[str]) -> dict[str, Path]:
             for r in archivos(origen, de_la_capa, ajenos)}
 
 
+def revisiones(configuracion: dict[str, Any]) -> list[validador_claude.Revision]:
+    """Lo que cada pack de la organización revisa además en una regla."""
+    return paquetes.funciones(configuracion.get("paquetes", []), "revisar_regla")
+
+
 def base_de_la_maquina(configuracion: dict[str, Any]) -> dict[str, Path]:
     """La base de todas las organizaciones cargadas, que reúne la carpeta global."""
     reunida = configuracion.get("base_de_la_maquina")
@@ -572,7 +577,8 @@ def validar_base(configuracion: dict[str, Any]) -> bool:
         base_de(contexto, configuracion["global"]["rutas"]),
         {en_claude(clave): archivo for clave, archivo in indice(contexto).items()},
         ajustes=origen_de(contexto, "settings.json") / "settings.json", marca=MARCA_HOME,
-        home=home_global(configuracion), base_de_la_maquina=base_de_la_maquina(configuracion))
+        revisiones=revisiones(configuracion), home=home_global(configuracion),
+        base_de_la_maquina=base_de_la_maquina(configuracion))
     imprimir_informe(informe)
     return bool(informe.errores)
 
@@ -583,7 +589,8 @@ def validar(configuracion: dict[str, Any], etiqueta: str) -> bool:
     informe = validador_claude.validar_proyecto(
         expandir(entrada["destino"]), base_de(contexto, configuracion["global"]["rutas"]),
         home=home_global(configuracion), compartido=entrada["modo"] == "compartido", central=contexto.raiz.name,
-        muestras=entrada.get("muestras", []), base_de_la_maquina=base_de_la_maquina(configuracion))
+        muestras=entrada.get("muestras", []), revisiones=revisiones(configuracion),
+        base_de_la_maquina=base_de_la_maquina(configuracion))
     imprimir_informe(informe)
     return bool(informe.errores)
 
