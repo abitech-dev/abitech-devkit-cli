@@ -63,6 +63,28 @@ class CajasTest(unittest.TestCase):
         self.assertFalse(check_library_cases.dentro_del_usuario(Path(Path.home().anchor) / "cajas"))
 
 
+class UnoPorReglaTest(unittest.TestCase):
+    def test_queda_el_primer_caso_de_cada_regla(self) -> None:
+        lista = [{"regla": "tech/a", "nombre": "1"}, {"regla": "tech/a", "nombre": "2"}, {"regla": "tech/b", "nombre": "3"}]
+
+        self.assertEqual(["1", "3"], [c["nombre"] for c in check_library_cases.uno_por_regla(lista)])
+
+
+class GastoTest(unittest.TestCase):
+    def test_pasar_el_tope_detiene_la_corrida(self) -> None:
+        gasto = check_library_cases.Gasto(tope_usd=1.0)
+        gasto.sumar(0.6)
+
+        with self.assertRaises(check_library_cases.TopeDeGasto):
+            gasto.sumar(0.6)
+
+    def test_sin_tope_solo_suma(self) -> None:
+        gasto = check_library_cases.Gasto(tope_usd=None)
+        gasto.sumar(5.0)
+
+        self.assertEqual(5.0, gasto.total_usd)
+
+
 class VeredictoTest(unittest.TestCase):
     def test_pasa_si_cumple_con_la_regla_y_falla_sin_ella(self) -> None:
         self.assertEqual("PASA", check_library_cases.veredicto(con=3, sin=0, muestras=3))
