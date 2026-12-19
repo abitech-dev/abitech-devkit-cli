@@ -17,7 +17,7 @@ import traceback
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, NoReturn, cast
 
 from abitech_devkit import (
     DISTRIBUCION,
@@ -47,49 +47,84 @@ VERBOS = {
 }
 
 
-def construir_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="devkit", description=__doc__.splitlines()[0])
-    parser.add_argument("--version", action="version", version=f"devkit {__version__}")
-    ayuda_del_central = "ruta del repositorio de configuración principal; pisa la clave central de machine.toml"
-    parser.add_argument("--central", help=ayuda_del_central)
-    # Tras el verbo también vale; sin indicarla ahí, no pisa la de antes.
-    comun = argparse.ArgumentParser(add_help=False)
-    comun.add_argument("--central", default=argparse.SUPPRESS, help=ayuda_del_central)
-    verbos = parser.add_subparsers(dest="verbo", required=True, metavar="verbo")
+# Lo que argparse escribe en inglés; un mensaje sin traducción sale tal cual.
+ERRORES_DE_USO = (
+    (re.compile(r"the following arguments are required: (.+)"), r"faltan argumentos: \1"),
+    (re.compile(r"unrecognized arguments: (.+)"), r"argumentos desconocidos: \1"),
+    (re.compile(r"invalid choice: (.+) \(choose from (.+)\)"), r"opción no válida: \1 (elija entre \2)"),
+    (re.compile(r"expected at least one argument"), "falta al menos un valor"),
+    (re.compile(r"expected one argument"), "falta su valor"),
+    (re.compile(r"^argument "), "argumento "),
+)
 
-    def verbo_nuevo(nombre: str, ayuda: str) -> argparse.ArgumentParser:
-        return verbos.add_parser(nombre, help=ayuda, parents=[comun])
+
+class Formato(argparse.RawDescriptionHelpFormatter):
+    def add_usage(self, usage: str | None, actions: Any, groups: Any, prefix: str | None = None) -> None:
+        super().add_usage(usage, actions, groups, "uso: " if prefix is None else prefix)
+
+
+class Parser(argparse.ArgumentParser):
+    """argparse en español, con cada argumento en «argumentos» u «opciones»."""
+
+    def __init__(self, **opciones: Any) -> None:
+        super().__init__(**{**opciones, "add_help": False, "formatter_class": Formato})
+        self.argumentos = self.add_argument_group("argumentos")
+        self.opciones = self.add_argument_group("opciones")
+        self.opciones.add_argument("-h", "--help", action="help", help="muestra esta ayuda y sale")
+
+    def error(self, message: str) -> NoReturn:
+        for patron, traduccion in ERRORES_DE_USO:
+            message = patron.sub(traduccion, message)
+        self.print_usage(sys.stderr)
+        self.exit(2, f"{self.prog}: error: {message}\n")
+
+
+def construir_parser() -> argparse.ArgumentParser:
+    parser = Parser(prog="devkit", description=__doc__.splitlines()[0])
+    parser.opciones.add_argument("--version", action="version", version=f"devkit {__version__}",
+                                 help="muestra la versión y sale")
+    ayuda_del_central = "ruta del repositorio de configuración principal; pisa la clave central de machine.toml"
+    parser.opciones.add_argument("--central", metavar="RUTA", help=ayuda_del_central)
+    verbos = parser.add_subparsers(dest="verbo", required=True, metavar="verbo", title="verbos")
+
+    def verbo_nuevo(nombre: str, ayuda: str) -> Parser:
+        sub = verbos.add_parser(nombre, help=ayuda)
+        # Tras el verbo también vale; sin indicarla ahí, no pisa la de antes.
+        sub.opciones.add_argument("--central", metavar="RUTA", default=argparse.SUPPRESS, help=ayuda_del_central)
+        return sub
 
     for verbo, ayuda in VERBOS.items():
         sub = verbo_nuevo(verbo, ayuda)
         if verbo == "test":
-            sub.add_argument("objetivo", help="proyecto, o . para el de la carpeta actual")
-            sub.add_argument("opciones", nargs=argparse.REMAINDER, help="se pasan al probador")
+            sub.argumentos.add_argument("objetivo", help="proyecto, o . para el de la carpeta actual")
+            sub.argumentos.add_argument("opciones", nargs=argparse.REMAINDER, help="se pasan al probador")
         else:
-            sub.add_argument("objetivo", nargs="?", default="todo",
-                             help="global, un proyecto, . (el de la carpeta actual) o todo")
+            sub.argumentos.add_argument("objetivo", nargs="?", default="todo",
+                                        help="global, un proyecto, . (el de la carpeta actual) o todo")
         if verbo == "save":
-            sub.add_argument("--pr", action="store_true",
-                             help="guarda en una rama nueva sacada de main y abre su PR")
+            sub.opciones.add_argument("--pr", action="store_true",
+                                      help="guarda en una rama nueva sacada de main y abre su PR")
         if verbo in ("apply", "save"):
-            sub.add_argument("--si", action="store_true", help="escribe sin preguntar")
+            sub.opciones.add_argument("-y", "--si", "--yes", dest="si", action="store_true",
+                                      help="escribe sin preguntar")
     verbo_nuevo("doctor", "versiones y rutas que necesita el motor")
     join = verbo_nuevo("join", "anota en machine.toml un repositorio de configuración clonado")
-    join.add_argument("ruta", help="carpeta donde clonó el repositorio de configuración")
+    join.argumentos.add_argument("ruta", help="carpeta donde clonó el repositorio de configuración")
     init = verbo_nuevo("init", "crea el repositorio de configuración de una organización")
-    init.add_argument("ruta", help="carpeta nueva, por ejemplo acme-devkit-config")
+    init.argumentos.add_argument("ruta", help="carpeta nueva, por ejemplo acme-devkit-config")
     detect = verbo_nuevo("detect", "reglas de la biblioteca que corresponden a un proyecto")
-    detect.add_argument("ruta", nargs="?", default=".", help="carpeta del proyecto; por defecto, la actual")
-    detect.add_argument("--organizacion", help="organización de machine.toml cuya biblioteca usa; "
-                                               "por defecto, la principal")
+    detect.argumentos.add_argument("ruta", nargs="?", default=".", help="carpeta del proyecto; por defecto, la actual")
+    detect.opciones.add_argument("--organizacion", metavar="NOMBRE", help="organización de machine.toml cuya "
+                                                                         "biblioteca usa; por defecto, la principal")
     add = verbo_nuevo("add", "declara un proyecto y anota su carpeta en esta máquina")
-    add.add_argument("ruta", nargs="?", default=".", help="carpeta del proyecto; por defecto, la actual")
-    add.add_argument("--nombre", help="nombre en devkit.toml; por defecto, el de la carpeta")
-    add.add_argument("--perfil", help="perfil que hereda; sin él ni --mas, el que propone detect")
-    add.add_argument("--mas", nargs="+", default=[], help="reglas o skills que suma al perfil")
-    add.add_argument("--modo", choices=("privado", "compartido"), help="por defecto, privado")
-    add.add_argument("--organizacion", help="organización de machine.toml donde se declara; "
-                                            "con más de una, obligatoria fuera de una terminal")
+    add.argumentos.add_argument("ruta", nargs="?", default=".", help="carpeta del proyecto; por defecto, la actual")
+    add.opciones.add_argument("--nombre", help="nombre en devkit.toml; por defecto, el de la carpeta")
+    add.opciones.add_argument("--perfil", help="perfil que hereda; sin él ni --mas, el que propone detect")
+    add.opciones.add_argument("--mas", metavar="PIEZA", nargs="+", default=[], help="reglas o skills que suma al perfil")
+    add.opciones.add_argument("--modo", choices=("privado", "compartido"), help="por defecto, privado")
+    add.opciones.add_argument("--organizacion", metavar="NOMBRE", help="organización de machine.toml donde se "
+                                                                      "declara; con más de una, obligatoria fuera "
+                                                                      "de una terminal")
     return parser
 
 
@@ -207,7 +242,7 @@ def confirmar(sin_preguntar: bool, accion: str) -> bool:
         # En Windows el dispositivo nulo dice ser una terminal y no responde.
         print(f"\n{sin_terminal}")
         return False
-    if respuesta.strip().lower() in ("s", "si", "sí"):
+    if respuesta.strip().lower() in ("s", "si", "sí", "y", "yes"):
         return True
     print("Nada escrito.")
     return False

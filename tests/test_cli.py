@@ -61,6 +61,49 @@ class VerbosTest(unittest.TestCase):
 
         self.assertEqual(("demo", ["--muestras", "3"]), (argumentos.objetivo, argumentos.opciones))
 
+    def test_yes_y_y_son_alias_de_si(self) -> None:
+        for argumentos in (["apply", "--yes"], ["apply", "-y"], ["save", "demo", "--yes"], ["save", "-y"]):
+            with self.subTest(argumentos=argumentos):
+                self.assertTrue(cli.construir_parser().parse_args(argumentos).si)
+
+    def ayuda(self, *argumentos: str) -> str:
+        salida = io.StringIO()
+        with redirect_stdout(salida), self.assertRaises(SystemExit):
+            cli.construir_parser().parse_args([*argumentos, "--help"])
+        return salida.getvalue()
+
+    def test_la_ayuda_esta_en_espanol(self) -> None:
+        for argumentos in ((), ("status",), ("test",), ("add",)):
+            with self.subTest(argumentos=argumentos):
+                ayuda = self.ayuda(*argumentos)
+
+                self.assertTrue(ayuda.startswith("uso: devkit"), ayuda)
+                self.assertIn("opciones:", ayuda)
+                self.assertIn("-h, --help", ayuda)
+                self.assertIn("muestra esta ayuda y sale", ayuda)
+                for ingles in ("usage:", "options:", "positional arguments", "show this help"):
+                    self.assertNotIn(ingles, ayuda)
+
+    def error_de_uso(self, *argumentos: str) -> str:
+        errores = io.StringIO()
+        with redirect_stderr(errores), self.assertRaises(SystemExit) as salida:
+            cli.construir_parser().parse_args(list(argumentos))
+        self.assertEqual(2, salida.exception.code)
+        return errores.getvalue()
+
+    def test_los_errores_de_uso_estan_en_espanol(self) -> None:
+        casos = {("apply", "--json"): "argumentos desconocidos: --json",
+                 ("bogus",): "opción no válida: 'bogus' (elija entre ",
+                 ("test",): "faltan argumentos: objetivo",
+                 ("add", "--nombre"): "argumento --nombre: falta su valor"}
+        for argumentos, esperado in casos.items():
+            with self.subTest(argumentos=argumentos):
+                error = self.error_de_uso(*argumentos)
+
+                self.assertIn(esperado, error)
+                self.assertIn("uso: devkit", error)
+                self.assertIn("devkit", error.splitlines()[-1].split(": error: ")[0])
+
 
 class EjecucionTest(unittest.TestCase):
     def setUp(self) -> None:
@@ -423,6 +466,12 @@ class EjecucionTest(unittest.TestCase):
         self.assertEqual(1, self.aplicar(terminal=True, respuesta="n")[0])
         self.assertFalse((home / "rules").exists())
         self.assertEqual(0, self.aplicar(terminal=True, respuesta="s")[0])
+        self.assertTrue((home / "rules/core/00.md").exists())
+
+    def test_apply_en_terminal_acepta_y_como_respuesta(self) -> None:
+        home = self.con_una_regla()
+
+        self.assertEqual(0, self.aplicar(terminal=True, respuesta="y")[0])
         self.assertTrue((home / "rules/core/00.md").exists())
 
     def test_apply_sin_respuesta_no_escribe(self) -> None:

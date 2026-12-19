@@ -13,6 +13,7 @@ devkit [--central RUTA] <verbo> [objetivo] [--central RUTA]
 | --- | --- |
 | `--central RUTA` | repositorio de configuración principal; pisa `DEVKIT_CENTRAL` y la clave `central` de [machine.toml](machine-toml.md). Vale antes o después del verbo; tras el verbo, gana. En `test` va antes del proyecto, porque lo que lo sigue pasa al probador |
 | `--version` | versión del motor |
+| `--si`, `--yes`, `-y` | en `apply` y `save`, escribe sin preguntar |
 
 El objetivo es `global`, el nombre de un proyecto, `.` o `todo`, el valor
 por defecto. `.` es el proyecto cuyo destino contiene la carpeta actual. Un proyecto sin destino en esta máquina se omite en `todo` y es
