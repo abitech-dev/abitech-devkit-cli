@@ -161,12 +161,14 @@ def ayuda_general() -> str:
 
 
 def construir_parser() -> argparse.ArgumentParser:
-    parser = Parser(prog="devkit", description=__doc__.splitlines()[0], epilog=ayuda_general())
+    parser = Parser(prog="devkit", usage="devkit [opciones] <verbo> ...", description=__doc__.splitlines()[0],
+                    epilog=ayuda_general())
     parser.opciones.add_argument("--version", action="version", version=f"devkit {__version__}",
                                  help="muestra la versión y sale")
-    ayuda_del_central = "ruta del repositorio de configuración principal; pisa la clave central de machine.toml"
+    ayuda_del_central = ("ruta del repositorio de configuración principal; pisa DEVKIT_CENTRAL y la clave "
+                         "central de machine.toml")
     parser.opciones.add_argument("--central", metavar="RUTA", help=ayuda_del_central)
-    verbos = parser.add_subparsers(dest="verbo", metavar="<verbo>", help=argparse.SUPPRESS)
+    verbos = parser.add_subparsers(dest="verbo", metavar="<verbo>", help=argparse.SUPPRESS, prog="devkit")
     subs = {}
     for verbo, (_, descripcion, ejemplos) in VERBOS.items():
         sub = subs[verbo] = verbos.add_parser(verbo, description=descripcion,
@@ -303,7 +305,7 @@ def planificar(nombre: str, configuracion: dict[str, Any]) -> int:
 def confirmar(sin_preguntar: bool, accion: str) -> bool:
     """Una sesión sin terminal no puede responder; escribe solo con `--si`.
     `accion` es el infinitivo de la pregunta, como «aplicar»."""
-    sin_terminal = f"Nada escrito. Fuera de una terminal, use --si para {accion} este plan."
+    sin_terminal = f"Nada escrito. Fuera de una terminal, use --si para {accion} estos cambios."
     if sin_preguntar:
         return True
     if not sys.stdin.isatty():
