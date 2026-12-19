@@ -1,13 +1,14 @@
 # Crear un pack de contenido
 
 Un pack reparte reglas, skills y perfiles entre varios repositorios
-centrales sin copiarlos. Es un paquete de Python que registra una carpeta
-de contenido, y el central lo activa por nombre.
+de configuración sin copiarlos. Es un paquete de Python que registra una
+carpeta de contenido, y cada repositorio lo activa por nombre.
 
 !!! note "Requisitos"
 
-    - Un repositorio central con el que `devkit apply` ya configura proyectos
-      ([tutorial](../tutoriales/primer-repositorio-central.md)).
+    - Un repositorio de configuración con el que `devkit apply` ya configura
+      proyectos
+      ([tutorial](../tutoriales/repositorio-a-mano.md)).
     - El contrato que debe cumplir figura en
       [Contratos](../referencia/contratos.md#pack).
 
@@ -23,7 +24,7 @@ mi-pack/
 ```
 
 `global/`, `library/`, `profiles/` y `agents/` tienen la misma forma que
-en el repositorio central. Un pack lleva solo las que usa.
+en un repositorio de configuración. Un pack lleva solo las que usa.
 
 ## 2. El módulo
 
@@ -68,7 +69,7 @@ uv tool install --force abitechdev-devkit --with ./mi-pack
 Con `--with-editable ./mi-pack`, `devkit pull` escribe en la copia del
 pack lo editado en un proyecto.
 
-## 5. Activarlo en el central
+## 5. Activarlo en el repositorio de configuración
 
 En la primera línea de `devkit.toml`:
 
@@ -93,15 +94,15 @@ devkit plan mi-app
 
 ```text title="Salida"
 mi-app: 2 cambios
-  cambiar: <central>/devkit.lock
+  cambiar: <repositorio>/devkit.lock
   crear: .claude/rules/tech/go.md
 ```
 
-## Qué gana el central
+## Qué gana el repositorio de configuración
 
-- Un archivo del central con la misma ruta pisa el del pack, en la base,
+- Un archivo del repositorio con la misma ruta pisa el del pack, en la base,
   la biblioteca y los perfiles. Los demás archivos del pack siguen
-  llegando: `global/rules/core/commits.md` en el central reemplaza solo
+  llegando: `global/rules/core/commits.md` en el repositorio reemplaza solo
   esa regla.
 
 ## Problemas frecuentes

@@ -6,8 +6,9 @@ un módulo de Python que el motor llama en cada `status`, `apply` y
 
 !!! note "Requisitos"
 
-    - Un repositorio central con el que `devkit apply` ya configura proyectos
-      ([tutorial](../tutoriales/primer-repositorio-central.md)).
+    - Un repositorio de configuración con el que `devkit apply` ya configura
+      proyectos
+      ([tutorial](../tutoriales/repositorio-a-mano.md)).
     - El contrato que debe cumplir figura en
       [Contratos](../referencia/contratos.md#adaptador).
 

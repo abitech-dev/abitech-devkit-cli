@@ -1,6 +1,6 @@
-# Primer repositorio central
+# Repositorio de configuración a mano
 
-Un repositorio central de prueba en diez minutos, en una carpeta aparte
+Un repositorio de configuración de prueba en diez minutos, en una carpeta aparte
 que no toca `~/.claude`. Lleva una regla global y una de biblioteca, un
 proyecto que recibe solo la suya y una edición que vuelve del proyecto al
 repositorio.
@@ -30,7 +30,7 @@ mkdir -p devkit-config/global/rules/core devkit-config/library/tech/backend mi-a
     $env:XDG_CONFIG_HOME = "$HOME/prueba-devkit/xdg"
     ```
 
-## 2. El repositorio central
+## 2. El repositorio de configuración
 
 Una regla de la base, que vale en todo proyecto:
 
@@ -95,7 +95,7 @@ git -C mi-app init -q
 devkit doctor
 ```
 
-`doctor` termina con `ok` en las líneas `máquina`, `central` y `config`.
+`doctor` termina con `ok` en las líneas `máquina`, `config` y `carga`.
 
 ## 4. Ver qué falta
 
@@ -120,7 +120,7 @@ devkit plan
 global: 1 cambios
   crear: rules/core/estilo.md
 mi-app: 4 cambios
-  crear: <central>/devkit.lock
+  crear: <repositorio>/devkit.lock
   crear: .claude/rules/tech/python.md
   cambiar: .git/info/exclude
   crear: CLAUDE.local.md
@@ -169,7 +169,7 @@ mi-app (privado): 2 diferencias
   editada en el proyecto: rules/tech/python.md
 ```
 
-`pull` lo trae al repositorio central: el `CLAUDE.md` a
+`pull` lo trae al repositorio de configuración: el `CLAUDE.md` a
 `projects/mi-app/` y la regla, a la biblioteca.
 
 ```bash

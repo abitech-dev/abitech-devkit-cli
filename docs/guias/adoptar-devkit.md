@@ -120,7 +120,7 @@ devkit join otra-devkit-config
 ```
 
 ```text title="Salida"
-join: esta máquina suma la organización otra (<carpeta>/otra-devkit-config) junto a <carpeta>/acme-devkit-config (en <carpeta>/machine.toml).
+join: esta máquina suma la organización otra (<carpeta>/otra-devkit-config) junto a la principal, <carpeta>/acme-devkit-config (en <carpeta>/machine.toml).
 ```
 
 El primero sigue como principal. Los proyectos de las dos llegan con el

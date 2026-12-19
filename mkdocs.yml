@@ -1,5 +1,5 @@
 site_name: DevKit CLI
-site_description: Sincroniza reglas, skills y hooks de agentes de IA entre una configuración central y cada proyecto
+site_description: Sincroniza reglas, skills y hooks de agentes de IA entre un repositorio de configuración y cada proyecto
 site_url: https://abitech-dev.github.io/abitech-devkit-cli/
 repo_url: https://github.com/abitech-dev/abitech-devkit-cli
 repo_name: abitech-dev/abitech-devkit-cli
@@ -100,8 +100,8 @@ validation:
 nav:
   - Inicio: index.md
   - Tutorial:
-      - Configuración de una organización: tutoriales/primera-organizacion.md
-      - Primer repositorio central: tutoriales/primer-repositorio-central.md
+      - Crear un repositorio de configuración: tutoriales/primera-organizacion.md
+      - Repositorio de configuración a mano: tutoriales/repositorio-a-mano.md
   - Guías:
       - Adoptar devkit en una organización: guias/adoptar-devkit.md
       - Guardar mis preferencias personales: guias/mis-preferencias.md

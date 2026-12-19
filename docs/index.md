@@ -12,7 +12,7 @@ hide:
 
 # Las instrucciones de sus agentes de IA, <span>en un solo lugar</span>
 
-<p class="dk-hero__lema">Reglas, skills y hooks en un repositorio central.
+<p class="dk-hero__lema">Reglas, skills y hooks en un repositorio de configuración.
 <code>devkit</code> lleva a cada agente y a cada proyecto solo lo suyo, y
 trae de vuelta lo que se edita allí.</p>
 
@@ -65,8 +65,8 @@ Trae lo editado al repositorio.
 </div>
 </div>
 
-![devkit copia del repositorio central a la carpeta global de cada agente y a cada proyecto, y trae de vuelta lo editado allí](diagramas/flujo.svg#only-light)
-![devkit copia del repositorio central a la carpeta global de cada agente y a cada proyecto, y trae de vuelta lo editado allí](diagramas/flujo-dark.svg#only-dark)
+![devkit copia del repositorio de configuración a la carpeta global de cada agente y a cada proyecto, y trae de vuelta lo editado allí](diagramas/flujo.svg#only-light)
+![devkit copia del repositorio de configuración a la carpeta global de cada agente y a cada proyecto, y trae de vuelta lo editado allí](diagramas/flujo-dark.svg#only-dark)
 
 ## Qué resuelve
 
@@ -108,8 +108,8 @@ Trae lo editado al repositorio.
 
     ---
 
-    - [:octicons-arrow-right-24: Configuración de una organización](tutoriales/primera-organizacion.md)
-    - [:octicons-arrow-right-24: Primer repositorio central](tutoriales/primer-repositorio-central.md)
+    - [:octicons-arrow-right-24: Crear un repositorio de configuración](tutoriales/primera-organizacion.md)
+    - [:octicons-arrow-right-24: Repositorio de configuración a mano](tutoriales/repositorio-a-mano.md)
 
 -   :material-hammer-wrench:{ .lg } __Lograr una tarea__
 

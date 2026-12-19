@@ -1,4 +1,4 @@
-# Configuración de una organización
+# Crear un repositorio de configuración
 
 Este tutorial crea con `devkit init`, en quince minutos, el repositorio de
 configuración de una organización. Trae las reglas comunes del pack

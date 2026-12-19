@@ -7,7 +7,7 @@
 
 <h1 align="center">DevKit CLI</h1>
 
-<p align="center">Syncs AI agent rules, skills and hooks between a central configuration and each project</p>
+<p align="center">Syncs AI agent rules, skills and hooks between a configuration repository and each project</p>
 
 <p align="center">
   <a href="https://pypi.org/project/abitechdev-devkit/"><img alt="Released version" src="https://img.shields.io/pypi/v/abitechdev-devkit?style=flat&color=1c6ccc&label=version"></a>
@@ -26,7 +26,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/diagramas/flujo-dark.svg">
-  <img alt="devkit copies from the central repository to each agent's global folder and to each project, and brings back what was edited there" src="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/diagramas/flujo.svg">
+  <img alt="devkit copies from the configuration repository to each agent's global folder and to each project, and brings back what was edited there" src="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/diagramas/flujo.svg">
 </picture>
 
 An AI agent only loads what is inside its folder, so a rule linked from
@@ -110,7 +110,7 @@ devkit pull my-app     # brings edits back to the repository
 
 | Verb | Purpose |
 | --- | --- |
-| `status` | differences between the central repository and each target |
+| `status` | differences between the configuration repository and each target |
 | `plan` | what `apply` would create, change or delete |
 | `apply` | applies the plan, after confirming or with `--si` |
 | `pull` | brings what was edited in the target back to the repository |
@@ -129,7 +129,7 @@ default; `test` needs a project and `doctor` takes no target. Details are in the
 
 | File | Where it lives | What it holds |
 | --- | --- | --- |
-| [`devkit.toml`](https://abitech-dev.github.io/abitech-devkit-cli/referencia/devkit-toml/) | central repository and each organization's | what each target gets |
+| [`devkit.toml`](https://abitech-dev.github.io/abitech-devkit-cli/referencia/devkit-toml/) | each configuration repository | what each target gets |
 | `devkit.lock` | next to `devkit.toml` | the hash of each adopted piece |
 | [`machine.toml`](https://abitech-dev.github.io/abitech-devkit-cli/referencia/machine-toml/) | `~/.config/devkit/` | this machine's paths, outside git |
 
@@ -152,7 +152,7 @@ mi-proyecto = "~/dev/mi-proyecto"
 ### Packs
 
 A pack ships the base, the library and the profiles as a Python package,
-and the central repository enables it with `paquetes = ["<pack>"]`. The
+and the configuration repository enables it with `paquetes = ["<pack>"]`. The
 `estandar` pack, in Spanish, is in
 [packages/pack](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/pack/README.en.md);
 how to create one, in the [guide](https://abitech-dev.github.io/abitech-devkit-cli/guias/crear-un-pack/) (Spanish).

@@ -11,7 +11,7 @@ devkit [--central RUTA] <verbo> [objetivo] [--central RUTA]
 
 | Opción | Efecto |
 | --- | --- |
-| `--central RUTA` | repositorio central; pisa `DEVKIT_CENTRAL` y la clave `central` de [machine.toml](machine-toml.md). Vale antes o después del verbo; tras el verbo, gana. En `test` va antes del proyecto, porque lo que lo sigue pasa al probador |
+| `--central RUTA` | repositorio de configuración principal; pisa `DEVKIT_CENTRAL` y la clave `central` de [machine.toml](machine-toml.md). Vale antes o después del verbo; tras el verbo, gana. En `test` va antes del proyecto, porque lo que lo sigue pasa al probador |
 | `--version` | versión del motor |
 
 El objetivo es `global`, el nombre de un proyecto, `.` o `todo`, el valor
@@ -28,15 +28,15 @@ error si se nombra.
 | `pull` | `[objetivo] [--pr]` | trae al repositorio lo editado en el destino; con `--pr`, en una rama nueva con su PR | — |
 | `check` | `[objetivo]` | valida la base, la biblioteca y cada proyecto, con el costo de sus `muestras` | algo no pasa |
 | `test` | `<proyecto> [opciones…]` | casos de comportamiento de las reglas; las opciones van al probador | algún caso falla |
-| `doctor` | | versiones y rutas que necesita el motor, los packs instalados y si la configuración carga | falta git, un pack no cumple el contrato, o el central no se encuentra o no carga |
+| `doctor` | | versiones y rutas que necesita el motor, los packs instalados y si la configuración carga | falta git, un pack no cumple el contrato, o el repositorio de configuración no se encuentra o no carga |
 | `join` | `<ruta>` | anota el repositorio clonado como principal de esta máquina o, si ya tiene uno, lo suma como otra organización; lista los proyectos sin carpeta, que se anotan con `add` | — |
 | `detect` | `[ruta] [--organizacion O]` | reglas de la biblioteca que detecta en la carpeta del proyecto y la entrada de `devkit.toml` que propone | no detecta ninguna |
 | `add` | `[ruta] [--nombre N] [--perfil P] [--mas R…] [--modo M] [--organizacion O]` | declara el proyecto en el `devkit.toml` de su organización, copia la plantilla o guarda la configuración que el proyecto ya tiene y anota su carpeta en esta máquina; si ya está declarado, solo anota su carpeta | — |
 | `init` | `<ruta>` | crea en una carpeta nueva el repositorio de configuración de una organización, con git, y lo anota como `join` | — |
 
 Todo verbo sale con 0 cuando no hay nada que señalar y con 2 ante un
-error: `devkit.toml` inválido, un destino desconocido, el central sin
-encontrar, un fallo de `pull --pr`, de `join`, de `init` o de `add`, o un uso incorrecto de los
+error: `devkit.toml` inválido, un destino desconocido, el repositorio de
+configuración sin encontrar, un fallo de `pull --pr`, de `join`, de `init` o de `add`, o un uso incorrecto de los
 argumentos. El motivo va a stderr. Así, un script o un hook distingue «hay
 diferencias» (1) de «no se pudo mirar» (2).
 
@@ -74,7 +74,7 @@ escribió.»; lo ya escrito queda.
 - `apply` sin terminal, como en una sesión de un agente, no pregunta: sin
   `--si` termina con «Nada escrito».
 - `apply` en un proyecto instala además el hook `commit-msg` de git, si
-  `[global]` declara `verificador_de_commits` y el central o un pack traen
+  `[global]` declara `verificador_de_commits` y el repositorio o un pack traen
   ese script. Respeta un `commit-msg` propio y `core.hooksPath`.
 - `check` y `test` corren el `validar` y el `probar` de cada agente activo
   que los declara. `check` sin objetivo o con `global` corre además su
@@ -82,18 +82,18 @@ escribió.»; lo ya escrito queda.
 - `pull <proyecto> --pr` guarda en una copia aparte (`git worktree`) sacada
   de la rama principal de `origin`, hace el commit, sube la rama
   `devkit/guardar-<proyecto>-<fecha>` y abre el PR con `gh`, si está
-  instalado. No toca la rama ni los archivos de la central en uso. Si la
+  instalado. No toca la rama ni los archivos del repositorio en uso. Si la
   tabla `[proyectos.<proyecto>]` de `devkit.toml` difiere de la de
   `origin`, como tras `devkit add`, la rama la lleva junto con la huella del
   proyecto en `devkit.lock`; las tablas de otros proyectos no viajan. Se
-  detiene sin escribir si el guardado caería fuera de esa central, como una
-  pieza de un pack, y no admite una central dentro de WSL.
+  detiene sin escribir si el guardado caería fuera de ese repositorio, como
+  una pieza de un pack, y no admite un repositorio dentro de WSL.
 - `check <proyecto>` valida con el motor, sin scripts de un pack, las
   reglas, skills, `CLAUDE.md` y hooks del proyecto. Las compara con la base
   de su organización, leída de sus capas y no de `~/.claude`, y mide el
   costo de cada una de sus `muestras`; pasar de 20 000 tokens es error.
 - `test` corre el probador de casos que trae la base de la organización,
-  en su central o en un pack como `estandar`, y abre sesiones con
+  en su repositorio o en un pack como `estandar`, y abre sesiones con
   `claude`. Sin probador, sin casos o sin `claude` en el PATH sale con 2 y
   dice qué falta; `check` no lo necesita.
 - `status`, `plan`, `apply` y `pull` se detienen sin escribir ante un
@@ -112,16 +112,16 @@ escribió.»; lo ya escrito queda.
   `machine.toml`.
 - `check` sin objetivo revisa además la configuración de los proyectos sin
   destino en esta máquina, y la base y la biblioteca de cada organización
-  tal como están en el central y sus packs. Así una integración continua
+  tal como están en su repositorio y sus packs. Así una integración continua
   sin `machine.toml`, como la de una organización con su `[global]` y sus
   `paquetes`, valida el repositorio solo con `devkit --central . check`,
   sin la skill `configuring-ai-setup`.
 - Con el agente `agents-md`, `check` exige que el `AGENTS.md` de cada
   proyecto quepa en los 32 KiB que lee Codex.
 - `join` escribe solo la clave `central` de [machine.toml](machine-toml.md),
-  o una línea de `[organizaciones]` si ya hay central, y conserva el resto
+  o una línea de `[organizaciones]` si ya hay principal, y conserva el resto
   del archivo. El nombre de la organización es el de su carpeta sin
-  `-devkit-config`. No cambia un central ya anotado; eso se hace a mano.
+  `-devkit-config`. No cambia un principal ya anotado; eso se hace a mano.
 - `init` escribe `devkit.toml` con `[global]`, `projects/_plantilla/`,
   `requirements.txt` con la versión del motor y de cada pack declarado, la
   CI que corre `devkit --central . check`, Dependabot y el README. Antes de
@@ -142,8 +142,8 @@ escribió.»; lo ya escrito queda.
   nada detectado, declara el proyecto sin reglas de la biblioteca. Escribe
   al final del `devkit.toml` de la organización y conserva sus
   comentarios. Con un solo repositorio de configuración en la máquina, es
-  el del central. Con varios, `--organizacion` lo elige por su nombre en
-  [machine.toml](machine-toml.md): el de la carpeta del central sin
+  el principal. Con varios, `--organizacion` lo elige por su nombre en
+  [machine.toml](machine-toml.md): el de la carpeta del principal sin
   `-devkit-config` o el de su línea en `[organizaciones]`. Sin la opción,
   en una terminal pregunta cuál, por número o nombre; fuera de ella sale
   con 2 y lista las opciones. El perfil, `--mas` y la detección se
@@ -161,7 +161,7 @@ escribió.»; lo ya escrito queda.
   Así el primer `apply` no pisa ese `CLAUDE.md` ni lo guardado de
   `.claude/`. La plantilla solo da el `CLAUDE.md` guardado si el proyecto
   no trae uno.
-- `add` sobre un proyecto ya declarado, en el central o en otra
+- `add` sobre un proyecto ya declarado, en la principal o en otra
   organización, no lo vuelve a declarar ni copia la plantilla: solo anota
   su carpeta en `[destinos]` de [machine.toml](machine-toml.md). Es el
   paso de quien se suma a un equipo, en la carpeta de cada proyecto que
@@ -170,8 +170,9 @@ escribió.»; lo ya escrito queda.
   suya se detiene, porque la declaración se edita en su `devkit.toml`.
 - `doctor` no escribe nada. Muestra la versión del motor y cada pack
   instalado con su versión, su distribución y si es `editable` o una copia
-  `instalado`. Carga la configuración como cualquier verbo y, si falla, la
-  línea `config` dice por qué. Si el central tiene `requirements.txt`,
+  `instalado`. La línea `config` nombra el repositorio de configuración. Carga la
+  configuración como cualquier verbo y, si falla, la línea `carga` dice
+  por qué. Si el repositorio tiene `requirements.txt`,
   compara la versión de `abitechdev-devkit` que fija con la instalada y, si
   difieren, da el `uv tool install --force` que las iguala, sin contarlo
   como fallo. Informa también las versiones de `claude`, `uv` y del
@@ -183,6 +184,6 @@ escribió.»; lo ya escrito queda.
 
 | Variable | Efecto |
 | --- | --- |
-| `DEVKIT_CENTRAL` | repositorio central, después de `--central` |
+| `DEVKIT_CENTRAL` | repositorio de configuración principal, después de `--central` |
 | `XDG_CONFIG_HOME` | carpeta de `devkit/machine.toml`; por defecto, `~/.config` |
 | `CODEX_HOME` | destino global de `agents-md`; por defecto, `~/.codex` |

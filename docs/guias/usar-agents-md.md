@@ -6,8 +6,9 @@ misma fuente que usa Claude Code.
 
 !!! note "Requisitos"
 
-    - Un repositorio central con el que `devkit apply` ya configura proyectos
-      ([tutorial](../tutoriales/primer-repositorio-central.md)).
+    - Un repositorio de configuración con el que `devkit apply` ya configura
+      proyectos
+      ([tutorial](../tutoriales/repositorio-a-mano.md)).
 
 ## 1. Declarar el agente en el proyecto
 

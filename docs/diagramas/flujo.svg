@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg viewBox="0 96 960 328" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="flujo-title flujo-desc" id="flujo-root">
         <title id="flujo-title">Cómo sincroniza devkit la configuración de los agentes</title>
-        <desc id="flujo-desc">devkit copia del repositorio central a la carpeta global de cada agente y a cada proyecto, trae de vuelta lo editado allí y toma de machine.toml las rutas de la máquina.</desc>
+        <desc id="flujo-desc">devkit copia del repositorio de configuración a la carpeta global de cada agente y a cada proyecto, trae de vuelta lo editado allí y toma de machine.toml las rutas de la máquina.</desc>
         <defs>
       <style>#flujo-root { font-family: 'Inter', system-ui, sans-serif; color: #141b24; }
       #flujo-root .diagram-container { width: 100%; overflow-x: auto; }
@@ -21,8 +21,9 @@
         <line x1="460" y1="344" x2="460" y2="296" stroke="#515963" stroke-width="1.2" marker-end="url(#flujo-flujo-arrow)"/>
         <rect x="40" y="168" width="200" height="96" rx="6" fill="#f9fafc"/>
         <rect x="40" y="168" width="200" height="96" rx="6" fill="#ffffff" stroke="#141b24" stroke-width="1"/>
-        <text x="140.0" y="214.0" fill="#141b24" font-size="16" font-family="'Inter', system-ui, sans-serif" text-anchor="middle" font-weight="600">Repositorio central</text>
-        <text x="140.0" y="232.0" fill="#515963" font-size="12" font-family="'JetBrains Mono', ui-monospace, monospace" text-anchor="middle">reglas, skills, hooks</text>
+        <text x="140.0" y="202.0" fill="#141b24" font-size="16" font-family="'Inter', system-ui, sans-serif" text-anchor="middle" font-weight="600">Repositorio de</text>
+        <text x="140.0" y="222.0" fill="#141b24" font-size="16" font-family="'Inter', system-ui, sans-serif" text-anchor="middle" font-weight="600">configuración</text>
+        <text x="140.0" y="244.0" fill="#515963" font-size="12" font-family="'JetBrains Mono', ui-monospace, monospace" text-anchor="middle">reglas, skills, hooks</text>
         <rect x="340" y="136" width="240" height="160" rx="6" fill="#f9fafc"/>
         <rect x="340" y="136" width="240" height="160" rx="6" fill="#1c6ccc" stroke="#1c6ccc" stroke-width="1.4" fill-opacity="0.08"/>
         <text x="460.0" y="214.0" fill="#141b24" font-size="16" font-family="'Inter', system-ui, sans-serif" text-anchor="middle" font-weight="600">devkit</text>

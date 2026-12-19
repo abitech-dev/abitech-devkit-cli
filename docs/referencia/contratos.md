@@ -25,16 +25,16 @@ del pack en `paquetes`.
 
 Prioridad entre capas:
 
-- Por archivo, en la base, la biblioteca y los perfiles. El central pisa
-  al pack, y un pack anterior en `paquetes` pisa a uno posterior. Un
+- Por archivo, en la base, la biblioteca y los perfiles. El repositorio de configuración
+  pisa al pack, y un pack anterior en `paquetes` pisa a uno posterior. Un
   proyecto solo ve las capas de su organización. En la base global, cada
   organización entra entera tras la anterior: su `global/` y luego sus
-  packs, empezando por el central.
+  packs, empezando por la principal.
 - Un archivo que solo está en el destino pertenece a la primera capa que
   tiene su entrada de `rutas`; `pull` lo guarda allí.
 - Por clave de primer nivel en `agents/claude/settings.json`. Cada clave de
   `claves_de_ajustes` sale de la primera capa que la trae, y `pull` la
-  guarda allí; la que ninguna trae va al central. Un central que solo
+  guarda allí; la que ninguna trae va al repositorio. Un repositorio que solo
   quiere sumar `enabledPlugins` lleva un `settings.json` con esa clave y
   sigue recibiendo los permisos y hooks del pack.
 
@@ -90,7 +90,7 @@ sale con 2 sin correrlo.
 ### catalog.json
 
 Cada clave es una pieza de la biblioteca (`tech/laravel`,
-`practices/release/tag`). Una entrada del central pisa la del pack.
+`practices/release/tag`). Una entrada del repositorio de configuración pisa la del pack.
 
 | Clave | Tipo | Qué es |
 | --- | --- | --- |
