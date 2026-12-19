@@ -8,7 +8,6 @@ misma fuente que usa Claude Code.
 
     - Un repositorio central con el que `devkit apply` ya configura proyectos
       ([tutorial](../tutoriales/primer-repositorio-central.md)).
-    - `devkit` 0.2.0a10 o posterior; antes el adaptador se llamaba `codex`.
 
 ## 1. Declarar el agente en el proyecto
 

@@ -158,7 +158,7 @@ Adaptadores incluidos:
 
 | Nombre | Capacidades | Escribe |
 | --- | --- | --- |
-| `claude` | todas | `~/.claude/`, `CLAUDE.md` y `.claude/` del proyecto |
+| `claude` | `reglas_por_ruta`, `skills`, `hooks` y `subagentes` | `~/.claude/`, `CLAUDE.md` y `.claude/` del proyecto |
 | `agents-md` | `indice_de_reglas`, `skills` | `AGENTS.md` y `.agents/`; global en `~/.codex/AGENTS.md` y `~/.agents/` |
 
 Errores al cargar:

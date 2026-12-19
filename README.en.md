@@ -122,8 +122,8 @@ devkit pull my-app     # brings edits back to the repository
 | `detect` | proposes a project's rules from its stack |
 | `add` | declares a project and registers its folder on this machine |
 
-The first seven act on `global`, a project or `todo` (all), which is the
-default, and `test` needs a project. Details are in the [command reference](https://abitech-dev.github.io/abitech-devkit-cli/referencia/comandos/) (Spanish).
+The first five act on `global`, a project or `todo` (all), which is the
+default; `test` needs a project and `doctor` takes no target. Details are in the [command reference](https://abitech-dev.github.io/abitech-devkit-cli/referencia/comandos/) (Spanish).
 
 ### Configuration
 

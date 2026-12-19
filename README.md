@@ -122,8 +122,8 @@ devkit pull mi-app     # trae lo editado al repositorio
 | `detect` | propone las reglas de un proyecto según su stack |
 | `add` | declara un proyecto y anota su carpeta en la máquina |
 
-Los siete primeros actúan sobre `global`, un proyecto o `todo`, que es el valor por
-defecto, y `test` pide un proyecto. El detalle figura en la [referencia de comandos](https://abitech-dev.github.io/abitech-devkit-cli/referencia/comandos/).
+Los cinco primeros actúan sobre `global`, un proyecto o `todo`, que es el valor por
+defecto; `test` pide un proyecto y `doctor` no lleva objetivo. El detalle figura en la [referencia de comandos](https://abitech-dev.github.io/abitech-devkit-cli/referencia/comandos/).
 
 ### Configuración
 
