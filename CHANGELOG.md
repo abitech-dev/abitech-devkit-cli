@@ -139,6 +139,9 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Corregido
 
+- `check` revisa la configuración una vez y recorre la biblioteca un
+  número fijo de veces, sea cual sea el número de proyectos. La revisaba
+  una vez más por proyecto, y con 40 proyectos tardaba unos 30 segundos.
 - Un compartido excluye con `claudeMdExcludes` la regla de la base que
   `rutas` nombra por archivo, como `rules/core/00-ejemplo.md` de `init`
   sin packs; el patrón terminaba en `/**` y Claude Code la cargaba dos

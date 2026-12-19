@@ -24,6 +24,10 @@ def como_cargada(configuracion: dict) -> dict:
     return {**configuracion, "escrito": {**escrito, "proyectos": proyectos}, "raiz": configuracion["contexto"].raiz}
 
 
+def generales(configuracion: dict) -> list[str]:
+    return biblioteca.generales(biblioteca.revisar(configuracion), configuracion["proyectos"])
+
+
 class Biblioteca(unittest.TestCase):
     """Una biblioteca, unos perfiles y un proyecto en carpetas temporales."""
 
@@ -158,7 +162,7 @@ class RevisarConfiguracionTest(Biblioteca):
                 configuracion = self.configuracion(extends=["laravel-base"])
                 configuracion["proyectos"] = {nombre: configuracion["proyectos"]["demo"]}
 
-                errores = biblioteca.errores_generales(como_cargada(configuracion))
+                errores = generales(como_cargada(configuracion))
 
                 self.assertIn(f"proyecto «{nombre}»: el nombre está reservado para los objetivos "
                               "de los verbos (global, todo y .)", errores)
@@ -168,7 +172,7 @@ class RevisarConfiguracionTest(Biblioteca):
         configuracion["proyectos"] = {"api.v2": configuracion["proyectos"]["demo"]}
 
         self.assertIn("proyecto «api.v2»: el nombre solo admite letras, números, guion y guion bajo, "
-                      "sin empezar por guion", biblioteca.errores_generales(como_cargada(configuracion)))
+                      "sin empezar por guion", generales(como_cargada(configuracion)))
 
 
 class CasosDeLaBibliotecaTest(Biblioteca):

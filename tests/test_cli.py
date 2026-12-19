@@ -209,6 +209,26 @@ class EjecucionTest(unittest.TestCase):
         self.assertIn("suelto (sin destino en esta máquina):", salida.getvalue())
         self.assertIn("«nada» no es una regla ni una skill", salida.getvalue())
 
+    def llamadas_de_check(self, proyectos: int) -> tuple[int, int]:
+        """Las veces que `check` revisa la organización y recorre una biblioteca."""
+        (self.central / "library/tech/backend").mkdir(parents=True, exist_ok=True)
+        (self.central / "library/tech/backend/laravel.md").write_text("# Laravel\n", encoding="utf-8")
+        config.escribir_toml(self.central / "devkit.toml", {
+            "global": {"destino": str(Path(tempfile.mkdtemp())), "rutas": []},
+            "proyectos": {f"p{n}": {"modo": "privado", "mas": ["laravel"]} for n in range(proyectos)},
+        }, "")
+        with mock.patch.object(cli.biblioteca, "revisar_organizacion", wraps=cli.biblioteca.revisar_organizacion) as revisar, \
+                mock.patch.object(cli.biblioteca, "indice_de", wraps=cli.biblioteca.indice_de) as indice, \
+                mock.patch.object(paquetes, "registrados", return_value={}), redirect_stdout(io.StringIO()):
+            cli.main(["--central", str(self.central), "check"])
+        return revisar.call_count, indice.call_count
+
+    def test_check_revisa_la_configuracion_una_vez_sea_cual_sea_el_numero_de_proyectos(self) -> None:
+        pocos, muchos = self.llamadas_de_check(2), self.llamadas_de_check(8)
+
+        self.assertEqual((1, 1), (pocos[0], muchos[0]))
+        self.assertEqual(pocos[1], muchos[1])
+
     def con_una_regla_larga_en_la_base(self) -> None:
         config.escribir_toml(self.central / "devkit.toml", {
             "global": {"destino": str(Path(tempfile.mkdtemp())), "rutas": ["rules/core"]},

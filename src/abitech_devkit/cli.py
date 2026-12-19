@@ -285,10 +285,10 @@ def estado(nombre: str, configuracion: dict[str, Any]) -> int:
     return 1 if diferencias or atrasados else 0
 
 
-def validar(configuracion: dict[str, Any], etiqueta: str) -> bool:
+def validar(configuracion: dict[str, Any], etiqueta: str, revisados: list[str]) -> bool:
     """Los errores de configuración del proyecto y los que halla cada agente.
     De un proyecto sin destino en esta máquina, solo su configuración."""
-    errores = biblioteca.errores_del_proyecto(configuracion, etiqueta)
+    errores = biblioteca.del_proyecto(revisados, etiqueta)
     con_destino = etiqueta not in configuracion["sin_destino"]
     configuracion = config.organizacion_de(configuracion, etiqueta)
     if not con_destino and not errores:
@@ -631,7 +631,8 @@ def ejecutar_verbo(argumentos: argparse.Namespace) -> int:
         objetivos(configuracion, argumentos.objetivo)
         return probar(configuracion, argumentos.objetivo, argumentos.opciones)
     if verbo == "check":
-        generales = biblioteca.errores_generales(configuracion)
+        revisados = biblioteca.revisar(configuracion)
+        generales = biblioteca.generales(revisados, configuracion["proyectos"])
         if generales:
             print("configuración:")
             for error in generales:
@@ -640,7 +641,7 @@ def ejecutar_verbo(argumentos: argparse.Namespace) -> int:
         proyectos += configuracion["sin_destino"] if argumentos.objetivo == "todo" else []
         # Valida todos; un generador cortaría en el primero que falla.
         fallidos = [validar_bases(configuracion)] if argumentos.objetivo in ("todo", "global") else []
-        fallidos += [validar(configuracion, p) for p in proyectos]
+        fallidos += [validar(configuracion, p, revisados) for p in proyectos]
         return 1 if any(fallidos) or generales else 0
     exigir_configuracion_valida(configuracion, argumentos.objetivo)
     exigir_destinos(configuracion, argumentos.objetivo, verbo)
