@@ -11,6 +11,9 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   `[s/N]` acepta también `y` y `yes`. La ayuda y los errores de uso de
   argparse salen en español: «uso», «argumentos», «opciones»,
   «argumentos desconocidos», «faltan argumentos» y «opción no válida».
+- `devkit --help` agrupa los verbos en Empezar, A diario y Calidad, y la
+  ayuda de cada verbo dice para qué sirve y trae ejemplos. `devkit` sin
+  verbo muestra esa ayuda y sale con 0.
 - El README del pack `estandar` dice para quién es, qué impone cada pieza
   y cómo reemplazarla o quitarla, y que los hooks necesitan `python` en
   el PATH. Una prueba ata sus conteos a los archivos del pack.

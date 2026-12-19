@@ -1,7 +1,8 @@
 # Comandos
 
 Cada verbo de `devkit`, sus argumentos y su código de salida. La ayuda
-completa se obtiene con `devkit <verbo> --help`.
+completa, con ejemplos, se obtiene con `devkit <verbo> --help`; `devkit`
+sin verbo lista los verbos agrupados por momento de uso.
 
 ## Uso general
 

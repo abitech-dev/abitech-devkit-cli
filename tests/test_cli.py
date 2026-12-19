@@ -84,6 +84,32 @@ class VerbosTest(unittest.TestCase):
                 for ingles in ("usage:", "options:", "positional arguments", "show this help"):
                     self.assertNotIn(ingles, ayuda)
 
+    def test_cada_verbo_dice_para_que_sirve_y_da_un_ejemplo(self) -> None:
+        for verbo in cli.VERBOS:
+            with self.subTest(verbo=verbo):
+                ayuda = self.ayuda(verbo)
+
+                self.assertIn(cli.VERBOS[verbo].descripcion.split()[0], ayuda)
+                self.assertIn(f"ejemplos:\n  devkit {verbo}", ayuda)
+
+    def test_la_ayuda_general_agrupa_los_verbos_por_momento_de_uso(self) -> None:
+        ayuda = self.ayuda()
+
+        posiciones = [ayuda.index(f"\n{grupo}:\n") for grupo in ("Empezar", "A diario", "Calidad")]
+        self.assertEqual(sorted(posiciones), posiciones)
+        for verbo in cli.VERBOS:
+            self.assertIn(f"\n  {verbo} ", ayuda)
+
+    def test_sin_verbo_imprime_la_ayuda(self) -> None:
+        salida = io.StringIO()
+
+        with redirect_stdout(salida):
+            codigo = cli.main([])
+
+        self.assertEqual(0, codigo)
+        self.assertTrue(salida.getvalue().startswith("uso: devkit"))
+        self.assertIn("A diario:", salida.getvalue())
+
     def error_de_uso(self, *argumentos: str) -> str:
         errores = io.StringIO()
         with redirect_stderr(errores), self.assertRaises(SystemExit) as salida:

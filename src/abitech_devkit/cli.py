@@ -17,7 +17,7 @@ import traceback
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
-from typing import Any, NoReturn, cast
+from typing import Any, NamedTuple, NoReturn, cast
 
 from abitech_devkit import (
     DISTRIBUCION,
@@ -37,14 +37,85 @@ from abitech_devkit import (
 )
 from abitech_devkit.errores import DevkitError
 
+
+class Verbo(NamedTuple):
+    resumen: str
+    descripcion: str
+    ejemplos: tuple[str, ...]
+
+
 VERBOS = {
-    "status": "diferencias entre el repositorio y cada destino",
-    "plan": "lo que apply crearía, cambiaría o borraría, sin escribir",
-    "apply": "copia la versión guardada al destino",
-    "save": "guarda en el repositorio de configuración lo editado en el destino",
-    "check": "valida la base, la biblioteca y cada proyecto con su costo de contexto",
-    "test": "casos de comportamiento de un proyecto",
+    "init": Verbo(
+        "crea el repositorio de configuración de una organización",
+        "Crea en una carpeta nueva el repositorio de configuración, con git,\n"
+        "devkit.toml, la plantilla de proyecto, la CI y el README, y lo anota en\n"
+        "esta máquina como join. Declara los packs que encuentra instalados.",
+        ("devkit init acme-devkit-config",)),
+    "join": Verbo(
+        "anota en esta máquina un repositorio de configuración clonado",
+        "Anota el repositorio en machine.toml. El primero queda como principal y\n"
+        "los siguientes se suman como otras organizaciones. Lista los proyectos\n"
+        "que aún no tienen carpeta en esta máquina.",
+        ("devkit join ~/dev/acme-devkit-config",)),
+    "add": Verbo(
+        "declara un proyecto y anota su carpeta en esta máquina",
+        "Declara el proyecto en devkit.toml con lo que propone detect, o con\n"
+        "--perfil y --mas, y anota su carpeta en machine.toml. Si el proyecto ya\n"
+        "está declarado, solo anota su carpeta.",
+        ("devkit add ~/dev/mi-app", "devkit add ~/dev/mi-app --perfil python --mas docker")),
+    "detect": Verbo(
+        "propone las reglas de la biblioteca para un proyecto",
+        "Lee los archivos del proyecto y propone su entrada de devkit.toml, con\n"
+        "el perfil que más reglas cubre y lo que falta en mas. No escribe nada.",
+        ("devkit detect ~/dev/mi-app",)),
+    "status": Verbo(
+        "diferencias entre el repositorio de configuración y cada destino",
+        "Compara cada destino con el repositorio de configuración, por agente, y\n"
+        "avisa si el repositorio no trajo lo nuevo de origin. Sale con 1 ante\n"
+        "diferencias o atraso.",
+        ("devkit status", "devkit status mi-app")),
+    "plan": Verbo(
+        "lo que apply crearía, cambiaría o borraría, sin escribir",
+        "Muestra cada archivo que apply crearía, cambiaría o borraría en el\n"
+        "destino, sin escribir nada. Sale con 1 si hay cambios.",
+        ("devkit plan global", "devkit plan mi-app")),
+    "apply": Verbo(
+        "copia la versión guardada a cada destino",
+        "Muestra el plan y, tras confirmar o con --si, respalda lo que borra o\n"
+        "cambia y copia al destino la versión del repositorio de configuración.\n"
+        "Lo editado en el destino sin guardar se pierde; guárdelo antes con save.",
+        ("devkit apply global", "devkit apply mi-app --si")),
+    "save": Verbo(
+        "guarda en el repositorio de configuración lo editado en el destino",
+        "Muestra cada archivo que crearía, cambiaría o borraría en el repositorio\n"
+        "de configuración y, tras confirmar o con --si, guarda lo editado en el\n"
+        "destino. Con --pr lo propone en una rama nueva con su PR.",
+        ("devkit save mi-app", "devkit save mi-app --pr")),
+    "check": Verbo(
+        "valida la configuración y mide su costo de contexto",
+        "Valida la base, la biblioteca y cada proyecto: el esquema, las reglas,\n"
+        "las skills y los hooks. Mide su costo de contexto sin llamar al modelo.\n"
+        "Sale con 1 si algo no pasa.",
+        ("devkit check", "devkit check mi-app", "devkit --central . check    # en la CI del repositorio")),
+    "test": Verbo(
+        "corre con el modelo los casos de comportamiento de un proyecto",
+        "Abre una sesión de claude por cada caso de comportamiento de las reglas\n"
+        "del proyecto y comprueba la respuesta. Llama al modelo y consume tokens.\n"
+        "Lo que sigue al proyecto pasa al probador.",
+        ("devkit test mi-app",)),
+    "doctor": Verbo(
+        "revisa las versiones y las rutas de esta máquina",
+        "Muestra Python, el motor, los packs, machine.toml, el repositorio de\n"
+        "configuración y si carga, git, claude, uv y el python de los hooks. No\n"
+        "escribe nada. Sale con 1 si falta algo que el motor necesita.",
+        ("devkit doctor",)),
 }
+GRUPOS_DE_VERBOS = {
+    "Empezar": ("init", "join", "add", "detect"),
+    "A diario": ("status", "plan", "apply", "save"),
+    "Calidad": ("check", "test", "doctor"),
+}
+CON_OBJETIVO = ("status", "plan", "apply", "save", "check")
 
 
 # Lo que argparse escribe en inglés; un mensaje sin traducción sale tal cual.
@@ -79,52 +150,51 @@ class Parser(argparse.ArgumentParser):
         self.exit(2, f"{self.prog}: error: {message}\n")
 
 
+def ayuda_general() -> str:
+    """Los verbos agrupados por el momento en que se usan."""
+    bloques = ["\n".join([f"{grupo}:", *(f"  {verbo:<8}{VERBOS[verbo].resumen}" for verbo in verbos)])
+               for grupo, verbos in GRUPOS_DE_VERBOS.items()]
+    return "\n\n".join([*bloques, "La ayuda de cada verbo sale con devkit <verbo> --help."])
+
+
 def construir_parser() -> argparse.ArgumentParser:
-    parser = Parser(prog="devkit", description=__doc__.splitlines()[0])
+    parser = Parser(prog="devkit", description=__doc__.splitlines()[0], epilog=ayuda_general())
     parser.opciones.add_argument("--version", action="version", version=f"devkit {__version__}",
                                  help="muestra la versión y sale")
     ayuda_del_central = "ruta del repositorio de configuración principal; pisa la clave central de machine.toml"
     parser.opciones.add_argument("--central", metavar="RUTA", help=ayuda_del_central)
-    verbos = parser.add_subparsers(dest="verbo", required=True, metavar="verbo", title="verbos")
-
-    def verbo_nuevo(nombre: str, ayuda: str) -> Parser:
-        sub = verbos.add_parser(nombre, help=ayuda)
+    verbos = parser.add_subparsers(dest="verbo", metavar="<verbo>", help=argparse.SUPPRESS)
+    subs = {}
+    for verbo, (_, descripcion, ejemplos) in VERBOS.items():
+        sub = subs[verbo] = verbos.add_parser(verbo, description=descripcion,
+                                              epilog="ejemplos:\n" + "\n".join(f"  {e}" for e in ejemplos))
         # Tras el verbo también vale; sin indicarla ahí, no pisa la de antes.
         sub.opciones.add_argument("--central", metavar="RUTA", default=argparse.SUPPRESS, help=ayuda_del_central)
-        return sub
-
-    for verbo, ayuda in VERBOS.items():
-        sub = verbo_nuevo(verbo, ayuda)
-        if verbo == "test":
-            sub.argumentos.add_argument("objetivo", help="proyecto, o . para el de la carpeta actual")
-            sub.argumentos.add_argument("opciones", nargs=argparse.REMAINDER, help="se pasan al probador")
-        else:
-            sub.argumentos.add_argument("objetivo", nargs="?", default="todo",
-                                        help="global, un proyecto, . (el de la carpeta actual) o todo")
-        if verbo == "save":
-            sub.opciones.add_argument("--pr", action="store_true",
-                                      help="guarda en una rama nueva sacada de main y abre su PR")
-        if verbo in ("apply", "save"):
-            sub.opciones.add_argument("-y", "--si", "--yes", dest="si", action="store_true",
-                                      help="escribe sin preguntar")
-    verbo_nuevo("doctor", "versiones y rutas que necesita el motor")
-    join = verbo_nuevo("join", "anota en machine.toml un repositorio de configuración clonado")
-    join.argumentos.add_argument("ruta", help="carpeta donde clonó el repositorio de configuración")
-    init = verbo_nuevo("init", "crea el repositorio de configuración de una organización")
-    init.argumentos.add_argument("ruta", help="carpeta nueva, por ejemplo acme-devkit-config")
-    detect = verbo_nuevo("detect", "reglas de la biblioteca que corresponden a un proyecto")
-    detect.argumentos.add_argument("ruta", nargs="?", default=".", help="carpeta del proyecto; por defecto, la actual")
-    detect.opciones.add_argument("--organizacion", metavar="NOMBRE", help="organización de machine.toml cuya "
-                                                                         "biblioteca usa; por defecto, la principal")
-    add = verbo_nuevo("add", "declara un proyecto y anota su carpeta en esta máquina")
-    add.argumentos.add_argument("ruta", nargs="?", default=".", help="carpeta del proyecto; por defecto, la actual")
-    add.opciones.add_argument("--nombre", help="nombre en devkit.toml; por defecto, el de la carpeta")
-    add.opciones.add_argument("--perfil", help="perfil que hereda; sin él ni --mas, el que propone detect")
-    add.opciones.add_argument("--mas", metavar="PIEZA", nargs="+", default=[], help="reglas o skills que suma al perfil")
-    add.opciones.add_argument("--modo", choices=("privado", "compartido"), help="por defecto, privado")
-    add.opciones.add_argument("--organizacion", metavar="NOMBRE", help="organización de machine.toml donde se "
-                                                                      "declara; con más de una, obligatoria fuera "
-                                                                      "de una terminal")
+    for verbo in CON_OBJETIVO:
+        subs[verbo].argumentos.add_argument("objetivo", nargs="?", default="todo",
+                                            help="global, un proyecto, . (el de la carpeta actual) o todo")
+    for verbo in ("apply", "save"):
+        subs[verbo].opciones.add_argument("-y", "--si", "--yes", dest="si", action="store_true",
+                                          help="escribe sin preguntar")
+    subs["save"].opciones.add_argument("--pr", action="store_true",
+                                       help="guarda en una rama nueva sacada de main y abre su PR")
+    subs["test"].argumentos.add_argument("objetivo", help="proyecto, o . para el de la carpeta actual")
+    subs["test"].argumentos.add_argument("opciones", nargs=argparse.REMAINDER, help="se pasan al probador")
+    subs["join"].argumentos.add_argument("ruta", help="carpeta donde clonó el repositorio de configuración")
+    subs["init"].argumentos.add_argument("ruta", help="carpeta nueva, por ejemplo acme-devkit-config")
+    for verbo in ("detect", "add"):
+        subs[verbo].argumentos.add_argument("ruta", nargs="?", default=".",
+                                            help="carpeta del proyecto; por defecto, la actual")
+    subs["detect"].opciones.add_argument("--organizacion", metavar="NOMBRE", help="organización de machine.toml "
+                                         "cuya biblioteca usa; por defecto, la principal")
+    add = subs["add"].opciones
+    add.add_argument("--nombre", help="nombre en devkit.toml; por defecto, el de la carpeta")
+    add.add_argument("--perfil", help="perfil que hereda; sin él ni --mas, el que propone detect")
+    add.add_argument("--mas", metavar="PIEZA", nargs="+", default=[],
+                     help="reglas o skills que suma al perfil; va después de la ruta")
+    add.add_argument("--modo", choices=("privado", "compartido"), help="por defecto, privado")
+    add.add_argument("--organizacion", metavar="NOMBRE", help="organización de machine.toml donde se declara; "
+                     "con más de una, obligatoria fuera de una terminal")
     return parser
 
 
@@ -660,7 +730,11 @@ def main(argv: list[str] | None = None) -> int:
     for salida in (sys.stdout, sys.stderr):
         if hasattr(salida, "reconfigure"):
             salida.reconfigure(encoding="utf-8")
-    argumentos = construir_parser().parse_args(argv)
+    parser = construir_parser()
+    argumentos = parser.parse_args(argv)
+    if argumentos.verbo is None:
+        parser.print_help()
+        return 0
     try:
         return ejecutar_verbo(argumentos)
     except DevkitError as error:
