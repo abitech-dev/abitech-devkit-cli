@@ -1,3 +1,4 @@
+import json
 import re
 import unittest
 from pathlib import Path
@@ -21,3 +22,10 @@ class BaseAutocontenidaTest(unittest.TestCase):
                     halladas.append(f"{relativa}:{numero}: {linea.strip()[:80]}")
 
         self.assertEqual([], halladas)
+
+
+class AjustesTest(unittest.TestCase):
+    def test_los_ajustes_no_habilitan_plugins_de_terceros(self) -> None:
+        ajustes = json.loads((RAIZ / "agents/claude/settings.json").read_text(encoding="utf-8"))
+
+        self.assertEqual([], [c for c in ("enabledPlugins", "extraKnownMarketplaces") if c in ajustes])

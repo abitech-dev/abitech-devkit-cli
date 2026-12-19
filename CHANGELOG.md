@@ -50,6 +50,11 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   clave de `claves_de_ajustes` sale de la primera capa que la trae, y
   `pull` la devuelve allí. Un central suma `enabledPlugins` sin copiar los
   permisos y hooks del pack; antes el archivo salía entero de una capa.
+- El pack `abitech` y la plantilla de `init` ya no habilitan plugins de
+  terceros (`frontend-design`, `ui-ux-pro-max`, `diagram-design`): el pack
+  quita `enabledPlugins` y `extraKnownMarketplaces` de su `settings.json`
+  y la plantilla los quita de `claves_de_ajustes`. Quien los quiera los
+  declara en `agents/claude/settings.json` de su central.
 - El plan de `plan` y `apply` nombra las claves de primer nivel de un
   `.json` que cambia, como `settings.json (permissions, hooks)`; solo
   decía `cambiar: settings.json`.

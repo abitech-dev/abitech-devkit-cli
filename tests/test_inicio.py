@@ -86,6 +86,18 @@ class InitTest(unittest.TestCase):
         self.assertIn("skills/adding-projects", base["rutas"])
         self.assertIn("skills/adding-projects", base["rutas_personales"])
 
+    def test_apply_global_no_habilita_plugins_de_terceros(self) -> None:
+        home = self.base / "home"
+        (home / ".claude").mkdir(parents=True)
+        with mock.patch.dict(os.environ, {"HOME": str(home), "USERPROFILE": str(home)}):
+            self.devkit("init", str(self.repositorio))
+            codigo, salida = self.devkit("apply", "global", "--si")
+
+        ajustes = config.leer_json(home / ".claude/settings.json")
+        self.assertEqual(0, codigo, salida)
+        self.assertIn("permissions", ajustes)
+        self.assertEqual([], [c for c in ("enabledPlugins", "extraKnownMarketplaces") if c in ajustes])
+
     def test_anota_el_repositorio_como_principal_de_la_maquina(self) -> None:
         codigo, _ = self.devkit("init", str(self.repositorio))
 

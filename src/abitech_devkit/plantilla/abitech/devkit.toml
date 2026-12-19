@@ -21,11 +21,6 @@ rutas = [
 ]
 # Se queda en ~/.claude; los proyectos compartidos no la copian.
 rutas_personales = ["skills/adding-projects"]
-claves_de_ajustes = [
-    "permissions",
-    "hooks",
-    "enabledPlugins",
-    "extraKnownMarketplaces",
-]
+claves_de_ajustes = ["permissions", "hooks"]
 # El hook commit-msg de git corre este script en cada proyecto.
 verificador_de_commits = "hooks/check_commit_message.py"
