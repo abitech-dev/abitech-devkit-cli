@@ -297,6 +297,21 @@ class EjecucionTest(unittest.TestCase):
 
         self.assertIn("ningún agente de demo sabe probar", mensaje)
 
+    def test_test_sin_packs_sale_con_2_y_lo_explica(self) -> None:
+        escribir_central(self.central, {
+            "global": {"destino": str(Path(tempfile.mkdtemp())), "rutas": []},
+            "proyectos": {"demo": {"modo": "privado", "destino": str(Path(tempfile.mkdtemp()))}},
+        })
+        errores = io.StringIO()
+
+        with mock.patch.object(paquetes, "registrados", return_value={}), redirect_stderr(errores), \
+                redirect_stdout(io.StringIO()):
+            codigo = cli.main(["--central", str(self.central), "test", "demo"])
+
+        self.assertEqual(2, codigo)
+        self.assertIn("ningún pack de su organización trae el probador", errores.getvalue())
+        self.assertNotIn("Traceback", errores.getvalue())
+
     def con_un_nombre_desconocido(self) -> Path:
         """Un proyecto que pide `tech/python` en lugar de `python`."""
         proyecto = Path(tempfile.mkdtemp())

@@ -524,10 +524,49 @@ class SinSkillDeValidacionTest(unittest.TestCase):
         self.assertFalse(fallo, salida.getvalue())
         self.assertNotIn("configuring-ai-setup", salida.getvalue())
 
-    def test_probar_explica_que_falta_la_skill(self) -> None:
-        salida = io.StringIO()
-        with redirect_stdout(salida):
-            fallo = claude.probar(self.configuracion, "demo", [])
+    def test_probar_sin_probador_lo_explica_sin_nombrar_un_pack(self) -> None:
+        with self.assertRaises(DevkitError) as error:
+            claude.probar(self.configuracion, "demo", [])
 
-        self.assertTrue(fallo)
-        self.assertIn("configuring-ai-setup", salida.getvalue())
+        self.assertIn("ningún pack de su organización trae el probador", str(error.exception))
+        self.assertNotIn("abitech", str(error.exception))
+
+
+class ProbadorDeLaBaseTest(unittest.TestCase):
+    """`test` corre el probador que trae la base de la organización, no el de ~/.claude."""
+
+    def setUp(self) -> None:
+        self.raiz = Path(tempfile.mkdtemp()).resolve()
+        self.scripts = self.raiz / "pack/global/skills/configuring-ai-setup/scripts"
+        self.llamada = self.raiz / "llamada.txt"
+        escribir(self.scripts / "check_rule_behavior.py",
+                 "import sys, pathlib\n"
+                 f"pathlib.Path({str(self.llamada)!r}).write_text(' '.join(sys.argv[1:]), encoding='utf-8')\n")
+        (self.raiz / "proyecto").mkdir()
+        self.configuracion = {"global": {"destino": str(self.raiz / "home"), "rutas": []},
+                              "projects": {"demo": {"destino": str(self.raiz / "proyecto"), "modo": "privado"}},
+                              "contexto": config.Contexto(self.raiz / "central", (), (self.raiz / "pack",))}
+
+    def test_sin_casos_lo_explica(self) -> None:
+        with mock.patch.object(claude.shutil, "which", return_value="claude"), \
+                self.assertRaises(DevkitError) as error:
+            claude.probar(self.configuracion, "demo", [])
+
+        self.assertIn("ningún caso de comportamiento", str(error.exception))
+
+    def test_sin_claude_en_el_path_lo_explica(self) -> None:
+        escribir(self.scripts / "rule-cases.json", "[]")
+
+        with mock.patch.object(claude.shutil, "which", return_value=None), self.assertRaises(DevkitError) as error:
+            claude.probar(self.configuracion, "demo", [])
+
+        self.assertIn("`claude`", str(error.exception))
+
+    def test_corre_el_probador_de_la_capa_con_las_opciones(self) -> None:
+        escribir(self.scripts / "rule-cases.json", "[]")
+
+        with mock.patch.object(claude.shutil, "which", return_value="claude"):
+            fallo = claude.probar(self.configuracion, "demo", ["--modelo", "haiku"])
+
+        self.assertFalse(fallo)
+        self.assertIn("--modelo haiku", self.llamada.read_text(encoding="utf-8"))

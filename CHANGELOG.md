@@ -92,6 +92,10 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Corregido
 
+- `test` busca el probador de casos en la base de la organización, en el
+  central o en sus packs, y no en `~/.claude`. Sin probador sale con 2 y un
+  mensaje que no nombra un pack; salía con 1. Sin casos o sin `claude` en
+  el PATH también sale con 2 y dice qué falta, sin traza.
 - `check` de un proyecto compartido de una organización secundaria ya no
   avisa «la copia del proyecto difiere de la global» cuando su copia es la
   de su organización; la comparaba con `~/.claude`, que reúne las de todas.

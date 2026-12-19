@@ -60,6 +60,26 @@ def revisar_regla(relativa: str, texto: str) -> list[str]:
     return []
 ```
 
+### Probador de casos
+
+`test` es lo único del motor que depende de lo que trae un pack. Corre
+`global/skills/configuring-ai-setup/scripts/check_rule_behavior.py` de la
+primera capa de la organización que lo tiene:
+
+```text
+python check_rule_behavior.py <carpeta del proyecto> --casos <archivo.json> [opciones…]
+```
+
+- `--casos` lleva los casos de las piezas elegidas de la biblioteca, que
+  viven junto a cada regla como `<regla>.cases.json`.
+- Las opciones son las que siguen al proyecto en `devkit test`.
+- El probador suma sus propios casos, como `rule-cases.json` junto a él, y
+  los del proyecto en `.claude/rule-cases.json`.
+- Sale con 0 si todos pasan y con otro código si alguno falla.
+
+Sin probador en ninguna capa, sin casos o sin `claude` en el PATH, `test`
+sale con 2 sin correrlo.
+
 ### catalog.json
 
 Cada clave es una pieza de la biblioteca (`tech/laravel`,

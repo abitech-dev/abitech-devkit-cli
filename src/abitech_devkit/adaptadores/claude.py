@@ -5,6 +5,7 @@ Uno compartido se versiona para el equipo con una copia literal de la base.
 """
 
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -24,6 +25,7 @@ from abitech_devkit.biblioteca import (
     piezas_de,
 )
 from abitech_devkit.config import escribir_json, leer_json
+from abitech_devkit.errores import DevkitError
 from abitech_devkit.fs import (
     IGNORADOS,
     archivos,
@@ -65,6 +67,8 @@ INICIO_DEL_PUNTERO, FIN_DEL_PUNTERO = "<!-- devkit:inicio -->", "<!-- devkit:fin
 # Lo propio de Claude Code vive en agents/claude/ y no en global/.
 # Cada archivo sale de la primera capa que lo tiene.
 PROPIAS_DE_CLAUDE = ("agents", "settings.json")
+# El probador de casos que corre `test`; lo trae un pack.
+PROBADOR = "skills/configuring-ai-setup/scripts/check_rule_behavior.py"
 
 
 def en_claude(clave: str) -> str:
@@ -536,16 +540,6 @@ def ejecutar_en_destino(accion: str, etiqueta: str, configuracion: dict[str, Any
     return False
 
 
-def script_de_validacion(configuracion: dict[str, Any], etiqueta: str, nombre: str) -> Path | None:
-    """El probador de la skill `configuring-ai-setup` instalada en la base global."""
-    script = home_global(configuracion) / "skills/configuring-ai-setup/scripts" / nombre
-    if disco().existe(script):
-        return script
-    print(f"{etiqueta}: falta {script}. Instale la skill configuring-ai-setup en la base, "
-          "con el pack abitech o en `rutas` de [global], y aplique `devkit apply global`.")
-    return None
-
-
 def base_de(contexto: config.Contexto, rutas: list[str]) -> dict[str, Path]:
     """Cada archivo de la base por su ruta, desde la capa que lo trae."""
     return {r: origen / r for origen, (de_la_capa, ajenos) in por_origen(contexto, rutas).items()
@@ -596,14 +590,23 @@ def validar(configuracion: dict[str, Any], etiqueta: str) -> bool:
 
 
 def probar(configuracion: dict[str, Any], etiqueta: str, opciones: list[str]) -> bool:
-    """Casos de la base, del proyecto y de su elección en la biblioteca."""
+    """Casos de la base, del proyecto y de su elección en la biblioteca, con el
+    probador que trae la base de su organización."""
     destino = expandir(configuracion["projects"][etiqueta]["destino"])
-    script = script_de_validacion(configuracion, etiqueta, "check_rule_behavior.py")
-    if script is None:
-        return True
+    script = configuracion["contexto"].ubicar("global", PROBADOR) / PROBADOR
+    if not disco().existe(script):
+        raise DevkitError(f"{etiqueta}: ningún pack de su organización trae el probador de casos ({PROBADOR}) "
+                          "ni está en global/ del central, así que `test` no tiene con qué correr. "
+                          "`check` valida sin él.")
+    casos = casos_de_la_biblioteca(configuracion, etiqueta)
+    if not (casos or script.with_name("rule-cases.json").exists() or (destino / ".claude/rule-cases.json").exists()):
+        raise DevkitError(f"{etiqueta}: ningún caso de comportamiento para probar; la base, la biblioteca "
+                          "elegida y el proyecto no traen ninguno.")
+    if shutil.which("claude") is None:
+        raise DevkitError("test abre sesiones de Claude Code y necesita `claude` en el PATH.")
     with tempfile.TemporaryDirectory() as carpeta:
-        casos = Path(carpeta) / "biblioteca.json"
-        casos.write_text(json.dumps(casos_de_la_biblioteca(configuracion, etiqueta), ensure_ascii=False),
-                         encoding="utf-8")
-        salida = subprocess.run([sys.executable, str(script), str(destino), "--casos", str(casos), *opciones], check=False)
+        extra = Path(carpeta) / "biblioteca.json"
+        extra.write_text(json.dumps(casos, ensure_ascii=False), encoding="utf-8")
+        salida = subprocess.run([sys.executable, str(script), str(destino), "--casos", str(extra), *opciones],
+                                check=False)
     return salida.returncode != 0

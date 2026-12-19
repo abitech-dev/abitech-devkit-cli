@@ -92,8 +92,10 @@ escribió.»; lo ya escrito queda.
   reglas, skills, `CLAUDE.md` y hooks del proyecto. Las compara con la base
   de su organización, leída de sus capas y no de `~/.claude`, y mide el
   costo de cada una de sus `muestras`; pasar de 20 000 tokens es error.
-- `test` llama al probador de la skill `configuring-ai-setup` instalada en
-  la base global, que trae el pack de abitech.
+- `test` corre el probador de casos que trae la base de la organización,
+  en su central o en un pack como el de abitech, y abre sesiones con
+  `claude`. Sin probador, sin casos o sin `claude` en el PATH sale con 2 y
+  dice qué falta; `check` no lo necesita.
 - `status`, `plan`, `apply` y `pull` se detienen sin escribir ante un
   error de `devkit.toml` que toque al objetivo: un valor fuera del esquema,
   como un `modo` mal escrito o una tabla desconocida, un perfil que no
