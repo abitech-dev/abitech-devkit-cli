@@ -1,9 +1,8 @@
-site_name: DevKit CLI
-site_description: Sincroniza reglas, skills y hooks de agentes de IA entre un repositorio de configuración y cada proyecto
+site_name: DevKit CLI, reglas comunes para agentes de IA
+site_description: Mantiene iguales las reglas, skills y hooks de los agentes de IA en todos los proyectos de una persona o de un equipo
 site_url: https://abitech-dev.github.io/abitech-devkit-cli/
 repo_url: https://github.com/abitech-dev/abitech-devkit-cli
 repo_name: abitech-dev/abitech-devkit-cli
-edit_uri: edit/main/docs/
 copyright: Copyright © 2026 ABItech Perú · Apache 2.0
 
 docs_dir: docs
@@ -99,22 +98,27 @@ validation:
 
 nav:
   - Inicio: index.md
-  - Tutorial:
-      - Crear un repositorio de configuración: tutoriales/primera-organizacion.md
-      - Repositorio de configuración a mano: tutoriales/repositorio-a-mano.md
+  - Empezar:
+      - Primeros pasos: tutoriales/primeros-pasos.md
+      - Conceptos: explicacion/conceptos.md
+      - Antes de adoptarlo: explicacion/antes-de-adoptar.md
   - Guías:
-      - Adoptar devkit en una organización: guias/adoptar-devkit.md
-      - Guardar mis preferencias personales: guias/mis-preferencias.md
+      - Llevar devkit a un equipo: guias/adoptar-devkit.md
+      - Sumarse a un equipo y trabajar a diario: guias/sumarse-a-un-equipo.md
+      - Guardar sus preferencias personales: guias/mis-preferencias.md
       - Usar AGENTS.md con otros agentes: guias/usar-agents-md.md
-      - Crear un pack de contenido: guias/crear-un-pack.md
-      - Escribir un adaptador: guias/escribir-un-adaptador.md
-      - Verificar una versión: guias/verificar-una-version.md
+  - Cómo funciona:
+      - Arquitectura y orquestación: explicacion/arquitectura.md
+      - Modos privado y compartido: explicacion/modos.md
+      - Resultados medidos: explicacion/resultados.md
   - Referencia:
       - Comandos: referencia/comandos.md
       - devkit.toml: referencia/devkit-toml.md
       - machine.toml: referencia/machine-toml.md
+      - Contenido del pack: referencia/contenido-del-pack.md
+  - Extender:
+      - Empezar sin el pack: guias/empezar-sin-el-pack.md
+      - Crear un pack: guias/crear-un-pack.md
+      - Escribir un adaptador: guias/escribir-un-adaptador.md
       - Contratos de packs y adaptadores: referencia/contratos.md
-  - Explicación:
-      - Arquitectura: explicacion/arquitectura.md
-      - Modos privado y compartido: explicacion/modos.md
-      - Resultados medidos: explicacion/resultados.md
+      - Verificar una versión: guias/verificar-una-version.md

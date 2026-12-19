@@ -1,40 +1,29 @@
 # DevKit CLI
 
-Para quien mantiene las instrucciones de agentes de IA de un equipo.
-`devkit` guarda reglas, skills y hooks en un repositorio de configuración y copia a
-cada destino, la carpeta global del agente y cada proyecto, lo que le
-corresponde. Lo editado en un destino vuelve al repositorio con `save`.
-
-![devkit copia del repositorio de configuración a la carpeta global de cada agente y a cada proyecto, y trae de vuelta lo editado allí](diagramas/flujo.svg#only-light)
-![devkit copia del repositorio de configuración a la carpeta global de cada agente y a cada proyecto, y trae de vuelta lo editado allí](diagramas/flujo-dark.svg#only-dark)
-
-## Por dónde empezar
+Índice de la documentación, para quien la lee desde el repositorio. El
+sitio publicado la ordena en las mismas seis pestañas.
 
 | Quiero… | Documento |
 | --- | --- |
-| Crear la configuración de mi organización | [Crear un repositorio de configuración](tutoriales/primera-organizacion.md) |
-| Llevarlo a mi equipo | [Adoptar devkit en una organización](guias/adoptar-devkit.md) |
-| Que mis reglas, skills y permisos propios sobrevivan a `apply` | [Guardar mis preferencias personales](guias/mis-preferencias.md) |
-| Entender el motor sin el pack, de cero | [Repositorio de configuración a mano](tutoriales/repositorio-a-mano.md) |
+| Saber qué es y qué instalar | [Inicio](index.md) |
+| Probarlo de punta a punta en una carpeta de prueba | [Primeros pasos](tutoriales/primeros-pasos.md) |
+| Conocer el significado de cada término | [Conceptos](explicacion/conceptos.md) |
+| Decidir si adoptarlo | [Antes de adoptarlo](explicacion/antes-de-adoptar.md) |
+| Llevarlo a mi equipo | [Llevar devkit a un equipo](guias/adoptar-devkit.md) |
+| Sumarme a un equipo que ya lo usa | [Sumarse a un equipo y trabajar a diario](guias/sumarse-a-un-equipo.md) |
+| Que mis reglas, skills y permisos propios sobrevivan a `apply` | [Guardar sus preferencias personales](guias/mis-preferencias.md) |
 | Que Codex, Cursor o Copilot lean las mismas reglas | [Usar AGENTS.md con otros agentes](guias/usar-agents-md.md) |
-| Repartir mis reglas y skills como paquete | [Crear un pack de contenido](guias/crear-un-pack.md) |
-| Llevar la configuración a otro agente | [Escribir un adaptador](guias/escribir-un-adaptador.md) |
-| Comprobar que lo instalado salió de este repositorio | [Verificar una versión](guias/verificar-una-version.md) |
-| Consultar un comando o una clave | [Comandos](referencia/comandos.md), [devkit.toml](referencia/devkit-toml.md) y [machine.toml](referencia/machine-toml.md) |
-| Saber qué debe declarar un pack o un adaptador | [Contratos](referencia/contratos.md) |
-| Entender por qué funciona así | [Arquitectura](explicacion/arquitectura.md) y [modos privado y compartido](explicacion/modos.md) |
+| Entender de dónde sale cada regla y cómo viaja un cambio | [Arquitectura y orquestación](explicacion/arquitectura.md) |
+| Elegir entre versionar las reglas o no | [Modos privado y compartido](explicacion/modos.md) |
 | Ver qué se midió y de quién es cada cifra | [Resultados medidos](explicacion/resultados.md) |
+| Consultar un comando o una clave | [Comandos](referencia/comandos.md), [devkit.toml](referencia/devkit-toml.md) y [machine.toml](referencia/machine-toml.md) |
+| Ver cada regla, skill, hook y perfil del pack | [Contenido del pack](referencia/contenido-del-pack.md) |
+| Usar el motor con mis propias reglas, sin pack | [Empezar sin el pack](guias/empezar-sin-el-pack.md) |
+| Repartir mis reglas y skills como paquete | [Crear un pack](guias/crear-un-pack.md) |
+| Llevar la configuración a otro agente | [Escribir un adaptador](guias/escribir-un-adaptador.md) |
+| Saber qué debe declarar un pack o un adaptador | [Contratos](referencia/contratos.md) |
+| Comprobar que lo instalado salió de este repositorio | [Verificar una versión](guias/verificar-una-version.md) |
 | Saber por qué se publica así | [ADR 0002](decisiones/0002-publicar-en-pypi.md) |
 
-## Instalación
-
-```bash
-uv tool install abitechdev-devkit
-devkit doctor
-```
-
-El pack `estandar`, con reglas, skills y perfiles en español, se instala
-aparte; sus pasos están en
-[packages/pack](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/pack/README.md).
-Los cambios de cada versión figuran en el
-[CHANGELOG](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/CHANGELOG.md).
+Los diagramas de `diagramas/` se generan con el plugin `diagram-design`;
+cada SVG tiene al lado el HTML del que sale.
