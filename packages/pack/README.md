@@ -5,7 +5,7 @@ Reglas, skills, hooks, perfiles y prácticas en español para agentes de IA, lis
 <p>
   <a href="https://pypi.org/project/abitechdev-devkit-pack/"><img alt="Versión publicada" src="https://img.shields.io/pypi/v/abitechdev-devkit-pack?style=flat&color=1c6ccc&label=versi%C3%B3n"></a>
   <a href="https://github.com/abitech-dev/abitech-devkit-cli/actions/workflows/ci.yml"><img alt="Integración continua" src="https://img.shields.io/github/actions/workflow/status/abitech-dev/abitech-devkit-cli/ci.yml?branch=main&style=flat&label=integraci%C3%B3n%20continua"></a>
-  <a href="https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/pack/LICENSE"><img alt="Licencia CC BY 4.0" src="https://img.shields.io/badge/licencia-CC%20BY%204.0-2ea043?style=flat"></a>
+  <a href="https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/pack/LICENSE"><img alt="Licencia Apache 2.0" src="https://img.shields.io/badge/licencia-Apache%202.0-2ea043?style=flat"></a>
 </p>
 
 <p>
@@ -66,6 +66,5 @@ sigue [SECURITY.md](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/
 
 ## Licencia
 
-Copyright © 2026 ABItech Perú. Licencia Creative Commons Atribución 4.0
-Internacional, cuyo texto figura en
+Copyright © 2026 ABItech Perú. Licencia Apache 2.0, cuyo texto figura en
 [LICENSE](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/pack/LICENSE).

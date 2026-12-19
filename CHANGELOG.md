@@ -46,6 +46,9 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Cambiado
 
+- El pack `abitech` pasa de CC BY 4.0 a Apache 2.0, la licencia del
+  motor. Una sola licencia cubre reglas, skills y código, y Apache 2.0
+  suma la concesión de patentes que CC BY no da al código de los hooks.
 - La base y la biblioteca del pack `abitech` no nombran a ABItech:
   `tech/readme.md` y las plantillas de `preparing-repositories` piden
   `<titular>`, `<marca>`, `<vendor>` y `<dueño>` en lugar de «ABItech Perú»,

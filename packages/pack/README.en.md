@@ -5,7 +5,7 @@ Spanish-language rules, skills, hooks, profiles and practices for AI agents, rea
 <p>
   <a href="https://pypi.org/project/abitechdev-devkit-pack/"><img alt="Published version" src="https://img.shields.io/pypi/v/abitechdev-devkit-pack?style=flat&color=1c6ccc&label=version"></a>
   <a href="https://github.com/abitech-dev/abitech-devkit-cli/actions/workflows/ci.yml"><img alt="Continuous integration" src="https://img.shields.io/github/actions/workflow/status/abitech-dev/abitech-devkit-cli/ci.yml?branch=main&style=flat&label=ci"></a>
-  <a href="https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/pack/LICENSE"><img alt="CC BY 4.0 license" src="https://img.shields.io/badge/license-CC%20BY%204.0-2ea043?style=flat"></a>
+  <a href="https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/pack/LICENSE"><img alt="Apache 2.0 license" src="https://img.shields.io/badge/license-Apache%202.0-2ea043?style=flat"></a>
 </p>
 
 <p>
@@ -66,6 +66,5 @@ follow [SECURITY.md](https://github.com/abitech-dev/abitech-devkit-cli/blob/main
 
 ## License
 
-Copyright © 2026 ABItech Perú. Creative Commons Attribution 4.0
-International license, whose text is in
+Copyright © 2026 ABItech Perú. Apache 2.0 license, see
 [LICENSE](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/pack/LICENSE).
