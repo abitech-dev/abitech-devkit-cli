@@ -77,7 +77,7 @@ class AvisoTest(unittest.TestCase):
             self.assertIsNone(check_config_drift.aviso("/otra"))
 
     def test_si_devkit_tarda_demasiado_calla(self) -> None:
-        tarde = subprocess.TimeoutExpired(["devkit"], check_config_drift.ESPERA)
+        tarde = subprocess.TimeoutExpired(["devkit"], check_config_drift.SEGUNDOS_DE_ESPERA)
         with mock.patch.object(check_config_drift.subprocess, "run", side_effect=tarde):
             self.assertIsNone(check_config_drift.aviso("/proyectos/demo"))
 

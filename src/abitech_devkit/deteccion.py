@@ -14,7 +14,7 @@ from typing import Any
 from abitech_devkit import biblioteca, config
 from abitech_devkit.fs import disco, leer_texto
 
-SECCIONES_JSON = ("require", "require-dev", "dependencies", "devDependencies", "peerDependencies")
+SECCIONES_DE_DEPENDENCIAS = ("require", "require-dev", "dependencies", "devDependencies", "peerDependencies")
 
 
 @dataclass(frozen=True)
@@ -33,7 +33,7 @@ def dependencias(manifiesto: Path) -> set[str]:
     try:
         if manifiesto.suffix == ".json":
             datos = json.loads(leer_texto(manifiesto))
-            return {normalizado(n) for s in SECCIONES_JSON for n in datos.get(s, {})}
+            return {normalizado(n) for s in SECCIONES_DE_DEPENDENCIAS for n in datos.get(s, {})}
         if manifiesto.suffix == ".toml":
             return dependencias_de_pyproject(tomllib.loads(leer_texto(manifiesto)))
     except (ValueError, AttributeError):

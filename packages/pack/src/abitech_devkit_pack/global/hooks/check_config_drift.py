@@ -11,8 +11,8 @@ import shutil
 import subprocess
 import sys
 
-# Segundos; un proyecto local responde en uno o dos.
-ESPERA = 10
+# Un proyecto local responde en uno o dos.
+SEGUNDOS_DE_ESPERA = 10
 RESUMEN = re.compile(r"^(?P<proyecto>\S+)(?: \([\w-]+\))?: (?P<total>\d+) diferencias$")
 ATRASO = re.compile(r"^(?P<repositorio>\S+): hay cambios en origin sin traer; corra `(?P<comando>[^`]+)`\.$",
                     re.MULTILINE)
@@ -36,7 +36,7 @@ def aviso(carpeta: str) -> str | None:
         return None
     try:
         estado = subprocess.run([devkit, "status", "."], cwd=carpeta, capture_output=True, text=True,
-                                encoding="utf-8", errors="replace", timeout=ESPERA, check=False)
+                                encoding="utf-8", errors="replace", timeout=SEGUNDOS_DE_ESPERA, check=False)
     except (OSError, subprocess.TimeoutExpired):
         return None
     if estado.returncode == 2 and estado.stderr.startswith(SIN_DESTINO):
