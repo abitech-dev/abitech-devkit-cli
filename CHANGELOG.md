@@ -7,6 +7,9 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Añadido
 
+- El README del pack `abitech` dice para quién es, qué impone cada pieza
+  y cómo reemplazarla o quitarla, y que los hooks necesitan `python` en
+  el PATH. Una prueba ata sus conteos a los archivos del pack.
 - El pack `abitech` declara `revisar_regla`: `check` avisa de historial
   en una regla (un ticket o una fecha), de títulos en mayúsculas y, en las
   reglas propias de un proyecto, de la prosa de más de 80 caracteres.
