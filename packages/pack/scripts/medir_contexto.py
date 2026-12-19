@@ -69,6 +69,7 @@ def resumir(filas: list[Muestra]) -> dict[str, float]:
 
 
 def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8")
     datos = maquina.leer()
     with redirect_stdout(io.StringIO()):
         configuracion = config.cargar(maquina.ubicar_central(datos, Path.cwd()), datos)
@@ -78,7 +79,7 @@ def main() -> int:
         return 1
     r = resumir(filas)
     print(f"{r['proyectos']:.0f} proyectos, {r['muestras']:.0f} muestras")
-    print(f"carga {r['cargado']:.1%} de las reglas; ahorro {1 - r['cargado']:.1%} frente a todo siempre")
+    print(f"carga {r['cargado']:.1%} de las reglas del proyecto y de la base")
     print(f"por muestra, de {r['minimo']:.1%} a {r['maximo']:.1%}")
     print(f"piso de toda sesión, mediana {r['tokens_piso'] / 1000:.1f}k tokens")
     print(f"al tocar una muestra, mediana {r['tokens'] / 1000:.1f}k tokens y máximo {r['tokens_maximo'] / 1000:.1f}k")

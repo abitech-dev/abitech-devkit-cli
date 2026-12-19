@@ -20,7 +20,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 TIEMPO_MAXIMO = 300
 # Lo que responde `claude -p` cuando la máquina no inició sesión.
 SIN_SESION = "Not logged in"
-# Deja fuera la configuración de usuario: reglas, hooks, skills y MCP.
+# Deja fuera la configuración de usuario, con sus reglas, hooks, skills y MCP.
 AISLADA = ("--setting-sources", "project,local", "--strict-mcp-config")
 
 
