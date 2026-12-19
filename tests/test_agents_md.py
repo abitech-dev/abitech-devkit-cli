@@ -97,6 +97,15 @@ class AgentsDelProyectoTest(Repositorio):
 
         self.assertEqual("# Del equipo\n", (self.proyecto / "AGENTS.md").read_text(encoding="utf-8"))
 
+    def test_reconoce_la_marca_de_versiones_anteriores(self) -> None:
+        anterior = "<!-- Generado por devkit desde la configuración central; no se edita aquí. -->"
+        escribir(self.proyecto / "AGENTS.md", anterior + "\nviejo\n")
+
+        agents_md.ejecutar("apply", "demo", self.configuracion())
+
+        texto = (self.proyecto / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertTrue(texto.startswith(agents_md.MARCA))
+
     def test_retirar_quita_lo_generado_y_deja_lo_ajeno(self) -> None:
         agents_md.ejecutar("apply", "demo", self.configuracion())
         escribir(self.proyecto / ".agents/skills/ajena/SKILL.md")

@@ -52,7 +52,7 @@ otra-app (agents-md): 2 archivos generados
 por ruta:
 
 ```markdown
-<!-- Generado por devkit desde la configuración central; no se edita aquí. -->
+<!-- Generado por devkit desde el repositorio de configuración; no se edita aquí. -->
 
 ## Reglas por tipo de archivo
 
