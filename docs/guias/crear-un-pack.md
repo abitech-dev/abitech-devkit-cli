@@ -37,6 +37,10 @@ API_VERSION = 1
 RAIZ = Path(__file__).parent
 ```
 
+Si su norma de escritura pide revisar algo que el motor no revisa, el
+módulo declara además `revisar_regla`, descrita en [Revisión
+propia](../referencia/contratos.md#revisión-propia).
+
 ## 3. El registro
 
 `pyproject.toml`:

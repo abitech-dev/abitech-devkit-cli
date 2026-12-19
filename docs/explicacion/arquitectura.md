@@ -69,6 +69,8 @@ parte en dos.
   lo anunciado y lo escrito no pueden diferir.
 - Un manifiesto registra lo que generó cada adaptador. Apagar un agente
   retira solo eso y deja intacto lo que escribió el equipo.
+- El adaptador `claude` trae el validador de `check`, con los límites de
+  Claude Code. Un pack no lo reemplaza; solo le suma su revisión propia.
 
 ## Lo que no depende de un agente
 
