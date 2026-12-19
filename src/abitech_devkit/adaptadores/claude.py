@@ -156,7 +156,7 @@ def ajustes_globales(configuracion: dict[str, Any], sentido: str, destino: Path 
     destino = destino or home_global(configuracion)
     vivos_ruta = destino / "settings.json"
     vivos = leer_json(vivos_ruta)
-    if sentido == "pull":
+    if sentido == "save":
         claves, home = configuracion["global"].get("claves_de_ajustes", []), ruta_para_hooks(destino)
         editados = json.loads(json.dumps({c: vivos[c] for c in claves if c in vivos}).replace(home, MARCA_HOME))
         previos = dict(ajustes_por_capa(contexto))
@@ -266,9 +266,10 @@ def escribir_puntero_local(proyecto: Path, etiqueta: str, repositorio: Path) -> 
         "",
         "```bash",
         f"{devkit} check {etiqueta}",
-        f"{devkit} pull {etiqueta}",
+        f"{devkit} save {etiqueta} --si",
         "```",
         "",
+        f"Sin `--si`, `{devkit} save {etiqueta}` solo muestra lo que guardaría.",
         f"`{devkit} plan {etiqueta}` muestra qué cambiaría la versión guardada y",
         f"`{devkit} apply {etiqueta} --si` la trae, pisando lo editado sin guardar.",
         FIN_DEL_PUNTERO,
@@ -407,7 +408,7 @@ def sincronizar_biblioteca(configuracion: dict[str, Any], etiqueta: str, proyect
                     tipo = "biblioteca más nueva que lo adoptado" if actual != adoptadas[pieza] else "editada en el proyecto"
                 lineas.append(f"{tipo}: {relativa}")
         return lineas + [f"no elegido por el proyecto: {r}" for r in sobrantes]
-    if accion == "pull":
+    if accion == "save":
         # Lo que falta en el proyecto sigue en la biblioteca, que es de todos.
         adoptadas = adoptado(configuracion, etiqueta)
 
@@ -484,7 +485,7 @@ def ejecutar(accion: str, etiqueta: str, configuracion: dict[str, Any]) -> bool:
     """Devuelve True si `status` halló diferencias."""
     quedan = ejecutar_en_destino(accion, etiqueta, configuracion)
     # Lo editado se guarda desde el destino principal; un espejo no se lee.
-    if etiqueta == "global" and accion != "pull":
+    if etiqueta == "global" and accion != "save":
         quedan = sincronizar_espejos(accion, configuracion) or quedan
     return quedan
 
@@ -499,7 +500,7 @@ def ejecutar_en_destino(accion: str, etiqueta: str, configuracion: dict[str, Any
         destino, guardado = expandir(entrada["destino"]), config.carpeta_del_proyecto(configuracion, etiqueta)
         grupos = {guardado: (RUTAS_DE_PROYECTO, set())}
     # Del destino global que falta no hay nada que guardar; `apply` lo crea.
-    if not disco().existe(destino) and (etiqueta != "global" or accion == "pull"):
+    if not disco().existe(destino) and (etiqueta != "global" or accion == "save"):
         print(f"{etiqueta}: el destino {destino} no existe; se omite.")
         return False
     if etiqueta != "global":
@@ -532,7 +533,7 @@ def ejecutar_en_destino(accion: str, etiqueta: str, configuracion: dict[str, Any
                 print(f"  ATENCIÓN: ignorado por git en un proyecto compartido: {ruta}")
         return total > 0
 
-    total = sum(espejar(*((destino, origen) if accion == "pull" else (origen, destino)), rutas, fuera | ajenos)
+    total = sum(espejar(*((destino, origen) if accion == "save" else (origen, destino)), rutas, fuera | ajenos)
                 for origen, (rutas, ajenos) in grupos.items())
     extra = []
     if etiqueta == "global" and ajustes_globales(configuracion, accion):
@@ -564,7 +565,7 @@ def ejecutar_en_destino(accion: str, etiqueta: str, configuracion: dict[str, Any
             nuevas = excluir_de_git(destino, EXCLUIDAS_DE_GIT)
             extra += [f"copias de la base quitadas: {quitadas}"] if quitadas else []
             extra += [f"excluido de git: {', '.join(nuevas)}"] if nuevas else []
-    verbo = "guardados" if accion == "pull" else "aplicados"
+    verbo = "guardados" if accion == "save" else "aplicados"
     print(f"{etiqueta}: {total} archivos {verbo}" + (f"; {'; '.join(extra)}" if extra else ""))
     return False
 

@@ -66,7 +66,7 @@ build-backend = "hatchling.build"
 uv tool install --force abitechdev-devkit --with ./mi-pack
 ```
 
-Con `--with-editable ./mi-pack`, `devkit pull` escribe en la copia del
+Con `--with-editable ./mi-pack`, `devkit save` escribe en la copia del
 pack lo editado en un proyecto.
 
 ## 5. Activarlo en el repositorio de configuración

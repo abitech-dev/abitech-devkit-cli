@@ -2,7 +2,7 @@
 
 Un adaptador lleva la configuración al formato de otro agente de IA. Es
 un módulo de Python que el motor llama en cada `status`, `apply` y
-`pull`.
+`save`.
 
 !!! note "Requisitos"
 
@@ -42,7 +42,7 @@ def texto(etiqueta: str, configuracion: dict) -> bytes:
 
 
 def ejecutar(accion: str, etiqueta: str, configuracion: dict) -> bool:
-    if etiqueta == "global" or accion == "pull":
+    if etiqueta == "global" or accion == "save":
         return False
     destino, deseado = archivo(etiqueta, configuracion), texto(etiqueta, configuracion)
     distinto = not disco().existe(destino) or disco().leer(destino) != deseado

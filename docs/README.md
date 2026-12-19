@@ -3,7 +3,7 @@
 Para quien mantiene las instrucciones de agentes de IA de un equipo.
 `devkit` guarda reglas, skills y hooks en un repositorio de configuración y copia a
 cada destino, la carpeta global del agente y cada proyecto, lo que le
-corresponde. Lo editado en un destino vuelve al repositorio con `pull`.
+corresponde. Lo editado en un destino vuelve al repositorio con `save`.
 
 ![devkit copia del repositorio de configuración a la carpeta global de cada agente y a cada proyecto, y trae de vuelta lo editado allí](diagramas/flujo.svg#only-light)
 ![devkit copia del repositorio de configuración a la carpeta global de cada agente y a cada proyecto, y trae de vuelta lo editado allí](diagramas/flujo-dark.svg#only-dark)

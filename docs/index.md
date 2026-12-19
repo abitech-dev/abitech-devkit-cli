@@ -30,7 +30,7 @@ trae de vuelta lo que se edita allí.</p>
     devkit doctor
     ```
 
-    Con el motor solo, `init`, `apply`, `status`, `pull` y `check`
+    Con el motor solo, `init`, `apply`, `status`, `save` y `check`
     funcionan con las reglas de su organización. `test` necesita un pack
     que traiga su probador de casos.
 
@@ -59,9 +59,9 @@ Qué escribiría `apply`.
 
 Copia la versión guardada.
 </div>
-<div markdown>`pull`
+<div markdown>`save`
 
-Trae lo editado al repositorio.
+Guarda lo editado en el repositorio.
 </div>
 </div>
 
@@ -78,7 +78,7 @@ Trae lo editado al repositorio.
 
 -   :material-swap-horizontal:{ .lg } __Ida y vuelta__
 
-    `status` muestra la diferencia y `pull` guarda lo editado en un
+    `status` muestra la diferencia y `save` guarda lo editado en un
     proyecto.
 
 -   :material-domain:{ .lg } __Una configuración por organización__

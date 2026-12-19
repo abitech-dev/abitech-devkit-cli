@@ -235,7 +235,7 @@ class InitSinElPackEstandarTest(unittest.TestCase):
         regla = proyecto / ".claude/rules/project/dominio.md"
         regla.parent.mkdir(parents=True, exist_ok=True)
         regla.write_text('---\npaths:\n  - "app/**"\n---\n\n# Dominio\n', encoding="utf-8")
-        pasos += [self.devkit("check", "mi-app"), self.devkit("pull", "mi-app"), self.devkit("check")]
+        pasos += [self.devkit("check", "mi-app"), self.devkit("save", "mi-app", "--si"), self.devkit("check")]
 
         self.assertEqual([0] * 5, [codigo for codigo, _ in pasos], "\n".join(salida for _, salida in pasos))
         self.assertIn("0 errores, 0 avisos", pasos[2][1])

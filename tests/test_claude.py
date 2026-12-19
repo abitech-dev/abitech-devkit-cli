@@ -263,7 +263,7 @@ class EspejoGlobalTest(unittest.TestCase):
         claude.ejecutar("apply", "global", self.configuracion)
         escribir(self.espejo / "rules/core/01.md", "editada en el espejo")
 
-        claude.ejecutar("pull", "global", self.configuracion)
+        claude.ejecutar("save", "global", self.configuracion)
 
         self.assertEqual("regla", (self.central / "global/rules/core/01.md").read_text(encoding="utf-8"))
 
@@ -349,7 +349,7 @@ class BibliotecaPorFamiliasTest(unittest.TestCase):
         biblioteca.escribir_bloqueo(self.configuracion, "demo")
         escribir(self.proyecto / ".claude/rules/tech/laravel.md", "editada")
 
-        claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "pull")
+        claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "save")
 
         self.assertEqual("editada", (self.biblioteca / "tech/backend/laravel.md").read_text(encoding="utf-8"))
 
@@ -357,7 +357,7 @@ class BibliotecaPorFamiliasTest(unittest.TestCase):
         escribir(self.proyecto / ".claude/rules/tech/octane.md", "nueva")
         self.configuracion["proyectos"]["demo"]["mas"].append("octane")
 
-        claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "pull")
+        claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "save")
 
         self.assertTrue((self.biblioteca / "tech/backend/laravel.md").exists())
         self.assertEqual("nueva", (self.biblioteca / "tech/octane.md").read_text(encoding="utf-8"))
@@ -375,7 +375,7 @@ class BibliotecaPorFamiliasTest(unittest.TestCase):
     def test_una_copia_antigua_del_proyecto_no_pisa_la_biblioteca(self) -> None:
         escribir(self.proyecto / ".claude/rules/tech/laravel.md", "copia antigua")
 
-        mensajes = claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "pull")
+        mensajes = claude.sincronizar_biblioteca(self.configuracion, "demo", self.proyecto, "save")
 
         self.assertEqual("laravel", (self.biblioteca / "tech/backend/laravel.md").read_text(encoding="utf-8"))
         self.assertTrue(any("rules/tech/laravel.md" in m and "no se guarda" in m for m in mensajes))
@@ -391,7 +391,7 @@ class PunteroLocalTest(unittest.TestCase):
         claude.escribir_puntero_local(self.proyecto, "demo", self.central)
 
         texto = (self.proyecto / "CLAUDE.local.md").read_text(encoding="utf-8")
-        self.assertIn("devkit pull demo", texto)
+        self.assertIn("devkit save demo --si", texto)
         self.assertIn("devkit plan demo", texto)
         self.assertIn("devkit apply demo --si", texto)
 
@@ -402,7 +402,7 @@ class PunteroLocalTest(unittest.TestCase):
 
         texto = (self.proyecto / "CLAUDE.local.md").read_text(encoding="utf-8")
         self.assertIn(f"se guardan en `{organizacion.as_posix()}`", texto)
-        self.assertIn("\ndevkit pull demo", texto)
+        self.assertIn("\ndevkit save demo --si", texto)
 
     def test_en_wsl_lee_por_mnt_y_corre_el_python_de_windows(self) -> None:
         organizacion = Path("C:/dev/acme-devkit-config")
@@ -412,8 +412,8 @@ class PunteroLocalTest(unittest.TestCase):
 
         texto = (self.proyecto / "CLAUDE.local.md").read_text(encoding="utf-8")
         self.assertIn("se guardan en `/mnt/c/dev/acme-devkit-config`", texto)
-        self.assertIn("devkit.exe pull demo", texto)
-        self.assertNotIn("\ndevkit pull", texto)
+        self.assertIn("devkit.exe save demo --si", texto)
+        self.assertNotIn("\ndevkit save", texto)
 
     def test_conserva_las_notas_de_la_persona_y_no_se_repite(self) -> None:
         escribir(self.proyecto / "CLAUDE.local.md", "Mis notas.\n")

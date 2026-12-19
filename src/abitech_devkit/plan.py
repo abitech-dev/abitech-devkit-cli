@@ -81,11 +81,11 @@ def respaldar(cambios: list[Cambio], destino: Path, carpeta: Path) -> int:
 
 
 def guardados(configuracion: dict[str, Any], etiqueta: str) -> list[tuple[str, Path]]:
-    """Cada archivo que `pull` crearía, cambiaría o borraría en el repositorio."""
+    """Cada archivo que `save` crearía, cambiaría o borraría en el repositorio."""
     configuracion = config.organizacion_de(configuracion, etiqueta)
     with fs.simulado() as disco, redirect_stdout(io.StringIO()):
         for agente in adaptadores.activos(configuracion, etiqueta):
-            adaptadores.modulo(agente).ejecutar("pull", etiqueta, configuracion)
+            adaptadores.modulo(agente).ejecutar("save", etiqueta, configuracion)
     return disco.cambios()
 
 

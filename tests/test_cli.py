@@ -151,14 +151,14 @@ class EjecucionTest(unittest.TestCase):
 
         self.assertIn("Ningún proyecto tiene su destino en", mensaje)
 
-    def test_pull_con_pr_pide_un_proyecto(self) -> None:
+    def test_save_con_pr_pide_un_proyecto(self) -> None:
         for objetivo in ("todo", "global"):
             with self.subTest(objetivo=objetivo):
-                mensaje = error_de(["--central", str(self.central), "pull", objetivo, "--pr"])
+                mensaje = error_de(["--central", str(self.central), "save", objetivo, "--pr"])
 
-                self.assertIn("pull --pr pide un proyecto", mensaje)
+                self.assertIn("save --pr pide un proyecto", mensaje)
 
-    def test_pull_con_pr_lo_hace_la_propuesta(self) -> None:
+    def test_save_con_pr_lo_hace_la_propuesta(self) -> None:
         proyecto = Path(tempfile.mkdtemp())
         escribir_central(self.central, {
             "global": {"destino": str(Path(tempfile.mkdtemp())), "rutas": []},
@@ -166,7 +166,7 @@ class EjecucionTest(unittest.TestCase):
         })
 
         with mock.patch.object(cli.propuesta, "proponer", return_value=0) as proponer:
-            codigo = cli.main(["--central", str(self.central), "pull", "demo", "--pr"])
+            codigo = cli.main(["--central", str(self.central), "save", "demo", "--pr"])
 
         self.assertEqual((0, "demo"), (codigo, proponer.call_args.args[1]))
 
@@ -452,6 +452,62 @@ class EjecucionTest(unittest.TestCase):
         self.assertNotIn("Traceback", errores.getvalue())
         self.assertEqual([], list(home.iterdir()))
 
+    def guardar(self, *opciones: str, terminal: bool = False, respuesta: str = "") -> tuple[int, str]:
+        salida = io.StringIO()
+        with redirect_stdout(salida), mock.patch.object(cli.sys.stdin, "isatty", return_value=terminal), \
+                mock.patch("builtins.input", return_value=respuesta):
+            codigo = cli.main(["--central", str(self.central), "save", "global", *opciones])
+        return codigo, salida.getvalue()
+
+    def con_una_regla_editada(self) -> Path:
+        """Un global con la regla editada, otra nueva y sin una que el repositorio tiene."""
+        home = self.con_una_regla()
+        (home / "rules/core").mkdir(parents=True)
+        (home / "rules/core/00.md").write_text("editada", encoding="utf-8")
+        (home / "rules/core/01.md").write_text("nueva", encoding="utf-8")
+        (self.central / "global/rules/core/02.md").write_text("vieja", encoding="utf-8")
+        return home
+
+    def test_save_sin_terminal_ni_si_muestra_lo_que_guardaria_y_no_escribe(self) -> None:
+        self.con_una_regla_editada()
+
+        codigo, salida = self.guardar()
+
+        self.assertEqual(1, codigo)
+        self.assertIn(f"global: 3 cambios en {self.central.resolve()}", salida)
+        self.assertIn("  cambiar: global/rules/core/00.md\n", salida)
+        self.assertIn("  crear: global/rules/core/01.md\n", salida)
+        self.assertIn("  borrar: global/rules/core/02.md\n", salida)
+        self.assertIn("ATENCIÓN: se borra 1 archivo del repositorio", salida)
+        self.assertIn("use --si para guardar", salida)
+        self.assertEqual("regla", (self.central / "global/rules/core/00.md").read_text(encoding="utf-8"))
+        self.assertTrue((self.central / "global/rules/core/02.md").exists())
+
+    def test_save_con_si_guarda_sin_preguntar(self) -> None:
+        self.con_una_regla_editada()
+
+        codigo, _ = self.guardar("--si")
+
+        self.assertEqual(0, codigo)
+        self.assertEqual("editada", (self.central / "global/rules/core/00.md").read_text(encoding="utf-8"))
+        self.assertFalse((self.central / "global/rules/core/02.md").exists())
+
+    def test_save_en_terminal_guarda_solo_si_se_confirma(self) -> None:
+        self.con_una_regla_editada()
+
+        codigo, salida = self.guardar(terminal=True, respuesta="n")
+        self.assertEqual((1, "regla"), (codigo, (self.central / "global/rules/core/00.md").read_text(encoding="utf-8")))
+        self.assertIn("Nada escrito.", salida)
+        self.assertEqual(0, self.guardar(terminal=True, respuesta="s")[0])
+        self.assertEqual("editada", (self.central / "global/rules/core/00.md").read_text(encoding="utf-8"))
+
+    def test_save_sin_cambios_no_pregunta(self) -> None:
+        home = self.con_una_regla()
+        (home / "rules/core").mkdir(parents=True)
+        (home / "rules/core/00.md").write_text("regla", encoding="utf-8")
+
+        self.assertEqual((0, "global: sin cambios\n"), self.guardar())
+
     def respaldos(self) -> Path:
         return self.central / "devkit" / "respaldos"
 
@@ -598,7 +654,7 @@ class EjecucionTest(unittest.TestCase):
     def test_un_proyecto_nombrado_sin_carpeta_sale_con_2_y_dice_como_corregirlo(self) -> None:
         proyecto, _ = self.con_carpetas_que_faltan()
 
-        for verbo in ("status", "plan", "apply", "pull"):
+        for verbo in ("status", "plan", "apply", "save"):
             with self.subTest(verbo=verbo):
                 mensaje = error_de(["--central", str(self.central), verbo, "demo"])
 
@@ -615,12 +671,12 @@ class EjecucionTest(unittest.TestCase):
         self.assertIn(f"espejos en {maquina.ruta()}", mensaje)
         self.assertFalse(espejo.exists())
 
-    def test_pull_global_no_revisa_los_espejos_que_no_lee(self) -> None:
+    def test_save_global_no_revisa_los_espejos_que_no_lee(self) -> None:
         _, espejo = self.con_carpetas_que_faltan()
         errores = io.StringIO()
 
         with redirect_stdout(io.StringIO()), redirect_stderr(errores):
-            codigo = cli.main(["--central", str(self.central), "pull", "global"])
+            codigo = cli.main(["--central", str(self.central), "save", "global"])
 
         self.assertEqual((0, ""), (codigo, errores.getvalue()))
         self.assertFalse(espejo.exists())
@@ -738,8 +794,8 @@ class ConfiguracionInvalidaTest(unittest.TestCase):
         self.assertEqual(0, codigo)
 
 
-class PullSobreUnPackTest(unittest.TestCase):
-    """`pull` no escribe en un pack instalado, que la próxima versión pisaría."""
+class SaveSobreUnPackTest(unittest.TestCase):
+    """`save` no escribe en un pack instalado, que la próxima versión pisaría."""
 
     def setUp(self) -> None:
         self.central = Path(tempfile.mkdtemp()) / "central"
@@ -758,13 +814,13 @@ class PullSobreUnPackTest(unittest.TestCase):
             parche.start()
             self.addCleanup(parche.stop)
 
-    def pull(self) -> int:
+    def guardar(self) -> int:
         with redirect_stdout(io.StringIO()):
-            return cli.main(["--central", str(self.central), "pull", "global"])
+            return cli.main(["--central", str(self.central), "save", "global", "--si"])
 
     def test_se_detiene_sin_tocar_el_pack_instalado(self) -> None:
         with mock.patch.object(paquetes, "es_copia_instalada", return_value=True):
-            mensaje = error_de(["--central", str(self.central), "pull", "global"])
+            mensaje = error_de(["--central", str(self.central), "save", "global", "--si"])
 
         self.assertIn("rules", mensaje)
         self.assertIn("a.md", mensaje)
@@ -772,7 +828,7 @@ class PullSobreUnPackTest(unittest.TestCase):
 
     def test_guarda_en_un_pack_editable(self) -> None:
         with mock.patch.object(paquetes, "es_copia_instalada", return_value=False):
-            self.assertEqual(0, self.pull())
+            self.assertEqual(0, self.guardar())
 
         self.assertEqual("editada\n", (self.pack / "global/rules/a.md").read_text(encoding="utf-8"))
 

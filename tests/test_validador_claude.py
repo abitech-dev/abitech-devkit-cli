@@ -288,7 +288,7 @@ class ProyectoAutocontenidoTest(Proyecto):
         self.assertEqual([], [e for e in errores if "no viaja" in e])
 
     def test_nombrar_el_comando_devkit_en_una_regla_del_proyecto_es_error(self) -> None:
-        escribir(self.proyecto / ".claude/rules/project/architecture.md", "# Arquitectura\n\nTras editar, `devkit pull`.\n")
+        escribir(self.proyecto / ".claude/rules/project/architecture.md", "# Arquitectura\n\nTras editar, `devkit save`.\n")
 
         self.assertEqual(1, len(self.errores()))
 

@@ -42,7 +42,7 @@ que se editó allí.
       <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/destinos-dark.svg"><img alt="Destinos" src="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/destinos.svg" width="28"></picture><br><strong>Una fuente, varios destinos</strong><br>La carpeta global de cada agente y cada proyecto reciben solo lo suyo.
     </td>
     <td width="50%" valign="top">
-      <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/ida-y-vuelta-dark.svg"><img alt="Ida y vuelta" src="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/ida-y-vuelta.svg" width="28"></picture><br><strong>Ida y vuelta</strong><br><code>pull</code> trae lo editado en un proyecto y <code>status</code> muestra la diferencia antes.
+      <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/ida-y-vuelta-dark.svg"><img alt="Ida y vuelta" src="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/ida-y-vuelta.svg" width="28"></picture><br><strong>Ida y vuelta</strong><br><code>save</code> guarda lo editado en un proyecto y <code>status</code> muestra la diferencia antes.
     </td>
   </tr>
   <tr>
@@ -105,7 +105,7 @@ El ciclo de trabajo, sobre un proyecto o sobre todos:
 devkit status          # qué difiere en cada destino
 devkit plan mi-app     # qué escribiría apply
 devkit apply mi-app    # copia la versión guardada
-devkit pull mi-app     # trae lo editado al repositorio
+devkit save mi-app     # guarda lo editado en el repositorio
 ```
 
 | Verbo | Para qué |
@@ -113,7 +113,7 @@ devkit pull mi-app     # trae lo editado al repositorio
 | `status` | diferencias entre el repositorio de configuración y cada destino |
 | `plan` | lo que `apply` crearía, cambiaría o borraría |
 | `apply` | aplica el plan, tras confirmar o con `--si` |
-| `pull` | trae al repositorio lo editado en el destino |
+| `save` | guarda en el repositorio lo editado en el destino, tras confirmar o con `--si` |
 | `check` | valida las reglas y mide su costo de contexto |
 | `test` | corre los casos de comportamiento de las reglas |
 | `doctor` | revisa versiones y rutas de la máquina |

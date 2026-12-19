@@ -40,8 +40,8 @@ from abitech_devkit.errores import DevkitError
 VERBOS = {
     "status": "diferencias entre el repositorio y cada destino",
     "plan": "lo que apply crearía, cambiaría o borraría, sin escribir",
-    "pull": "trae lo editado en el destino al repositorio",
     "apply": "copia la versión guardada al destino",
+    "save": "guarda en el repositorio de configuración lo editado en el destino",
     "check": "valida la base, la biblioteca y cada proyecto con su costo de contexto",
     "test": "casos de comportamiento de un proyecto",
 }
@@ -68,11 +68,11 @@ def construir_parser() -> argparse.ArgumentParser:
         else:
             sub.add_argument("objetivo", nargs="?", default="todo",
                              help="global, un proyecto, . (el de la carpeta actual) o todo")
-        if verbo == "pull":
+        if verbo == "save":
             sub.add_argument("--pr", action="store_true",
                              help="guarda en una rama nueva sacada de main y abre su PR")
-        if verbo == "apply":
-            sub.add_argument("--si", action="store_true", help="aplica el plan sin preguntar")
+        if verbo in ("apply", "save"):
+            sub.add_argument("--si", action="store_true", help="escribe sin preguntar")
     verbo_nuevo("doctor", "versiones y rutas que necesita el motor")
     join = verbo_nuevo("join", "anota en machine.toml un repositorio de configuración clonado")
     join.add_argument("ruta", help="carpeta donde clonó el repositorio de configuración")
@@ -141,7 +141,7 @@ def exigir_configuracion_valida(configuracion: dict[str, Any], nombre: str) -> N
 def exigir_destinos(configuracion: dict[str, Any], nombre: str, verbo: str) -> None:
     """Detiene el verbo si falta la carpeta de un proyecto nombrado o un
     espejo de `global` que lee; en `todo` se omiten con aviso."""
-    if nombre == "todo" or (nombre == "global" and verbo == "pull"):
+    if nombre == "todo" or (nombre == "global" and verbo == "save"):
         return
     if nombre != "global":
         destino = plan.destino_de(configuracion, nombre)
@@ -192,16 +192,17 @@ def planificar(nombre: str, configuracion: dict[str, Any]) -> int:
     return 1 if mostrar_planes(nombre, configuracion) else 0
 
 
-def confirmar(sin_preguntar: bool) -> bool:
-    """Una sesión sin terminal no puede responder; aplica solo con `--si`."""
-    sin_terminal = "Nada escrito. Fuera de una terminal, use --si para aplicar este plan."
+def confirmar(sin_preguntar: bool, accion: str) -> bool:
+    """Una sesión sin terminal no puede responder; escribe solo con `--si`.
+    `accion` es el infinitivo de la pregunta, como «aplicar»."""
+    sin_terminal = f"Nada escrito. Fuera de una terminal, use --si para {accion} este plan."
     if sin_preguntar:
         return True
     if not sys.stdin.isatty():
         print(sin_terminal)
         return False
     try:
-        respuesta = input("¿Aplicar estos cambios? [s/N] ")
+        respuesta = input(f"¿{accion.capitalize()} estos cambios? [s/N] ")
     except EOFError:
         # En Windows el dispositivo nulo dice ser una terminal y no responde.
         print(f"\n{sin_terminal}")
@@ -229,7 +230,7 @@ def aplicar(nombre: str, configuracion: dict[str, Any], sin_preguntar: bool) -> 
     con_cambios = mostrar_planes(nombre, configuracion)
     if not con_cambios:
         return 0
-    if not confirmar(sin_preguntar):
+    if not confirmar(sin_preguntar, "aplicar"):
         return 1
     respaldar(configuracion, con_cambios)
     for etiqueta in con_cambios:
@@ -238,7 +239,7 @@ def aplicar(nombre: str, configuracion: dict[str, Any], sin_preguntar: bool) -> 
 
 
 def exigir_packs_editables(configuracion: dict[str, Any], nombre: str) -> None:
-    """Detiene `pull` si escribiría en un pack instalado, que la próxima
+    """Detiene `save` si escribiría en un pack instalado, que la próxima
     versión pisaría."""
     pisadas = []
     for etiqueta in objetivos(configuracion, nombre):
@@ -249,14 +250,46 @@ def exigir_packs_editables(configuracion: dict[str, Any], nombre: str) -> None:
             pisadas += [ruta for _, ruta in plan.guardados(configuracion, etiqueta)
                         if any(ruta.resolve().is_relative_to(raiz) for raiz in instalados)]
     if pisadas:
-        raise DevkitError("pull escribiría en un pack instalado, y su próxima versión lo pisaría:\n"
+        raise DevkitError("save escribiría en un pack instalado, y su próxima versión lo pisaría:\n"
                  + "\n".join(f"  {ruta}" for ruta in pisadas)
                  + "\nInstale el pack en modo editable desde su repositorio; nada se escribió.")
 
 
+def mostrar_guardados(nombre: str, configuracion: dict[str, Any]) -> list[str]:
+    """Imprime lo que `save` escribiría en cada repositorio y devuelve los
+    destinos que tienen algo que guardar."""
+    con_cambios = []
+    for etiqueta in objetivos(configuracion, nombre):
+        destino = plan.destino_de(configuracion, etiqueta)
+        if not fs.disco().existe(destino):
+            print(f"{etiqueta}: el destino {destino} no existe; se omite.")
+            continue
+        cambios, repositorio = plan.guardados(configuracion, etiqueta), config.organizacion_de(configuracion, etiqueta)["raiz"]
+        print(f"{etiqueta}: {f'{len(cambios)} cambios en {repositorio}' if cambios else 'sin cambios'}")
+        for operacion, ruta in cambios:
+            print(f"  {operacion}: {plan.mostrada(ruta, repositorio)}")
+        borrados = sum(operacion == "borrar" for operacion, _ in cambios)
+        if borrados:
+            print(f"  ATENCIÓN: se {'borra 1 archivo' if borrados == 1 else f'borran {borrados} archivos'} del repositorio.")
+        if cambios:
+            con_cambios.append(etiqueta)
+    return con_cambios
+
+
+def guardar(nombre: str, configuracion: dict[str, Any], sin_preguntar: bool) -> int:
+    """Muestra lo que guardaría y lo guarda tras confirmarlo; sin cambios no pregunta."""
+    exigir_packs_editables(configuracion, nombre)
+    con_cambios = mostrar_guardados(nombre, configuracion)
+    if not con_cambios:
+        return 0
+    if not confirmar(sin_preguntar, "guardar"):
+        return 1
+    for etiqueta in con_cambios:
+        sincronizar("save", etiqueta, configuracion)
+    return 0
+
+
 def sincronizar(verbo: str, nombre: str, configuracion: dict[str, Any]) -> int:
-    if verbo == "pull":
-        exigir_packs_editables(configuracion, nombre)
     quedan = [adaptadores.modulo(agente).ejecutar(verbo, etiqueta, suya)
               for etiqueta in objetivos(configuracion, nombre)
               for suya in [config.organizacion_de(configuracion, etiqueta)]
@@ -552,11 +585,11 @@ def agregar(configuracion: dict[str, Any], argumentos: argparse.Namespace) -> in
     alta.exigir_piezas(contexto, entrada.get("extends", [None])[0], entrada.get("mas", []))
     alta.exigir_entrada_aceptada(configuracion, nombre, entrada)
     falta_anotar = alta.exigir_destino_libre(nombre, carpeta)
-    # Lo propio del proyecto se guarda como en `pull`; la plantilla solo
+    # Lo propio del proyecto se guarda como en `save`; la plantilla solo
     # entra si no queda un CLAUDE.md guardado.
     propia = alta.tiene_configuracion(carpeta)
     if propia:
-        sincronizar("pull", nombre, {**configuracion, "proyectos": {
+        sincronizar("save", nombre, {**configuracion, "proyectos": {
             **configuracion["proyectos"], nombre: {**entrada, "destino": carpeta.as_posix()}}})
     de_plantilla = alta.copiar_plantilla(central, nombre)
     if propia:
@@ -651,10 +684,10 @@ def ejecutar_verbo(argumentos: argparse.Namespace) -> int:
         return planificar(argumentos.objetivo, configuracion)
     if verbo == "apply":
         return aplicar(argumentos.objetivo, configuracion, argumentos.si)
-    if verbo == "pull" and argumentos.pr:
+    if argumentos.pr:
         if argumentos.objetivo in ("todo", "global"):
-            raise DevkitError("pull --pr pide un proyecto.")
+            raise DevkitError("save --pr pide un proyecto.")
         objetivos(configuracion, argumentos.objetivo)
         return propuesta.proponer(config.organizacion_de(configuracion, argumentos.objetivo), argumentos.objetivo,
                                   lambda en_copia: sincronizar(verbo, argumentos.objetivo, en_copia))
-    return sincronizar(verbo, argumentos.objetivo, configuracion)
+    return guardar(argumentos.objetivo, configuracion, argumentos.si)

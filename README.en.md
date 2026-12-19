@@ -41,7 +41,7 @@ each project, what belongs there, and brings back what was edited there.
       <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/destinos-dark.svg"><img alt="Targets" src="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/destinos.svg" width="28"></picture><br><strong>One source, many targets</strong><br>Each agent's global folder and each project get only what is theirs.
     </td>
     <td width="50%" valign="top">
-      <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/ida-y-vuelta-dark.svg"><img alt="Round trip" src="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/ida-y-vuelta.svg" width="28"></picture><br><strong>Round trip</strong><br><code>pull</code> brings back what was edited in a project and <code>status</code> shows the diff first.
+      <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/ida-y-vuelta-dark.svg"><img alt="Round trip" src="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/ida-y-vuelta.svg" width="28"></picture><br><strong>Round trip</strong><br><code>save</code> stores what was edited in a project and <code>status</code> shows the diff first.
     </td>
   </tr>
   <tr>
@@ -105,7 +105,7 @@ The working cycle, on one project or on all of them:
 devkit status          # what differs in each target
 devkit plan my-app     # what apply would write
 devkit apply my-app    # copies the saved version
-devkit pull my-app     # brings edits back to the repository
+devkit save my-app     # stores edits in the repository
 ```
 
 | Verb | Purpose |
@@ -113,7 +113,7 @@ devkit pull my-app     # brings edits back to the repository
 | `status` | differences between the configuration repository and each target |
 | `plan` | what `apply` would create, change or delete |
 | `apply` | applies the plan, after confirming or with `--si` |
-| `pull` | brings what was edited in the target back to the repository |
+| `save` | stores what was edited in the target in the repository, after confirming or with `--si` |
 | `check` | validates the rules and measures their context cost |
 | `test` | runs the rules' behavior cases |
 | `doctor` | checks the machine's versions and paths |

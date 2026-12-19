@@ -169,14 +169,19 @@ mi-app (privado): 2 diferencias
   editada en el proyecto: rules/tech/python.md
 ```
 
-`pull` lo trae al repositorio de configuración: el `CLAUDE.md` a
-`projects/mi-app/` y la regla, a la biblioteca.
+`save` lo guarda en el repositorio de configuración: el `CLAUDE.md` en
+`projects/mi-app/` y la regla, en la biblioteca. Antes de escribir
+muestra cada archivo y pregunta.
 
 ```bash
-devkit pull mi-app
+devkit save mi-app
 ```
 
 ```text title="Salida"
+mi-app: 2 cambios en <repositorio>
+  cambiar: library/tech/backend/python.md
+  crear: projects/mi-app/CLAUDE.md
+¿Guardar estos cambios? [s/N] s
 mi-app: 1 archivos guardados; biblioteca: 1 archivos guardados
 ```
 

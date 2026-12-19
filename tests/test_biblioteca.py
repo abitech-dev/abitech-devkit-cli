@@ -233,7 +233,7 @@ class EleccionVisibleYBloqueoTest(Biblioteca):
         configuracion = self.configuracion(extends=["laravel-base"])
         self.aplicar(configuracion)
 
-        claude.ejecutar("pull", "demo", configuracion)
+        claude.ejecutar("save", "demo", configuracion)
 
         self.assertFalse((self.raiz / "projects/demo/.claude/rules/project/choices.md").exists())
 

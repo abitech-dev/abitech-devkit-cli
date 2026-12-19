@@ -22,7 +22,7 @@ los proyectos.
 __ARQUITECTURA__
 3. El agente de IA las lee al abrir el proyecto. Claude Code recibe
    `.claude/`, y Codex, Cursor, Copilot y otros leen `AGENTS.md`.
-4. `devkit pull --pr` devuelve aquí, como PR, una regla mejorada en el
+4. `devkit save --pr` devuelve aquí, como PR, una regla mejorada en el
    proyecto.
 
 ## Inicio rápido
@@ -64,7 +64,7 @@ compartido, sí.
 | --- | --- |
 | `devkit status .` | Ver si el proyecto de la carpeta actual difiere de este repositorio |
 | `devkit apply <proyecto>` | Copiar las reglas al proyecto |
-| `devkit pull <proyecto> --pr` | Proponer aquí una regla mejorada en el proyecto |
+| `devkit save <proyecto> --pr` | Proponer aquí una regla mejorada en el proyecto |
 | `devkit check <proyecto>` | Revisar el formato de las reglas y cuánto pesan |
 
 ## Estructura

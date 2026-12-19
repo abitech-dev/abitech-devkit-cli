@@ -82,7 +82,7 @@ que detiene a todos los verbos.
 Lo que lleva un proyecto es la unión de sus perfiles, más `mas`, menos
 `menos`. Un nombre de `mas` que es a la vez regla y skill cuenta como
 regla. Un error en la configuración del objetivo detiene `status`, `plan`,
-`apply` y `pull` antes de escribir; ver [Comandos](comandos.md).
+`apply` y `save` antes de escribir; ver [Comandos](comandos.md).
 
 ## Rutas
 

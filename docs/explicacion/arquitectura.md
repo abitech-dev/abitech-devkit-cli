@@ -30,7 +30,7 @@ proyecto, y su frontmatter solo admite `paths`.
 
 Por eso la fuente vive en un repositorio y cada destino recibe una copia.
 Copiar exige el camino de vuelta: `status` distingue lo editado en el
-destino de lo que cambió en el repositorio, y `pull` lo guarda.
+destino de lo que cambió en el repositorio, y `save` lo guarda.
 
 ## Tres niveles de contenido
 

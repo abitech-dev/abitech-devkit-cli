@@ -19,7 +19,7 @@ la entrada (perfil, `mas`, `menos`, modo), en la referencia de devkit.
 - [ ] 5. devkit add con lo aprobado; menos, a mano
 - [ ] 6. devkit plan y devkit apply --si
 - [ ] 7. devkit check : 0 errores
-- [ ] 8. Completar el CLAUDE.md y guardarlo con devkit pull
+- [ ] 8. Completar el CLAUDE.md y guardarlo con devkit save
 - [ ] 9. Con visto bueno, el PR del alta con git
 ```
 
@@ -60,7 +60,8 @@ antes de aplicar.
 guardó lo suyo; la plantilla de la organización solo entra si falta
 `CLAUDE.md`. Se completa con lo que el agente no deduce del código: qué
 es el proyecto, comandos de las puertas y reglas propias. Luego
-`devkit pull <nombre>` lo guarda en el repositorio de configuración.
+`devkit save <nombre>` muestra lo que guardará en el repositorio de
+configuración y `devkit save <nombre> --si` lo guarda.
 
 **9. Proponer.** Con visto bueno del usuario, en la carpeta del
 repositorio de configuración que nombró `add`:
@@ -74,7 +75,7 @@ git push -u origin alta/<nombre>
 gh pr create --fill
 ```
 
-- No con `devkit pull --pr`: deja los mismos cambios sin commit en esta
+- No con `devkit save --pr`: deja los mismos cambios sin commit en esta
   copia y el `git pull` tras el merge se detiene.
 - Sin `gh`, el PR se abre con el enlace que muestra `push`.
 - Tras el merge, `git switch main` y `git pull`.

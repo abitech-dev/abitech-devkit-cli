@@ -49,6 +49,15 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Cambiado
 
+- `pull` se llama `save`, sin alias: en git, `pull` trae lo del remoto, y
+  este verbo hace lo contrario. Como `apply`, `save` muestra cada archivo
+  que crea, cambia o borra en el repositorio de configuración, con una
+  línea `ATENCIÓN` si borra, y escribe tras confirmar o con `--si`. Fuera
+  de una terminal y sin `--si` no escribe y sale con 1. `save --pr` hace
+  lo que hacía `pull --pr`. Para migrar:
+  - En scripts y CI, `devkit pull` pasa a `devkit save --si`.
+  - `devkit apply <proyecto>` renueva el `CLAUDE.local.md` de cada
+    proyecto, que nombraba `devkit pull`.
 - La ayuda, los mensajes y la documentación llaman «repositorio de
   configuración» al repositorio que crea `init`, y «principal» al primero
   que anota `join` en la máquina; «central» deja de ser un término
@@ -57,7 +66,7 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   variable `DEVKIT_CENTRAL` y la clave `central` de `machine.toml` no
   cambian.
 - El contrato de adaptadores pasa a la versión 2: `ejecutar` recibe el
-  verbo de la CLI (`status`, `pull` o `apply`) en lugar de `estado`,
+  verbo de la CLI (`status`, `apply` o `save`) en lugar de `estado`,
   `guardar` o `restaurar`, y lee los proyectos en `configuracion["proyectos"]`,
   como en `devkit.toml`, no en `configuracion["projects"]`. Un adaptador
   propio cambia esas cadenas y declara `API_VERSION = 2`; con la 1, el

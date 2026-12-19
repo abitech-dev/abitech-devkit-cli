@@ -181,7 +181,7 @@ class CapasTest(unittest.TestCase):
         with redirect_stdout(io.StringIO()):
             claude.ejecutar("apply", "global", self.configuracion)
             escribir(self.home / "rules/core/01.md", "editada")
-            claude.ejecutar("pull", "global", self.configuracion)
+            claude.ejecutar("save", "global", self.configuracion)
 
         self.assertEqual("editada", (self.pack / "global/rules/core/01.md").read_text(encoding="utf-8"))
         self.assertFalse((self.central / "global/rules/core").exists())
@@ -215,7 +215,7 @@ class CapasTest(unittest.TestCase):
             claude.ejecutar("apply", "global", self.configuracion)
             escribir(self.home / "rules/core/02.md", "editada")
             escribir(self.home / "rules/core/03.md", "nueva")
-            claude.ejecutar("pull", "global", self.configuracion)
+            claude.ejecutar("save", "global", self.configuracion)
 
         self.assertEqual("editada", (self.pack / "global/rules/core/02.md").read_text(encoding="utf-8"))
         self.assertEqual("nueva", (self.central / "global/rules/core/03.md").read_text(encoding="utf-8"))
@@ -299,7 +299,7 @@ class AjustesPorCapasTest(unittest.TestCase):
         ajustes["permissions"] = {"deny": ["Read(z)"]}
         config.escribir_json(self.home / "settings.json", ajustes)
         with redirect_stdout(io.StringIO()):
-            claude.ejecutar("pull", "global", self.configuracion)
+            claude.ejecutar("save", "global", self.configuracion)
 
         self.assertEqual({"enabledPlugins": {"otro@mercado": True}}, config.leer_json(self.ajustes_del_central))
         self.assertEqual({"permissions": {"deny": ["Read(z)"]}, "hooks": self.hooks},

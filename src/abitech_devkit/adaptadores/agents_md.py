@@ -153,7 +153,7 @@ def ubicacion(configuracion: dict[str, Any], etiqueta: str) -> tuple[Path, Path]
 
 
 def ejecutar(accion: str, etiqueta: str, configuracion: dict[str, Any]) -> bool:
-    """Devuelve True si `status` halló diferencias; `pull` no escribe nada."""
+    """Devuelve True si `status` halló diferencias; `save` no escribe nada."""
     registro, tope = ubicacion(configuracion, etiqueta)
     if not disco().existe(tope):
         print(f"{etiqueta} (agents-md): el destino {tope} no existe; se omite.")
@@ -165,7 +165,7 @@ def ejecutar(accion: str, etiqueta: str, configuracion: dict[str, Any]) -> bool:
         for linea in lineas:
             print(f"  {linea}")
         return bool(lineas)
-    if accion == "pull":
+    if accion == "save":
         return False
     cambios, omitidos = aplicar(plan, registro, tope)
     extra = [f"omitido por ser del proyecto: {', '.join(omitidos)}"] if omitidos else []

@@ -31,9 +31,9 @@ Prioridad entre capas:
   organización entra entera tras la anterior: su `global/` y luego sus
   packs, empezando por la principal.
 - Un archivo que solo está en el destino pertenece a la primera capa que
-  tiene su entrada de `rutas`; `pull` lo guarda allí.
+  tiene su entrada de `rutas`; `save` lo guarda allí.
 - Por clave de primer nivel en `agents/claude/settings.json`. Cada clave de
-  `claves_de_ajustes` sale de la primera capa que la trae, y `pull` la
+  `claves_de_ajustes` sale de la primera capa que la trae, y `save` la
   guarda allí; la que ninguna trae va al repositorio. Un repositorio que solo
   quiere sumar `enabledPlugins` lleva un `settings.json` con esa clave y
   sigue recibiendo los permisos y hooks del pack.
@@ -136,7 +136,7 @@ point* es el del agente en `agentes`.
 | `NOMBRE` | `str` | el mismo nombre del *entry point* |
 | `API_VERSION` | `int` | `2` |
 | `CAPACIDADES` | `frozenset[str]` | lo que el agente sabe cargar, de la tabla siguiente |
-| `ejecutar(accion, etiqueta, configuracion) -> bool` | función | `accion` es el verbo `status`, `pull` o `apply`; devuelve `True` si `status` halló diferencias |
+| `ejecutar(accion, etiqueta, configuracion) -> bool` | función | `accion` es el verbo `status`, `apply` o `save`; devuelve `True` si `status` halló diferencias |
 | `retirar(etiqueta, configuracion) -> None` | función, opcional | quita lo suyo cuando el destino deja de usar el agente |
 | `validar(configuracion, etiqueta) -> bool` | función, opcional | `check` la corre tras los errores de configuración de un proyecto con carpeta en la máquina; devuelve `True` si halló errores |
 | `validar_base(configuracion) -> bool` | función, opcional | `check` sin objetivo o con `global` la corre una vez por organización, también en la CI; valida su base y su biblioteca desde las capas y devuelve `True` si halló errores |

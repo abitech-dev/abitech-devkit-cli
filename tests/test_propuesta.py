@@ -157,12 +157,12 @@ class CentralConDemo(unittest.TestCase):
 
 
 class PullPrDeLaBibliotecaTest(CentralConDemo):
-    """`pull --pr` de un proyecto del central guarda la biblioteca en la copia."""
+    """`save --pr` de un proyecto del central guarda la biblioteca en la copia."""
 
     def test_propone_la_regla_editada_en_su_familia(self) -> None:
         (self.destino / ".claude/rules/tech/laravel.md").write_text("editada\n", encoding="utf-8")
 
-        self.assertEqual(0, self.devkit("pull", "demo", "--pr"))
+        self.assertEqual(0, self.devkit("save", "demo", "--pr"))
 
         [rama] = ramas_remotas(self.origen)
         self.assertEqual("editada", git(self.origen, "show", f"{rama}:library/tech/backend/laravel.md"))
@@ -171,7 +171,7 @@ class PullPrDeLaBibliotecaTest(CentralConDemo):
 
 
 class PullPrDeLaDeclaracionTest(CentralConDemo):
-    """`pull --pr` lleva la tabla del proyecto en `devkit.toml` y su huella."""
+    """`save --pr` lleva la tabla del proyecto en `devkit.toml` y su huella."""
 
     def rama(self, archivo: str) -> str:
         [rama] = ramas_remotas(self.origen)
@@ -185,7 +185,7 @@ class PullPrDeLaDeclaracionTest(CentralConDemo):
         self.assertEqual(0, self.devkit("add", str(app), "--mas", "laravel"))
         self.assertEqual(0, self.devkit("apply", "app", "--si"))
 
-        self.assertEqual(0, self.devkit("pull", "app", "--pr"))
+        self.assertEqual(0, self.devkit("save", "app", "--pr"))
 
         declaracion = tomllib.loads(self.rama("devkit.toml"))["proyectos"]
         self.assertEqual({"modo": "privado", "mas": ["laravel"]}, declaracion["app"])
@@ -198,7 +198,7 @@ class PullPrDeLaDeclaracionTest(CentralConDemo):
         toml.write_text(texto + '\n[proyectos.otro]\nmodo = "privado"\n', encoding="utf-8")
         (self.destino / ".claude/rules/tech/laravel.md").write_text("editada\n", encoding="utf-8")
 
-        self.assertEqual(0, self.devkit("pull", "demo", "--pr"))
+        self.assertEqual(0, self.devkit("save", "demo", "--pr"))
 
         declaracion = tomllib.loads(self.rama("devkit.toml"))["proyectos"]
         self.assertEqual(["claude"], declaracion["demo"]["agentes"])
@@ -207,7 +207,7 @@ class PullPrDeLaDeclaracionTest(CentralConDemo):
     def test_con_la_tabla_igual_no_toca_devkit_toml_ni_el_bloqueo(self) -> None:
         (self.destino / ".claude/rules/tech/laravel.md").write_text("editada\n", encoding="utf-8")
 
-        self.assertEqual(0, self.devkit("pull", "demo", "--pr"))
+        self.assertEqual(0, self.devkit("save", "demo", "--pr"))
 
         [rama] = ramas_remotas(self.origen)
         cambiados = git(self.origen, "diff", "--name-only", "main", rama).splitlines()

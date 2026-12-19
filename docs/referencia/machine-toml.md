@@ -40,7 +40,7 @@ mi-proyecto = "~/dev/mi-proyecto"
   aquí; en un `devkit.toml` son un error.
 - Un nombre de `[destinos]` que no es `global` ni un proyecto de alguna
   organización de la máquina se informa y se ignora.
-- `apply` y `status` recorren los `espejos`; `pull` no los lee.
+- `apply` y `status` recorren los `espejos`; `save` no los lee.
 - Una ruta de Windows va con barras `/` (`"C:/dev/mi-proyecto"`) o entre
   comillas simples. Entre comillas dobles, `\` abre una secuencia de
   escape y el archivo no se lee; el error dice la línea y la columna.

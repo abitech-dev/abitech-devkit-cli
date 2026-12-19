@@ -25,7 +25,7 @@ error si se nombra.
 | `status` | `[objetivo]` | diferencias entre el repositorio y cada destino, por agente, y si el repositorio de configuración no trajo lo nuevo de `origin` | hay diferencias o falta un `git pull` |
 | `plan` | `[objetivo]` | lo que `apply` crearía, cambiaría o borraría, sin escribir | hay cambios |
 | `apply` | `[objetivo] [--si]` | muestra el plan y, confirmado o con `--si`, respalda lo que borra o cambia y copia la versión guardada al destino | no se confirmó |
-| `pull` | `[objetivo] [--pr]` | trae al repositorio lo editado en el destino; con `--pr`, en una rama nueva con su PR | — |
+| `save` | `[objetivo] [--si] [--pr]` | muestra lo que guardaría en el repositorio de configuración, con cada archivo que crea, cambia o borra, y, confirmado o con `--si`, guarda lo editado en el destino; con `--pr`, en una rama nueva con su PR, sin preguntar | no se confirmó |
 | `check` | `[objetivo]` | valida la base, la biblioteca y cada proyecto, con el costo de sus `muestras` | algo no pasa |
 | `test` | `<proyecto> [opciones…]` | casos de comportamiento de las reglas; las opciones van al probador | algún caso falla |
 | `doctor` | | versiones y rutas que necesita el motor, los packs instalados y si la configuración carga | falta git, un pack no cumple el contrato, o el repositorio de configuración no se encuentra o no carga |
@@ -36,7 +36,7 @@ error si se nombra.
 
 Todo verbo sale con 0 cuando no hay nada que señalar y con 2 ante un
 error: `devkit.toml` inválido, un destino desconocido, el repositorio de
-configuración sin encontrar, un fallo de `pull --pr`, de `join`, de `init` o de `add`, o un uso incorrecto de los
+configuración sin encontrar, un fallo de `save --pr`, de `join`, de `init` o de `add`, o un uso incorrecto de los
 argumentos. El motivo va a stderr. Así, un script o un hook distingue «hay
 diferencias» (1) de «no se pudo mirar» (2).
 
@@ -53,10 +53,10 @@ escribió.»; lo ya escrito queda.
   hooks)`.
 - Si falta la carpeta de `[global]`, como `~/.claude` antes de abrir
   Claude Code, `plan` y `status` listan lo que `apply global` crearía y
-  `apply` la crea. En `status`, `plan`, `apply` y `pull`, un proyecto
+  `apply` la crea. En `status`, `plan`, `apply` y `save`, un proyecto
   nombrado cuya carpeta no existe sale con 2 y dice qué ruta corregir en
   [machine.toml](machine-toml.md). Lo mismo un espejo de `global` que no
-  existe, salvo en `pull`, que no lee los espejos. En `todo` se omiten con
+  existe, salvo en `save`, que no lee los espejos. En `todo` se omiten con
   un aviso.
 - `status global` compara también las claves de `settings.json` que nombra
   `claves_de_ajustes`, en el destino y en cada espejo, y las informa en
@@ -71,15 +71,17 @@ escribió.»; lo ya escrito queda.
   bajo `fuera-del-destino/` con su ruta completa. Una línea dice dónde
   quedó. Si solo crea archivos, no deja respaldo. Otro `apply` en el mismo
   segundo suma `-2`, `-3`… a la carpeta y no pisa el respaldo anterior.
-- `apply` sin terminal, como en una sesión de un agente, no pregunta: sin
-  `--si` termina con «Nada escrito».
+- `apply` y `save` sin terminal, como en una sesión de un agente, no
+  preguntan: sin `--si` terminan con «Nada escrito».
+- `save` cierra la lista de un destino con una línea `ATENCIÓN` si borra
+  archivos del repositorio. No deja respaldo: lo guardado está en git.
 - `apply` en un proyecto instala además el hook `commit-msg` de git, si
   `[global]` declara `verificador_de_commits` y el repositorio o un pack traen
   ese script. Respeta un `commit-msg` propio y `core.hooksPath`.
 - `check` y `test` corren el `validar` y el `probar` de cada agente activo
   que los declara. `check` sin objetivo o con `global` corre además su
   `validar_base` en cada organización.
-- `pull <proyecto> --pr` guarda en una copia aparte (`git worktree`) sacada
+- `save <proyecto> --pr` guarda en una copia aparte (`git worktree`) sacada
   de la rama principal de `origin`, hace el commit, sube la rama
   `devkit/guardar-<proyecto>-<fecha>` y abre el PR con `gh`, si está
   instalado. No toca la rama ni los archivos del repositorio en uso. Si la
@@ -96,12 +98,12 @@ escribió.»; lo ya escrito queda.
   en su repositorio o en un pack como `estandar`, y abre sesiones con
   `claude`. Sin probador, sin casos o sin `claude` en el PATH sale con 2 y
   dice qué falta; `check` no lo necesita.
-- `status`, `plan`, `apply` y `pull` se detienen sin escribir ante un
+- `status`, `plan`, `apply` y `save` se detienen sin escribir ante un
   error de `devkit.toml` que toque al objetivo: un valor fuera del esquema,
   como un `modo` mal escrito o una tabla desconocida, un perfil que no
   existe o algo en `mas` o `menos` que no está en la biblioteca. El error
   de otro proyecto no los detiene; `check` lo informa.
-- `pull` se detiene sin escribir si guardaría algo dentro de un pack
+- `save` se detiene sin escribir si guardaría algo dentro de un pack
   instalado desde PyPI, porque su próxima versión lo pisaría. Para editar
   un pack se instala en modo editable desde su repositorio.
 - `check` muestra también los errores que no son de un proyecto, como una
@@ -157,7 +159,7 @@ escribió.»; lo ya escrito queda.
   entrada, como una regla de `--mas` sin otra que requiere; el error lista
   todo lo que falta y el `--perfil` y `--mas` con que repetir.
 - `add` en una carpeta que ya tiene `CLAUDE.md` o `.claude/` guarda lo que
-  el proyecto tiene, como `devkit pull`, sin `.claude/settings.local.json`.
+  el proyecto tiene, como `devkit save`, sin `.claude/settings.local.json`.
   Así el primer `apply` no pisa ese `CLAUDE.md` ni lo guardado de
   `.claude/`. La plantilla solo da el `CLAUDE.md` guardado si el proyecto
   no trae uno.
