@@ -75,8 +75,8 @@ respuesta del agente:
 | Respuestas que siguen la convención de la regla | **98 %** | 5 % |
 
 Claude Code carga las reglas por ruta, y `check` vigila ese presupuesto de
-contexto. Son unos 5k tokens fijos y unos 10k al tocar un archivo, con un
-tope de 20k.
+contexto. Son unos 8k tokens fijos y unos 16k al tocar un archivo, con un
+tope de 31k.
 
 Medido en Claude Code con `claude-haiku-5-5`, en 600 sesiones de 60 casos de
 42 de las 48 reglas de la biblioteca. Fecha, método, límites y cómo

@@ -95,7 +95,7 @@ escribió.»; lo ya escrito queda.
 - `check <proyecto>` valida con el motor, sin scripts de un pack, las
   reglas, skills, `CLAUDE.md` y hooks del proyecto. Las compara con la base
   de su organización, leída de sus capas y no de `~/.claude`, y mide el
-  costo de cada una de sus `muestras`; pasar de 20 000 tokens es error.
+  costo de cada una de sus `muestras`; pasar de 31 000 tokens es error.
 - `test` corre el probador de casos que trae la base de la organización,
   en su repositorio o en un pack como `estandar`, y abre sesiones con
   `claude`. Sin probador, sin casos o sin `claude` en el PATH sale con 2 y

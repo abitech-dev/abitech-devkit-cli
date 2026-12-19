@@ -47,7 +47,7 @@ rotas, nombres fuera de convención, frases repetidas entre reglas, copias
 desfasadas o cargadas dos veces, `name`/`description` de skills y forma
 de los hooks. Este pack le suma historial, títulos en mayúsculas y el
 ancho de las reglas propias. Da el costo de cada archivo de `muestras`
-del proyecto y pasar de 20 mil tokens es error; el objetivo de `core/08`
+del proyecto y pasar de 31 mil tokens es error; el objetivo de `core/08`
 lo juzga quien escribe. Para medir otro archivo, se suma a `muestras`.
 `devkit check global` valida la base y la biblioteca, como hace la CI con
 `devkit --central . check`.

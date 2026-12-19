@@ -39,24 +39,24 @@ Haiku. De las 14 reglas de la base, 4 tienen casos, que esta cifra no cuenta.
 El contexto que ocupan las reglas es un presupuesto que `check` vigila.
 Frente a no tener reglas, se paga más contexto.
 
-| Medida | Tokens estimados |
+| Medida | Tokens |
 | --- | --- |
-| Piso de toda sesión, con las reglas sin `paths` y el `CLAUDE.md` | unos 5k |
-| Al tocar un archivo, mediana | unos 10k |
-| Tope por archivo que impone `check` | 20k |
+| Piso de toda sesión, con las reglas sin `paths` y el `CLAUDE.md` | unos 8k |
+| Al tocar un archivo, mediana | unos 16k |
+| Tope por archivo que impone `check` | 31k |
 
-Son medianas de 22 proyectos del autor. El proyecto de ejemplo da unos 4k de
-piso y unos 8k al tocar un archivo. Los tokens reales son alrededor de 1,5
-veces los estimados; lo explica [la calibración](#el-presupuesto-de-contexto).
+Son medianas de 22 proyectos del autor. El proyecto de ejemplo da unos 6k de
+piso y unos 12k al tocar un archivo. Los tokens salen de los bytes con el
+factor de [la calibración](#el-presupuesto-de-contexto).
 
 ## Cuándo se midió cada cifra
 
 | Medida | Fecha | Motor y pack | Commit |
 | --- | --- | --- | --- |
 | Efecto de cada regla | 2026-12-19 | 0.10.6 | `98cab09` |
-| Cifras del motor y proyecto de ejemplo | 2026-12-19 | 0.10.6 | `535c4d1` |
-| Contexto en los proyectos del autor | 2026-12-18 | 0.10.6 | `568b093` |
-| Calibración de tokens | 2026-12-19 | 0.10.6 | `535c4d1` |
+| Cifras del motor | 2026-12-19 | 0.10.6 | `535c4d1` |
+| Contexto en los proyectos del autor, en bytes | 2026-12-18 | 0.10.6 | `568b093` |
+| Calibración y contexto del proyecto de ejemplo | 2026-12-19 | 0.10.6 | `d0dfde5` |
 
 ## El efecto de cada regla
 
@@ -100,21 +100,22 @@ patrones que la respuesta debe tener o no tener.
 Claude Code carga una regla con `paths` solo al tocar un archivo que
 coincide; las reglas sin `paths` y el `CLAUDE.md` cargan en toda sesión. El
 motor reparte a cada proyecto solo las reglas de su stack y `check` falla si
-un archivo de `muestras` carga más de 20k tokens estimados.
+un archivo de `muestras` carga más de 31k tokens.
 
+- **Calibración.** `check` divide los bytes de las reglas entre 2,25. El
+  factor sale del uso que informa `claude -p --output-format json` con y sin
+  las reglas en un `CLAUDE.md`. Las 14 reglas de la base, 53 KB, ocupan
+  23 578 tokens con `claude-haiku-5-5` y con `claude-sonnet-5-5`, y 60 KB de
+  la biblioteca ocupan 26 721 con Haiku. Es una estimación; otro texto u
+  otro tokenizador dan otra cifra.
 - **Proyectos del autor.** En 22 proyectos con 89 muestras, el piso mediano
-  es de unos 5k tokens, la mediana al tocar una muestra de unos 10k y
-  ninguna muestra pasa de 20k.
+  es de unos 8k tokens, la mediana al tocar una muestra de unos 16k y
+  ninguna muestra pasa de 31k. Se midió en bytes y se pasó a tokens con el
+  factor de la calibración.
 - **Proyecto de ejemplo.** Un proyecto Laravel, Inertia y Vue creado con
-  `devkit init`, `add` y `apply` tiene un piso de unos 4k tokens y carga unos
-  5k al tocar un controlador, unos 8k al tocar una prueba y unos 10k al
+  `devkit init`, `add` y `apply` tiene un piso de unos 6k tokens y carga unos
+  8k al tocar un controlador, unos 12k al tocar una prueba y unos 15k al
   tocar una pantalla Vue.
-- **Calibración.** Los tokens se estiman a 3,5 caracteres por token, y la
-  estimación solo da el orden de magnitud. Medidas con el uso que informa
-  `claude -p --output-format json`, con y sin ellas en un `CLAUDE.md`, las 14
-  reglas de la base, 53 KB, ocupan 23 578 tokens con `claude-haiku-5-5` y con
-  `claude-sonnet-5-5`, 2,25 bytes por token. Los tokens reales son alrededor de 1,5 veces los
-  estimados, y el tope de 20k de `check` equivale a unos 30k reales.
 - **Una sesión toca varios archivos.** Las reglas de cada archivo tocado se
   suman, así que una sesión larga carga más que la mediana por archivo. La
   cifra tampoco cuenta las descripciones de las skills ni lo que inyectan

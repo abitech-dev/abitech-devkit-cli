@@ -74,8 +74,8 @@ answer:
 | Answers that follow the rule's convention | **98%** | 5% |
 
 Claude Code loads the rules by path, and `check` watches that context
-budget. It is about 5k fixed tokens and about 10k when a file is touched,
-with a 20k cap.
+budget. It is about 8k fixed tokens and about 16k when a file is touched,
+with a 31k cap.
 
 Measured on Claude Code with `claude-haiku-5-5`, over 600 sessions of 60
 cases from 42 of the 48 library rules. Date, method, limits and how to

@@ -56,6 +56,11 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Cambiado
 
+- `check` cuenta los tokens con 2,25 bytes por token, medidos con
+  `claude -p`, y su tope sube de 20 000 a 31 000 tokens. Salvo lo que carga
+  entre 69 750 y 70 000 bytes, cada archivo queda del mismo lado del tope.
+  La constante `CARACTERES_POR_TOKEN` del validador se llama
+  `BYTES_POR_TOKEN`; un script que la lea cambia el nombre.
 - «Resultados medidos» rotula cada cifra por su dueño (motor, pack o Claude
   Code), con columnas «Con la regla» y «Sin la regla», la fecha, la versión
   y el commit de cada medición. Las 600 sesiones se repiten con
