@@ -46,7 +46,7 @@ def es_central(carpeta: Path) -> bool:
 
 
 def no_es_central(carpeta: Path) -> str:
-    return f"{carpeta} no es un repositorio central: a su devkit.toml le falta [global]."
+    return f"{carpeta} no sirve como repositorio de configuración principal, porque a su devkit.toml le falta [global]."
 
 
 def ubicar_central(maquina: dict[str, Any], desde: Path, indicada: str | None = None) -> Path:
@@ -60,7 +60,7 @@ def ubicar_central(maquina: dict[str, Any], desde: Path, indicada: str | None = 
     for carpeta in (desde.resolve(), *desde.resolve().parents):
         if es_central(carpeta):
             return carpeta
-    raise DevkitError(f"No se encuentra el repositorio central. Clónelo y súmelo con `devkit join <ruta>`, "
+    raise DevkitError(f"No se encuentra el repositorio de configuración. Clónelo y súmelo con `devkit join <ruta>`, "
                      f"que lo anota en {ruta()}, o indíquelo con {VARIABLE_DEL_CENTRAL} o --central.")
 
 
@@ -73,7 +73,7 @@ def unir(central: Path, archivo: Path) -> None:
     if actual and expandir(actual) == central:
         return
     if actual:
-        raise DevkitError(f"Esta máquina ya usa {actual} como central. Cámbielo en {archivo} "
+        raise DevkitError(f"Esta máquina ya usa {actual} como repositorio principal. Cámbielo en {archivo} "
                          f"si quiere usar {central}.")
     previo = archivo.read_text(encoding="utf-8") if archivo.exists() else ""
     # Una clave suelta va antes de toda tabla; al inicio siempre es válida.

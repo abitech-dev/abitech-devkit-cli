@@ -23,7 +23,7 @@ def instalar_hook_de_commits(configuracion: dict[str, Any], etiqueta: str) -> No
     if hook and fs.disco().existe(destino):
         verificador = configuracion["contexto"].ubicar("global", hook) / hook
         if not fs.disco().existe(verificador):
-            print(f"{etiqueta}: hook commit-msg omitido; ni el central ni un pack traen {hook}")
+            print(f"{etiqueta}: hook commit-msg omitido; ni el repositorio de configuración ni un pack traen {hook}")
             return
         estado = git.instalar_commit_msg(destino, verificador)
         if estado != "al día":

@@ -100,13 +100,14 @@ class CentralTest(unittest.TestCase):
         with self.assertRaises(DevkitError) as error:
             maquina.ubicar_central({"central": str(self.raiz)}, self.raiz)
 
-        self.assertIn("no es un repositorio central", str(error.exception))
+        self.assertIn("no sirve como repositorio de configuración principal", str(error.exception))
 
     def test_sin_nada_dice_como_indicarlo(self) -> None:
         with self.assertRaises(DevkitError) as error:
             maquina.ubicar_central({}, self.raiz)
 
         self.assertIn("machine.toml", str(error.exception))
+        self.assertIn("No se encuentra el repositorio de configuración.", str(error.exception))
 
     def test_un_repositorio_con_global_y_sin_carpeta_global_es_central(self) -> None:
         escribir(self.raiz / "devkit.toml", 'paquetes = ["estandar"]\n\n[global]\ndestino = "~/.claude"\n')

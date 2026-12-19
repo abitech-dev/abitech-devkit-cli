@@ -49,6 +49,13 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Cambiado
 
+- La ayuda, los mensajes y la documentación llaman «repositorio de
+  configuración» al repositorio que crea `init`, y «principal» al primero
+  que anota `join` en la máquina; «central» deja de ser un término
+  público. `doctor` muestra ese repositorio en la línea `config` y si la
+  configuración carga en la línea `carga`. La opción `--central`, la
+  variable `DEVKIT_CENTRAL` y la clave `central` de `machine.toml` no
+  cambian.
 - El contrato de adaptadores pasa a la versión 2: `ejecutar` recibe el
   verbo de la CLI (`status`, `pull` o `apply`) en lugar de `estado`,
   `guardar` o `restaurar`, y lee los proyectos en `configuracion["proyectos"]`,

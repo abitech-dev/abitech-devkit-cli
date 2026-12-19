@@ -363,7 +363,7 @@ def escribir_eleccion(configuracion: dict[str, Any], etiqueta: str, proyecto: Pa
             disco().borrar(ruta)
         return
     lineas = ["# Elección del proyecto", "",
-              "Generado desde la configuración central de la organización; no se edita aquí.", "",
+              "Generado desde el repositorio de configuración de la organización; no se edita aquí.", "",
               f"- Prácticas: {', '.join(practicas)}", ""]
     escribir_texto(ruta, "\n".join(lineas))
 
@@ -625,7 +625,7 @@ def probar(configuracion: dict[str, Any], etiqueta: str, opciones: list[str]) ->
     script = configuracion["contexto"].ubicar("global", PROBADOR) / PROBADOR
     if not disco().existe(script):
         raise DevkitError(f"{etiqueta}: ningún pack de su organización trae el probador de casos ({PROBADOR}) "
-                          "ni está en global/ del central, así que `test` no tiene con qué correr. "
+                          "ni está en global/ del repositorio de configuración, así que `test` no tiene con qué correr. "
                           "`check` valida sin él.")
     casos = casos_de_la_biblioteca(configuracion, etiqueta)
     if not (casos or script.with_name("rule-cases.json").exists() or (destino / ".claude/rule-cases.json").exists()):

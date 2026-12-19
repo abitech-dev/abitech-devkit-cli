@@ -50,7 +50,7 @@ VERBOS = {
 def construir_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="devkit", description=__doc__.splitlines()[0])
     parser.add_argument("--version", action="version", version=f"devkit {__version__}")
-    ayuda_del_central = "ruta del repositorio central; pisa la de machine.toml"
+    ayuda_del_central = "ruta del repositorio de configuración principal; pisa la clave central de machine.toml"
     parser.add_argument("--central", help=ayuda_del_central)
     # Tras el verbo también vale; sin indicarla ahí, no pisa la de antes.
     comun = argparse.ArgumentParser(add_help=False)
@@ -74,8 +74,8 @@ def construir_parser() -> argparse.ArgumentParser:
         if verbo == "apply":
             sub.add_argument("--si", action="store_true", help="aplica el plan sin preguntar")
     verbo_nuevo("doctor", "versiones y rutas que necesita el motor")
-    join = verbo_nuevo("join", "anota en machine.toml el repositorio central")
-    join.add_argument("ruta", help="carpeta donde clonó el repositorio de su organización")
+    join = verbo_nuevo("join", "anota en machine.toml un repositorio de configuración clonado")
+    join.add_argument("ruta", help="carpeta donde clonó el repositorio de configuración")
     init = verbo_nuevo("init", "crea el repositorio de configuración de una organización")
     init.add_argument("ruta", help="carpeta nueva, por ejemplo acme-devkit-config")
     detect = verbo_nuevo("detect", "reglas de la biblioteca que corresponden a un proyecto")
@@ -363,9 +363,9 @@ def configuracion_cargada(central: Path, datos_de_maquina: dict[str, Any]) -> in
     try:
         config.cargar(central, datos_de_maquina)
     except DevkitError as error:
-        print(f"config   {error}")
+        print(f"carga    {error}")
         return 1
-    print("config   ok")
+    print("carga    ok")
     return 0
 
 
@@ -397,9 +397,9 @@ def doctor(indicada: str | None) -> int:
         central = maquina.ubicar_central(datos_de_maquina, Path.cwd(), indicada)
     except DevkitError as error:
         fallos += 1
-        print(f"central  {error}")
+        print(f"config   {error}")
     else:
-        print(f"central  {central} ok")
+        print(f"config   {central} ok")
         fallos += configuracion_cargada(central, datos_de_maquina)
         version_fijada(central)
     for programa in ("git", "claude", "uv"):
@@ -422,7 +422,7 @@ def unirse(ruta: str) -> int:
         maquina.sumar_organizacion(repositorio, archivo)
         central = maquina.expandir(principal)
         print(f"join: esta máquina suma la organización {maquina.nombre_de_organizacion(repositorio)} "
-              f"({repositorio}) junto a {central} (en {archivo}).")
+              f"({repositorio}) junto a la principal, {central} (en {archivo}).")
     else:
         maquina.unir(repositorio, archivo)
         central = repositorio

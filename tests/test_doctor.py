@@ -77,7 +77,10 @@ class DoctorTest(unittest.TestCase):
         self.assertIn("packs    Dos paquetes registran acme", lineas)
 
     def test_carga_la_configuracion(self) -> None:
-        self.assertEqual("config   ok", self.linea("config"))
+        self.assertEqual("carga    ok", self.linea("carga"))
+
+    def test_nombra_el_repositorio_de_configuracion(self) -> None:
+        self.assertEqual(f"config   {self.central.resolve()} ok", self.linea("config"))
 
     def test_informa_si_la_configuracion_no_carga(self) -> None:
         config.escribir_toml(self.central / "devkit.toml", {
@@ -87,7 +90,7 @@ class DoctorTest(unittest.TestCase):
         codigo, lineas = self.doctor()
 
         self.assertEqual(1, codigo)
-        self.assertIn("config   Pack sin instalar en devkit.toml: falta; instalados: ninguno.", lineas)
+        self.assertIn("carga    Pack sin instalar en devkit.toml: falta; instalados: ninguno.", lineas)
 
     def test_la_version_fijada_coincide(self) -> None:
         (self.central / "requirements.txt").write_text(f"abitechdev-devkit=={__version__}\n", encoding="utf-8")

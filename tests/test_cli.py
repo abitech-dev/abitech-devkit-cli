@@ -668,14 +668,6 @@ class EjecucionTest(unittest.TestCase):
         self.assertIn("acme", salida.getvalue())
         self.assertIn("erp", salida.getvalue())
 
-    def test_doctor_dice_donde_esta_el_central(self) -> None:
-        salida = io.StringIO()
-
-        with redirect_stdout(salida):
-            cli.main(["--central", str(self.central), "doctor"])
-
-        self.assertIn(f"central  {self.central.resolve()} ok", salida.getvalue())
-
 
 class ConfiguracionInvalidaTest(unittest.TestCase):
     """Un error de devkit.toml detiene el verbo antes de escribir."""

@@ -74,7 +74,7 @@ def llevar_declaracion(origen: Path, copia: Path, etiqueta: str) -> bool:
 def proponer(configuracion: dict[str, Any], etiqueta: str, guardar: Callable[[dict[str, Any]], object]) -> int:
     carpeta = config.carpeta_del_proyecto(configuracion, etiqueta)
     if es_de_wsl(carpeta):
-        raise DevkitError("pull --pr no admite una central dentro de WSL; use pull sin --pr.")
+        raise DevkitError("pull --pr no admite un repositorio de configuración dentro de WSL; use pull sin --pr.")
     repositorio = Path(git(carpeta, "rev-parse", "--show-toplevel")).resolve()
     git(repositorio, "fetch", "-q", "origin")
     base = rama_principal(repositorio)
