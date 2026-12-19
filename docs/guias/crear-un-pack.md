@@ -1,4 +1,4 @@
-# Crear un pack de contenido
+# Crear un pack
 
 Un pack reparte reglas, skills y perfiles entre varios repositorios
 de configuración sin copiarlos. Es un paquete de Python que registra una
@@ -8,7 +8,7 @@ carpeta de contenido, y cada repositorio lo activa por nombre.
 
     - Un repositorio de configuración con el que `devkit apply` ya configura
       proyectos
-      ([tutorial](../tutoriales/repositorio-a-mano.md)).
+      ([Empezar sin el pack](empezar-sin-el-pack.md)).
     - El contrato que debe cumplir figura en
       [Contratos](../referencia/contratos.md#pack).
 

@@ -1,13 +1,18 @@
-# Repositorio de configuración a mano
+# Empezar sin el pack
 
-Un repositorio de configuración de prueba, en una carpeta aparte
-que no toca `~/.claude`. Lleva una regla global y una de biblioteca, un
-proyecto que recibe solo la suya y una edición que vuelve del proyecto al
-repositorio.
+Para quien ya tiene sus reglas y quiere repartirlas con el motor solo, sin
+el pack `estandar`. Arma a mano, en una carpeta de prueba, un repositorio
+de configuración con una regla de la base y una de la biblioteca, un
+proyecto que recibe solo la suya y una edición que vuelve al repositorio.
+
+`devkit init`, con el motor instalado sin pack, crea un repositorio con
+`paquetes = []` y una regla de ejemplo. Esta guía lo arma a mano para ver
+qué hace cada pieza.
 
 !!! note "Requisitos"
 
-    `devkit` instalado ([Inicio](../index.md#instalación)) y git.
+    - El motor instalado con `uv tool install abitechdev-devkit`, y git.
+    - Los comandos son de Bash, que sirve en Linux, macOS, WSL y Git Bash.
 
 ## 1. Una carpeta de prueba
 
@@ -18,17 +23,9 @@ mkdir -p devkit-config/global/rules/core devkit-config/library/tech/backend mi-a
 
 `XDG_CONFIG_HOME` aparta el `machine.toml` de prueba del real:
 
-=== "Bash"
-
-    ```bash
-    export XDG_CONFIG_HOME=~/prueba-devkit/xdg
-    ```
-
-=== "PowerShell"
-
-    ```powershell
-    $env:XDG_CONFIG_HOME = "$HOME/prueba-devkit/xdg"
-    ```
+```bash
+export XDG_CONFIG_HOME=~/prueba-devkit/xdg
+```
 
 ## 2. El repositorio de configuración
 
@@ -84,12 +81,12 @@ aquí desvía la base global a `claude-global/`:
 
 ```bash
 mkdir -p xdg/devkit
-cat > xdg/devkit/machine.toml <<EOF
-central = "$HOME/prueba-devkit/devkit-config"
+cat > xdg/devkit/machine.toml <<'EOF'
+central = "~/prueba-devkit/devkit-config"
 
 [destinos]
-global = "$HOME/prueba-devkit/claude-global"
-mi-app = "$HOME/prueba-devkit/mi-app"
+global = "~/prueba-devkit/claude-global"
+mi-app = "~/prueba-devkit/mi-app"
 EOF
 git -C mi-app init -q
 devkit doctor
@@ -191,18 +188,8 @@ elija `python` recibe la regla nueva en su próximo `apply`.
 
 ## Qué sigue
 
-<div class="grid cards dk-tres" markdown>
-
--   :material-file-cog-outline:{ .lg } __Cada clave__
-
-    [:octicons-arrow-right-24: Referencia de devkit.toml](../referencia/devkit-toml.md)
-
--   :material-lock-outline:{ .lg } __Privado o compartido__
-
-    [:octicons-arrow-right-24: Modos de un proyecto](../explicacion/modos.md)
-
--   :material-broom:{ .lg } __Borrar la prueba__
-
-    `rm -rf ~/prueba-devkit` y `unset XDG_CONFIG_HOME`.
-
-</div>
+Cada clave de `devkit.toml` figura en su
+[referencia](../referencia/devkit-toml.md), y la diferencia entre un
+proyecto privado y uno compartido, en
+[Modos privado y compartido](../explicacion/modos.md). La prueba se borra
+con `rm -rf ~/prueba-devkit` y `unset XDG_CONFIG_HOME`.

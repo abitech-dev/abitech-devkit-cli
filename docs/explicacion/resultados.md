@@ -200,7 +200,7 @@ uv run python packages/pack/scripts/check_library_cases.py --uno-por-regla \
 Las cifras del motor y del contexto salen de la máquina donde se corren. El
 proyecto de ejemplo se arma en una carpeta de prueba, con `HOME` y
 `XDG_CONFIG_HOME` apartados como en el
-[tutorial](../tutoriales/primera-organizacion.md):
+[tutorial](../tutoriales/primeros-pasos.md):
 
 ```bash
 mkdir -p "$HOME/.claude"

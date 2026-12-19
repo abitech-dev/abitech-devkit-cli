@@ -8,7 +8,7 @@ misma fuente que usa Claude Code.
 
     - Un repositorio de configuración con el que `devkit apply` ya configura
       proyectos
-      ([tutorial](../tutoriales/repositorio-a-mano.md)).
+      ([Empezar sin el pack](empezar-sin-el-pack.md)).
 
 ## 1. Declarar el agente en el proyecto
 

@@ -8,7 +8,7 @@ un módulo de Python que el motor llama en cada `status`, `apply` y
 
     - Un repositorio de configuración con el que `devkit apply` ya configura
       proyectos
-      ([tutorial](../tutoriales/repositorio-a-mano.md)).
+      ([Empezar sin el pack](empezar-sin-el-pack.md)).
     - El contrato que debe cumplir figura en
       [Contratos](../referencia/contratos.md#adaptador).
 
