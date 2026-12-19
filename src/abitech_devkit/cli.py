@@ -45,7 +45,6 @@ VERBOS = {
     "check": "valida la base, la biblioteca y cada proyecto con su costo de contexto",
     "test": "casos de comportamiento de un proyecto",
 }
-PYTHON_MINIMO = (3, 11)
 
 
 def construir_parser() -> argparse.ArgumentParser:
@@ -95,7 +94,7 @@ def construir_parser() -> argparse.ArgumentParser:
 
 
 def objetivos(configuracion: dict[str, Any], nombre: str) -> list[str]:
-    sin_destino = configuracion.get("sin_destino", [])
+    sin_destino = configuracion["sin_destino"]
     todos = ["global", *[p for p in configuracion["projects"] if p not in sin_destino]]
     elegidos = [t for t in todos if nombre in ("todo", t)]
     if not elegidos:
@@ -388,10 +387,7 @@ def version_fijada(central: Path) -> None:
 def doctor(indicada: str | None) -> int:
     """Lo que el motor necesita en esta máquina, una línea por pieza; no escribe nada."""
     fallos = 0
-    python = ".".join(map(str, sys.version_info[:3]))
-    vigente = sys.version_info >= PYTHON_MINIMO
-    fallos += not vigente
-    print(f"python   {python} {'ok' if vigente else 'pide 3.11 o mayor'} ({platform.system()})")
+    print(f"python   {'.'.join(map(str, sys.version_info[:3]))} ({platform.system()})")
     print(f"devkit   {__version__}")
     fallos += packs_instalados()
     archivo = maquina.ruta()

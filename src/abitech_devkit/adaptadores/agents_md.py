@@ -83,10 +83,6 @@ def plan_proyecto(configuracion: dict[str, Any], etiqueta: str) -> dict[Path, Pa
     return plan
 
 
-def agents_md_global(configuracion: dict[str, Any]) -> str:
-    return cast(str, plan_global(configuracion)[home_codex() / "AGENTS.md"])
-
-
 def agents_md_proyecto(configuracion: dict[str, Any], etiqueta: str) -> str:
     destino = expandir(configuracion["projects"][etiqueta]["destino"])
     return cast(str, plan_proyecto(configuracion, etiqueta)[destino / "AGENTS.md"])
