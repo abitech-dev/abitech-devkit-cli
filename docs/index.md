@@ -16,7 +16,7 @@ hide:
 <code>devkit</code> lleva a cada agente y a cada proyecto solo lo suyo, y
 trae de vuelta lo que se edita allí.</p>
 
-[Empezar en 15 minutos :material-arrow-right:](tutoriales/primera-organizacion.md){ .md-button .md-button--primary }
+[Empezar :material-arrow-right:](tutoriales/primera-organizacion.md){ .md-button .md-button--primary }
 [Ver en GitHub :fontawesome-brands-github:](https://github.com/abitech-dev/abitech-devkit-cli){ .md-button }
 
 </div>

@@ -1,10 +1,9 @@
 # Crear un repositorio de configuración
 
-Este tutorial crea con `devkit init`, en quince minutos, el repositorio de
-configuración de una organización. Trae las reglas comunes del pack
-`estandar`, suma un proyecto que recibe las de su stack y reemplaza una regla
-del pack por una propia. Todo ocurre en una carpeta de prueba que no toca
-`~/.claude`.
+Este tutorial crea con `devkit init` el repositorio de configuración de una
+organización. Trae las reglas comunes del pack `estandar`, suma un proyecto
+que recibe las de su stack y reemplaza una regla del pack por una propia.
+Todo ocurre en una carpeta de prueba que no toca `~/.claude`.
 
 !!! note "Requisitos"
 
@@ -79,7 +78,7 @@ devkit apply global --si
 Muestra el plan y termina con:
 
 ```text title="Salida"
-global: 38 archivos aplicados; ajustes actualizados
+global: 32 archivos aplicados; ajustes actualizados
 ```
 
 `claude-global/` tiene ahora las reglas `core/` y `tech/`, los hooks y

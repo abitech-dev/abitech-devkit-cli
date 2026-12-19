@@ -1,6 +1,6 @@
 # Repositorio de configuración a mano
 
-Un repositorio de configuración de prueba en diez minutos, en una carpeta aparte
+Un repositorio de configuración de prueba, en una carpeta aparte
 que no toca `~/.claude`. Lleva una regla global y una de biblioteca, un
 proyecto que recibe solo la suya y una edición que vuelve del proyecto al
 repositorio.
