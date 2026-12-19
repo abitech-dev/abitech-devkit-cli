@@ -16,10 +16,10 @@ class ResumirTest(unittest.TestCase):
         self.assertEqual((2, 3), (resumen["proyectos"], resumen["muestras"]))
         self.assertAlmostEqual(1120 / 3500, resumen["cargado"])
         self.assertEqual((0.1, 0.5), (resumen["minimo"], resumen["maximo"]))
-        self.assertAlmostEqual(70 / 3.5, resumen["tokens_piso"])
-        self.assertAlmostEqual(350 / 3.5, resumen["tokens"])
-        self.assertAlmostEqual(700 / 3.5, resumen["tokens_maximo"])
-        self.assertAlmostEqual(1400 / 3.5, resumen["tokens_todo"])
+        self.assertAlmostEqual(70 / 2.25, resumen["tokens_piso"])
+        self.assertAlmostEqual(350 / 2.25, resumen["tokens"])
+        self.assertAlmostEqual(700 / 2.25, resumen["tokens_maximo"])
+        self.assertAlmostEqual(1400 / 2.25, resumen["tokens_todo"])
 
 
 if __name__ == "__main__":

@@ -31,7 +31,8 @@ def contar(configuracion: dict[str, Any]) -> dict[str, int]:
 
 
 def main() -> int:
-    sys.stdout.reconfigure(encoding="utf-8")
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(encoding="utf-8")
     datos = maquina.leer()
     with redirect_stdout(io.StringIO()):
         configuracion = config.cargar(maquina.ubicar_central(datos, Path.cwd()), datos)

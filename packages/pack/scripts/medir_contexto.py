@@ -13,6 +13,7 @@ import sys
 from contextlib import redirect_stdout
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from abitech_devkit import config, maquina
 from abitech_devkit.adaptadores import claude
@@ -34,7 +35,7 @@ def piso_de(reglas: list[Path], fijas: list[Path]) -> int:
     return sum(r.stat().st_size for r in sin_paths + fijas)
 
 
-def muestras_de(configuracion: dict) -> list[Muestra]:
+def muestras_de(configuracion: dict[str, Any]) -> list[Muestra]:
     """Una fila por muestra de cada proyecto clonado en esta máquina."""
     filas = []
     for etiqueta, proyecto in configuracion["proyectos"].items():
@@ -53,7 +54,7 @@ def muestras_de(configuracion: dict) -> list[Muestra]:
 
 def resumir(filas: list[Muestra]) -> dict[str, float]:
     """Proporción cargada en total, por muestra y en tokens, frente a todo siempre."""
-    tokens = validador.CARACTERES_POR_TOKEN
+    tokens = validador.BYTES_POR_TOKEN
     proporciones = [f.cargado / f.todo for f in filas]
     return {
         "proyectos": len({f.proyecto for f in filas}),
@@ -69,7 +70,8 @@ def resumir(filas: list[Muestra]) -> dict[str, float]:
 
 
 def main() -> int:
-    sys.stdout.reconfigure(encoding="utf-8")
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(encoding="utf-8")
     datos = maquina.leer()
     with redirect_stdout(io.StringIO()):
         configuracion = config.cargar(maquina.ubicar_central(datos, Path.cwd()), datos)
