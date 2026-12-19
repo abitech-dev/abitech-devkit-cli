@@ -1,4 +1,4 @@
-# Guardar mis preferencias personales
+# Guardar sus preferencias personales
 
 Para quien usa devkit y quiere que sus reglas, skills, permisos y notas
 propias sigan ahí después de cada `devkit apply`. Dice dónde va cada cosa
@@ -64,8 +64,8 @@ Una skill propia sigue los mismos pasos en `~/.claude/skills/<nombre>/`.
 ## Una regla personal en su propia organización
 
 Quien lleva sus proyectos personales en una segunda organización, como
-`personal` en [Trabajar para varias
-organizaciones](adoptar-devkit.md#4-trabajar-para-varias-organizaciones),
+`personal` en
+[Varias organizaciones](sumarse-a-un-equipo.md#varias-organizaciones),
 puede versionar ahí sus reglas:
 
 ```text title="Estructura"
