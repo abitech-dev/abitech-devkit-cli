@@ -1,13 +1,12 @@
 ---
 name: choosing-delivery-strategy
-description: Elige con el usuario la estrategia de entrega de un proyecto (ramas, ambientes y forma de publicar en producción) con las preguntas de la guía «Ramas y ambientes», la registra como prácticas en el repositorio central de configuración y en un ADR del proyecto, y dice qué workflows lleva. Usar cuando se cree un proyecto, se monte o rehaga su CI/CD, se pregunte qué ramas o ambientes usar, o un proyecto no tenga prácticas elegidas.
+description: Elige con el usuario la estrategia de entrega de un proyecto (ramas, ambientes y forma de publicar en producción), la registra como prácticas en el repositorio central de configuración y en un ADR del proyecto, y dice qué workflows lleva. Usar cuando se cree un proyecto, se monte o rehaga su CI/CD, se pregunte qué ramas o ambientes usar, o un proyecto no tenga prácticas elegidas.
 when_to_use: Al decidir o cambiar ramas, ambientes, despliegue o publicación de un proyecto.
 ---
 
 # Elegir la estrategia de entrega
 
-Fuente: [Ramas y ambientes](https://abitech.dev/blog/ramas-y-ambientes). Las
-opciones son las reglas de `library/practices/` del repositorio central,
+Las opciones son las reglas de `library/practices/` del repositorio central,
 cuya ruta está en `CLAUDE.local.md`; lo invariable,
 `tech/continuous-integration`.
 

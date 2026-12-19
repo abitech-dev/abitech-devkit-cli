@@ -32,9 +32,9 @@ La CI que trae el repositorio corre `devkit --central . check` en cada PR.
 
 | Camino | Cuándo conviene | Cómo |
 | --- | --- | --- |
-| Usar el pack tal cual | las reglas de abitech sirven como están | nada: `paquetes = ["abitech"]` ya viene en `devkit.toml` |
+| Usar el pack tal cual | las reglas del pack sirven como están | nada: `paquetes = ["estandar"]` ya viene en `devkit.toml` |
 | Reemplazar algunas reglas | unas pocas reglas no encajan, como el idioma | la misma ruta en `global/` del repositorio |
-| Publicar un pack propio | muchas reglas propias, o varios repositorios las comparten | un paquete de Python declarado antes de `abitech` en `paquetes` |
+| Publicar un pack propio | muchas reglas propias, o varios repositorios las comparten | un paquete de Python declarado antes de `estandar` en `paquetes` |
 
 ### Reemplazar una regla
 
@@ -51,16 +51,16 @@ acme-devkit-config/
 ### Publicar un pack propio
 
 1. Cree el pack según [Crear un pack de contenido](crear-un-pack.md).
-2. Declárelo antes de `abitech`. El primero de la lista gana:
+2. Declárelo antes de `estandar`. El primero de la lista gana:
 
     ```toml
-    paquetes = ["acme", "abitech"]
+    paquetes = ["acme", "estandar"]
     ```
 
 3. Fije su versión en `requirements.txt`, junto al motor, para que cada
    desarrollador lo instale con `uv tool install`.
 
-Con `paquetes = ["acme"]`, la organización deja el pack de abitech y
+Con `paquetes = ["acme"]`, la organización deja el pack `estandar` y
 trae toda su base del propio.
 
 ## 3. Sumar a cada desarrollador

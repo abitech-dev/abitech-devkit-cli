@@ -1,15 +1,27 @@
 """La biblioteca y los perfiles del pack, revisados con el motor."""
 
 import json
+import re
 import tempfile
 import unittest
-from importlib import resources
 from pathlib import Path
 from typing import Any
 
 from abitech_devkit import biblioteca, config, deteccion
 
-RAIZ = Path(__file__).resolve().parent.parent / "src/abitech_devkit_pack"
+PACK = Path(__file__).resolve().parent.parent
+RAIZ = PACK / "src/abitech_devkit_pack"
+# Cada fila de la tabla «Contenido» del README y los archivos que cuenta.
+PIEZAS = {
+    "global/rules/core": "global/rules/core/*.md",
+    "global/rules/tech": "global/rules/tech/*.md",
+    "global/hooks": "global/hooks/*.py",
+    "global/skills": "global/skills/*/SKILL.md",
+    "library/tech": "library/tech/*/*.md",
+    "library/practices": "library/practices/*/*.md",
+    "library/skills": "library/skills/*/SKILL.md",
+    "profiles": "profiles/*.json",
+}
 
 
 class CatalogoTest(unittest.TestCase):
@@ -81,12 +93,17 @@ class DeteccionTest(unittest.TestCase):
                 self.assertEqual(publica, "python-package" in detectadas, detectadas)
 
 
-class PerfilesDeVSCodeTest(unittest.TestCase):
-    def test_cada_stack_de_profiles_tiene_un_perfil(self) -> None:
-        perfiles = json.loads(resources.files("abitech_devkit_vscode").joinpath("perfiles.json").read_text("utf-8"))
-        asignados = [s for p in perfiles["perfiles"].values() for s in p["stacks"]]
 
-        self.assertEqual(sorted(asignados), sorted(f.stem for f in (RAIZ / "profiles").glob("*.json")))
+class ReadmeTest(unittest.TestCase):
+    def test_la_tabla_de_contenido_cuenta_lo_que_trae_el_pack(self) -> None:
+        for readme in ("README.md", "README.en.md"):
+            texto = (PACK / readme).read_text(encoding="utf-8")
+            for carpeta, patron in PIEZAS.items():
+                with self.subTest(readme=readme, carpeta=carpeta):
+                    fila = re.search(rf"^\| `{carpeta}` \| (\d+) ", texto, re.MULTILINE)
+
+                    self.assertIsNotNone(fila)
+                    self.assertEqual(len(list(RAIZ.glob(patron))), int(fila.group(1)) if fila else None)
 
 
 if __name__ == "__main__":

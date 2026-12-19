@@ -1,8 +1,8 @@
 # Las rutas de esta máquina van en ~/.config/devkit/machine.toml.
 
-# Las reglas comunes salen del pack abitech. Un pack propio declarado
+# Las reglas comunes salen del pack estandar. Un pack propio declarado
 # antes lo pisa, y una ruta igual en global/ pisa a los dos.
-paquetes = ["abitech"]
+paquetes = ["estandar"]
 
 [global]
 destino = "~/.claude"
@@ -14,18 +14,12 @@ rutas = [
     "skills/testing-changes",
     "skills/committing-changes",
     "skills/writing-documentation",
-    "skills/naming-repositories",
     "skills/choosing-delivery-strategy",
     "skills/preparing-repositories",
     "skills/adding-projects",
 ]
 # Se queda en ~/.claude; los proyectos compartidos no la copian.
 rutas_personales = ["skills/adding-projects"]
-claves_de_ajustes = [
-    "permissions",
-    "hooks",
-    "enabledPlugins",
-    "extraKnownMarketplaces",
-]
+claves_de_ajustes = ["permissions", "hooks"]
 # El hook commit-msg de git corre este script en cada proyecto.
 verificador_de_commits = "hooks/check_commit_message.py"

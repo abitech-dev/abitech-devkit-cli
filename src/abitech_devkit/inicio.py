@@ -11,7 +11,7 @@ PLANTILLA = Path(__file__).resolve().parent / "plantilla"
 PREFIJO_OCULTO = "dot-"
 # Su plantilla nombra las rutas de su base; con otro pack o sin ninguno, la
 # base empieza con una regla de ejemplo en global/.
-PACK_CON_PLANTILLA = "abitech"
+PACK_CON_PLANTILLA = "estandar"
 
 
 def declarados(instalados: dict[str, EntryPoint]) -> dict[str, EntryPoint]:

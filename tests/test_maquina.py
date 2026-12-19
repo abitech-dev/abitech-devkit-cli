@@ -109,7 +109,7 @@ class CentralTest(unittest.TestCase):
         self.assertIn("machine.toml", str(error.exception))
 
     def test_un_repositorio_con_global_y_sin_carpeta_global_es_central(self) -> None:
-        escribir(self.raiz / "devkit.toml", 'paquetes = ["abitech"]\n\n[global]\ndestino = "~/.claude"\n')
+        escribir(self.raiz / "devkit.toml", 'paquetes = ["estandar"]\n\n[global]\ndestino = "~/.claude"\n')
 
         self.assertTrue(maquina.es_central(self.raiz))
 

@@ -77,7 +77,7 @@ reproducirlo en [Resultados medidos](https://abitech-dev.github.io/abitech-devki
 ## Inicio rápido
 
 Una organización nueva crea su repositorio de configuración, con las
-reglas comunes del pack abitech:
+reglas comunes del pack `estandar`:
 
 ```bash
 uv tool install abitechdev-devkit --with abitechdev-devkit-pack
@@ -153,7 +153,7 @@ mi-proyecto = "~/dev/mi-proyecto"
 
 Un pack trae la base, la biblioteca y los perfiles como paquete de
 Python, y el repositorio central lo activa con `paquetes = ["<pack>"]`.
-El de abitech, en español, figura en
+El pack `estandar`, en español, figura en
 [packages/pack](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/pack/README.md);
 cómo crear uno, en la [guía](https://abitech-dev.github.io/abitech-devkit-cli/guias/crear-un-pack/).
 
@@ -174,7 +174,6 @@ versión del contrato con un mensaje que nombra el paquete.
 | Aprender a usarlo, con tutorial, guías y referencia | [Sitio de documentación](https://abitech-dev.github.io/abitech-devkit-cli/) |
 | Llevarlo a mi equipo u organización | [Adoptar devkit](https://abitech-dev.github.io/abitech-devkit-cli/guias/adoptar-devkit/) |
 | Usar la base y la biblioteca en español | [packages/pack](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/pack/README.md) |
-| Instalar los perfiles de VS Code | [packages/vscode](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/vscode/README.md) |
 | Saber por qué se publica así | [ADR 0002](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/docs/decisiones/0002-publicar-en-pypi.md) |
 | Ver los cambios por versión | [CHANGELOG.md](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/CHANGELOG.md) |
 

@@ -50,3 +50,9 @@ Siguen las tres prácticas de la guía
   *pending publishers* iguales para proyectos distintos.
 - Si un día hay que mantener dos versiones a la vez, se revisa esta
   decisión con la skill `choosing-delivery-strategy`.
+
+## Nota posterior
+
+`abitechdev-devkit-vscode` y el plugin de Claude Code del pack, con su
+`plugin.json`, se retiraron en la 0.11.0. Esta decisión se conserva tal
+como se tomó.

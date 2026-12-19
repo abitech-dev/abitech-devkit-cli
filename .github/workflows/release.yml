@@ -50,18 +50,13 @@ jobs:
           VERSION: ${{ steps.version.outputs.numero }}
         run: |
           python - <<'EOF'
-          import json, os, sys, tomllib
+          import os, sys, tomllib
           esperada = os.environ["VERSION"]
-          for archivo in ("pyproject.toml", "packages/vscode/pyproject.toml", "packages/pack/pyproject.toml"):
+          for archivo in ("pyproject.toml", "packages/pack/pyproject.toml"):
               with open(archivo, "rb") as f:
                   version = tomllib.load(f)["project"]["version"]
               if version != esperada:
                   sys.exit(f"{archivo} dice {version} y el CHANGELOG {esperada}.")
-          plugin = "packages/pack/src/abitech_devkit_pack/.claude-plugin/plugin.json"
-          with open(plugin, encoding="utf-8") as f:
-              version = json.load(f)["version"]
-          if version != esperada:
-              sys.exit(f"{plugin} dice {version} y el CHANGELOG {esperada}.")
           EOF
 
       - name: Construir y revisar
@@ -69,7 +64,6 @@ jobs:
         run: |
           python -m pip install --quiet build twine
           python -m build --outdir dist .
-          python -m build --outdir dist packages/vscode
           python -m build --outdir dist packages/pack
           twine check --strict dist/*
 

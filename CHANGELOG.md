@@ -7,7 +7,10 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Añadido
 
-- El pack `abitech` declara `revisar_regla`: `check` avisa de historial
+- El README del pack `estandar` dice para quién es, qué impone cada pieza
+  y cómo reemplazarla o quitarla, y que los hooks necesitan `python` en
+  el PATH. Una prueba ata sus conteos a los archivos del pack.
+- El pack `estandar` declara `revisar_regla`: `check` avisa de historial
   en una regla (un ticket o una fecha), de títulos en mayúsculas y, en las
   reglas propias de un proyecto, de la prosa de más de 80 caracteres.
 - Un pack puede sumar avisos propios a cada regla que valida `check` con
@@ -46,6 +49,26 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Cambiado
 
+- El pack `abitech` se llama `estandar`, sin alias del nombre anterior; la
+  distribución sigue siendo `abitechdev-devkit-pack`. `init` lo declara con
+  ese nombre y su plantilla. Para migrar, cambie `paquetes = ["abitech"]`
+  por `["estandar"]` en el `devkit.toml` de cada organización.
+- El pack `estandar` pasa de CC BY 4.0 a Apache 2.0, la licencia del
+  motor. Una sola licencia cubre reglas, skills y código, y Apache 2.0
+  suma la concesión de patentes que CC BY no da al código de los hooks.
+- La base y la biblioteca del pack `estandar` no nombran a ABItech:
+  `tech/readme.md` y las plantillas de `preparing-repositories` piden
+  `<titular>`, `<marca>`, `<vendor>` y `<dueño>` en lugar de «ABItech Perú»,
+  `abitechdev` y `abitech-dev`. Una prueba del pack lo vigila.
+- `agents/claude/settings.json` se combina por clave de primer nivel: cada
+  clave de `claves_de_ajustes` sale de la primera capa que la trae, y
+  `pull` la devuelve allí. Un central suma `enabledPlugins` sin copiar los
+  permisos y hooks del pack; antes el archivo salía entero de una capa.
+- El pack `estandar` y la plantilla de `init` ya no habilitan plugins de
+  terceros (`frontend-design`, `ui-ux-pro-max`, `diagram-design`): el pack
+  quita `enabledPlugins` y `extraKnownMarketplaces` de su `settings.json`
+  y la plantilla los quita de `claves_de_ajustes`. Quien los quiera los
+  declara en `agents/claude/settings.json` de su central.
 - El plan de `plan` y `apply` nombra las claves de primer nivel de un
   `.json` que cambia, como `settings.json (permissions, hooks)`; solo
   decía `cambiar: settings.json`.
@@ -78,7 +101,23 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Eliminado
 
-- `skills/configuring-ai-setup/scripts/validate.py` del pack `abitech`, sin
+- La distribución `abitechdev-devkit-vscode` y su comando `devkit-vscode`.
+  El repositorio entrega dos distribuciones, el motor y el pack. Los perfiles
+  de VS Code dejan de ser parte del producto.
+- El plugin y el marketplace de Claude Code del pack (`/plugin install
+  abitech@abitech-devkit`). El pack llega por devkit, que trae también las
+  reglas; quien lo usaba como plugin lo desinstala con `/plugin uninstall`.
+- La skill `naming-repositories` y las reglas 5 y 6 de `core/01`, el
+  estándar de nombres de repositorios y paquetes de ABItech, salen del
+  pack `estandar` con sus casos de comportamiento. La plantilla de `init`
+  deja de nombrarla. Un central que la usa quita
+  `skills/naming-repositories` de `rutas` o la trae en su `global/`.
+- Los scripts del README de un paquete publicado de `preparing-repositories`
+  (`logo_paquete.py`, `plantilla_paquete.py`, `ejemplo_paquete.py` y
+  `license-tabler.txt`) y la sección «Logo del paquete» de su
+  `templates.md`. Generaban la identidad visual de ABItech y dependían del
+  plugin `diagram-design`.
+- `skills/configuring-ai-setup/scripts/validate.py` del pack `estandar`, sin
   salida de compatibilidad: lo hace `devkit check`. Para migrar:
   - Una CI que llama a `.../configuring-ai-setup/scripts/validate.py` por
     su ruta borra ese paso; `devkit --central . check` ya valida la base y
@@ -100,7 +139,7 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   central o en sus packs, y no en `~/.claude`. Sin probador sale con 2 y un
   mensaje que no nombra un pack; salía con 1. Sin casos o sin `claude` en
   el PATH también sale con 2 y dice qué falta, sin traza. Sin sesión de
-  `claude`, el probador del pack `abitech` sale con 2 y lo dice, en lugar
+  `claude`, el probador del pack `estandar` sale con 2 y lo dice, en lugar
   de dar por fallidos todos los casos.
 - `check` de un proyecto compartido de una organización secundaria ya no
   avisa «la copia del proyecto difiere de la global» cuando su copia es la
@@ -157,7 +196,7 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 - `join` y el error «no tiene destino en esta máquina» indican correr
   `devkit add` en la carpeta del proyecto, en lugar de editar
   `machine.toml` a mano.
-- `init` sin el pack `abitech` crea un repositorio que funciona con solo el
+- `init` sin el pack `estandar` crea un repositorio que funciona con solo el
   motor: `paquetes` con los packs instalados y una regla de ejemplo en
   `global/`, sin `paths` como toda regla de `rules/core/`, con la que el
   primer `check` sale sin avisos. Mira los packs antes de escribir; fallaba con «Pack sin

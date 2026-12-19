@@ -1,8 +1,0 @@
-# Las descripciones dicen cuándo usar la skill en español («Usar cuando…»),
-# frase que esta regla busca solo en inglés.
-rules:
-  content-description-routing:
-    require-trigger-phrasing: false
-  # El README del plugin es el de packages/pack.
-  claude-plugin-readme:
-    enabled: false

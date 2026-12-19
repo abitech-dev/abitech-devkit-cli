@@ -13,8 +13,7 @@ cambios en el camino.
       (`gh auth status`) para el paso 3. Probado con la versión 2.102.0.
 
 Los ejemplos usan la 0.2.0 de `abitechdev-devkit`. Para otra versión o
-para `abitechdev-devkit-pack` y `abitechdev-devkit-vscode`, cambie el nombre
-y el número.
+para `abitechdev-devkit-pack`, cambie el nombre y el número.
 
 ## 1. Descargar la versión de PyPI
 
@@ -89,9 +88,11 @@ uv run --no-project python -c "import json; print(*[c['name'] + ' ' + c['version
 ```text title="Salida"
 abitechdev-devkit 0.2.0
 abitechdev-devkit-pack 0.2.0
-abitechdev-devkit-vscode 0.2.0
 pip 26.2.2
 ```
+
+Hasta la 0.10.6 el SBOM lista además el paquete de VS Code, retirado en la
+0.11.0.
 
 El motor no depende de paquetes de terceros en ejecución; `pip` es el del
 entorno donde se generó el SBOM.

@@ -65,5 +65,5 @@ lo comprueba en la CI.
      environment de GitHub.
 9. **Postman.** Se genera con `tools/exportar_postman.py` en `dist/`,
    fuera de git, con los secretos vacíos. Nunca se mantiene a mano.
-10. **Repositorio.** Nombre `[empresa]-[producto]-collection` (`core/01`);
+10. **Repositorio.** Nombre `[empresa]-[producto]-collection`;
     `CLAUDE.md` y `.claude/` fuera de su git (proyecto privado).

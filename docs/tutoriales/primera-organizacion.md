@@ -2,7 +2,7 @@
 
 Este tutorial crea con `devkit init`, en quince minutos, el repositorio de
 configuración de una organización. Trae las reglas comunes del pack
-abitech, suma un proyecto que recibe las de su stack y reemplaza una regla
+`estandar`, suma un proyecto que recibe las de su stack y reemplaza una regla
 del pack por una propia. Todo ocurre en una carpeta de prueba que no toca
 `~/.claude`.
 
@@ -44,7 +44,7 @@ devkit init acme-devkit-config
 
 ```text title="Salida"
 init: <carpeta>/acme-devkit-config lleva devkit.toml, la plantilla de proyecto, la CI y el README.
-Packs declarados en paquetes: abitech.
+Packs declarados en paquetes: estandar.
 Faltan la licencia, el primer commit y el remoto en GitHub.
 join: esta máquina usa <carpeta>/acme-devkit-config (en <carpeta>/xdg/devkit/machine.toml).
 Luego traiga la configuración con `devkit apply global` y `devkit apply <proyecto>`.
@@ -55,7 +55,7 @@ git en `main` y anota el repositorio en `machine.toml`, como hace `join`.
 
 | Archivo | Para qué |
 | --- | --- |
-| `devkit.toml` | las rutas de la base y el pack `abitech`; aún sin proyectos |
+| `devkit.toml` | las rutas de la base y el pack `estandar`; aún sin proyectos |
 | `projects/_plantilla/` | el `CLAUDE.md` de partida de cada proyecto |
 | `requirements.txt` | la versión del motor y del pack que usa el equipo |
 | `.github/` | la CI con `devkit --central . check` y Dependabot |
