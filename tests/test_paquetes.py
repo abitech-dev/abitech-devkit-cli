@@ -11,7 +11,7 @@ from unittest import mock
 
 from test_eleccion import como_cargada, escribir
 
-from abitech_devkit import biblioteca, config, esquema, modelo, paquetes
+from abitech_devkit import biblioteca, config, esquema, modelo, paquetes, plan
 from abitech_devkit.adaptadores import claude
 from abitech_devkit.errores import DevkitError
 
@@ -245,6 +245,86 @@ class CapasTest(unittest.TestCase):
 
     def test_el_hook_de_commits_sale_de_la_capa_que_lo_tiene(self) -> None:
         self.assertEqual(self.pack / "global", self.contexto.ubicar("global", "hooks/check_commit_message.py"))
+
+
+class AjustesPorCapasTest(unittest.TestCase):
+    """El central suma o pisa claves del `settings.json` del pack sin copiarlo."""
+
+    def setUp(self) -> None:
+        raiz = Path(tempfile.mkdtemp()).resolve()
+        self.central, self.pack, self.home = raiz / "central", raiz / "pack", raiz / "home"
+        self.proyecto = raiz / "proyecto"
+        self.home.mkdir()
+        self.proyecto.mkdir()
+        self.hooks = {"Stop": [{"hooks": [{"type": "command", "command": "python",
+                                           "args": ["{CLAUDE_HOME}/hooks/aviso.py"]}]}]}
+        escribir(self.pack / "global/hooks/aviso.py", "hook")
+        self.ajustes_del_pack = self.pack / "agents/claude/settings.json"
+        self.ajustes_del_central = self.central / "agents/claude/settings.json"
+        config.escribir_json(self.ajustes_del_pack, {"permissions": {"deny": ["Read(x)"]}, "hooks": self.hooks})
+        self.plugins = {"diseno@mercado": True}
+        config.escribir_json(self.ajustes_del_central, {"enabledPlugins": self.plugins})
+        self.configuracion = {
+            "global": {"destino": str(self.home), "rutas": ["hooks"],
+                       "claves_de_ajustes": ["permissions", "hooks", "enabledPlugins"]},
+            "projects": {"demo": {"destino": str(self.proyecto), "modo": "compartido"}},
+            "contexto": config.Contexto(self.central, paquetes=(self.pack,))}
+
+    def restaurar(self) -> dict:
+        with redirect_stdout(io.StringIO()):
+            claude.ejecutar("restaurar", "global", self.configuracion)
+        return config.leer_json(self.home / "settings.json")
+
+    def test_la_clave_del_central_se_suma_a_las_del_pack(self) -> None:
+        ajustes = self.restaurar()
+
+        self.assertEqual({"deny": ["Read(x)"]}, ajustes["permissions"])
+        self.assertEqual(self.plugins, ajustes["enabledPlugins"])
+        self.assertIn("hooks", ajustes)
+
+    def test_la_clave_del_central_pisa_la_del_pack(self) -> None:
+        config.escribir_json(self.ajustes_del_central, {"permissions": {"deny": ["Read(y)"]}})
+
+        self.assertEqual({"deny": ["Read(y)"]}, self.restaurar()["permissions"])
+
+    def test_tras_restaurar_no_quedan_diferencias(self) -> None:
+        self.restaurar()
+
+        with redirect_stdout(io.StringIO()):
+            self.assertFalse(claude.ejecutar("estado", "global", self.configuracion))
+
+    def test_guardar_lleva_cada_clave_a_la_capa_que_la_trae(self) -> None:
+        ajustes = self.restaurar()
+        ajustes["enabledPlugins"] = {"otro@mercado": True}
+        ajustes["permissions"] = {"deny": ["Read(z)"]}
+        config.escribir_json(self.home / "settings.json", ajustes)
+        with redirect_stdout(io.StringIO()):
+            claude.ejecutar("guardar", "global", self.configuracion)
+
+        self.assertEqual({"enabledPlugins": {"otro@mercado": True}}, config.leer_json(self.ajustes_del_central))
+        self.assertEqual({"permissions": {"deny": ["Read(z)"]}, "hooks": self.hooks},
+                         config.leer_json(self.ajustes_del_pack))
+
+    def test_guardar_sin_cambios_no_escribe_en_el_pack(self) -> None:
+        self.restaurar()
+
+        self.assertEqual([], [ruta for _, ruta in plan.guardados(self.configuracion, "global")])
+
+    def test_el_compartido_recibe_los_hooks_del_pack_y_los_plugins_del_central(self) -> None:
+        claude.copiar_base(self.configuracion, self.proyecto)
+        ajustes = config.leer_json(self.proyecto / ".claude/settings.json")
+
+        self.assertEqual(self.plugins, ajustes["enabledPlugins"])
+        self.assertIn("hooks", ajustes)
+
+    def test_check_revisa_los_hooks_de_la_capa_que_los_trae(self) -> None:
+        self.hooks["Stop"][0]["hooks"][0]["args"] = ["{CLAUDE_HOME}/hooks/falta.py"]
+        config.escribir_json(self.ajustes_del_pack, {"hooks": self.hooks})
+
+        with redirect_stdout(io.StringIO()) as salida:
+            self.assertTrue(claude.validar_base(self.configuracion))
+
+        self.assertIn("hooks/falta.py, que no existe", salida.getvalue())
 
 
 class CopiaInstaladaTest(unittest.TestCase):

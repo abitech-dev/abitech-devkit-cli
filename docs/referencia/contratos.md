@@ -32,6 +32,11 @@ Prioridad entre capas:
   packs, empezando por el central.
 - Un archivo que solo está en el destino pertenece a la primera capa que
   tiene su entrada de `rutas`; `pull` lo guarda allí.
+- Por clave de primer nivel en `agents/claude/settings.json`. Cada clave de
+  `claves_de_ajustes` sale de la primera capa que la trae, y `pull` la
+  guarda allí; la que ninguna trae va al central. Un central que solo
+  quiere sumar `enabledPlugins` lleva un `settings.json` con esa clave y
+  sigue recibiendo los permisos y hooks del pack.
 
 ### Revisión propia
 

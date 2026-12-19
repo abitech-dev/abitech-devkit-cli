@@ -117,9 +117,29 @@ def ruta_para_hooks(destino: Path) -> str:
     return partes_de_wsl(destino)[1] if es_de_wsl(destino) else destino.as_posix()
 
 
+def ajustes_por_capa(contexto: config.Contexto) -> list[tuple[Path, dict[str, Any]]]:
+    """El `settings.json` de cada capa que lo trae, de mayor a menor prioridad."""
+    rutas = [capa / "claude" / "settings.json" for capa in contexto.capas("agents")]
+    return [(ruta, leer_json(ruta)) for ruta in rutas if disco().existe(ruta)]
+
+
+def ajustes_guardados(contexto: config.Contexto) -> dict[str, Any]:
+    """Cada clave de primer nivel sale de la primera capa que la trae."""
+    reunidos: dict[str, Any] = {}
+    for _, datos in reversed(ajustes_por_capa(contexto)):
+        reunidos.update(datos)
+    return reunidos
+
+
+def capa_de_la_clave(contexto: config.Contexto, clave: str) -> Path:
+    """El `settings.json` que trae la clave; si ninguno, el del central."""
+    return next((ruta for ruta, datos in ajustes_por_capa(contexto) if clave in datos),
+                contexto.capas("agents")[0] / "claude" / "settings.json")
+
+
 def ajustes_del_repositorio(configuracion: dict[str, Any], destino: Path) -> dict[str, Any]:
     """El `settings.json` guardado, con las rutas de ese destino."""
-    guardados = leer_json(origen_de(configuracion["contexto"], "settings.json") / "settings.json")
+    guardados = ajustes_guardados(configuracion["contexto"])
     con_rutas: dict[str, Any] = json.loads(json.dumps(guardados).replace(MARCA_HOME, ruta_para_hooks(destino)))
     return con_rutas
 
@@ -131,19 +151,26 @@ def ajustes_distintos(configuracion: dict[str, Any], destino: Path) -> list[str]
 
 
 def ajustes_globales(configuracion: dict[str, Any], sentido: str, destino: Path | None = None) -> bool:
-    """Solo las claves administradas de `settings.json` (permisos, hooks)."""
+    """Solo las claves administradas de `settings.json`, cada una en la capa que la trae."""
     contexto = configuracion["contexto"]
     destino = destino or home_global(configuracion)
     vivos_ruta = destino / "settings.json"
     vivos = leer_json(vivos_ruta)
     if sentido == "guardar":
-        guardados_ruta = origen_de(contexto, "settings.json") / "settings.json"
         claves, home = configuracion["global"].get("claves_de_ajustes", []), ruta_para_hooks(destino)
-        nuevo = json.loads(json.dumps({c: vivos[c] for c in claves if c in vivos}).replace(home, MARCA_HOME))
-        if nuevo != leer_json(guardados_ruta):
-            escribir_json(guardados_ruta, nuevo)
-            return True
-        return False
+        editados = json.loads(json.dumps({c: vivos[c] for c in claves if c in vivos}).replace(home, MARCA_HOME))
+        previos = dict(ajustes_por_capa(contexto))
+        nuevos = {ruta: dict(datos) for ruta, datos in previos.items()}
+        for clave in claves:
+            capa = nuevos.setdefault(capa_de_la_clave(contexto, clave), {})
+            if clave in editados:
+                capa[clave] = editados[clave]
+            else:
+                capa.pop(clave, None)
+        cambiadas = [ruta for ruta, datos in nuevos.items() if datos != previos.get(ruta, {})]
+        for ruta in cambiadas:
+            escribir_json(ruta, nuevos[ruta])
+        return bool(cambiadas)
     distintas = ajustes_distintos(configuracion, destino)
     if not distintas:
         return False
@@ -195,7 +222,7 @@ def copiar_base(configuracion: dict[str, Any], proyecto: Path) -> int:
         elif disco().existe(origen_de(contexto, ruta) / ruta):
             cambios += sum(espejar(origen, proyecto / ".claude", rutas, de_la_biblioteca_en_claude | ajenos)
                            for origen, (rutas, ajenos) in grupos.items())
-    base = json.loads(json.dumps(leer_json(origen_de(contexto, "settings.json") / "settings.json"))
+    base = json.loads(json.dumps(ajustes_guardados(contexto))
                       .replace(f"{MARCA_HOME}/hooks/", "${CLAUDE_PROJECT_DIR}/.claude/hooks/"))
     # Un plugin personal se queda en ~/.claude; el equipo no lo recibe.
     for plugin in configuracion["global"].get("plugins_personales", []):
@@ -572,7 +599,7 @@ def validar_base(configuracion: dict[str, Any]) -> bool:
     informe = validador_claude.validar_base(
         base_de(contexto, configuracion["global"]["rutas"]),
         {en_claude(clave): archivo for clave, archivo in indice(contexto).items()},
-        ajustes=origen_de(contexto, "settings.json") / "settings.json", marca=MARCA_HOME,
+        ajustes=capa_de_la_clave(contexto, "hooks"), marca=MARCA_HOME,
         revisiones=revisiones(configuracion), home=home_global(configuracion),
         base_de_la_maquina=base_de_la_maquina(configuracion))
     imprimir_informe(informe)

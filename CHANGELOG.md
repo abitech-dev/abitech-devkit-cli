@@ -46,6 +46,10 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Cambiado
 
+- `agents/claude/settings.json` se combina por clave de primer nivel: cada
+  clave de `claves_de_ajustes` sale de la primera capa que la trae, y
+  `pull` la devuelve allí. Un central suma `enabledPlugins` sin copiar los
+  permisos y hooks del pack; antes el archivo salía entero de una capa.
 - El plan de `plan` y `apply` nombra las claves de primer nivel de un
   `.json` que cambia, como `settings.json (permissions, hooks)`; solo
   decía `cambiar: settings.json`.
