@@ -23,11 +23,11 @@ MAX_LINEAS_CLAUDE_MD = 200
 MAX_LINEAS_SKILL = 500
 MAX_DESCRIPCION_SKILL = 1024
 MAX_NOMBRE_SKILL = 64
-# El español ronda 3.5 caracteres por token; da solo el orden de magnitud.
-CARACTERES_POR_TOKEN = 3.5
-# Lo que cargan las reglas al tocar una muestra. Pasado este peso quedan
-# menos de nueve décimas de una ventana de 200 mil para la tarea.
-TOPE_DE_TOKENS = 20_000
+# Medido con el uso que informa `claude -p` sobre las reglas del pack.
+BYTES_POR_TOKEN = 2.25
+# Lo que cargan las reglas al tocar una muestra. Pasado este peso ocupan
+# más del 15 % de una ventana de 200 mil.
+TOPE_DE_TOKENS = 31_000
 IGNORADOS = {".git", "node_modules", "vendor", "storage", "dist", "build", ".next"}
 ARCHIVOS_CONOCIDOS = {"CLAUDE.md", "CLAUDE.local.md", "SKILL.md", "AGENTS.md", "README.md", "MEMORY.md",
                       "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "LICENSE.md"}
@@ -434,7 +434,7 @@ def validar_proyecto(raiz: Path, base: dict[str, Path], *, home: Path, compartid
     for muestra in muestras:
         cargadas = cargadas_al_tocar(muestra, candidatas, fijas)
         peso = sum(archivo.stat().st_size for archivo in cargadas)
-        tokens = peso / CARACTERES_POR_TOKEN
+        tokens = peso / BYTES_POR_TOKEN
         informe.costos.append(f"costo al tocar {muestra}: {contar(len(cargadas), 'archivo')}, {peso / 1024:.1f} KB, "
                               f"~{tokens / 1000:.1f}k tokens")
         if tokens > tope:

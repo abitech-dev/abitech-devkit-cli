@@ -56,6 +56,18 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Cambiado
 
+- `check` cuenta los tokens con 2,25 bytes por token, medidos con
+  `claude -p`, y su tope sube de 20 000 a 31 000 tokens. Salvo lo que carga
+  entre 69 750 y 70 000 bytes, cada archivo queda del mismo lado del tope.
+  La constante `CARACTERES_POR_TOKEN` del validador se llama
+  `BYTES_POR_TOKEN`; un script que la lea cambia el nombre.
+- «Resultados medidos» rotula cada cifra por su dueño (motor, pack o Claude
+  Code), con columnas «Con la regla» y «Sin la regla», la fecha, la versión
+  y el commit de cada medición. Las 600 sesiones se repiten con
+  `claude-haiku-5-5` sin la configuración de usuario, más una muestra de un
+  caso por regla con `claude-sonnet-5-5`. La salida por caso de las dos
+  corridas queda versionada.
+- `devkit test` no guarda las sesiones de `claude -p` en el historial.
 - `pull` se llama `save`, sin alias: en git, `pull` trae lo del remoto, y
   este verbo hace lo contrario. Como `apply`, `save` muestra cada archivo
   que crea, cambia o borra en el repositorio de configuración, con una

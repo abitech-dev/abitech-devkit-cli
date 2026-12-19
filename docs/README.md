@@ -23,7 +23,7 @@ corresponde. Lo editado en un destino vuelve al repositorio con `save`.
 | Consultar un comando o una clave | [Comandos](referencia/comandos.md), [devkit.toml](referencia/devkit-toml.md) y [machine.toml](referencia/machine-toml.md) |
 | Saber qué debe declarar un pack o un adaptador | [Contratos](referencia/contratos.md) |
 | Entender por qué funciona así | [Arquitectura](explicacion/arquitectura.md) y [modos privado y compartido](explicacion/modos.md) |
-| Ver cuánto mejora el agente | [Resultados medidos](explicacion/resultados.md) |
+| Ver qué se midió y de quién es cada cifra | [Resultados medidos](explicacion/resultados.md) |
 | Saber por qué se publica así | [ADR 0002](decisiones/0002-publicar-en-pypi.md) |
 
 ## Instalación

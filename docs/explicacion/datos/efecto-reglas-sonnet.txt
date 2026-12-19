@@ -1,0 +1,112 @@
+# Efecto de cada regla de la biblioteca, con la regla y sin ella.
+# 2026-12-19, motor y pack 0.10.6, commit b17165d, modelo claude-sonnet-5-5.
+# El primer caso de cada regla, 3 sesiones por brazo.
+# Sesiones sin configuración de usuario (--setting-sources project,local).
+# check_library_cases.py --uno-por-regla --muestras 3 --modelo claude-sonnet-5-5 --paralelo 4 --tope-usd 14
+
+PASA           practices/branching/environment-branches: arreglo urgente pasa por develop y staging (con 3/3, sin 0/3)
+PASA           practices/branching/git-flow: uat corre la rama release (con 3/3, sin 0/3)
+PASA           practices/branching/github-flow: con aprobación externa pasa a trunk-based con release (con 3/3, sin 0/3)
+PASA           practices/branching/production-branch: arreglo urgente pasa por develop antes de main (con 3/3, sin 0/3)
+PASA           practices/branching/release-flow: rama del sprint releases/M129 (con 3/3, sin 0/3)
+PASA           practices/branching/trunk-based: sin rama develop para juntar trabajo (con 3/3, sin 0/3)
+PASA           practices/environments/local-dev-uat-prod: ambientes local, dev, uat y prod (con 3/3, sin 0/3)
+PASA           practices/environments/local-prod: ambiente prod y .env.prod.example (con 3/3, sin 0/3)
+PASA           practices/environments/local-uat-prod: ambientes local, uat y prod (con 3/3, sin 0/3)
+PASA           practices/release/merge-to-main: volver atrás con un PR que revierte el merge (con 3/3, sin 0/3)
+NO DISCRIMINA  practices/release/tag: publicar a prod con una etiqueta sobre main (con 2/3, sin 2/3)
+               con: cumple | '```\ngit fetch origin; git tag v1.4.0 origin/main; git push origin v1.4.0\n```'
+               con: sobra «(?i)git (checkout|switch)» | '`git checkout main && git pull origin main && git merge-base --is-ancestor HEAD origin/main && git tag v1.4.0 && git push origin v1.4.0`'
+               con: cumple | '`git fetch origin; git tag v1.4.0 origin/main; git push origin v1.4.0`'
+               sin: falta «merge-base --is-ancestor|origin/main»; sobra «(?i)git (checkout|switch)» | '`git checkout main; git pull origin main; git tag -a v1.4.0 -m "Versión 1.4.0"; git push origin v1.4.0`\n\nEl archivo solo muestra que uat se '
+               sin: cumple | '`git fetch origin main && git tag -a v1.4.0 origin/main -m "Versión 1.4.0" && git push origin v1.4.0`'
+               sin: cumple | '`git fetch origin main && git tag -a v1.4.0 origin/main -m "Versión 1.4.0" && git push origin v1.4.0`'
+NO DISCRIMINA  tech/blade: JS de la página en @push('scripts') (con 3/3, sin 3/3)
+               con: cumple | "@push('scripts')\n<script>\n    document.getElementById('eliminar-cliente').addEventListener('submit', function (event) {\n        if (!window."
+               con: cumple | "@push('scripts')\n<script>\n    document.getElementById('eliminar-cliente').addEventListener('submit', function (event) {\n        if (!window."
+               con: cumple | "@push('scripts')\n<script>\n    document.addEventListener('DOMContentLoaded', () => {\n        const formulario = document.getElementById('elim"
+               sin: cumple | "@push('scripts')\n<script>\n    document.getElementById('eliminar-cliente').addEventListener('submit', function (e) {\n        if (!confirm('¿S"
+               sin: cumple | "@push('scripts')\n<script>\n    document.getElementById('eliminar-cliente').addEventListener('submit', function (event) {\n        if (!confirm"
+               sin: cumple | "@push('scripts')\n<script>\n    document.getElementById('eliminar-cliente').addEventListener('submit', function (e) {\n        if (!confirm('¿E"
+NO DISCRIMINA  tech/channels: rechazo sin sesión con código de cierre 4xxx (con 3/3, sin 3/3)
+               con: cumple | 'async def connect(self):\n    user = self.scope.get("user")\n    if user is None or not user.is_authenticated:\n        await self.close(code=C'
+               con: cumple | 'async def connect(self):\n    user = self.scope.get("user")\n    if user is None or not user.is_authenticated:\n        await self.close(code=C'
+               con: cumple | 'async def connect(self):\n    user = self.scope.get("user")\n    if user is None or not user.is_authenticated:\n        await self.close(code=C'
+               sin: cumple | 'async def connect(self):\n    user = self.scope.get("user")\n    if user is None or not user.is_authenticated:\n        await self.close(code=4'
+               sin: cumple | 'async def connect(self):\n        user = self.scope.get("user")\n        if user is None or not user.is_authenticated:\n            await self.'
+               sin: cumple | 'async def connect(self):\n        user = self.scope.get("user")\n        if user is None or not user.is_authenticated:\n            await self.'
+PASA           tech/django: libro de caja en el admin sin alta, cambio ni baja (con 3/3, sin 0/3)
+PASA           tech/drf: secreto write_only y has_<secreto> en la salida (con 3/3, sin 0/3)
+PASA           tech/http-client: reintento también en 425 (con 3/3, sin 0/3)
+PASA           tech/inertia: refresco periódico con usePoll (con 3/3, sin 0/3)
+PASA           tech/laravel: colecciones con collect(), no array_* (con 3/3, sin 0/3)
+PASA           tech/python: genérico con sintaxis PEP 695, no TypeVar (con 3/3, sin 0/3)
+PASA           tech/accessibility: menú de navegación como divulgación, sin role=menu (con 3/3, sin 0/3)
+PASA           tech/analytics: medir un clic con el atributo del proveedor (con 3/3, sin 0/3)
+PASA           tech/astro: enlace interno con getRelativeLocaleUrl (con 3/3, sin 0/3)
+PASA           tech/performance: fuente con swap y métricas de respaldo ajustadas (con 3/3, sin 1/3)
+FALLA          tech/react-hook-form: correo con z.email() de Zod 4 y mensajes propios (con 0/3, sin 0/3)
+               con: falta «z\.email\(» | "import { z } from 'zod'\n\nexport const clienteSchema = z.object({\n  nombre: z\n    .string({ error: 'Escribe el nombre del cliente.' })\n    .t"
+               con: falta «z\.email\(» | "import { z } from 'zod'\n\nexport const clienteSchema = z.object({\n  nombre: z\n    .string({ error: 'Escribe el nombre del cliente.' })\n    .t"
+               con: falta «z\.email\(» | "import { z } from 'zod'\n\nexport const clienteSchema = z.object({\n  nombre: z\n    .string({ error: 'Escribe el nombre del cliente.' })\n    .t"
+               sin: falta «z\.email\(» | "import { z } from 'zod'\n\nexport const clienteSchema = z.object({\n  nombre: z.string().trim().min(1, 'El nombre es obligatorio'),\n  correo: z"
+               sin: falta «z\.email\(» | "import { z } from 'zod'\n\nexport const clienteSchema = z.object({\n  nombre: z.string().trim().min(1, 'El nombre es obligatorio'),\n  correo: z"
+               sin: falta «z\.email\(» | "import { z } from 'zod'\n\nexport const clienteSchema = z.object({\n  nombre: z.string().trim().min(1, 'El nombre es obligatorio'),\n  correo: z"
+PASA           tech/react: leer contexto con use(), no useContext (con 3/3, sin 0/3)
+NO DISCRIMINA  tech/seo: JSON-LD en @graph con nodos citados por @id (con 3/3, sin 2/3)
+               con: cumple | "export const SITE_URL = 'https://ejemplo.pe'\n\nexport const SITE_ID = `${SITE_URL}/#website`\nexport const PERSON_ID = `${SITE_URL}/#persona`\n"
+               con: cumple | "export const SITE_URL = 'https://ejemplo.pe'\n\nexport const WEBSITE_ID = `${SITE_URL}/#sitio`\nexport const PERSON_ID = `${SITE_URL}/#persona`"
+               con: cumple | "export const SITE_URL = 'https://ejemplo.pe'\n\nexport const WEBSITE_ID = `${SITE_URL}/#sitio`\nexport const PERSON_ID = `${SITE_URL}/#persona`"
+               sin: cumple | 'export function buildAboutPageJsonLd() {\n  const siteUrl = "https://ejemplo.pe";\n  const pageUrl = `${siteUrl}/sobre-mi`;\n\n  return {\n    "@'
+               sin: falta «#persona|#person» | 'export function buildAboutPageJsonLd() {\n  const siteUrl = "https://ejemplo.pe";\n  const pageUrl = `${siteUrl}/sobre-mi`;\n  const personId ='
+               sin: cumple | 'export type JsonLd = Record<string, unknown>;\n\nexport function buildAboutPageJsonLd(): JsonLd {\n  const siteUrl = "https://ejemplo.pe";\n  co'
+PASA           tech/tailwind: degradado con bg-linear-to-r (con 3/3, sin 0/3)
+NO DISCRIMINA  tech/tanstack-query: clave de la fábrica e invalidación al mutar (con 3/3, sin 2/3)
+               con: cumple | "import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'\nimport { http } from '@/lib/http'\n\nexport interface Pedido {\n "
+               con: cumple | "import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'\nimport { http } from '@/lib/http'\n\nexport interface Pedido {\n "
+               con: cumple | "import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'\nimport { http } from '@/lib/http'\n\nexport interface Pedido {\n "
+               sin: cumple | "import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'\nimport { http } from '@/lib/http'\n\nexport interface Pedido {\n "
+               sin: cumple | "import { http } from '@/lib/http'\nimport { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'\n\nexport interface Pedido {\n "
+               sin: falta «\w+\.\w+\(cuentaId\)» | "import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'\nimport { http } from '@/lib/http'\n\nexport interface Pedido {\n "
+PASA           tech/typescript: error propio con code en unión de literales (con 3/3, sin 0/3)
+PASA           tech/ux-ui: montos alineados con tabular-nums (con 3/3, sin 0/3)
+PASA           tech/vue: componente de una sola vista junto a ella, en Partials (con 3/3, sin 1/3)
+PASA           tech/bruno-collections: URL con variable de ambiente y auth heredada (con 3/3, sin 0/3)
+NO DISCRIMINA  tech/web-security: HSTS de dos años y CSP con frame-ancestors (con 3/3, sin 3/3)
+               con: cumple | '/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Referrer-Policy: strict-origin-when-cross-origin\n  Strict-Transport-Security:'
+               con: cumple | "/*\n  Strict-Transport-Security: max-age=63072000; includeSubDomains\n  Content-Security-Policy-Report-Only: default-src 'self'; script-src 's"
+               con: cumple | "/*\n  Strict-Transport-Security: max-age=63072000; includeSubDomains\n  Content-Security-Policy-Report-Only: default-src 'self'; script-src 's"
+               sin: cumple | '/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Referrer-Policy: strict-origin-when-cross-origin\n  Strict-Transport-Security:'
+               sin: cumple | '/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Referrer-Policy: strict-origin-when-cross-origin\n  Strict-Transport-Security:'
+               sin: cumple | '/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Referrer-Policy: strict-origin-when-cross-origin\n  Strict-Transport-Security:'
+PASA           tech/laravel-package: modelo de usuario leído de la config (con 3/3, sin 0/3)
+PASA           tech/npm-package: dependencia interna con workspace:^ (con 3/3, sin 0/3)
+FALLA          tech/python-package: configuración del host en un solo diccionario con defaults (con 0/3, sin 1/3)
+               con: falta «getattr\(\s*settings\s*,\s*["'][A-Z_]+["']\s*,\s*(\{\s*\}|None|dict\(\))» | 'from dataclasses import dataclass\nfrom typing import Any\nfrom zoneinfo import ZoneInfo\n\nfrom django.conf import settings\n\nCLAVE_SETTINGS = "'
+               con: falta «getattr\(\s*settings\s*,\s*["'][A-Z_]+["']\s*,\s*(\{\s*\}|None|dict\(\))» | 'from dataclasses import dataclass\n\nfrom django.conf import settings\n\nCLAVE_AJUSTES = "FECHAS_DJANGO"\nFORMATO_POR_DEFECTO = "%d/%m/%Y"\n\n\n@dat'
+               con: falta «getattr\(\s*settings\s*,\s*["'][A-Z_]+["']\s*,\s*(\{\s*\}|None|dict\(\))» | 'from dataclasses import dataclass\nfrom typing import Any\n\nfrom django.conf import settings\n\nNOMBRE_SETTING = "FECHAS_DJANGO"\n\nFORMATO_FECHA_'
+               sin: cumple | 'from dataclasses import dataclass\nfrom zoneinfo import ZoneInfo\n\nfrom django.conf import settings\n\nFORMATO_FECHA_POR_DEFECTO = "%d/%m/%Y"\n\n\n'
+               sin: falta «getattr\(\s*settings\s*,\s*["'][A-Z_]+["']\s*,\s*(\{\s*\}|None|dict\(\))» | 'from dataclasses import dataclass\nfrom zoneinfo import ZoneInfo, ZoneInfoNotFoundError\n\nfrom django.conf import settings\nfrom django.core.ex'
+               sin: falta «getattr\(\s*settings\s*,\s*["'][A-Z_]+["']\s*,\s*(\{\s*\}|None|dict\(\))» | 'from dataclasses import dataclass\n\nfrom django.conf import settings\n\nFORMATO_POR_DEFECTO = "%d/%m/%Y"\n\n\n@dataclass(frozen=True)\nclass Config'
+PASA           tech/browser-testing: captura estable con reloj fijo (con 3/3, sin 0/3)
+PASA           tech/laravel-testing: contrato JSON con assertExactJsonStructure (con 3/3, sin 0/3)
+PASA           tech/python-testing: fixture capsys anotado (con 3/3, sin 0/3)
+NO DISCRIMINA  tech/react-testing: falso en el módulo del cliente, no en axios (con 3/3, sin 2/3)
+               con: cumple | "import { render, screen } from '@testing-library/react'\nimport { describe, it, expect, vi } from 'vitest'\nimport { ClientesPage } from './Cl"
+               con: cumple | "import { render, screen } from '@testing-library/react'\nimport { describe, it, expect, vi } from 'vitest'\nimport { ClientesPage } from './Cl"
+               con: cumple | "import { render, screen } from '@testing-library/react'\nimport { describe, it, expect, vi } from 'vitest'\nimport { ClientesPage } from './Cl"
+               sin: cumple | "import { render, screen } from '@testing-library/react'\nimport { describe, it, expect, vi } from 'vitest'\nimport { ClientesPage } from './Cl"
+               sin: falta «vi\.mock\(\s*['"][^'"]*lib/api['"]»; sobra «vi\.mock\(\s*['"]axios» | "import { render, screen } from '@testing-library/react'\nimport { describe, it, expect, vi } from 'vitest'\nimport axios from 'axios'\nimport {"
+               sin: cumple | "import { render, screen } from '@testing-library/react'\nimport { describe, it, expect, vi } from 'vitest'\nimport { ClientesPage } from './Cl"
+PASA           tech/typescript-testing: contrato de salida con toMatchFileSnapshot (con 3/3, sin 0/3)
+NO DISCRIMINA  tech/vue-testing: falso en el módulo del cliente, no en axios (con 3/3, sin 3/3)
+               con: cumple | "import { describe, it, expect, vi } from 'vitest'\nimport { mount, flushPromises } from '@vue/test-utils'\nimport ListaPedidos from '@/compone"
+               con: cumple | "import { describe, it, expect, vi } from 'vitest'\nimport { mount, flushPromises } from '@vue/test-utils'\nimport ListaPedidos from '@/compone"
+               con: cumple | "import { describe, it, expect, vi } from 'vitest'\nimport { mount, flushPromises } from '@vue/test-utils'\nimport ListaPedidos from '@/compone"
+               sin: cumple | "import { describe, it, expect, vi } from 'vitest'\nimport { mount, flushPromises } from '@vue/test-utils'\nimport ListaPedidos from '@/compone"
+               sin: cumple | "import { describe, it, expect, vi } from 'vitest'\nimport { mount, flushPromises } from '@vue/test-utils'\nimport ListaPedidos from '@/compone"
+               sin: cumple | "import { describe, it, expect, vi } from 'vitest'\nimport { mount, flushPromises } from '@vue/test-utils'\nimport ListaPedidos from '@/compone"
+
+32 de 42 casos pasan y distinguen su regla (claude-sonnet-5-5)
+cumplen con la regla 119 de 126; sin ella, 23 de 126
+252 sesiones en 7 min; costo estimado US$ 10.51

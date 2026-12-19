@@ -260,6 +260,20 @@ class TopeDeCostoTest(Proyecto):
         self.assertIn("2 archivos", informe.costos[0])
 
 
+class TopeCalibradoTest(Proyecto):
+    """El tope en tokens reales deja cada archivo del lado donde quedaba con 20k a 3,5 bytes."""
+
+    def errores_con(self, peso: int) -> list[str]:
+        escribir(self.proyecto / ".claude/rules/project/grande.md", "x" * peso)
+        return [e for e in self.validar(muestras=["app/x.py"]).errores if "app/x.py" in e]
+
+    def test_justo_bajo_el_tope_anterior_sigue_valido(self) -> None:
+        self.assertEqual([], self.errores_con(69_600))
+
+    def test_justo_sobre_el_tope_anterior_sigue_siendo_error(self) -> None:
+        self.assertEqual(1, len(self.errores_con(70_400)))
+
+
 class ProyectoAutocontenidoTest(Proyecto):
     """Quien clona un proyecto compartido no tiene la máquina de quien lo configuró."""
 

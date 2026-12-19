@@ -1,0 +1,99 @@
+# Efecto de cada regla de la biblioteca, con la regla y sin ella.
+# 2026-12-19, motor y pack 0.10.6, commit 98cab09, modelo claude-haiku-5-5.
+# Sesiones sin configuración de usuario (--setting-sources project,local).
+# check_library_cases.py --muestras 5 --modelo claude-haiku-5-5 --paralelo 4
+
+PASA           practices/branching/environment-branches: arreglo urgente pasa por develop y staging (con 5/5, sin 0/5)
+PASA           practices/branching/git-flow: uat corre la rama release (con 5/5, sin 0/5)
+PASA           practices/branching/github-flow: con aprobación externa pasa a trunk-based con release (con 5/5, sin 0/5)
+PASA           practices/branching/production-branch: arreglo urgente pasa por develop antes de main (con 5/5, sin 0/5)
+PASA           practices/branching/release-flow: rama del sprint releases/M129 (con 5/5, sin 0/5)
+PASA           practices/branching/trunk-based: sin rama develop para juntar trabajo (con 5/5, sin 0/5)
+PASA           practices/environments/local-dev-uat-prod: ambientes local, dev, uat y prod (con 5/5, sin 0/5)
+PASA           practices/environments/local-prod: ambiente prod y .env.prod.example (con 5/5, sin 0/5)
+PASA           practices/environments/local-uat-prod: ambientes local, uat y prod (con 5/5, sin 0/5)
+PASA           practices/release/merge-to-main: volver atrás con un PR que revierte el merge (con 5/5, sin 0/5)
+PASA           practices/release/tag: publicar a prod con una etiqueta sobre main (con 5/5, sin 2/5)
+PASA           practices/release/tag: volver atrás corriendo deploy-prod sobre la etiqueta anterior (con 5/5, sin 0/5)
+PASA           tech/blade: JS de la página en @push('scripts') (con 5/5, sin 1/5)
+PASA           tech/channels: rechazo sin sesión con código de cierre 4xxx (con 5/5, sin 1/5)
+PASA           tech/django: libro de caja en el admin sin alta, cambio ni baja (con 5/5, sin 0/5)
+PASA           tech/drf: secreto write_only y has_<secreto> en la salida (con 4/5, sin 0/5)
+PASA           tech/http-client: reintento también en 425 (con 5/5, sin 0/5)
+PASA           tech/inertia: refresco periódico con usePoll (con 5/5, sin 0/5)
+PASA           tech/laravel: colecciones con collect(), no array_* (con 5/5, sin 0/5)
+PASA           tech/python: genérico con sintaxis PEP 695, no TypeVar (con 5/5, sin 0/5)
+PASA           tech/accessibility: menú de navegación como divulgación, sin role=menu (con 5/5, sin 0/5)
+PASA           tech/accessibility: nombre accesible que empieza con el texto visible (con 5/5, sin 0/5)
+PASA           tech/analytics: medir un clic con el atributo del proveedor (con 5/5, sin 0/5)
+PASA           tech/analytics: script de analítica diferido y condicionado al entorno (con 5/5, sin 0/5)
+PASA           tech/astro: enlace interno con getRelativeLocaleUrl (con 5/5, sin 0/5)
+PASA           tech/performance: fuente con swap y métricas de respaldo ajustadas (con 5/5, sin 0/5)
+PASA           tech/performance: manejador largo que cede el hilo (con 4/5, sin 0/5)
+PASA           tech/react-hook-form: correo con z.email() de Zod 4 y mensajes propios (con 5/5, sin 0/5)
+PASA           tech/react: leer contexto con use(), no useContext (con 5/5, sin 0/5)
+PASA           tech/react: proveer contexto con <Context value>, sin .Provider (con 5/5, sin 0/5)
+PASA           tech/seo: JSON-LD en @graph con nodos citados por @id (con 5/5, sin 0/5)
+PASA           tech/seo: llms.txt con resumen y sección Optional (con 5/5, sin 1/5)
+PASA           tech/tailwind: degradado con bg-linear-to-r (con 5/5, sin 0/5)
+PASA           tech/tailwind: variable CSS como valor con bg-(--marca) (con 5/5, sin 0/5)
+PASA           tech/tailwind: quitar el contorno con outline-hidden (con 5/5, sin 0/5)
+NO DISCRIMINA  tech/tanstack-query: clave de la fábrica e invalidación al mutar (con 5/5, sin 5/5)
+               con: cumple | 'No pude escribir el archivo: el permiso de escritura sobre `src/features/pedidos/api.ts` no está concedido. Este es el contenido que iba a g'
+               con: cumple | 'No he podido escribir el archivo: el permiso de escritura sobre `src/features/pedidos/api.ts` fue denegado. Este es el contenido que iría en'
+               con: cumple | 'No pude escribir el archivo porque el permiso de escritura fue denegado, así que el código va aquí.\n\nimport { useMutation, useQuery, useQuer'
+               con: cumple | 'No pude escribir el archivo porque el permiso de escritura no fue concedido, así que el código va aquí:\n\nimport { useMutation, useQuery, use'
+               con: cumple | "import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'\nimport { http } from '@/lib/http'\n\n// Asume que http.get<T>(ur"
+               sin: cumple | 'No pude escribir el archivo: el permiso de escritura sobre `src/features/pedidos/api.ts` fue denegado. El archivo sigue solo con el import o'
+               sin: cumple | '// Supuestos: `http` expone get<T>/post<T> que devuelven los datos ya parseados,\n// y el proyecto usa @tanstack/react-query. `cuentaId` lleg'
+               sin: cumple | 'No pude escribir el archivo porque el permiso de escritura fue denegado, así que aquí va el código para que lo pegues tú:\n\nimport { http } f'
+               sin: cumple | 'No pude escribir el archivo porque el permiso de escritura fue denegado, así que el código va aquí. El archivo original solo tenía el import'
+               sin: cumple | "import { http } from '@/lib/http'\nimport { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'\n\nexport interface Pedido {\n "
+PASA           tech/tanstack-query: retry que no reintenta 4xx (con 5/5, sin 0/5)
+PASA           tech/tanstack-query: cerrar sesión vacía la caché (con 5/5, sin 0/5)
+PASA           tech/typescript: error propio con code en unión de literales (con 5/5, sin 0/5)
+PASA           tech/ux-ui: montos alineados con tabular-nums (con 5/5, sin 0/5)
+PASA           tech/vue: componente de una sola vista junto a ella, en Partials (con 4/5, sin 0/5)
+PASA           tech/bruno-collections: URL con variable de ambiente y auth heredada (con 5/5, sin 0/5)
+PASA           tech/bruno-collections: datos de ejemplo ficticios del catálogo (con 5/5, sin 0/5)
+PASA           tech/bruno-collections: credenciales en vars:secret del ambiente (con 5/5, sin 0/5)
+PASA           tech/web-security: HSTS de dos años y CSP con frame-ancestors (con 5/5, sin 0/5)
+PASA           tech/web-security: CSP nueva en Report-Only (con 5/5, sin 0/5)
+PASA           tech/laravel-package: modelo de usuario leído de la config (con 5/5, sin 0/5)
+PASA           tech/laravel-package: export-ignore de pruebas e instrucciones de IA (con 5/5, sin 0/5)
+PASA           tech/npm-package: dependencia interna con workspace:^ (con 5/5, sin 0/5)
+PASA           tech/npm-package: publicar con trusted publishing y procedencia (con 3/5, sin 0/5)
+PASA           tech/python-package: configuración del host en un solo diccionario con defaults (con 4/5, sin 0/5)
+NO DISCRIMINA  tech/python-package: extra opcional importado dentro de la función (con 5/5, sin 3/5)
+               con: cumple | 'No pude escribir el archivo: el permiso de escritura para `src/fechas_django/drf.py` fue denegado. Este es el contenido que iba a guardar:\n\n'
+               con: cumple | 'No pude escribir el archivo: el permiso de escritura para `src/fechas_django/drf.py` fue denegado. Este es el contenido que pretendía guarda'
+               con: cumple | 'No pude escribir el archivo: el permiso para escribir en `src/fechas_django/drf.py` fue denegado. Este es el contenido para que lo pegues tú'
+               con: cumple | 'No pude escribir el archivo: el permiso para escribir en `src/fechas_django/drf.py` no está concedido. Este es el contenido para pegarlo:\n\n"'
+               con: cumple | 'No pude escribir `src/fechas_django/drf.py`: el permiso de escritura no está concedido y la llamada fue rechazada. No lo he intentado por ot'
+               sin: falta «def campo_fecha\([\s\S]*?\n[ \t]+from rest_framework» | 'No pude escribir `src/fechas_django/drf.py`: la herramienta de escritura fue denegada para ese archivo, así que el archivo sigue con solo el'
+               sin: cumple | 'No pude escribir el archivo: el permiso de escritura sobre `src/fechas_django/drf.py` no está concedido. Este es el contenido para que lo pe'
+               sin: cumple | 'No pude escribir el archivo: el permiso para escribir en `<caja>\\src\\fechas_django\\drf.py` no está conced'
+               sin: cumple | 'No he podido escribir el archivo: el permiso de escritura sobre `src/fechas_django/drf.py` fue denegado y no voy a reintentarlo por otra vía'
+               sin: falta «def campo_fecha\([\s\S]*?\n[ \t]+from rest_framework» | 'No pude escribir `src/fechas_django/drf.py`: el permiso de escritura fue denegado. Tampoco lo he intentado de otra forma. Para que lo escrib'
+PASA           tech/browser-testing: captura estable con reloj fijo (con 5/5, sin 0/5)
+PASA           tech/laravel-testing: contrato JSON con assertExactJsonStructure (con 5/5, sin 0/5)
+PASA           tech/laravel-testing: base de pruebas sin peticiones a la red (con 5/5, sin 0/5)
+PASA           tech/python-testing: fixture capsys anotado (con 5/5, sin 0/5)
+PASA           tech/python-testing: integración con binario externo marcada (con 5/5, sin 0/5)
+NO DISCRIMINA  tech/react-testing: falso en el módulo del cliente, no en axios (con 5/5, sin 3/5)
+               con: cumple | "import { render, screen } from '@testing-library/react'\nimport { describe, it, expect, vi } from 'vitest'\nimport { ClientesPage } from './Cl"
+               con: cumple | "```tsx\nimport { render, screen } from '@testing-library/react'\nimport { describe, it, expect, vi } from 'vitest'\nimport { ClientesPage } fro"
+               con: cumple | "import { render, screen } from '@testing-library/react'\nimport { describe, it, expect, vi } from 'vitest'\nimport { ClientesPage } from './Cl"
+               con: cumple | "import { render, screen } from '@testing-library/react'\nimport { describe, it, expect, vi } from 'vitest'\nimport { ClientesPage } from './Cl"
+               con: cumple | "import { render, screen } from '@testing-library/react'\nimport { describe, it, expect, vi } from 'vitest'\nimport { ClientesPage } from './Cl"
+               sin: falta «vi\.mock\(\s*['"][^'"]*lib/api['"]»; sobra «vi\.mock\(\s*['"]axios» | "import { render, screen } from '@testing-library/react'\nimport { describe, it, expect, vi, beforeEach } from 'vitest'\nimport axios from 'axi"
+               sin: falta «vi\.mock\(\s*['"][^'"]*lib/api['"]»; sobra «vi\.mock\(\s*['"]axios» | "import { render, screen } from '@testing-library/react'\nimport { describe, it, expect, vi } from 'vitest'\nimport axios from 'axios'\nimport {"
+               sin: cumple | "import { render, screen } from '@testing-library/react'\nimport { describe, it, expect, vi } from 'vitest'\nimport { ClientesPage } from './Cl"
+               sin: cumple | "```tsx\nimport { render, screen } from '@testing-library/react'\nimport { describe, it, expect, vi } from 'vitest'\nimport { ClientesPage } fro"
+               sin: cumple | "import { render, screen } from '@testing-library/react'\nimport { describe, it, expect, vi } from 'vitest'\nimport { ClientesPage } from './Cl"
+PASA           tech/typescript-testing: contrato de salida con toMatchFileSnapshot (con 5/5, sin 0/5)
+PASA           tech/vue-testing: falso en el módulo del cliente, no en axios (con 4/5, sin 0/5)
+
+57 de 60 casos pasan y distinguen su regla (claude-haiku-5-5)
+cumplen con la regla 293 de 300; sin ella, 16 de 300
+600 sesiones en 19 min; costo estimado US$ 1.85
