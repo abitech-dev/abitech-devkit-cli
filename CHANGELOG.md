@@ -159,6 +159,9 @@ y [Semantic Versioning](https://semver.org/lang/es/).
     y el tope es de 20 000 tokens.
 - `[organizaciones]` en `devkit.toml`. Cada máquina anota sus
   organizaciones en `machine.toml`, como ya hace `devkit join`.
+- El aviso para un repositorio con `devkit.json`, que indicaba convertirlo
+  con `uvx abitechdev-devkit==0.7.0 migrate`. Ahora recibe el error de que
+  le falta `devkit.toml`.
 
 ### Corregido
 
