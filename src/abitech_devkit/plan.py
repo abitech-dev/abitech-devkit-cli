@@ -30,6 +30,14 @@ def instalar_hook_de_commits(configuracion: dict[str, Any], etiqueta: str) -> No
             print(f"{etiqueta}: hook commit-msg {estado}")
 
 
+def hook_de_commits_pendiente(configuracion: dict[str, Any], etiqueta: str) -> list[tuple[str, Path]]:
+    """Lo que `apply` crearía o cambiaría en el hook de commits del proyecto."""
+    configuracion = config.organizacion_de(configuracion, etiqueta)
+    with fs.simulado() as disco, redirect_stdout(io.StringIO()):
+        instalar_hook_de_commits(configuracion, etiqueta)
+    return disco.cambios()
+
+
 def aplicar(configuracion: dict[str, Any], etiqueta: str) -> None:
     """Escribe en el destino lo de cada agente activo y retira lo de los inactivos."""
     configuracion = config.organizacion_de(configuracion, etiqueta)

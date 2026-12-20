@@ -4,18 +4,22 @@ import os
 import subprocess
 from pathlib import Path
 
-from abitech_devkit.fs import disco, escribir_texto
+from abitech_devkit.fs import disco, escribir_texto, mismo_contenido
 
 # Sin red, `status` y el aviso de inicio no deben esperar más.
 SEGUNDOS_DE_ESPERA_DEL_REMOTO = 5
 # Identifica el hook que instala el motor; uno sin la marca es del proyecto.
 MARCA_DEL_HOOK = "# Instalado por devkit (devkit apply)."
+# El verificador se copia junto al hook; reinstalar devkit con otro Python
+# cambia la ruta del pack y no debe romper los commits.
+COPIA_DEL_VERIFICADOR = "devkit-commit-msg.py"
 # Linux y macOS suelen traer solo `python3`; en Windows, `python3` puede ser
 # el atajo de la Microsoft Store que no ejecuta nada.
-HOOK_COMMIT_MSG = """#!/bin/sh
-{marca}
+HOOK_COMMIT_MSG = f"""#!/bin/sh
+{{marca}}
+script="$(dirname "$0")/{COPIA_DEL_VERIFICADOR}"
 for python in python python3; do
-  command -v "$python" >/dev/null 2>&1 && exec "$python" "{script}" --archivo "$1"
+  command -v "$python" >/dev/null 2>&1 && exec "$python" "$script" --archivo "$1"
 done
 echo "commit-msg: falta Python para revisar el mensaje." >&2
 exit 1
@@ -112,14 +116,17 @@ def instalar_commit_msg(proyecto: Path, verificador: Path) -> str:
     if git_en(proyecto, "config", "--get", "core.hooksPath").stdout.strip():
         return "omitido: usa core.hooksPath"
     hook = (proyecto / git_en(proyecto, "rev-parse", "--git-path", "hooks/commit-msg").stdout.strip()).resolve()
-    script = ruta_en_wsl(verificador) if es_de_wsl(proyecto) else verificador.as_posix()
-    texto = HOOK_COMMIT_MSG.format(marca=MARCA_DEL_HOOK, script=script)
+    copia = hook.with_name(COPIA_DEL_VERIFICADOR)
+    texto = HOOK_COMMIT_MSG.format(marca=MARCA_DEL_HOOK)
+    copia_al_dia = disco().existe(copia) and mismo_contenido(copia, verificador)
     if disco().existe(hook):
         actual = disco().leer(hook).decode("utf-8", errors="ignore").replace("\r\n", "\n")
         if MARCA_DEL_HOOK not in actual:
             return "omitido: el proyecto ya tiene commit-msg"
-        if actual == texto:
+        if actual == texto and copia_al_dia:
             return "al día"
+    if not copia_al_dia:
+        disco().copiar(verificador, copia)
     escribir_texto(hook, texto)
     if es_de_wsl(proyecto):
         distro, ruta = partes_de_wsl(hook)

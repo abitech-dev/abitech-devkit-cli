@@ -424,9 +424,22 @@ def estado(nombre: str, configuracion: dict[str, Any]) -> int:
         consultas = {r: hilos.submit(git.esta_atrasado, r) for r in repositorios_del_objetivo(configuracion, nombre)}
         diferencias = sincronizar("status", nombre, configuracion)
         atrasados = [repositorio for repositorio, consulta in consultas.items() if consulta.result()]
+    hooks = [hook_de_commits_pendiente(configuracion, etiqueta) for etiqueta in objetivos(configuracion, nombre)
+             if etiqueta != "global"]
     for repositorio in atrasados:
         print(f"{repositorio.name}: hay cambios en origin sin traer; corra `git -C {repositorio.as_posix()} pull`.")
-    return 1 if diferencias or atrasados else 0
+    return 1 if diferencias or atrasados or any(hooks) else 0
+
+
+def hook_de_commits_pendiente(configuracion: dict[str, Any], etiqueta: str) -> bool:
+    """Imprime lo que `apply` cambiaría en el hook de git del proyecto; dice si hay algo."""
+    destino = plan.destino_de(configuracion, etiqueta)
+    cambios = plan.hook_de_commits_pendiente(configuracion, etiqueta) if fs.disco().existe(destino) else []
+    if cambios:
+        print(f"{etiqueta} (git): {contar(len(cambios), 'diferencia')}")
+        for operacion, ruta in cambios:
+            print(f"  {operacion}: {plan.mostrada(ruta, destino)}")
+    return bool(cambios)
 
 
 def validar(configuracion: dict[str, Any], etiqueta: str, revisados: list[str]) -> bool:

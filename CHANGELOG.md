@@ -220,6 +220,10 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Corregido
 
+- El hook `commit-msg` de git corre una copia del verificador junto a él,
+  en `.git/hooks/devkit-commit-msg.py`. Reinstalar devkit con otro Python
+  ya no hace fallar cada commit hasta el siguiente `apply`. `status` dice
+  lo que `apply` cambiaría en el hook, como el plan.
 - En una máquina sin `python` y con `python3`, como Ubuntu sin
   `python-is-python3`, `apply global` registra los hooks con `python3` y
   `save global` los guarda con `python`. Un proyecto compartido conserva

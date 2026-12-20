@@ -90,6 +90,8 @@ devkit status mi-app
   plan dice que cambian.
 - Si falta la carpeta de `[global]`, como `~/.claude` antes de abrir Claude
   Code, lista lo que `apply global` crearía.
+- En un proyecto informa también, en una línea `mi-app (git)`, lo que
+  `apply` cambiaría en el hook `commit-msg`, lo mismo que dice el plan.
 
 ## plan
 
@@ -128,6 +130,8 @@ devkit apply mi-app
 - En un proyecto instala además el hook `commit-msg` de git, si `[global]`
   declara `verificador_de_commits` y el repositorio o un pack traen ese
   script. Respeta un `commit-msg` propio y `core.hooksPath`.
+- El hook corre una copia del script, `.git/hooks/devkit-commit-msg.py`,
+  así reinstalar devkit con otro Python no lo rompe.
 
 ## save
 

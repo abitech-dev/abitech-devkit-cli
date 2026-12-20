@@ -6,7 +6,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest import mock
 
-from abitech_devkit import adaptadores, config, plan
+from abitech_devkit import adaptadores, cli, config, plan
 from abitech_devkit.adaptadores import agents_md
 
 
@@ -90,6 +90,21 @@ class PlanTest(Central):
         rutas = {cambio.ruta for cambio in self.calcular(self.configuracion())}
 
         self.assertIn(self.proyecto / ".git/hooks/commit-msg", rutas)
+
+    def test_status_y_plan_coinciden_en_el_hook_de_commits(self) -> None:
+        configuracion = {**self.configuracion(modo="privado"), "sin_destino": []}
+        self.aplicar(configuracion)
+        escribir(self.central / "global/hooks/check_commit_message.py", "print('nuevo')\n")
+        salida = io.StringIO()
+
+        with redirect_stdout(salida), mock.patch.object(cli.git, "esta_atrasado", return_value=False):
+            codigo = cli.estado("demo", configuracion)
+
+        previstos = [plan.mostrada(c.ruta, self.proyecto) for c in self.calcular(configuracion)]
+        self.assertEqual(1, codigo)
+        self.assertTrue(previstos)
+        for ruta in previstos:
+            self.assertIn(f"  cambiar: {ruta}\n", salida.getvalue())
 
     def test_sin_verificador_declarado_no_instala_el_hook(self) -> None:
         configuracion = self.configuracion()

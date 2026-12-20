@@ -6,7 +6,8 @@ from pathlib import Path
 
 from abitech_devkit import git
 
-VERIFICADOR = Path("C:/dev/central/global/hooks/check_commit_message.py")
+VERIFICADOR = Path(tempfile.mkdtemp()) / "check_commit_message.py"
+VERIFICADOR.write_text("print()\n", encoding="utf-8")
 VERIFICADOR_DEL_PACK = (Path(__file__).resolve().parents[1]
                         / "packages/pack/src/abitech_devkit_pack/global/hooks/check_commit_message.py")
 
@@ -30,13 +31,18 @@ class HookCommitMsgTest(unittest.TestCase):
     def hook(self, raiz: Path) -> Path:
         return raiz / ".git" / "hooks" / "commit-msg"
 
+    def commit(self, raiz: Path, mensaje: str) -> int:
+        comando = ["git", "-c", "user.name=Prueba", "-c", "user.email=prueba@ejemplo.pe",
+                   "commit", "-q", "--allow-empty", "-m", mensaje]
+        return subprocess.run(comando, cwd=raiz, capture_output=True, check=False).returncode
+
     def test_instala_el_hook_que_llama_al_verificador(self) -> None:
         raiz = repositorio()
 
         self.assertEqual("instalado", git.instalar_commit_msg(raiz, VERIFICADOR))
         texto = self.hook(raiz).read_bytes().decode("utf-8")
         self.assertIn(git.MARCA_DEL_HOOK, texto)
-        self.assertIn('check_commit_message.py" --archivo', texto)
+        self.assertIn('" --archivo "$1"', texto)
         self.assertNotIn("\r\n", texto)
 
     @unittest.skipIf(os.name == "nt", "Windows no tiene bit de ejecución")
@@ -50,13 +56,28 @@ class HookCommitMsgTest(unittest.TestCase):
         raiz = repositorio()
         git.instalar_commit_msg(raiz, VERIFICADOR_DEL_PACK)
 
-        def commit(mensaje: str) -> int:
-            comando = ["git", "-c", "user.name=Prueba", "-c", "user.email=prueba@ejemplo.pe",
-                       "commit", "-q", "--allow-empty", "-m", mensaje]
-            return subprocess.run(comando, cwd=raiz, capture_output=True, check=False).returncode
+        self.assertNotEqual(0, self.commit(raiz, "arreglos varios."))
+        self.assertEqual(0, self.commit(raiz, "feat(citas): anotar la fecha del centro"))
 
-        self.assertNotEqual(0, commit("arreglos varios."))
-        self.assertEqual(0, commit("feat(citas): anotar la fecha del centro"))
+    def test_el_hook_no_depende_de_donde_esta_instalado_devkit(self) -> None:
+        raiz, entorno = repositorio(), Path(tempfile.mkdtemp()) / "lib/python3.14/site-packages"
+        entorno.mkdir(parents=True)
+        verificador = entorno / VERIFICADOR_DEL_PACK.name
+        verificador.write_bytes(VERIFICADOR_DEL_PACK.read_bytes())
+        git.instalar_commit_msg(raiz, verificador)
+
+        verificador.unlink()
+
+        self.assertNotEqual(0, self.commit(raiz, "arreglos varios."))
+        self.assertEqual(0, self.commit(raiz, "feat(citas): anotar la fecha del centro"))
+
+    def test_un_verificador_nuevo_cambia_la_copia(self) -> None:
+        raiz = repositorio()
+        git.instalar_commit_msg(raiz, VERIFICADOR)
+        nuevo = Path(tempfile.mkdtemp()) / VERIFICADOR.name
+        nuevo.write_text("print('nuevo')\n", encoding="utf-8")
+
+        self.assertEqual("instalado", git.instalar_commit_msg(raiz, nuevo))
 
     def test_reinstalar_no_cambia_nada(self) -> None:
         raiz = repositorio()

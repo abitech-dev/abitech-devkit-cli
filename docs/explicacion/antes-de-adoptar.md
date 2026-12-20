@@ -50,7 +50,7 @@ Todo lo que escribe son archivos de texto, y esta página dice cuáles borrar.
     | Las claves `permissions` y `hooks` de `~/.claude/settings.json` | cambiar cada clave entera por la de la base; las demás claves no las toca |
     | `~/.claude/CLAUDE.md` y todo lo que esté fuera de `rutas` | no toca |
     | `CLAUDE.md`, `.claude/` y `CLAUDE.local.md` de cada proyecto | crear y cambiar; en `CLAUDE.local.md` solo escribe entre sus marcas |
-    | `.git/hooks/commit-msg` y `.git/info/exclude` del proyecto | crear el hook, si no hay uno propio, y excluir de git lo que el modo privado no versiona |
+    | `.git/hooks/commit-msg`, `.git/hooks/devkit-commit-msg.py` y `.git/info/exclude` del proyecto | crear el hook y la copia del script que corre, si no hay un hook propio, y excluir de git lo que el modo privado no versiona |
     | `~/.config/devkit/` | `machine.toml` con las rutas de la máquina, y `respaldos/` |
 
     Antes de borrar o cambiar un archivo, `apply` lo copia a
@@ -152,7 +152,7 @@ tres pasos.
     | Lugar | Qué borrar |
     | --- | --- |
     | `~/.claude` | las carpetas de `rutas` y las claves `permissions` y `hooks` de `settings.json` |
-    | Cada proyecto | `CLAUDE.md` y `.claude/` si es privado, `CLAUDE.local.md` y `.git/hooks/commit-msg` |
+    | Cada proyecto | `CLAUDE.md` y `.claude/` si es privado, `CLAUDE.local.md`, `.git/hooks/commit-msg` y `.git/hooks/devkit-commit-msg.py` |
     | `.git/info/exclude` de cada proyecto | las líneas que agregó, como `/CLAUDE.md` y `/.claude/` |
     | Con `agents-md` | `AGENTS.md` y `.agents/` del proyecto, `~/.codex/AGENTS.md` y `~/.agents/skills/` |
 
