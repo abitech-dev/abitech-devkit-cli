@@ -1,0 +1,1 @@
+Instala y configura devkit en esta máquina siguiendo https://abitech-dev.github.io/abitech-devkit-cli/agentes/instalar/. Antes de tocar nada, hazme las preguntas de esa página y muéstrame el plan completo. Pide mi confirmación antes de escribir en ~/.claude o en un proyecto y antes de hacer un commit.

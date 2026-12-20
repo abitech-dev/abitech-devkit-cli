@@ -7,16 +7,20 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Añadido
 
-- El sitio se ordena en seis pestañas, que son Inicio, Empezar, Guías, Cómo
-  funciona, Referencia y Extender. Suma las páginas «Conceptos», «Antes de
-  adoptarlo», «Sumarse a un equipo y trabajar a diario» y «Contenido del
-  pack», una portada nueva, una página 404 en español y metadatos para
-  redes sociales.
-- «Arquitectura y orquestación» explica con dos diagramas de dónde sale
-  cada regla y qué recorrido hace un cambio en un equipo, y lista las
-  tecnologías y los límites conocidos.
-- Los dos tutoriales se unen en «Primeros pasos», con pasos para Bash y
-  PowerShell y un commit que rechaza el hook. «Repositorio de
+- El sitio se ordena en seis pestañas, que son Inicio, Empezar, Día a
+  día, Entender, Referencia y Extender. Suma una portada nueva, una página
+  404 en español, metadatos para redes sociales y un glosario que se lee
+  al pasar el cursor sobre cada término.
+- «Empezar» ofrece cuatro caminos. Con Claude Code, la persona responde
+  unas preguntas y ve el plan antes de que se escriba nada. Los otros son
+  «Para usted, a mano», «Para su equipo» y «Sumarse a un equipo». Cada
+  guía va por pasos, con la salida que debería ver.
+- Páginas nuevas «Trabajar a diario», «Varias organizaciones»,
+  «Conceptos», «Antes de adoptarlo» y «Contenido del pack».
+- «Cómo funciona», antes «Arquitectura y orquestación», explica con dos
+  diagramas de dónde sale cada regla y qué recorrido hace un cambio.
+- Los dos tutoriales se unen en «Probar en una carpeta aparte», con pasos
+  para Bash y PowerShell y un commit que rechaza el hook. «Repositorio de
   configuración a mano» pasa a la guía «Empezar sin el pack»; las
   direcciones de los tutoriales anteriores dejan de existir.
 - Las dos distribuciones declaran en PyPI el sitio, la documentación,
