@@ -138,6 +138,23 @@ class ProponerTest(unittest.TestCase):
         self.assertIn("remote set-head origin estable`", str(error.exception))
         self.assertNotIn("--auto", str(error.exception))
 
+    def test_si_gh_falla_lo_resume_en_su_propia_linea(self) -> None:
+        sin_sesion = subprocess.CompletedProcess(["gh"], 4, "", "To get started with GitHub CLI, please run:  "
+                                                 "gh auth login\nAlternatively, populate the GH_TOKEN variable.\n")
+        real = subprocess.run
+
+        def correr(comando, *argumentos, **opciones):
+            return sin_sesion if comando[0] == "gh" else real(comando, *argumentos, **opciones)
+
+        with mock.patch.object(propuesta.shutil, "which", return_value="gh"), \
+             mock.patch.object(propuesta.subprocess, "run", side_effect=correr):
+            lineas = self.proponer(guardar_con("editado\n")).splitlines()
+
+        [rama] = ramas_remotas(self.origen)
+        self.assertEqual(f"demo: 1 archivo en la rama {rama}.", lineas[0])
+        self.assertIn("abra el PR en el remoto", lineas[1])
+        self.assertNotIn("GH_TOKEN", "\n".join(lineas))
+
     def test_con_gh_abre_el_pr_de_la_rama(self) -> None:
         with mock.patch.object(propuesta.shutil, "which", return_value="gh"), \
              mock.patch.object(propuesta, "abrir_pr", return_value="https://example.com/pr/1") as abrir:

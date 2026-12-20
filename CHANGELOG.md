@@ -220,6 +220,9 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Corregido
 
+- Si `gh` no puede abrir el PR, como cuando no tiene sesión, `save --pr`
+  ya no incrusta su error en la línea de la rama. Lo resume en una línea
+  propia que pide abrir el PR en el remoto.
 - `plan`, `apply` y `save` listan los archivos en el mismo orden en
   Windows, Linux y macOS, alfabético sin distinguir mayúsculas.
 - `check` antes del primer `apply` de un proyecto ya no dice que

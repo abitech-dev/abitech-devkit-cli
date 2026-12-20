@@ -57,12 +57,11 @@ def rama_principal(repositorio: Path) -> str:
                       f"`git -C {repositorio.as_posix()} remote set-head origin {rama}`{otras}.")
 
 
-def abrir_pr(repositorio: Path, rama: str, titulo: str, cuerpo: str) -> str:
+def abrir_pr(repositorio: Path, rama: str, titulo: str, cuerpo: str) -> str | None:
+    """El enlace del PR que abre `gh`, o nada si no pudo abrirlo."""
     salida = subprocess.run(["gh", "pr", "create", "--head", rama, "--title", titulo, "--body", cuerpo],
                             cwd=repositorio, capture_output=True, text=True, encoding="utf-8", check=False)
-    if salida.returncode != 0:
-        return f"gh no pudo abrir el PR ({salida.stderr.strip()}); ábralo desde la rama"
-    return salida.stdout.strip()
+    return salida.stdout.strip() if salida.returncode == 0 else None
 
 
 def dentro(ruta: Path, carpeta: Path) -> bool:
@@ -166,8 +165,14 @@ def proponer(configuracion: dict[str, Any], etiqueta: str, guardar: Callable[[di
         subido = True
         retirados, distintos = retirar_de_la_central(repositorio, git(copia, "rev-parse", "HEAD"), archivos)
         cuerpo = "Guardado con `devkit save --pr`:\n\n" + "\n".join(f"- `{a}`" for a in archivos)
+        subidos = f"{etiqueta}: {contar(len(archivos), 'archivo')} en la rama {rama}"
         enlace = abrir_pr(repositorio, rama, titulo, cuerpo) if shutil.which("gh") else "abra el PR en el remoto"
-        print(f"{etiqueta}: {contar(len(archivos), 'archivo')} en la rama {rama}; {enlace}")
+        if enlace:
+            print(f"{subidos}; {enlace}")
+        else:
+            print(f"{subidos}.")
+            print("gh no pudo abrir el PR; abra el PR en el remoto desde esa rama. `gh auth status` dice si "
+                  "falta la sesión.")
         if retirados:
             print(f"{repositorio.name} queda sin esos cambios hasta el git pull que trae el PR fusionado.")
         if distintos:

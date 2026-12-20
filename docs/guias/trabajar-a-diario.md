@@ -135,6 +135,7 @@ los 5 segundos.
 | Síntoma | Causa y solución |
 | --- | --- |
 | `save` se detiene con una regla del pack | la regla vive en el pack instalado; cópiela a `global/` o `library/` del repositorio de configuración |
+| `save --pr` dice que `gh` no pudo abrir el PR | `gh` está instalado sin sesión o sin permiso en el remoto; la rama ya se subió, así que abra el PR en el remoto. `gh auth login` deja abrirlo la próxima vez |
 | `save --pr` dice que no se sabe cuál es la rama principal de `origin` | `origin` no tiene `main` ni `master` y el clon no registró su rama principal; corra el `git remote set-head origin <rama>` que da el mensaje, con la rama principal |
 
 ## Siguiente paso
