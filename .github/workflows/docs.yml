@@ -5,13 +5,13 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
-  # El sitio se publica solo con una versión ya en PyPI. release.yml lo pide
-  # al crear la etiqueta, porque un push de su token no dispara otro flujo.
+  # release.yml lo lanza con la etiqueta de cada versión estable, porque un
+  # push de su token no dispara otro flujo. Sin etiqueta publica main.
   workflow_dispatch:
     inputs:
       etiqueta:
-        description: Etiqueta de la versión que se publica, como v0.11.0
-        required: true
+        description: Etiqueta de una versión estable, como v0.11.0; vacía publica main
+        required: false
 
 concurrency:
   group: docs-${{ github.event_name }}-${{ github.ref }}
@@ -27,7 +27,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Comprobar la etiqueta
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' && inputs.etiqueta != ''
         env:
           ETIQUETA: ${{ inputs.etiqueta }}
         run: |

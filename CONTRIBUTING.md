@@ -47,8 +47,9 @@ secretos con Gitleaks, audita las dependencias con
 pip-audit, valida la base y la biblioteca del pack y construye las dos
 distribuciones con `twine check --strict`. El flujo de documentación compila
 el sitio con `mkdocs build --strict` en cada PR y en `main`. Lo publica en
-GitHub Pages solo con cada versión estable, desde `release.yml` o con
-«Run workflow».
+GitHub Pages con cada versión estable, desde `release.yml`. Una corrección
+de la documentación entre versiones se publica con «Run workflow» y la
+etiqueta vacía, que toma `main`.
 
 ## Cambiar el contenido del pack
 
