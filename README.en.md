@@ -18,60 +18,60 @@
 
 <p align="center">
   <a href="https://abitech-dev.github.io/abitech-devkit-cli/">Site (Spanish)</a> &nbsp;|&nbsp;
-  <a href="#what-to-install">What to install</a> &nbsp;|&nbsp;
+  <a href="#quick-start">Quick start</a> &nbsp;|&nbsp;
   <a href="#usage">Usage</a> &nbsp;|&nbsp;
+  <a href="#documentation">Documentation</a> &nbsp;|&nbsp;
   <a href="https://github.com/abitech-dev/abitech-devkit-cli/blob/main/README.md">Español</a>
 </p>
 
 Stop copying your `CLAUDE.md` from one repository to another. A single git
 repository holds your agents' rules, skills and hooks. Each project gets
-only the ones for its stack with `devkit apply`, `devkit status` shows which
-copy changed, and `devkit save` carries what improves in one project to the
-others. It serves people who work
-alone on several projects, teams, and people who work with more than one
-organization. It is built for Claude Code; Codex, Cursor, Copilot and other
-agents get an `AGENTS.md` with the rule index and the skills.
-
-With ten projects and four people, every hand-copied rule drifts on its own
-and nobody knows which one is current. devkit keeps a single source, flags
-every copy that differs and brings an improvement made in one project back
-to the repository. It is a 0.x alpha release. Its commands, messages and
-pack rules are in Spanish.
+only the ones for its stack, and what improves in one reaches the others.
+It is built for Claude Code; Codex, Cursor, Copilot and other agents get an
+`AGENTS.md`. It is a 0.x alpha release, and its commands, messages and pack
+rules are in Spanish.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/diagramas/capas-dark.svg">
   <img alt="The configuration repository, the pack and machine.toml feed the engine core, which hands off to the claude and agents-md adapters; they write to the global folder and to each project, and save brings edits back to the repository" src="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/diagramas/capas.svg">
 </picture>
 
-## Measured results
+## What it solves
 
-| Owner | Figure | What it measures |
-| --- | --- | --- |
-| Engine | 172 copies of 41 rules across 24 projects | what a single source distributes in the maintainers' own projects |
-| Pack | 293 of 300 answers with the rule; 16 of 300 without it | 60 cases from 42 rules with `claude-haiku-5-5`; with `claude-sonnet-5-5`, 119 of 126 and 23 of 126 |
-| Claude Code and the pack | about 8k tokens always loaded and about 16k when touching a file | the context the rules take; `devkit check` fails above 31k |
-
-Measured on 2026-12-19, in Claude Code only. Method, limits and how to
-reproduce it are in [Measured results](https://abitech-dev.github.io/abitech-devkit-cli/explicacion/resultados/)
-(Spanish).
-
-## What to install
-
-The engine is the `devkit` command and ships no rules. The `estandar` pack
-ships 14 base rules, 36 technology rules, 12 practices and 11 stack
-profiles, in Spanish.
-
-| Option | For whom | Command |
-| --- | --- | --- |
-| Engine and the `estandar` pack, recommended to start | people and teams who work in Spanish and want to start from written rules | `uv tool install abitechdev-devkit --with abitechdev-devkit-pack` |
-| Engine and your own pack | teams with their own standard or working in another language | `uv tool install abitechdev-devkit --with <your-pack>` |
-| Engine only | people who already have their rules and want to write the repository by hand | `uv tool install abitechdev-devkit` |
-
-Requires [uv](https://docs.astral.sh/uv/), git, `python` 3.11 or later on
-the PATH, and having opened Claude Code at least once. Each piece of the
-pack is listed in [Pack contents](https://abitech-dev.github.io/abitech-devkit-cli/referencia/contenido-del-pack/) (Spanish).
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/destinos-dark.svg"><img alt="Targets" src="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/destinos.svg" width="28"></picture><br><strong>Each project, only its stack</strong><br>It gets the common base and the rules for its stack. The fixed load is about 8k tokens per session.
+    </td>
+    <td width="50%" valign="top">
+      <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/ida-y-vuelta-dark.svg"><img alt="Round trip" src="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/ida-y-vuelta.svg" width="28"></picture><br><strong>Improvements are not lost</strong><br><code>devkit save</code> brings back what was edited in one project and <code>devkit apply</code> carries it to the others.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/privado-dark.svg"><img alt="Private" src="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/privado.svg" width="28"></picture><br><strong>No trace of AI in the repository</strong><br>In private mode, <code>CLAUDE.md</code> and <code>.claude/</code> stay out of the project's git.
+    </td>
+    <td width="50%" valign="top">
+      <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/costo-dark.svg"><img alt="Measurement" src="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/costo.svg" width="28"></picture><br><strong>Rules that are tested</strong><br>With the rule loaded, 293 of 300 answers follow it; without it, 16. <a href="https://abitech-dev.github.io/abitech-devkit-cli/explicacion/resultados/">How it was measured</a> (Spanish).
+    </td>
+  </tr>
+</table>
 
 ## Quick start
+
+### With Claude Code
+
+Paste this message into a Claude Code session opened in your project.
+
+```text
+Install and set up devkit on this machine following https://abitech-dev.github.io/abitech-devkit-cli/agentes/instalar/. Before touching anything, ask me the questions on that page and show me the full plan. Ask for my confirmation before writing to ~/.claude or to a project and before making a commit.
+```
+
+Claude Code asks you a few questions and shows you the plan. Once you
+approve, it installs devkit, prepares your configuration repository and
+adds your projects. [What it will do and ask](https://abitech-dev.github.io/abitech-devkit-cli/tutoriales/con-claude-code/) (Spanish).
+
+### By hand
 
 ```bash
 uv tool install abitechdev-devkit --with abitechdev-devkit-pack
@@ -79,15 +79,26 @@ devkit doctor
 ```
 
 `devkit doctor` shows the paths it will use on this machine and writes
-nothing. The [first steps](https://abitech-dev.github.io/abitech-devkit-cli/tutoriales/primeros-pasos/) tutorial walks
-the whole cycle in a test folder without touching your `~/.claude`. To
-join a team that already uses it, follow
-[joining a team](https://abitech-dev.github.io/abitech-devkit-cli/guias/sumarse-a-un-equipo/); to roll it out to your
-team, [bringing devkit to a team](https://abitech-dev.github.io/abitech-devkit-cli/guias/adoptar-devkit/) (Spanish).
+nothing. The next step is in [Getting started on your machine](https://abitech-dev.github.io/abitech-devkit-cli/guias/empezar-en-su-maquina/) (Spanish).
+
+Requires [uv](https://docs.astral.sh/uv/), git, Python 3.11 or later on the
+PATH, and having opened Claude Code at least once.
+
+<details>
+<summary>Other ways to install</summary>
+
+| Option | For whom | Command |
+| --- | --- | --- |
+| Engine and the `estandar` pack | people who work in Spanish and start from written rules | `uv tool install abitechdev-devkit --with abitechdev-devkit-pack` |
+| Engine and your own pack | teams with their own standard or in another language | `uv tool install abitechdev-devkit --with <your-pack>` |
+| Engine only | people who write their rules by hand | `uv tool install abitechdev-devkit` |
+
+The `estandar` pack ships 14 base rules, 36 technology rules, 12 practices
+and 11 stack profiles. Each piece is listed in [Pack contents](https://abitech-dev.github.io/abitech-devkit-cli/referencia/contenido-del-pack/) (Spanish).
+
+</details>
 
 ## Usage
-
-The working cycle, on one project or on all of them:
 
 ```bash
 devkit status          # what differs in each target
@@ -96,12 +107,18 @@ devkit apply my-app    # copies the saved version
 devkit save my-app     # stores edits in the repository
 ```
 
+Without a project, each verb acts on all of them. `global` is the
+machine's `~/.claude` folder.
+
+<details>
+<summary>The eleven verbs</summary>
+
 | Verb | Purpose |
 | --- | --- |
 | `status` | differences between the configuration repository and each target |
 | `plan` | what `apply` would create, change or delete |
 | `apply` | applies the plan, after confirming or with `--si` |
-| `save` | stores what was edited in the target in the repository, after confirming or with `--si` |
+| `save` | stores what was edited in the target in the repository; with `--pr` it proposes it as a PR |
 | `check` | validates the rules and measures their context cost |
 | `test` | runs the rules' behavior cases |
 | `doctor` | checks the machine's versions and paths |
@@ -110,10 +127,12 @@ devkit save my-app     # stores edits in the repository
 | `detect` | proposes a project's rules from its stack |
 | `add` | declares a project and registers its folder on this machine |
 
-The first five act on `global`, a project or `todo` (all), which is the
-default; `test` needs a project and `doctor` takes no target. Details are in the [command reference](https://abitech-dev.github.io/abitech-devkit-cli/referencia/comandos/) (Spanish).
+Details are in the [command reference](https://abitech-dev.github.io/abitech-devkit-cli/referencia/comandos/) (Spanish).
 
-### Configuration
+</details>
+
+<details>
+<summary>Configuration files</summary>
 
 | File | Where it lives | What it holds |
 | --- | --- | --- |
@@ -121,15 +140,11 @@ default; `test` needs a project and `doctor` takes no target. Details are in the
 | `devkit.lock` | next to `devkit.toml` | the hash of each adopted piece |
 | [`machine.toml`](https://abitech-dev.github.io/abitech-devkit-cli/referencia/machine-toml/) | `~/.config/devkit/` | this machine's paths, outside git |
 
-<details>
-<summary><code>machine.toml</code> example</summary>
-
 ```toml
-central = "~/dev/devkit-config"
-espejos = ["//wsl.localhost/Ubuntu/home/persona/.claude"]
+central = "~/dev/acme-devkit-config"
 
 [organizaciones]
-acme = "~/dev/acme-devkit-config"
+cliente = "~/dev/cliente-devkit-config"
 
 [destinos]
 mi-proyecto = "~/dev/mi-proyecto"
@@ -137,33 +152,23 @@ mi-proyecto = "~/dev/mi-proyecto"
 
 </details>
 
-### Packs
-
-A pack ships the base, the library and the profiles as a Python package,
-and the configuration repository enables it with `paquetes = ["<pack>"]`. The
-`estandar` pack, in Spanish, is in
-[packages/pack](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/pack/README.en.md);
-how to create one, in the [guide](https://abitech-dev.github.io/abitech-devkit-cli/guias/crear-un-pack/) (Spanish).
-
 ## Compatibility
 
 | Python | Systems | Agents |
 | --- | --- | --- |
 | 3.11 to 3.14 | Linux, Windows and macOS | Claude Code and the agents that read `AGENTS.md` |
 
-Another agent is added with a package that registers its adapter in the
-`devkit.adaptadores` entry point group. The engine rejects an adapter for
-another contract version with a message that names the package.
-
 ## Documentation
 
 | I want to… | Document (Spanish) |
 | --- | --- |
 | Decide whether to adopt it | [Antes de adoptarlo](https://abitech-dev.github.io/abitech-devkit-cli/explicacion/antes-de-adoptar/) |
-| Learn what each term means | [Conceptos](https://abitech-dev.github.io/abitech-devkit-cli/explicacion/conceptos/) |
-| Understand where each rule comes from and how a change travels | [Cómo funciona](https://abitech-dev.github.io/abitech-devkit-cli/explicacion/arquitectura/) |
-| Use the Spanish base and library | [packages/pack](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/pack/README.en.md) |
-| Know why it is released this way | [ADR 0002](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/docs/decisiones/0002-publicar-en-pypi.md) |
+| Try it without touching my `~/.claude` | [Probar en una carpeta aparte](https://abitech-dev.github.io/abitech-devkit-cli/tutoriales/primeros-pasos/) |
+| Join a team that already uses it | [Sumarse a un equipo](https://abitech-dev.github.io/abitech-devkit-cli/guias/sumarse-a-un-equipo/) |
+| Bring it to my team | [Para su equipo](https://abitech-dev.github.io/abitech-devkit-cli/guias/adoptar-devkit/) |
+| Keep each client's rules apart | [Varias organizaciones](https://abitech-dev.github.io/abitech-devkit-cli/guias/varias-organizaciones/) |
+| Understand where each rule comes from | [Cómo funciona](https://abitech-dev.github.io/abitech-devkit-cli/explicacion/arquitectura/) |
+| Create a pack or add another agent | [Crear un pack](https://abitech-dev.github.io/abitech-devkit-cli/guias/crear-un-pack/) and [Escribir un adaptador](https://abitech-dev.github.io/abitech-devkit-cli/guias/escribir-un-adaptador/) |
 | See changes by version | [CHANGELOG.md](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/CHANGELOG.md) |
 
 ## Contributing
