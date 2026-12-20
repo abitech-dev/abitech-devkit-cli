@@ -103,7 +103,7 @@ copiar el resto del archivo.
 
 Los pasos y lo que revisa la integración continua figuran en
 [CONTRIBUTING.md](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/CONTRIBUTING.md). Para reportar una vulnerabilidad,
-sigue [SECURITY.md](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/SECURITY.md).
+siga [SECURITY.md](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/SECURITY.md).
 
 ## Licencia
 
