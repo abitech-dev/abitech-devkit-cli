@@ -46,11 +46,14 @@ class Informe:
     errores: list[str] = field(default_factory=list)
     avisos: list[str] = field(default_factory=list)
     costos: list[str] = field(default_factory=list)
+    # Los errores que `check` imprimió antes, que el resumen también cuenta.
+    previos: int = 0
 
     def lineas(self) -> list[str]:
         """Lo que imprime `check`, con los avisos primero."""
+        total = contar(len(self.errores) + self.previos, "error")
         return ([f"AVISO  {a}" for a in self.avisos] + [f"ERROR  {e}" for e in self.errores]
-                + [f"{contar(len(self.errores), 'error')}, {contar(len(self.avisos), 'aviso')}"] + self.costos)
+                + [f"{total}, {contar(len(self.avisos), 'aviso')}"] + self.costos)
 
 
 def expandir_llaves(patron: str) -> list[str]:

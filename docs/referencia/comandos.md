@@ -199,6 +199,8 @@ devkit check mi-app
   si `apply` cambiaría, sumaría o quitaría en él la huella de una pieza que
   viene de un pack. Las piezas de `library/` del propio repositorio no
   cuentan, porque `save` las cambia antes de que cada proyecto las adopte.
+  Un proyecto sin entrada en `devkit.lock` aún no aplicó nada y tampoco
+  cuenta.
 - Ese error aparece tras subir la versión del pack en `requirements.txt`.
   Con esa versión instalada, corra `devkit apply` en cada proyecto que
   nombra y suba `devkit.lock` en el mismo PR. Así el `apply` de cada
@@ -207,7 +209,11 @@ devkit check mi-app
     ```text
     mi-app:
       ERROR  devkit.lock no corresponde a los packs instalados en tech/python.md. Con la versión de requirements.txt instalada, corra `devkit apply mi-app` y suba devkit.lock en el mismo PR que la versión.
+      1 error, 0 avisos
     ```
+
+- El resumen de cada proyecto cuenta también esos errores de
+  configuración.
 
 - Corre el `validar` de cada agente activo que lo declara. Sin objetivo o
   con `global`, corre además su `validar_base` en cada organización.

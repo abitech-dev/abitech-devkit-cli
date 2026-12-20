@@ -627,6 +627,7 @@ def validar(configuracion: dict[str, Any], etiqueta: str) -> bool:
         home=home_global(configuracion), compartido=entrada["modo"] == "compartido", central=contexto.raiz.name,
         muestras=entrada.get("muestras", []), revisiones=revisiones(configuracion),
         base_de_la_maquina=base_de_la_maquina(configuracion))
+    informe.previos = len(configuracion.get("errores_de_configuracion", []))
     imprimir_informe(informe)
     return bool(informe.errores)
 

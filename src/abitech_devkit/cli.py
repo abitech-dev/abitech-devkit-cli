@@ -454,6 +454,7 @@ def validar(configuracion: dict[str, Any], etiqueta: str, revisados: list[str]) 
     for error in errores:
         print(f"  ERROR  {error}")
     validadores = adaptadores.funciones(configuracion, etiqueta, "validar") if con_destino else []
+    configuracion = {**configuracion, "errores_de_configuracion": errores}
     # Corre cada agente aunque otro ya haya fallado.
     fallidos = [validador(configuracion, etiqueta) for validador in validadores]
     return bool(errores) or any(fallidos)

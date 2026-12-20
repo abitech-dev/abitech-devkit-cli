@@ -419,6 +419,17 @@ class EjecucionTest(unittest.TestCase):
                 self.assertIn("«tech/python» no es una regla ni una skill", mensaje)
         self.assertEqual([], list(proyecto.iterdir()))
 
+    def test_el_resumen_de_check_cuenta_los_errores_de_configuracion(self) -> None:
+        self.con_un_nombre_desconocido()
+        salida = io.StringIO()
+
+        with redirect_stdout(salida):
+            codigo = cli.main(["--central", str(self.central), "check", "demo"])
+
+        self.assertEqual(1, codigo)
+        self.assertIn("«tech/python» no es una regla ni una skill", salida.getvalue())
+        self.assertRegex(salida.getvalue(), r"\n  1 error, \d+ avisos?\n")
+
     def test_check_muestra_los_errores_que_no_son_de_un_proyecto(self) -> None:
         (self.central / "library/tech").mkdir(parents=True)
         (self.central / "library/tech/suelta.md").write_text("regla", encoding="utf-8")
@@ -912,14 +923,18 @@ class BloqueoDelPackTest(unittest.TestCase):
         self.assertIn("devkit.lock no corresponde a los packs instalados en tech/laravel.md", salida)
         self.assertIn("devkit apply demo", salida)
 
-    def test_falla_si_falta_la_entrada_del_proyecto(self) -> None:
-        (self.central / "devkit.lock").write_text("version = 1\n", encoding="utf-8")
+    def test_un_proyecto_sin_huella_aun_no_esta_desfasado(self) -> None:
+        for bloqueo in ("version = 1\n", None):
+            with self.subTest(bloqueo=bloqueo):
+                if bloqueo is None:
+                    (self.central / "devkit.lock").unlink()
+                else:
+                    (self.central / "devkit.lock").write_text(bloqueo, encoding="utf-8")
 
-        codigo, salida = self.check()
+                codigo, salida = self.check()
 
-        self.assertEqual(1, codigo)
-        self.assertIn("tech/laravel.md", salida)
-        self.assertNotIn("tech/propia.md", salida)
+                self.assertEqual(0, codigo, salida)
+                self.assertNotIn("devkit.lock", salida)
 
     def test_la_biblioteca_del_central_puede_ir_por_delante_de_lo_adoptado(self) -> None:
         (self.central / "library/tech/backend/propia.md").write_text("# propia 2\n", encoding="utf-8")

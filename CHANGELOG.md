@@ -220,6 +220,10 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Corregido
 
+- `check` antes del primer `apply` de un proyecto ya no dice que
+  `devkit.lock` no corresponde a los packs instalados. Un proyecto sin
+  huella aún no está desfasado. El resumen «N errores» cuenta también los
+  errores de configuración que imprime antes.
 - `save --pr` halla la rama principal aunque el remoto no la declare,
   como uno creado con `git init --bare` que deja su HEAD en `master`. Usa
   `origin/main`, `origin/master` o la rama que sigue la actual. Si no
