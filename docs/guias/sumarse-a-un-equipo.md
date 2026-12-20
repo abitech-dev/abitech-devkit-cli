@@ -171,7 +171,7 @@ Debería ver, tras el plan de `apply`:
 
 ```text
 otro-proyecto: 2 archivos guardados
-otro-proyecto: 4 archivos en la rama devkit/guardar-otro-proyecto-20261219-200558; abra el PR en el remoto
+otro-proyecto: 4 archivos en la rama devkit/guardar-otro-proyecto-20261219-202607; abra el PR en el remoto
 acme-devkit-config queda sin esos cambios hasta el git pull que trae el PR fusionado.
 ```
 
