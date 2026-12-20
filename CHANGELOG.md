@@ -5,6 +5,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+## [0.11.0] - 2026-12-20
+
 ### Añadido
 
 - El sitio se ordena en seis pestañas, que son Inicio, Empezar, Día a
@@ -724,7 +726,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 - El hook `commit-msg` y el `AGENTS.md` generados llevan la marca de
   `devkit`; los de la versión anterior se reconocen y se actualizan.
 
-[Sin publicar]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.10.6...HEAD
+[Sin publicar]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.10.6...v0.11.0
 [0.10.6]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.10.5...v0.10.6
 [0.10.5]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.10.4...v0.10.5
 [0.10.4]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.10.3...v0.10.4
