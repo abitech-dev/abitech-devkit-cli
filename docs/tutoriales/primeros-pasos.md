@@ -124,7 +124,7 @@ config   ~/prueba-devkit/acme-devkit-config ok
     | `devkit.toml` | las reglas comunes y el pack `estandar`, aún sin proyectos |
     | `projects/_plantilla/` | el `CLAUDE.md` de partida de cada proyecto |
     | `requirements.txt` | la versión de devkit y del pack que usa el equipo |
-    | `.github/` | la integración continua, que valida las reglas en cada PR |
+    | `.github/` | la integración continua, que valida las reglas en cada PR, Dependabot y `CODEOWNERS` |
     | `README.md` | qué es el repositorio y cómo se suma una persona |
 
     `init` también inicia git y anota el repositorio en `machine.toml`.
@@ -200,7 +200,8 @@ prueba. En un proyecto real desaparece.
 ??? detalle "Salida completa"
 
     ```text
-    global: 33 cambios
+    global: 34 cambios
+      crear: agents/auditing-instructions.md
       crear: hooks/check_comments.py
       crear: hooks/check_commit_message.py
       crear: hooks/check_config_drift.py

@@ -10,6 +10,7 @@ rutas = [
     "rules/core",
     "rules/tech",
     "hooks",
+    "agents",
     "skills/configuring-ai-setup",
     "skills/testing-changes",
     "skills/committing-changes",

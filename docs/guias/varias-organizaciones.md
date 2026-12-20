@@ -56,9 +56,9 @@ devkit init ~/dev/cliente-devkit-config
 Debería ver la creación y, al final, la misma línea `join`:
 
 ```text
-init: ~/dev/cliente-devkit-config lleva devkit.toml, la plantilla de proyecto, la CI y el README.
+init: ~/dev/cliente-devkit-config lleva devkit.toml, la plantilla de proyecto, la CI, CODEOWNERS y el README.
 Packs declarados en paquetes: estandar.
-Faltan la licencia, el primer commit y el remoto en GitHub.
+Faltan la licencia, quien aprueba en .github/CODEOWNERS, el primer commit y el remoto en GitHub.
 join: esta máquina suma la organización cliente (~/dev/cliente-devkit-config) junto a la principal, ~/dev/acme-devkit-config (en ~/.config/devkit/machine.toml).
 ```
 

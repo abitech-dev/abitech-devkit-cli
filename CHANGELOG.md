@@ -79,6 +79,12 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Cambiado
 
+- El repositorio que crea `init` suma `agents` a `rutas`, así el subagente
+  que nombra la skill `configuring-ai-setup` llega a `~/.claude`. Trae
+  `.github/CODEOWNERS` con un marcador, y su CI corre en todo PR, también
+  en uno que solo toca el README, sin guardar las credenciales del
+  checkout. Dependabot agrupa las distribuciones de devkit con el prefijo
+  `build(devkit)`.
 - `add` avisa en una línea si el proyecto queda sin `CLAUDE.md` porque el
   repositorio no tiene `projects/_plantilla/CLAUDE.md`.
 - `check` cuenta los tokens con 2,25 bytes por token, medidos con

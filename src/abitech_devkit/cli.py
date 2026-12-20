@@ -49,8 +49,9 @@ VERBOS = {
     "init": Verbo(
         "crea el repositorio de configuración de una organización",
         "Crea en una carpeta nueva el repositorio de configuración, con git,\n"
-        "devkit.toml, la plantilla de proyecto, la CI y el README, y lo anota en\n"
-        "esta máquina como join. Declara los packs que encuentra instalados.",
+        "devkit.toml, la plantilla de proyecto, la CI, CODEOWNERS y el README, y\n"
+        "lo anota en esta máquina como join. Declara los packs que encuentra\n"
+        "instalados.",
         ("devkit init acme-devkit-config",)),
     "join": Verbo(
         "anota en esta máquina un repositorio de configuración clonado",
@@ -725,11 +726,11 @@ def iniciar(ruta: str) -> int:
     repositorio, packs = maquina.expandir(ruta), inicio.declarados(paquetes.registrados())
     inicio.crear(repositorio, packs)
     subprocess.run(["git", "init", "--quiet", "--initial-branch=main", str(repositorio)], check=True)
-    print(f"init: {repositorio} lleva devkit.toml, la plantilla de proyecto, la CI y el README.")
+    print(f"init: {repositorio} lleva devkit.toml, la plantilla de proyecto, la CI, CODEOWNERS y el README.")
     print(f"Packs declarados en paquetes: {', '.join(packs) or 'ninguno'}.")
     if inicio.PACK_CON_PLANTILLA not in packs:
         print("global/ trae una regla de ejemplo; reemplácela por las reglas de la organización.")
-    print("Faltan la licencia, el primer commit y el remoto en GitHub.")
+    print("Faltan la licencia, quien aprueba en .github/CODEOWNERS, el primer commit y el remoto en GitHub.")
     return unirse(str(repositorio))
 
 

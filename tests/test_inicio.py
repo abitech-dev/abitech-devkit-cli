@@ -98,6 +98,52 @@ class InitTest(unittest.TestCase):
         self.assertIn("permissions", ajustes)
         self.assertEqual([], [c for c in ("enabledPlugins", "extraKnownMarketplaces") if c in ajustes])
 
+    def rutas(self) -> list[str]:
+        return config.leer_toml(self.repositorio / "devkit.toml")["global"]["rutas"]
+
+    def test_rutas_cubre_toda_la_base_del_pack(self) -> None:
+        self.devkit("init", str(self.repositorio))
+        [pack] = paquetes.raices(["estandar"])
+        base = [f"{carpeta.name}/{pieza.name}" if carpeta.name in ("rules", "skills") else carpeta.name
+                for carpeta in sorted((pack / "global").iterdir())
+                for pieza in (sorted(carpeta.iterdir()) if carpeta.name in ("rules", "skills") else [carpeta])]
+        base += ["agents"] if (pack / "agents/claude/agents").is_dir() else []
+
+        self.assertEqual([], [ruta for ruta in base if ruta not in self.rutas()])
+
+    def test_los_subagentes_que_nombra_la_base_llegan_con_rutas(self) -> None:
+        self.devkit("init", str(self.repositorio))
+        [pack] = paquetes.raices(["estandar"])
+        textos = "".join(md.read_text(encoding="utf-8") for md in (pack / "global").rglob("*.md"))
+        nombrados = set(re.findall(r"subagente `([\w-]+)`", textos))
+
+        self.assertTrue(nombrados)
+        self.assertIn("agents", self.rutas())
+        self.assertEqual([], [n for n in sorted(nombrados) if not (pack / f"agents/claude/agents/{n}.md").is_file()])
+
+    def test_trae_codeowners_con_un_marcador(self) -> None:
+        self.devkit("init", str(self.repositorio))
+
+        duenos = (self.repositorio / ".github/CODEOWNERS").read_text(encoding="utf-8")
+
+        self.assertIn("* @organizacion/equipo", duenos)
+
+    def test_la_ci_corre_en_todo_pr_sin_guardar_credenciales(self) -> None:
+        self.devkit("init", str(self.repositorio))
+
+        flujo = (self.repositorio / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+
+        self.assertNotIn("paths-ignore", flujo)
+        self.assertIn("persist-credentials: false", flujo)
+
+    def test_dependabot_sube_las_distribuciones_de_devkit_como_build_devkit(self) -> None:
+        self.devkit("init", str(self.repositorio))
+
+        dependabot = (self.repositorio / ".github/dependabot.yml").read_text(encoding="utf-8")
+
+        self.assertIn("prefix: build(devkit)", dependabot)
+        self.assertIn('patterns: ["abitechdev-devkit*"]', dependabot)
+
     def test_anota_el_repositorio_como_principal_de_la_maquina(self) -> None:
         codigo, _ = self.devkit("init", str(self.repositorio))
 

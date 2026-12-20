@@ -20,12 +20,14 @@ del equipo, como `acme-devkit-config`. Esta guía suma solo lo del equipo.
 Al terminar este paso, el repositorio dirá quién aprueba cada cambio de
 reglas y, si hace falta, bajo qué licencia se comparte.
 
-En la carpeta del repositorio de configuración, cree dos archivos:
+En la carpeta del repositorio de configuración, complete dos archivos:
 
-- `CODEOWNERS`, con quien aprueba los cambios, por ejemplo
-  `* @acme/plataforma`. Cambie `acme/plataforma` por su equipo.
+- `.github/CODEOWNERS`, que `init` creó con el marcador
+  `* @organizacion/equipo`. Cámbielo por quien aprueba los cambios, por
+  ejemplo `* @acme/plataforma`.
 - `LICENSE`, con la licencia que elija el equipo. En un repositorio
-  privado es opcional. Si lo crea, nombre la licencia también en la
+  privado es opcional; sin él, el README declara todos los derechos
+  reservados. Si lo crea con otra licencia, cámbiela también en la
   sección «Licencia» del README.
 
 ```bash
@@ -36,7 +38,7 @@ git status --short
 Debería ver:
 
 ```text
-?? CODEOWNERS
+ M .github/CODEOWNERS
 ?? LICENSE
 ```
 
