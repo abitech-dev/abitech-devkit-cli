@@ -71,6 +71,9 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   skills, permisos y notas propias para que `apply` no los toque, qué
   carpetas son de devkit y cómo versionar una regla personal en una
   segunda organización sin que llegue a un proyecto compartido.
+- «Para su equipo» muestra cómo proteger `main` con `gh api`, con PR
+  obligatorio, squash, el check de la integración continua y sin borrar ni
+  forzar la rama.
 - `check` falla si `devkit.lock` no corresponde a los packs instalados,
   cuando `apply` cambiaría en él la huella de una pieza de un pack. El
   error pide correr `apply` y subir `devkit.lock` en el mismo PR de la

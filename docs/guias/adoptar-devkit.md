@@ -9,9 +9,10 @@ del equipo, como `acme-devkit-config`. Esta guía suma solo lo del equipo.
 
 1. [Elegir la licencia y quién aprueba](#elegir-la-licencia-y-quién-aprueba)
 2. [Subir el repositorio al servidor del equipo](#subir-el-repositorio-al-servidor-del-equipo)
-3. [Declarar los proyectos del equipo](#declarar-los-proyectos-del-equipo)
-4. [Sumar a las personas](#sumar-a-las-personas)
-5. [Mantener la versión al día](#mantener-la-versión-al-día)
+3. [Proteger la rama principal](#proteger-la-rama-principal)
+4. [Declarar los proyectos del equipo](#declarar-los-proyectos-del-equipo)
+5. [Sumar a las personas](#sumar-a-las-personas)
+6. [Mantener la versión al día](#mantener-la-versión-al-día)
 
 <div class="dk-etapa" markdown>
 
@@ -75,6 +76,60 @@ en cada PR.
 
     `.github/` solo funciona en GitHub. En otro servidor, como GitLab, pase
     esas comprobaciones a su propia integración continua.
+
+</div>
+
+<div class="dk-etapa" markdown>
+
+## Proteger la rama principal
+
+Al terminar este paso, `main` solo cambiará por un PR con la integración
+continua en verde.
+
+Las reglas de este repositorio llegan con `apply` a la máquina de cada
+persona, así que un push directo a `main` llegaría a todas sin revisión.
+Esta regla de GitHub exige un PR que se une con squash y el check
+«Secretos y proyectos» de la integración continua. Tampoco deja borrar
+`main` ni forzar un push. No pide aprobación mientras el equipo tenga un
+solo integrante. Corra el comando antes de sumar a nadie y cambie
+`acme/acme-devkit-config` por su repositorio.
+
+```bash hl_lines="1"
+gh api --method POST repos/acme/acme-devkit-config/rulesets --input - <<'EOF'
+{
+  "name": "Proteger main",
+  "target": "branch",
+  "enforcement": "active",
+  "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}},
+  "rules": [
+    {"type": "deletion"},
+    {"type": "non_fast_forward"},
+    {"type": "pull_request", "parameters": {
+      "required_approving_review_count": 0,
+      "dismiss_stale_reviews_on_push": false,
+      "require_code_owner_review": false,
+      "require_last_push_approval": false,
+      "required_review_thread_resolution": false,
+      "allowed_merge_methods": ["squash"]}},
+    {"type": "required_status_checks", "parameters": {
+      "strict_required_status_checks_policy": false,
+      "required_status_checks": [{"context": "Secretos y proyectos", "integration_id": 15368}]}}
+  ]
+}
+EOF
+```
+
+`gh` responde con la regla creada en JSON, y en *Settings*, *Rules* figura
+como «Proteger main».
+
+- `integration_id` 15368 es GitHub Actions. Así el check solo cuenta si lo
+  informa la integración continua del repositorio.
+- Con la segunda persona, suba `required_approving_review_count` a 1 y
+  active `require_code_owner_review`, para que apruebe quien nombra
+  `CODEOWNERS`.
+
+En una organización con plan Free, un repositorio privado no admite
+reglas; ahí la protección queda como norma del equipo.
 
 </div>
 
