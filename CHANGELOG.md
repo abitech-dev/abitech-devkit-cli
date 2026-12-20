@@ -71,6 +71,11 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   skills, permisos y notas propias para que `apply` no los toque, qué
   carpetas son de devkit y cómo versionar una regla personal en una
   segunda organización sin que llegue a un proyecto compartido.
+- `check` falla si `devkit.lock` no corresponde a los packs instalados,
+  cuando `apply` cambiaría en él la huella de una pieza de un pack. El
+  error pide correr `apply` y subir `devkit.lock` en el mismo PR de la
+  versión, para que el `apply` de cada persona no lo deje cambiado sin
+  commit y detenga el `git pull` siguiente.
 
 ### Cambiado
 

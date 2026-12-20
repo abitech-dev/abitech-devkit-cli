@@ -870,6 +870,65 @@ class ConfiguracionInvalidaTest(unittest.TestCase):
         self.assertEqual(0, codigo)
 
 
+class BloqueoDelPackTest(unittest.TestCase):
+    """`check` falla si `devkit.lock` no corresponde a la biblioteca de los packs."""
+
+    def setUp(self) -> None:
+        self.central = Path(tempfile.mkdtemp()) / "central"
+        self.pack = Path(tempfile.mkdtemp()) / "pack"
+        (self.central / "global").mkdir(parents=True)
+        for capa, regla in ((self.pack, "laravel"), (self.central, "propia")):
+            (capa / "library/tech/backend").mkdir(parents=True)
+            (capa / f"library/tech/backend/{regla}.md").write_text(f"# {regla}\n", encoding="utf-8")
+        config.escribir_toml(self.central / "devkit.toml", {
+            "paquetes": ["falso"],
+            "global": {"destino": str(Path(tempfile.mkdtemp())), "rutas": []},
+            "proyectos": {"demo": {"modo": "privado", "mas": ["laravel", "propia"]}},
+        }, "")
+        for parche in (mock.patch.dict(os.environ, {maquina.VARIABLE_DEL_CENTRAL: "",
+                                                    "XDG_CONFIG_HOME": str(self.central)}),
+                       mock.patch.object(paquetes, "raices", return_value=[self.pack])):
+            parche.start()
+            self.addCleanup(parche.stop)
+        cli.biblioteca.escribir_bloqueo(config.cargar(self.central), "demo")
+
+    def check(self) -> tuple[int, str]:
+        salida = io.StringIO()
+        with redirect_stdout(salida):
+            codigo = cli.main(["--central", str(self.central), "check"])
+        return codigo, salida.getvalue()
+
+    def test_con_el_bloqueo_al_dia_pasa(self) -> None:
+        codigo, salida = self.check()
+
+        self.assertEqual(0, codigo, salida)
+
+    def test_falla_si_el_pack_cambio_una_pieza_adoptada(self) -> None:
+        (self.pack / "library/tech/backend/laravel.md").write_text("# laravel 2\n", encoding="utf-8")
+
+        codigo, salida = self.check()
+
+        self.assertEqual(1, codigo)
+        self.assertIn("devkit.lock no corresponde a los packs instalados en tech/laravel.md", salida)
+        self.assertIn("devkit apply demo", salida)
+
+    def test_falla_si_falta_la_entrada_del_proyecto(self) -> None:
+        (self.central / "devkit.lock").write_text("version = 1\n", encoding="utf-8")
+
+        codigo, salida = self.check()
+
+        self.assertEqual(1, codigo)
+        self.assertIn("tech/laravel.md", salida)
+        self.assertNotIn("tech/propia.md", salida)
+
+    def test_la_biblioteca_del_central_puede_ir_por_delante_de_lo_adoptado(self) -> None:
+        (self.central / "library/tech/backend/propia.md").write_text("# propia 2\n", encoding="utf-8")
+
+        codigo, salida = self.check()
+
+        self.assertEqual(0, codigo, salida)
+
+
 class SaveSobreUnPackTest(unittest.TestCase):
     """`save` no escribe en un pack instalado, que la próxima versión pisaría."""
 

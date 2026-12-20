@@ -780,7 +780,8 @@ def ejecutar_verbo(argumentos: argparse.Namespace) -> int:
         objetivos(configuracion, argumentos.objetivo)
         return probar(configuracion, argumentos.objetivo, argumentos.opciones)
     if verbo == "check":
-        revisados = biblioteca.revisar(configuracion)
+        # El bloqueo desfasado no detiene a apply, que es quien lo corrige.
+        revisados = biblioteca.revisar(configuracion) + biblioteca.bloqueos_desfasados(configuracion)
         generales = biblioteca.generales(revisados, configuracion["proyectos"])
         if generales:
             print("configuración:")

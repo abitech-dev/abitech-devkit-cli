@@ -187,6 +187,20 @@ devkit check mi-app
 - Por eso una integración continua sin `machine.toml` valida el
   repositorio solo con `devkit --central . check`, sin la skill
   `configuring-ai-setup`.
+- Falla si `devkit.lock` no corresponde a los packs instalados, es decir,
+  si `apply` cambiaría, sumaría o quitaría en él la huella de una pieza que
+  viene de un pack. Las piezas de `library/` del propio repositorio no
+  cuentan, porque `save` las cambia antes de que cada proyecto las adopte.
+- Ese error aparece tras subir la versión del pack en `requirements.txt`.
+  Con esa versión instalada, corra `devkit apply` en cada proyecto que
+  nombra y suba `devkit.lock` en el mismo PR. Así el `apply` de cada
+  persona no deja `devkit.lock` cambiado sin commit.
+
+    ```text
+    mi-app:
+      ERROR  devkit.lock no corresponde a los packs instalados en tech/python.md. Con la versión de requirements.txt instalada, corra `devkit apply mi-app` y suba devkit.lock en el mismo PR que la versión.
+    ```
+
 - Corre el `validar` de cada agente activo que lo declara. Sin objetivo o
   con `global`, corre además su `validar_base` en cada organización.
 - Con el agente `agents-md`, exige que el `AGENTS.md` de cada proyecto

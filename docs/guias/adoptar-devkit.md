@@ -162,7 +162,10 @@ Dependabot abre un PR que sube las dos cuando sale una versión nueva.
 
 1. Revise el CHANGELOG de la versión.
 2. Espere a que la integración continua pase `check`.
-3. Fusione el PR.
+3. Si `check` dice que `devkit.lock` no corresponde a los packs instalados,
+   traiga la rama del PR, instale esa versión, corra `devkit apply` en los
+   proyectos que nombra y suba `devkit.lock` a la misma rama.
+4. Fusione el PR.
 
 Cada persona la recibe con
 [Recibir una versión nueva](trabajar-a-diario.md#recibir-una-versión-nueva).
