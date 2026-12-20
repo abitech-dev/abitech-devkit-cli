@@ -71,9 +71,31 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   skills, permisos y notas propias para que `apply` no los toque, qué
   carpetas son de devkit y cómo versionar una regla personal en una
   segunda organización sin que llegue a un proyecto compartido.
+- «Para su equipo» muestra cómo proteger `main` con `gh api`, con PR
+  obligatorio, squash, el check de la integración continua y sin borrar ni
+  forzar la rama.
+- `check` falla si `devkit.lock` no corresponde a los packs instalados,
+  cuando `apply` cambiaría en él la huella de una pieza de un pack. El
+  error pide correr `apply` y subir `devkit.lock` en el mismo PR de la
+  versión, para que el `apply` de cada persona no lo deje cambiado sin
+  commit y detenga el `git pull` siguiente.
 
 ### Cambiado
 
+- El repositorio que crea `init` suma `agents` a `rutas`, así el subagente
+  que nombra la skill `configuring-ai-setup` llega a `~/.claude`. Trae
+  `.github/CODEOWNERS` con un marcador, y su CI corre en todo PR, también
+  en uno que solo toca el README, sin guardar las credenciales del
+  checkout. Dependabot agrupa las distribuciones de devkit con el prefijo
+  `build(devkit)`.
+- El README que crea `init` sigue al de un repositorio en uso, con pasos
+  numerados, cómo mantener las reglas al día y cómo dar de alta un
+  proyecto con `save --pr`. Pierde la insignia de agentes, ya no da por
+  creada la carpeta `global/` y su sección «Licencia» declara los derechos
+  reservados de la organización.
+- En un repositorio sin `projects/_plantilla/CLAUDE.md`, `add` parte de la
+  plantilla de `CLAUDE.md` que trae devkit y lo dice en una línea. El
+  proyecto quedaba sin `CLAUDE.md` de partida.
 - `check` cuenta los tokens con 2,25 bytes por token, medidos con
   `claude -p`, y su tope sube de 20 000 a 31 000 tokens. Salvo lo que carga
   entre 69 750 y 70 000 bytes, cada archivo queda del mismo lado del tope.
@@ -198,6 +220,14 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Corregido
 
+- `save --pr` de una pieza de la `library/` del repositorio lleva en la
+  rama su huella nueva en `devkit.lock`, así el `apply` del proyecto tras
+  fusionar ya no deja el bloqueo cambiado sin commit.
+- `save --pr` tras `add` deja la copia local del repositorio de
+  configuración en su rama y sin los cambios que subió, así el `git pull`
+  tras fusionar el PR ya no se detiene. Lo que difiere de la rama queda y
+  se nombra. Sin `projects/_plantilla/`, `save --pr` ya no falla con una
+  traza al no hallar la carpeta del proyecto.
 - Los conteos concuerdan con el número: «1 archivo aplicado», «1
   diferencia», «1 cambio», «1 error». El hook `check_config_drift.py`
   reconoce «1 diferencia», y una prueba pasa la salida real de `status`

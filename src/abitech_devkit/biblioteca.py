@@ -263,15 +263,48 @@ def adoptado(configuracion: dict[str, Any], etiqueta: str) -> dict[str, str]:
     return cast(dict[str, str], leer_toml(ruta).get("proyectos", {}).get(etiqueta, {}).get("biblioteca", {}))
 
 
-def escribir_bloqueo(configuracion: dict[str, Any], etiqueta: str) -> None:
-    """Huella de cada pieza de la biblioteca que el proyecto adoptó."""
+def escribir_bloqueo(configuracion: dict[str, Any], etiqueta: str, solo: Iterable[str] | None = None) -> None:
+    """Huella de cada pieza de la biblioteca que el proyecto adoptó. Con
+    `solo`, cambia la de esas piezas y deja las demás como estaban."""
     mapa = indice(configuracion["contexto"])
     huellas = {pieza: huella(list(suyos.values())) for pieza in piezas_de(configuracion, etiqueta)
                if (suyos := de_la_pieza(mapa, [pieza]))}
     ruta = ruta_del_bloqueo(configuracion, etiqueta)
     proyectos = leer_toml(ruta).get("proyectos", {})
+    if solo is not None:
+        previas = proyectos.get(etiqueta, {}).get("biblioteca", {})
+        elegidas = set(solo)
+        reunidas = {**previas, **{p: h for p, h in huellas.items() if p in elegidas}}
+        huellas = {p: reunidas[p] for p in [*huellas, *previas] if p in reunidas}
     proyectos[etiqueta] = {"biblioteca": huellas}
     escribir_toml(ruta, {"version": 1, "proyectos": dict(sorted(proyectos.items()))}, CABECERA_DEL_BLOQUEO)
+
+
+def bloqueos_desfasados(configuracion: dict[str, Any]) -> list[str]:
+    """Un error por proyecto cuyo `devkit.lock` difiere, en las piezas de un
+    pack, de lo que escribiría `apply` con los packs instalados."""
+    errores = []
+    for organizacion in config.cargadas(configuracion):
+        mapa, propia = indice(organizacion["contexto"]), organizacion["contexto"].biblioteca
+        for etiqueta in organizacion["proyectos"]:
+            try:
+                elegidas = piezas_de(organizacion, etiqueta, mapa)
+            except DevkitError:
+                continue
+            # La biblioteca del central cambia con `save`; ir por delante de lo
+            # adoptado es el estado normal de un proyecto que no aplicó aún.
+            del_pack = {pieza: list(suyos.values()) for pieza in elegidas
+                        if (suyos := de_la_pieza(mapa, [pieza]))
+                        and not any(a.is_relative_to(propia) for a in suyos.values())}
+            esperadas = {pieza: huella(archivos) for pieza, archivos in del_pack.items()}
+            guardadas = {pieza: valor for pieza, valor in adoptado(organizacion, etiqueta).items()
+                         if pieza in del_pack or not de_la_pieza(mapa, [pieza])}
+            distintas = sorted(p for p in esperadas.keys() | guardadas.keys() if esperadas.get(p) != guardadas.get(p))
+            if distintas:
+                errores.append(f"{etiqueta}: {BLOQUEO} no corresponde a los packs instalados en "
+                               f"{', '.join(distintas)}. Con la versión de requirements.txt instalada, corra "
+                               f"`devkit apply {etiqueta}` y suba {BLOQUEO} en el mismo PR que la versión.")
+    return errores
 
 
 def casos_de_la_biblioteca(configuracion: dict[str, Any], etiqueta: str) -> list[dict[str, Any]]:

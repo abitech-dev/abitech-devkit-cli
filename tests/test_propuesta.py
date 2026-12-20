@@ -168,6 +168,38 @@ class PullPrDeLaBibliotecaTest(CentralConDemo):
         self.assertEqual("editada", git(self.origen, "show", f"{rama}:library/tech/backend/laravel.md"))
         self.assertEqual("laravel\n", (self.central / "library/tech/backend/laravel.md").read_text(encoding="utf-8"))
 
+    def bloqueo(self, referencia: str) -> dict:
+        return tomllib.loads(git(self.origen, "show", f"{referencia}:devkit.lock"))["proyectos"]["demo"]["biblioteca"]
+
+    def test_tras_fusionar_el_pull_y_apply_dejan_limpia_la_central(self) -> None:
+        (self.destino / ".claude/rules/tech/laravel.md").write_text("editada\n", encoding="utf-8")
+
+        self.assertEqual(0, self.devkit("save", "demo", "--pr"))
+        [rama] = ramas_remotas(self.origen)
+        git(self.origen, "update-ref", "refs/heads/main", f"refs/heads/{rama}")
+        git(self.central, "pull", "-q")
+        self.assertEqual(0, self.devkit("apply", "demo", "--si"))
+
+        self.assertEqual("", git(self.central, "status", "--short", "--untracked-files=all"))
+
+    def test_no_da_por_adoptada_otra_pieza_que_el_proyecto_no_aplico(self) -> None:
+        (self.central / "library/tech/backend/vue.md").write_text("vue\n", encoding="utf-8")
+        toml = self.central / "devkit.toml"
+        toml.write_text(toml.read_text(encoding="utf-8").replace('mas = ["laravel"]', 'mas = ["laravel", "vue"]'),
+                        encoding="utf-8")
+        self.devkit("apply", "demo", "--si")
+        (self.central / "library/tech/backend/vue.md").write_text("vue nueva\n", encoding="utf-8")
+        git(self.central, "add", "-A")
+        git(self.central, "commit", "-q", "-m", "vue")
+        git(self.central, "push", "-q", "origin", "main")
+        adoptada = self.bloqueo("main")["tech/vue.md"]
+        (self.destino / ".claude/rules/tech/laravel.md").write_text("editada\n", encoding="utf-8")
+
+        self.assertEqual(0, self.devkit("save", "demo", "--pr"))
+
+        [rama] = ramas_remotas(self.origen)
+        self.assertEqual(adoptada, self.bloqueo(rama)["tech/vue.md"])
+        self.assertNotEqual(self.bloqueo("main")["tech/laravel.md"], self.bloqueo(rama)["tech/laravel.md"])
 
 
 class PullPrDeLaDeclaracionTest(CentralConDemo):
@@ -192,6 +224,54 @@ class PullPrDeLaDeclaracionTest(CentralConDemo):
         self.assertIn("demo", declaracion)
         self.assertIn("tech/laravel.md", tomllib.loads(self.rama("devkit.lock"))["proyectos"]["app"]["biblioteca"])
 
+    def sumar_app(self) -> None:
+        """Declara y aplica app como lo hace `add`, sin guardar nada en git."""
+        app = Path(tempfile.mkdtemp()) / "app"
+        app.mkdir()
+        git(app, "init", "-q")
+        self.devkit("add", str(app), "--mas", "laravel")
+        self.devkit("apply", "app", "--si")
+
+    def test_tras_add_deja_limpia_la_central_y_el_pull_pasa_tras_fusionar(self) -> None:
+        escribir_texto(self.central / "projects/_plantilla/CLAUDE.md", "# CLAUDE.md\n")
+        git(self.central, "add", "-A")
+        git(self.central, "commit", "-q", "-m", "plantilla")
+        git(self.central, "push", "-q", "origin", "main")
+        self.sumar_app()
+
+        self.assertEqual(0, self.devkit("save", "app", "--pr"))
+
+        self.assertEqual("main", git(self.central, "rev-parse", "--abbrev-ref", "HEAD"))
+        self.assertEqual("", git(self.central, "status", "--short", "--untracked-files=all"))
+        [rama] = ramas_remotas(self.origen)
+        git(self.origen, "update-ref", "refs/heads/main", f"refs/heads/{rama}")
+        git(self.central, "pull", "-q")
+        self.assertIn("app", tomllib.loads((self.central / "devkit.toml").read_text(encoding="utf-8"))["proyectos"])
+        self.assertTrue((self.central / "projects/app/CLAUDE.md").exists())
+
+    def test_tras_add_sin_plantilla_conserva_en_la_central_lo_ajeno(self) -> None:
+        self.sumar_app()
+        (self.central / "notas.md").write_text("pendiente\n", encoding="utf-8")
+
+        self.assertEqual(0, self.devkit("save", "app", "--pr"))
+
+        self.assertEqual("?? notas.md", git(self.central, "status", "--short", "--untracked-files=all"))
+        [rama] = ramas_remotas(self.origen)
+        self.assertIn("app", tomllib.loads(git(self.origen, "show", f"{rama}:devkit.toml"))["proyectos"])
+
+    def test_deja_en_la_central_el_cambio_que_no_coincide_con_la_rama(self) -> None:
+        self.sumar_app()
+        toml = self.central / "devkit.toml"
+        toml.write_text(toml.read_text(encoding="utf-8") + '\n[proyectos.otro]\nmodo = "privado"\n', encoding="utf-8")
+        salida = io.StringIO()
+
+        with redirect_stdout(salida):
+            self.assertEqual(0, cli.main(["--central", str(self.central), "save", "app", "--pr"]))
+
+        self.assertIn("[proyectos.otro]", toml.read_text(encoding="utf-8"))
+        self.assertIn("devkit.toml", salida.getvalue())
+        self.assertNotIn("devkit.lock", git(self.central, "status", "--short"))
+
     def test_lleva_el_cambio_de_su_tabla_y_no_el_de_otro_proyecto(self) -> None:
         toml = self.central / "devkit.toml"
         texto = toml.read_text(encoding="utf-8").replace('mas = ["laravel"]', 'mas = ["laravel"]\nagentes = ["claude"]')
@@ -204,14 +284,14 @@ class PullPrDeLaDeclaracionTest(CentralConDemo):
         self.assertEqual(["claude"], declaracion["demo"]["agentes"])
         self.assertNotIn("otro", declaracion)
 
-    def test_con_la_tabla_igual_no_toca_devkit_toml_ni_el_bloqueo(self) -> None:
+    def test_con_la_tabla_igual_no_toca_devkit_toml(self) -> None:
         (self.destino / ".claude/rules/tech/laravel.md").write_text("editada\n", encoding="utf-8")
 
         self.assertEqual(0, self.devkit("save", "demo", "--pr"))
 
         [rama] = ramas_remotas(self.origen)
         cambiados = git(self.origen, "diff", "--name-only", "main", rama).splitlines()
-        self.assertEqual(["library/tech/backend/laravel.md"], cambiados)
+        self.assertEqual(["devkit.lock", "library/tech/backend/laravel.md"], cambiados)
 
 
 if __name__ == "__main__":

@@ -1,5 +1,6 @@
 """Crea el repositorio de configuración de una organización nueva."""
 
+from datetime import date
 from importlib.metadata import EntryPoint
 from pathlib import Path
 
@@ -40,6 +41,7 @@ def crear(repositorio: Path, packs: dict[str, EntryPoint]) -> None:
         **secciones,
         "__REPOSITORIO__": repositorio.name,
         "__ORGANIZACION__": maquina.nombre_de_organizacion(repositorio),
+        "__ANIO__": str(date.today().year),
         "__PAQUETES__": config.valor_toml(list(packs)),
         "__REQUISITOS__": "\n".join([f"{DISTRIBUCION}=={__version__}", *fijados]),
     }

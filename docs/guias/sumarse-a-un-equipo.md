@@ -160,8 +160,25 @@ hook de inicio sugiere pedir «agrega este proyecto a devkit». La skill
 `adding-projects` conduce el alta.
 
 El alta cambia `devkit.toml` en su copia del repositorio de configuración.
-Propóngala al equipo en un PR, como en
-[Declarar los proyectos del equipo](adoptar-devkit.md#declarar-los-proyectos-del-equipo).
+Aplique las reglas y propóngala al equipo en un PR:
+
+```bash
+devkit apply otro-proyecto
+devkit save otro-proyecto --pr
+```
+
+Debería ver, tras el plan de `apply`:
+
+```text
+otro-proyecto: 2 archivos guardados
+otro-proyecto: 4 archivos en la rama devkit/guardar-otro-proyecto-20261219-202607; abra el PR en el remoto
+acme-devkit-config queda sin esos cambios hasta el git pull que trae el PR fusionado.
+```
+
+Cuando el equipo fusione el PR, corra `git pull` en el repositorio de
+configuración.
+[Declarar los proyectos del equipo](adoptar-devkit.md#declarar-los-proyectos-del-equipo)
+explica qué lleva la rama.
 
 </div>
 

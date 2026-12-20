@@ -1,12 +1,12 @@
 version: 2
 updates:
-  # Las versiones de devkit suben juntas en un PR.
+  # Las versiones de devkit suben juntas en un PR, que la CI prueba con check.
   - package-ecosystem: pip
     directory: /
     schedule:
       interval: daily
     groups:
       devkit:
-        patterns: ["abitechdev-*"]
+        patterns: ["abitechdev-devkit*"]
     commit-message:
-      prefix: build(base)
+      prefix: build(devkit)

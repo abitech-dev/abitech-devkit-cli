@@ -117,6 +117,8 @@ Un perfil es un JSON de `profiles/`, validado con
 
 Lo escribe `apply`, uno por repositorio de configuración, con la huella
 de cada pieza de la biblioteca que cada proyecto adoptó. No se edita.
+`check` falla si no corresponde a los packs instalados; vea
+[check](comandos.md#check).
 
 ```toml
 version = 1

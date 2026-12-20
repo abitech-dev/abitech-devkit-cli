@@ -10,7 +10,7 @@ from unittest import mock
 
 from test_biblioteca import escribir
 
-from abitech_devkit import alta, biblioteca, cli, config, maquina, plan
+from abitech_devkit import alta, biblioteca, cli, config, inicio, maquina, plan
 
 CATALOGO = {
     "tech/laravel": {"detectar": [{"archivo": "composer.json", "dependencia": "laravel/framework"}]},
@@ -82,6 +82,22 @@ class AddTest(unittest.TestCase):
         self.assertEqual("# CLAUDE.md\n", (self.central / "projects/mi-app/CLAUDE.md").read_text(encoding="utf-8"))
         self.assertIn("su CLAUDE.md parte de la plantilla", salida)
         self.assertNotIn("en lugar de la plantilla", salida)
+
+    def test_sin_plantilla_parte_de_la_que_trae_devkit(self) -> None:
+        (self.central / "projects/_plantilla/CLAUDE.md").unlink()
+
+        codigo, salida = self.add()
+
+        self.assertEqual(0, codigo, salida)
+        claude = (self.central / "projects/mi-app/CLAUDE.md").read_text(encoding="utf-8")
+        self.assertEqual((inicio.PLANTILLA / "comun" / alta.PLANTILLA).read_text(encoding="utf-8"), claude)
+        self.assertIn("mi-app parte de la plantilla de CLAUDE.md que trae devkit", salida)
+
+    def test_con_plantilla_no_nombra_la_de_devkit(self) -> None:
+        codigo, salida = self.add()
+
+        self.assertEqual(0, codigo, salida)
+        self.assertNotIn("trae devkit", salida)
 
     def test_conserva_los_comentarios_de_devkit_toml(self) -> None:
         self.add("--perfil", "solo-laravel")

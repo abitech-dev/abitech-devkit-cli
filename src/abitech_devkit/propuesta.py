@@ -1,7 +1,8 @@
 """Guarda lo editado en una rama nueva y abre su PR (`devkit save --pr`).
 
-Trabaja en un worktree de la rama principal del remoto, así no toca la copia
-del central en uso. La rama lleva también la tabla del proyecto y su huella.
+Trabaja en un worktree de la rama principal del remoto. La rama lleva también
+la tabla del proyecto, que sale de la copia del central en uso, y la huella de
+lo que el proyecto adopta.
 """
 
 import io
@@ -72,11 +73,47 @@ def llevar_declaracion(origen: Path, copia: Path, etiqueta: str) -> bool:
     return True
 
 
+def piezas_guardadas(configuracion: dict[str, Any], etiqueta: str, copia: Path, cambiados: str) -> list[str]:
+    """Las piezas del proyecto con algún archivo entre `cambiados`, rutas
+    relativas a `copia` una por línea."""
+    rutas = {(copia / linea).resolve() for linea in cambiados.splitlines()}
+    mapa = biblioteca.indice(configuracion["contexto"])
+    return [pieza for pieza in biblioteca.piezas_de(configuracion, etiqueta, mapa)
+            if any(archivo.resolve() in rutas for archivo in biblioteca.de_la_pieza(mapa, [pieza]).values())]
+
+
+def retirar_de_la_central(repositorio: Path, commit: str, archivos: list[str]) -> tuple[list[str], list[str]]:
+    """Devuelve al último commit cada archivo de la copia en uso igual al de la
+    rama, así el `git pull` tras fusionar no se detiene. Devuelve los retirados
+    y los distintos."""
+    retirados, distintos = [], []
+    for archivo in archivos:
+        if not git(repositorio, "status", "--porcelain", "--", archivo):
+            continue
+        ruta = repositorio / archivo
+        en_la_rama = git_en(repositorio, "rev-parse", "-q", "--verify", f"{commit}:{archivo}").stdout.strip()
+        local = git_en(repositorio, "hash-object", "--", archivo).stdout.strip() if ruta.is_file() else ""
+        if local != en_la_rama:
+            distintos.append(archivo)
+            continue
+        retirados.append(archivo)
+        if git_en(repositorio, "cat-file", "-e", f"HEAD:{archivo}").returncode == 0:
+            git(repositorio, "checkout", "-q", "HEAD", "--", archivo)
+        else:
+            ruta.unlink()
+            for carpeta in ruta.parents:
+                if carpeta == repositorio or any(carpeta.iterdir()):
+                    break
+                carpeta.rmdir()
+    return retirados, distintos
+
+
 def proponer(configuracion: dict[str, Any], etiqueta: str, guardar: Callable[[dict[str, Any]], object]) -> int:
     carpeta = config.carpeta_del_proyecto(configuracion, etiqueta)
     if es_de_wsl(carpeta):
         raise DevkitError("save --pr no admite un repositorio de configuración dentro de WSL; use save sin --pr.")
-    repositorio = Path(git(carpeta, "rev-parse", "--show-toplevel")).resolve()
+    # La carpeta del proyecto no existe si `add` no halló plantilla.
+    repositorio = Path(git(configuracion["contexto"].raiz, "rev-parse", "--show-toplevel")).resolve()
     git(repositorio, "fetch", "-q", "origin")
     base = rama_principal(repositorio)
     rama = f"devkit/guardar-{etiqueta}-{datetime.now():%Y%m%d-%H%M%S}"
@@ -94,8 +131,13 @@ def proponer(configuracion: dict[str, Any], etiqueta: str, guardar: Callable[[di
             raise DevkitError(f"{etiqueta}: save --pr guarda solo dentro de {repositorio.as_posix()}, y esto "
                              f"caería fuera de ella: {', '.join(fuera)}. Use save sin --pr.")
         guardar(en_copia)
-        if llevar_declaracion(carpeta.parent.parent, carpetas[etiqueta].parent.parent, etiqueta):
+        declarada = llevar_declaracion(carpeta.parent.parent, carpetas[etiqueta].parent.parent, etiqueta)
+        git(copia, "add", "-A")
+        if declarada:
             biblioteca.escribir_bloqueo(en_copia, etiqueta)
+        elif guardadas := piezas_guardadas(en_copia, etiqueta, copia,
+                                             git(copia, "diff", "--cached", "--name-only")):
+            biblioteca.escribir_bloqueo(en_copia, etiqueta, guardadas)
         git(copia, "add", "-A")
         archivos = git(copia, "diff", "--cached", "--name-only").splitlines()
         if not archivos:
@@ -106,9 +148,15 @@ def proponer(configuracion: dict[str, Any], etiqueta: str, guardar: Callable[[di
         confirmado = True
         git(copia, "push", "-q", "-u", "origin", rama)
         subido = True
+        retirados, distintos = retirar_de_la_central(repositorio, git(copia, "rev-parse", "HEAD"), archivos)
         cuerpo = "Guardado con `devkit save --pr`:\n\n" + "\n".join(f"- `{a}`" for a in archivos)
         enlace = abrir_pr(repositorio, rama, titulo, cuerpo) if shutil.which("gh") else "abra el PR en el remoto"
         print(f"{etiqueta}: {contar(len(archivos), 'archivo')} en la rama {rama}; {enlace}")
+        if retirados:
+            print(f"{repositorio.name} queda sin esos cambios hasta el git pull que trae el PR fusionado.")
+        if distintos:
+            print(f"{repositorio.name} conserva cambios sin commit en {', '.join(distintos)} que la rama no lleva "
+                  "igual; guárdelos o descártelos antes de ese git pull.")
         return 0
     finally:
         git_en(repositorio, "worktree", "remove", "--force", str(copia))

@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from abitech_devkit import biblioteca, config, maquina
+from abitech_devkit import biblioteca, config, inicio, maquina
 from abitech_devkit.errores import DevkitError
 from abitech_devkit.fs import disco, escribir_texto, leer_texto
 
@@ -78,13 +78,18 @@ def declarar(central: Path, nombre: str, entrada: dict[str, Any]) -> None:
     escribir_texto(archivo, texto.rstrip("\n") + "\n\n" + bloque(nombre, entrada))
 
 
-def copiar_plantilla(central: Path, nombre: str) -> bool:
-    """El `CLAUDE.md` de partida, si hay plantilla y el proyecto no lo tiene."""
-    origen, destino = central / PLANTILLA, central / "projects" / nombre / "CLAUDE.md"
-    if not disco().existe(origen) or disco().existe(destino):
-        return False
+def copiar_plantilla(central: Path, nombre: str) -> Path | None:
+    """El `CLAUDE.md` de partida, si el proyecto no lo tiene. Sale de la
+    plantilla del repositorio o, si no la trae, de la de `init`.
+    Devuelve la plantilla usada."""
+    destino = central / "projects" / nombre / "CLAUDE.md"
+    if disco().existe(destino):
+        return None
+    origen = central / PLANTILLA
+    if not disco().existe(origen):
+        origen = inicio.PLANTILLA / "comun" / PLANTILLA
     escribir_texto(destino, leer_texto(origen))
-    return True
+    return origen
 
 
 def tiene_configuracion(carpeta: Path) -> bool:

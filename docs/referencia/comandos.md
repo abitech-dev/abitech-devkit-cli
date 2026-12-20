@@ -152,10 +152,17 @@ devkit save mi-app
   rama principal de `origin` y hace el commit.
 - Sube la rama `devkit/guardar-<proyecto>-<fecha>` y abre el PR con `gh`,
   si está instalado.
-- No toca la rama ni los archivos del repositorio en uso.
+- No cambia la rama del repositorio en uso. Si este tiene sin commit un
+  archivo igual al que subió la rama, como lo que escribieron `add` y
+  `apply`, lo devuelve a su último commit, para que el `git pull` tras
+  fusionar el PR no se detenga. Nombra los que difieren y los deja.
 - Si la tabla `[proyectos.<proyecto>]` de `devkit.toml` difiere de la de
   `origin`, como tras `devkit add`, la rama la lleva junto con la huella
   del proyecto en `devkit.lock`. Las tablas de otros proyectos no viajan.
+- Si guarda una pieza en la `library/` del repositorio, la rama lleva
+  también su huella en la entrada del proyecto en `devkit.lock`. Así el
+  `apply` tras fusionar no deja `devkit.lock` cambiado. Las demás piezas
+  conservan la huella que tenían, aunque la biblioteca vaya por delante.
 - Se detiene sin escribir si el guardado caería fuera de ese repositorio,
   como una pieza de un pack. No admite un repositorio dentro de WSL.
 
@@ -184,6 +191,20 @@ devkit check mi-app
 - Por eso una integración continua sin `machine.toml` valida el
   repositorio solo con `devkit --central . check`, sin la skill
   `configuring-ai-setup`.
+- Falla si `devkit.lock` no corresponde a los packs instalados, es decir,
+  si `apply` cambiaría, sumaría o quitaría en él la huella de una pieza que
+  viene de un pack. Las piezas de `library/` del propio repositorio no
+  cuentan, porque `save` las cambia antes de que cada proyecto las adopte.
+- Ese error aparece tras subir la versión del pack en `requirements.txt`.
+  Con esa versión instalada, corra `devkit apply` en cada proyecto que
+  nombra y suba `devkit.lock` en el mismo PR. Así el `apply` de cada
+  persona no deja `devkit.lock` cambiado sin commit.
+
+    ```text
+    mi-app:
+      ERROR  devkit.lock no corresponde a los packs instalados en tech/python.md. Con la versión de requirements.txt instalada, corra `devkit apply mi-app` y suba devkit.lock en el mismo PR que la versión.
+    ```
+
 - Corre el `validar` de cada agente activo que lo declara. Sin objetivo o
   con `global`, corre además su `validar_base` en cada organización.
 - Con el agente `agents-md`, exige que el `AGENTS.md` de cada proyecto
@@ -278,6 +299,8 @@ devkit add ~/dev/mi-app --modo compartido
   Así el primer `apply` no pisa ese `CLAUDE.md` ni lo guardado de
   `.claude/`.
 - La plantilla solo da el `CLAUDE.md` guardado si el proyecto no trae uno.
+  Sale de `projects/_plantilla/CLAUDE.md` del repositorio o, si este no la
+  tiene, de la que trae devkit, y `add` lo dice en una línea.
 
 ### En qué organización declara
 
