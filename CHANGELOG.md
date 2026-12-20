@@ -90,8 +90,9 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   proyecto con `save --pr`. Pierde la insignia de agentes, ya no da por
   creada la carpeta `global/` y su sección «Licencia» declara los derechos
   reservados de la organización.
-- `add` avisa en una línea si el proyecto queda sin `CLAUDE.md` porque el
-  repositorio no tiene `projects/_plantilla/CLAUDE.md`.
+- En un repositorio sin `projects/_plantilla/CLAUDE.md`, `add` parte de la
+  plantilla de `CLAUDE.md` que trae devkit y lo dice en una línea. El
+  proyecto quedaba sin `CLAUDE.md` de partida.
 - `check` cuenta los tokens con 2,25 bytes por token, medidos con
   `claude -p`, y su tope sube de 20 000 a 31 000 tokens. Salvo lo que carga
   entre 69 750 y 70 000 bytes, cada archivo queda del mismo lado del tope.

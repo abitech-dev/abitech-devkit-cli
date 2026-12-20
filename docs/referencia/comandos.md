@@ -299,6 +299,8 @@ devkit add ~/dev/mi-app --modo compartido
   Así el primer `apply` no pisa ese `CLAUDE.md` ni lo guardado de
   `.claude/`.
 - La plantilla solo da el `CLAUDE.md` guardado si el proyecto no trae uno.
+  Sale de `projects/_plantilla/CLAUDE.md` del repositorio o, si este no la
+  tiene, de la que trae devkit, y `add` lo dice en una línea.
 
 ### En qué organización declara
 

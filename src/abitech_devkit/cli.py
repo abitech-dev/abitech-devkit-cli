@@ -708,8 +708,9 @@ def agregar(configuracion: dict[str, Any], argumentos: argparse.Namespace) -> in
     if propia:
         print(f"add: {carpeta} ya tiene CLAUDE.md o .claude/; se guarda lo suyo"
               + (" y su CLAUDE.md parte de la plantilla." if de_plantilla else " en lugar de la plantilla."))
-    if not fs.disco().existe(central / "projects" / nombre / "CLAUDE.md"):
-        print(f"add: {nombre} queda sin CLAUDE.md, porque {central.name} no tiene {alta.PLANTILLA.as_posix()}.")
+    if de_plantilla and not de_plantilla.is_relative_to(central):
+        print(f"add: {nombre} parte de la plantilla de CLAUDE.md que trae devkit, porque {central.name} "
+              f"no tiene {alta.PLANTILLA.as_posix()}.")
     alta.declarar(central, nombre, entrada)
     if falta_anotar:
         maquina.anotar(maquina.ruta(), "destinos", nombre, carpeta.as_posix())
