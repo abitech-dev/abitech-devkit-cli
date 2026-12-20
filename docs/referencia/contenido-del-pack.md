@@ -1,8 +1,15 @@
 # Contenido del pack
 
-Qué reglas, skills, hooks, permisos y perfiles trae el pack `estandar`
-(`abitechdev-devkit-pack`) y cómo se cambia cada pieza desde el repositorio
-de configuración.
+Para consultar qué reglas, skills, hooks, permisos y perfiles trae el pack
+`estandar` (`abitechdev-devkit-pack`). Al terminar, sabrá qué impone cada
+pieza y cómo se cambia desde su repositorio de configuración, sin tocar el
+pack.
+
+1. [Carpetas](#carpetas)
+2. [La base](#la-base), que llega a `~/.claude`
+3. [La biblioteca](#la-biblioteca), de la que cada proyecto elige
+4. [Perfiles](#perfiles), por stack
+5. [Cómo se cambia una pieza](#cómo-se-cambia-una-pieza)
 
 ## Carpetas
 
@@ -34,7 +41,7 @@ Llega a `~/.claude` con `devkit apply global` y vale en todo proyecto.
 | `core/06-ai-instructions` | dónde va cada pieza de la configuración del agente |
 | `core/07-design-principles` | la solución más simple, sin duplicar reglas, con prueba primero |
 | `core/08-instruction-writing` | cómo se escribe una regla para que el agente la cumpla |
-| `tech/continuous-integration` | las mismas puertas en local y en la integración continua |
+| `tech/continuous-integration` | las mismas comprobaciones en local y en la integración continua |
 | `tech/documentation` | un documento por necesidad del lector, según Diátaxis |
 | `tech/readme` | qué lleva un README y en qué orden |
 | `tech/repository` | ficha, licencia, versiones y changelog |
@@ -59,14 +66,14 @@ Los permisos de `settings.json` piden confirmación antes de leer o editar
 | `committing-changes` | agrupar cambios en commits atómicos |
 | `configuring-ai-setup` | crear o revisar reglas, skills y hooks |
 | `preparing-repositories` | escribir el README, la licencia y el changelog |
-| `testing-changes` | probar un cambio y correr las puertas de calidad |
+| `testing-changes` | probar un cambio y correr las comprobaciones de calidad |
 | `writing-documentation` | escribir y ordenar la documentación |
 
 ## La biblioteca
 
 Cada proyecto elige sus reglas con un perfil y las ajusta con `mas` y
 `menos`. Cada regla de `library/tech` carga solo al tocar un archivo de su
-ruta.
+ruta. Por ejemplo, `mas = ["http-client"]` suma la regla del cliente HTTP.
 
 | Familia | Reglas |
 | --- | --- |
@@ -87,7 +94,9 @@ Las skills que un proyecto elige son `creating-laravel-endpoints` y
 
 ## Perfiles
 
-`devkit detect` propone el perfil que mejor cubre el stack del proyecto.
+Un perfil es una lista con nombre de piezas de la biblioteca para un
+stack. `devkit detect` propone el que mejor cubre el proyecto, como
+`extends = ["laravel-inertia-vue"]`.
 
 | Perfil | Stack | Reglas |
 | --- | --- | --- |
@@ -113,6 +122,42 @@ Las skills que un proyecto elige son `creating-laravel-endpoints` y
 | Cambiar los hooks o los permisos | una clave `hooks` o `permissions` propia en `agents/claude/settings.json` del repositorio de configuración |
 | No instalar el hook `commit-msg` de git | quitar `verificador_de_commits` de `[global]` |
 | Cambiar todo el estándar | un pack propio declarado antes de `estandar` en `paquetes`, según [Crear un pack](../guias/crear-un-pack.md) |
+
+### Reemplazar una regla
+
+Una regla en `global/` con la misma ruta que una del pack la reemplaza.
+Las demás reglas del pack siguen llegando, con sus actualizaciones.
+
+```text title="Estructura"
+acme-devkit-config/
+  global/rules/core/04-language-standards.md
+```
+
+`devkit plan global` muestra el cambio antes de aplicarlo.
+
+### Quitar una regla de la base
+
+En lugar de la carpeta, `rutas` nombra cada archivo que sí se instala. La
+regla que no figura deja de llegar a `~/.claude`.
+
+```toml title="devkit.toml (fragmento)"
+[global]
+rutas = [
+    "rules/core/00-core-philosophy.md",
+    "rules/core/03-git-commits.md",
+    "rules/tech",
+    "hooks",
+]
+```
+
+### Editar una regla del pack desde un proyecto
+
+`devkit save` no guarda una regla que viene del pack, porque la próxima
+versión del pack la pisaría. Copie el archivo a la misma ruta en `global/`
+o `library/` del repositorio de configuración. El original está en
+[packages/pack](https://github.com/abitech-dev/abitech-devkit-cli/tree/main/packages/pack/src/abitech_devkit_pack),
+en sus carpetas `global/` y `library/`. Esa copia va por encima del
+pack y `save` la guarda allí.
 
 La tabla «Qué impone y cómo cambiarlo» del
 [README del pack](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/pack/README.md#qué-impone-y-cómo-cambiarlo)
