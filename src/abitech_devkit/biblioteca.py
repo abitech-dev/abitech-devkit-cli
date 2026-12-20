@@ -13,7 +13,7 @@ from typing import Any, cast
 from abitech_devkit import config, esquema
 from abitech_devkit.config import escribir_toml, leer_json, leer_toml
 from abitech_devkit.errores import DevkitError, datos_de_json
-from abitech_devkit.fs import IGNORADOS, contenido, disco
+from abitech_devkit.fs import IGNORADOS, contenido, disco, orden_alfabetico
 
 CARPETAS = ("tech", "practices", "skills")
 BLOQUEO = "devkit.lock"
@@ -245,9 +245,10 @@ def revisar_bloqueos(configuracion: dict[str, Any]) -> list[str]:
 
 
 def huella(archivos_de_la_pieza: list[Path]) -> str:
-    """Hash del contenido; una skill suma sus archivos en orden."""
+    """Hash del contenido; una skill suma sus archivos en orden alfabético
+    sin distinguir mayúsculas, para que la huella sea igual en todo sistema."""
     digesto = hashlib.sha256()
-    for archivo in sorted(archivos_de_la_pieza):
+    for archivo in sorted(archivos_de_la_pieza, key=orden_alfabetico):
         digesto.update(contenido(archivo))
     return digesto.hexdigest()
 

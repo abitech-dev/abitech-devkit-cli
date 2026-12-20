@@ -1,3 +1,4 @@
+import hashlib
 import io
 import tempfile
 import unittest
@@ -376,6 +377,14 @@ class BibliotecaPorFamiliasTest(unittest.TestCase):
         lf.write_bytes(b"uno\ndos\n")
 
         self.assertEqual(biblioteca.huella([crlf]), biblioteca.huella([lf]))
+
+    def test_la_huella_ordena_sin_distinguir_mayusculas(self) -> None:
+        skill, script = self.proyecto / "SKILL.md", self.proyecto / "scripts/leer.py"
+        escribir(skill, "skill")
+        escribir(script, "script")
+        esperada = hashlib.sha256(b"script" + b"skill").hexdigest()
+
+        self.assertEqual(esperada, biblioteca.huella([skill, script]))
 
     def test_el_json_se_escribe_con_lf(self) -> None:
         ruta = self.proyecto / "settings.json"
