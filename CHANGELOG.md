@@ -220,6 +220,11 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Corregido
 
+- En una máquina sin `python` y con `python3`, como Ubuntu sin
+  `python-is-python3`, `apply global` registra los hooks con `python3` y
+  `save global` los guarda con `python`. Un proyecto compartido conserva
+  `python`, y `doctor` avisa que sus hooks no correrán y cómo arreglarlo.
+  En Linux, `doctor` ya no habla del alias de Microsoft Store.
 - `save --pr` de una pieza de la `library/` del repositorio lleva en la
   rama su huella nueva en `devkit.lock`, así el `apply` del proyecto tras
   fusionar ya no deja el bloqueo cambiado sin commit.

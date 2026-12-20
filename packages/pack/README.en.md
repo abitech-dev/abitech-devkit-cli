@@ -49,8 +49,10 @@ paquetes = ["estandar"]
 That repository's `global/`, `library/`, `profiles/` and `agents/` folders
 take precedence over the pack, to add its own pieces or replace one.
 
-The hooks call `python`, which must be on the PATH. macOS and many Linux
-distributions only ship `python3`; `devkit doctor` warns when it is missing.
+The hooks call `python`. On a machine that only ships `python3`, such as
+macOS or many Linux distributions, `devkit apply global` registers them with
+`python3`. A shared project keeps `python`, because the whole team uses its
+`settings.json`; `devkit doctor` warns about that case.
 
 ## What it enforces and how to change it
 

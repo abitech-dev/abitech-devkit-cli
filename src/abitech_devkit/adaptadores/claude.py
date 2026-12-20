@@ -45,7 +45,7 @@ from abitech_devkit.git import (
     ruta_en_wsl,
     versionados,
 )
-from abitech_devkit.maquina import expandir
+from abitech_devkit.maquina import expandir, python_de_hooks
 from abitech_devkit.texto import contar
 
 NOMBRE = "claude"
@@ -138,11 +138,21 @@ def capa_de_la_clave(contexto: config.Contexto, clave: str) -> Path:
                 contexto.capas("agents")[0] / "claude" / "settings.json")
 
 
+def con_interprete(ajustes: dict[str, Any], antes: str, despues: str) -> dict[str, Any]:
+    """Cambia el comando `antes` de cada hook por `despues`; devuelve los ajustes."""
+    for grupos in ajustes.get("hooks", {}).values():
+        for grupo in grupos:
+            for hook in grupo.get("hooks", []):
+                if hook.get("command") == antes:
+                    hook["command"] = despues
+    return ajustes
+
+
 def ajustes_del_repositorio(configuracion: dict[str, Any], destino: Path) -> dict[str, Any]:
-    """El `settings.json` guardado, con las rutas de ese destino."""
+    """El `settings.json` guardado, con las rutas y el python de ese destino."""
     guardados = ajustes_guardados(configuracion["contexto"])
     con_rutas: dict[str, Any] = json.loads(json.dumps(guardados).replace(MARCA_HOME, ruta_para_hooks(destino)))
-    return con_rutas
+    return con_interprete(con_rutas, "python", python_de_hooks(destino))
 
 
 def ajustes_distintos(configuracion: dict[str, Any], destino: Path) -> list[str]:
@@ -160,6 +170,7 @@ def ajustes_globales(configuracion: dict[str, Any], sentido: str, destino: Path 
     if sentido == "save":
         claves, home = configuracion["global"].get("claves_de_ajustes", []), ruta_para_hooks(destino)
         editados = json.loads(json.dumps({c: vivos[c] for c in claves if c in vivos}).replace(home, MARCA_HOME))
+        con_interprete(editados, python_de_hooks(destino), "python")
         previos = dict(ajustes_por_capa(contexto))
         nuevos = {ruta: dict(datos) for ruta, datos in previos.items()}
         for clave in claves:

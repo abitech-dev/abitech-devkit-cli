@@ -549,12 +549,29 @@ def doctor(indicada: str | None) -> int:
     for programa in ("git", "claude", "uv"):
         print(f"{programa:<8} {version_de(programa)[0]}")
     fallos += not shutil.which("git")
-    python_de_hooks, responde = version_de("python")
-    print(f"hooks    python del PATH, {python_de_hooks}")
-    if not responde:
-        print("         Los hooks no correrán. Instale Python 3.11 o mayor o, si es el alias de Microsoft Store, "
-              "desactívelo en Configuración > Aplicaciones > Alias de ejecución de aplicaciones.")
+    python = maquina.python_de_hooks()
+    version, responde = version_de(python)
+    print(f"hooks    {python} del PATH, {version}")
+    consejo = consejo_de_python(python, responde, platform.system())
+    if consejo:
+        print(f"         {consejo}")
     return 1 if fallos else 0
+
+
+def consejo_de_python(python: str, responde: bool, sistema: str) -> str:
+    """Qué hacer si los hooks no encuentran `python`; nada si lo encuentran."""
+    if responde and python == "python":
+        return ""
+    if sistema == "Windows":
+        return ("Los hooks no correrán. Instale Python 3.11 o mayor o, si es el alias de Microsoft Store, "
+                "desactívelo en Configuración > Aplicaciones > Alias de ejecución de aplicaciones.")
+    if responde:
+        arreglo = ("en Debian o Ubuntu corra `sudo apt install python-is-python3`" if sistema == "Linux"
+                   else "cree en una carpeta del PATH un enlace python que apunte a python3")
+        return (f"Los hooks de la máquina usan python3, pero los de un proyecto compartido llaman a python y no "
+                f"correrán. Para que corran, {arreglo}.")
+    paquetes_de_linux = " (`sudo apt install python3 python-is-python3`)" if sistema == "Linux" else ""
+    return f"Los hooks no correrán. Instale Python 3.11 o mayor{paquetes_de_linux}."
 
 
 def unirse(ruta: str) -> int:

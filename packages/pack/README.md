@@ -49,9 +49,10 @@ Las carpetas `global/`, `library/`, `profiles/` y `agents/` de ese
 repositorio van por encima del pack, para sumar piezas propias o
 reemplazar alguna.
 
-Los hooks llaman a `python`, que debe estar en el PATH. macOS y muchas
-distribuciones de Linux solo traen `python3`; `devkit doctor` avisa si
-falta.
+Los hooks llaman a `python`. En una máquina que solo trae `python3`, como
+macOS o muchas distribuciones de Linux, `devkit apply global` los registra
+con `python3`. Un proyecto compartido conserva `python`, porque su
+`settings.json` lo usa todo el equipo; `devkit doctor` avisa del caso.
 
 ## Qué impone y cómo cambiarlo
 

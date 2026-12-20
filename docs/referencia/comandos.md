@@ -243,10 +243,14 @@ devkit doctor
 - Si el repositorio tiene `requirements.txt`, compara la versión de
   `abitechdev-devkit` que fija con la instalada. Si difieren, da el
   `uv tool install --force` que las iguala, sin contarlo como fallo.
-- Informa las versiones de `claude`, `uv` y del `python` del PATH, el que
-  llaman los hooks, sin exigirlas.
-- Si ese `python` falta o no responde a `--version`, como el alias de
+- Informa las versiones de `claude`, `uv` y del Python que llaman los
+  hooks, sin exigirlas. Es `python` o, si la máquina solo tiene `python3`,
+  este, que `apply global` pone en el `settings.json` de la máquina.
+- Si ese Python falta o no responde a `--version`, como el alias de
   Microsoft Store, avisa que los hooks no correrán.
+- Si es `python3`, avisa que los hooks de un proyecto compartido no
+  correrán. Su `settings.json` lo comparte el equipo y llama a `python`,
+  que en Debian o Ubuntu trae `sudo apt install python-is-python3`.
 
 ## join
 
