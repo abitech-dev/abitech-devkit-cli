@@ -117,10 +117,12 @@ devkit status
 devkit apply
 ```
 
-Debería ver, tras el `apply`:
+`apply` muestra el plan de lo que trae la versión nueva y pregunta antes
+de escribir. Si no trae nada para su máquina, dice:
 
 ```text
-mi-app (privado): sin diferencias
+global: sin cambios
+mi-app: sin cambios
 ```
 
 `devkit status` consulta el `origin` de cada repositorio de configuración.

@@ -57,6 +57,7 @@ init: ~/dev/acme-devkit-config lleva devkit.toml, la plantilla de proyecto, la C
 Packs declarados en paquetes: estandar.
 Faltan la licencia, quien aprueba en .github/CODEOWNERS, el primer commit y el remoto en GitHub.
 join: esta máquina usa ~/dev/acme-devkit-config (en ~/.config/devkit/machine.toml).
+Luego traiga la configuración con `devkit apply global` y `devkit apply <proyecto>`.
 ```
 
 El commit llega en el último paso. La licencia, `CODEOWNERS` y el remoto
