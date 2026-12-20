@@ -60,11 +60,24 @@ los ejemplos usan `acme` y `contoso`.
 ## Escribir la documentación
 
 El sitio vive en `docs/` y se sirve con
-`uvx --from mkdocs-material==9.8.2 mkdocs serve`. Los bloques que se
-ejecutan usan nombres fijos, `acme` para la organización y `mi-app` para
-el proyecto, y una frase al lado dice que se cambian; `<organización>` y
-`<proyecto>` solo aparecen en prosa y en tablas. Cada salida que muestra
-una página se copia de una ejecución real.
+`uvx --from mkdocs-material==9.8.2 mkdocs serve`. Un ejemplo que
+funciona usa nombres fijos, `acme` para la organización y `mi-app` para el
+proyecto, resaltados y con una frase que dice que se cambian. Un valor que
+solo conoce quien lee va como `<ruta de su proyecto>`. Cada salida que
+muestra una página se copia de una ejecución real. `docs/README.md` dice
+qué página es dueña de cada tema.
+
+## Con qué está hecho
+
+| Capa | Tecnología | Por qué |
+| --- | --- | --- |
+| Motor | Python 3.11 o superior, solo biblioteca estándar | ninguna dependencia que auditar (`dependencies = []`) |
+| Extensión | *entry points* `devkit.packs` y `devkit.adaptadores`, leídos con `importlib.metadata` | un pack o un adaptador se instala como paquete, sin tocar el motor |
+| Configuración | TOML (`devkit.toml`, `machine.toml`, `devkit.lock`) validado contra esquemas JSON Schema propios | se lee y se revisa en un PR |
+| Git | hook `commit-msg`, `.git/info/exclude`, `git worktree` y `gh` para `save --pr` | la norma se cumple en git, sea cual sea el agente |
+| Agentes | Claude Code (`~/.claude`, `.claude/`, reglas con `paths`) y el formato `AGENTS.md` con `.agents/` | un adaptador por formato |
+| Distribución | uv y PyPI; atestación PEP 740, procedencia SLSA y SBOM CycloneDX por versión | lo instalado se comprueba contra el repositorio, según [Verificar una versión](https://abitech-dev.github.io/abitech-devkit-cli/guias/verificar-una-version/) |
+| Pruebas | `unittest` en Python 3.11 a 3.14 sobre Linux, Windows y macOS | sin dependencias de desarrollo en el motor |
 
 ## Mensajes de commit
 

@@ -7,7 +7,7 @@
 
 <h1 align="center">DevKit CLI</h1>
 
-<p align="center">Mantiene iguales las reglas, skills y hooks de los agentes de IA en todos los proyectos de una persona o de un equipo</p>
+<p align="center">Un repositorio de git para las reglas, skills y hooks de sus agentes de IA; cada proyecto recibe solo las de su stack</p>
 
 <p align="center">
   <a href="https://pypi.org/project/abitechdev-devkit/"><img alt="Versión publicada" src="https://img.shields.io/pypi/v/abitechdev-devkit?style=flat&color=1c6ccc&label=versi%C3%B3n"></a>
@@ -23,10 +23,11 @@
   <a href="https://github.com/abitech-dev/abitech-devkit-cli/blob/main/README.en.md">English</a>
 </p>
 
-El comando `devkit` guarda en un repositorio de git las reglas, skills y
-hooks de sus agentes de IA. Cada proyecto recibe las de su stack con
-`devkit apply`, `devkit status` muestra qué copia cambió y `devkit save`
-guarda en el repositorio lo que se editó en un proyecto. Sirve a quien
+Deje de copiar su `CLAUDE.md` de un repositorio a otro. Un solo
+repositorio de git guarda las reglas, skills y hooks de sus agentes. Cada
+proyecto recibe solo las de su stack con `devkit apply`, `devkit status`
+muestra qué copia cambió y `devkit save` lleva a los demás lo que mejora en
+uno. Sirve a quien
 trabaja solo en varios proyectos, a un equipo y a quien trabaja con más de
 una organización. Está hecho para Claude Code; Codex, Cursor, Copilot y
 otros agentes reciben un `AGENTS.md` con el índice de reglas y las skills.
@@ -65,9 +66,8 @@ perfiles de stack, en español.
 | Solo el motor | quien ya tiene sus reglas y quiere escribir el repositorio a mano | `uv tool install abitechdev-devkit` |
 
 Requiere [uv](https://docs.astral.sh/uv/), git, `python` 3.11 o superior en
-el PATH y haber abierto Claude Code al menos una vez. Cada fila se explica
-en la [portada del sitio](https://abitech-dev.github.io/abitech-devkit-cli/#qué-instalar), y cada pieza del pack, en
-[Contenido del pack](https://abitech-dev.github.io/abitech-devkit-cli/referencia/contenido-del-pack/).
+el PATH y haber abierto Claude Code al menos una vez. Cada pieza del pack
+figura en [Contenido del pack](https://abitech-dev.github.io/abitech-devkit-cli/referencia/contenido-del-pack/).
 
 ## Inicio rápido
 
@@ -77,11 +77,11 @@ devkit doctor
 ```
 
 `devkit doctor` muestra las rutas que usará en esta máquina y no escribe
-nada. El tutorial [Primeros pasos](https://abitech-dev.github.io/abitech-devkit-cli/tutoriales/primeros-pasos/) recorre
+nada. El tutorial [Probar en una carpeta aparte](https://abitech-dev.github.io/abitech-devkit-cli/tutoriales/primeros-pasos/) recorre
 el ciclo completo en una carpeta de prueba, sin tocar su `~/.claude`.
 Quien se suma a un equipo que ya lo usa sigue
 [Sumarse a un equipo](https://abitech-dev.github.io/abitech-devkit-cli/guias/sumarse-a-un-equipo/), y quien lo lleva a
-su equipo, [Llevar devkit a un equipo](https://abitech-dev.github.io/abitech-devkit-cli/guias/adoptar-devkit/).
+su equipo, [Para su equipo](https://abitech-dev.github.io/abitech-devkit-cli/guias/adoptar-devkit/).
 
 ## Uso
 
@@ -159,7 +159,7 @@ versión del contrato con un mensaje que nombra el paquete.
 | --- | --- |
 | Decidir si adoptarlo | [Antes de adoptarlo](https://abitech-dev.github.io/abitech-devkit-cli/explicacion/antes-de-adoptar/) |
 | Conocer el significado de cada término | [Conceptos](https://abitech-dev.github.io/abitech-devkit-cli/explicacion/conceptos/) |
-| Entender de dónde sale cada regla y cómo viaja un cambio | [Arquitectura y orquestación](https://abitech-dev.github.io/abitech-devkit-cli/explicacion/arquitectura/) |
+| Entender de dónde sale cada regla y cómo viaja un cambio | [Cómo funciona](https://abitech-dev.github.io/abitech-devkit-cli/explicacion/arquitectura/) |
 | Usar la base y la biblioteca en español | [packages/pack](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/pack/README.md) |
 | Saber por qué se publica así | [ADR 0002](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/docs/decisiones/0002-publicar-en-pypi.md) |
 | Ver los cambios por versión | [CHANGELOG.md](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/CHANGELOG.md) |

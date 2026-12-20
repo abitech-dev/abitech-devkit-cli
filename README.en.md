@@ -7,7 +7,7 @@
 
 <h1 align="center">DevKit CLI</h1>
 
-<p align="center">Keeps AI agent rules, skills and hooks the same across every project of a person or a team</p>
+<p align="center">One git repository for your AI agents' rules, skills and hooks; each project gets only the ones for its stack</p>
 
 <p align="center">
   <a href="https://pypi.org/project/abitechdev-devkit/"><img alt="Released version" src="https://img.shields.io/pypi/v/abitechdev-devkit?style=flat&color=1c6ccc&label=version"></a>
@@ -23,10 +23,11 @@
   <a href="https://github.com/abitech-dev/abitech-devkit-cli/blob/main/README.md">Español</a>
 </p>
 
-The `devkit` command keeps your AI agents' rules, skills and hooks in a git
-repository. Each project gets the ones for its stack with `devkit apply`,
-`devkit status` shows which copy changed, and `devkit save` stores in the
-repository what was edited inside a project. It serves people who work
+Stop copying your `CLAUDE.md` from one repository to another. A single git
+repository holds your agents' rules, skills and hooks. Each project gets
+only the ones for its stack with `devkit apply`, `devkit status` shows which
+copy changed, and `devkit save` carries what improves in one project to the
+others. It serves people who work
 alone on several projects, teams, and people who work with more than one
 organization. It is built for Claude Code; Codex, Cursor, Copilot and other
 agents get an `AGENTS.md` with the rule index and the skills.
@@ -67,9 +68,8 @@ profiles, in Spanish.
 | Engine only | people who already have their rules and want to write the repository by hand | `uv tool install abitechdev-devkit` |
 
 Requires [uv](https://docs.astral.sh/uv/), git, `python` 3.11 or later on
-the PATH, and having opened Claude Code at least once. Each option is
-explained on the [site's home page](https://abitech-dev.github.io/abitech-devkit-cli/#qué-instalar), and each piece of
-the pack in [Pack contents](https://abitech-dev.github.io/abitech-devkit-cli/referencia/contenido-del-pack/) (Spanish).
+the PATH, and having opened Claude Code at least once. Each piece of the
+pack is listed in [Pack contents](https://abitech-dev.github.io/abitech-devkit-cli/referencia/contenido-del-pack/) (Spanish).
 
 ## Quick start
 
@@ -161,7 +161,7 @@ another contract version with a message that names the package.
 | --- | --- |
 | Decide whether to adopt it | [Antes de adoptarlo](https://abitech-dev.github.io/abitech-devkit-cli/explicacion/antes-de-adoptar/) |
 | Learn what each term means | [Conceptos](https://abitech-dev.github.io/abitech-devkit-cli/explicacion/conceptos/) |
-| Understand where each rule comes from and how a change travels | [Arquitectura y orquestación](https://abitech-dev.github.io/abitech-devkit-cli/explicacion/arquitectura/) |
+| Understand where each rule comes from and how a change travels | [Cómo funciona](https://abitech-dev.github.io/abitech-devkit-cli/explicacion/arquitectura/) |
 | Use the Spanish base and library | [packages/pack](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/pack/README.en.md) |
 | Know why it is released this way | [ADR 0002](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/docs/decisiones/0002-publicar-en-pypi.md) |
 | See changes by version | [CHANGELOG.md](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/CHANGELOG.md) |
