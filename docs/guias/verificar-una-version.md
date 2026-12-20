@@ -11,7 +11,7 @@ Requiere [uv](https://docs.astral.sh/uv/) y, para el paso 3,
 [GitHub CLI](https://cli.github.com/) con sesión iniciada. Se probó con
 `gh` 2.102.0.
 
-Los ejemplos usan la 0.10.6 de `abitechdev-devkit`, con su salida real. Para otra versión o
+Los ejemplos usan la 0.11.0 de `abitechdev-devkit`, con su salida real. Para otra versión o
 para `abitechdev-devkit-pack`, cambie el nombre y el número.
 
 1. [Descargar la versión de PyPI](#descargar-la-versión-de-pypi)
@@ -27,15 +27,15 @@ Al terminar este paso, tendrá en `dist/` el wheel y el código fuente, sin
 instalarlos.
 
 ```bash
-uvx pip download --quiet --no-deps --dest dist abitechdev-devkit==0.10.6
-uvx pip download --quiet --no-deps --no-binary :all: --dest dist abitechdev-devkit==0.10.6
+uvx pip download --quiet --no-deps --dest dist abitechdev-devkit==0.11.0
+uvx pip download --quiet --no-deps --no-binary :all: --dest dist abitechdev-devkit==0.11.0
 ```
 
 Debería ver en `dist/` estos dos archivos:
 
 ```text
-abitechdev_devkit-0.10.6-py3-none-any.whl
-abitechdev_devkit-0.10.6.tar.gz
+abitechdev_devkit-0.11.0-py3-none-any.whl
+abitechdev_devkit-0.11.0.tar.gz
 ```
 
 </div>
@@ -60,8 +60,8 @@ done
 Debería ver:
 
 ```text
-OK: abitechdev_devkit-0.10.6-py3-none-any.whl
-OK: abitechdev_devkit-0.10.6.tar.gz
+OK: abitechdev_devkit-0.11.0-py3-none-any.whl
+OK: abitechdev_devkit-0.11.0.tar.gz
 ```
 
 </div>
@@ -119,21 +119,17 @@ Al terminar este paso, sabrá qué paquetes instala la versión.
 El release de GitHub trae el SBOM en CycloneDX.
 
 ```bash
-gh release download v0.10.6 --repo abitech-dev/abitech-devkit-cli --pattern "*.cdx.json"
-uv run --no-project python -c "import json; print(*[c['name'] + ' ' + c['version'] for c in json.load(open('abitech-devkit-0.10.6.cdx.json', encoding='utf-8'))['components']], sep='\n')"
+gh release download v0.11.0 --repo abitech-dev/abitech-devkit-cli --pattern "*.cdx.json"
+uv run --no-project python -c "import json; print(*[c['name'] + ' ' + c['version'] for c in json.load(open('abitech-devkit-0.11.0.cdx.json', encoding='utf-8'))['components']], sep='\n')"
 ```
 
 Debería ver:
 
 ```text
-abitechdev-devkit 0.10.6
-abitechdev-devkit-pack 0.10.6
-abitechdev-devkit-vscode 0.10.6
+abitechdev-devkit 0.11.0
+abitechdev-devkit-pack 0.11.0
 pip 26.2.2
 ```
-
-`abitechdev-devkit-vscode` trae los perfiles de VS Code. La versión
-siguiente a la 0.10.6 deja de publicarlo.
 
 El motor no depende de paquetes de terceros en ejecución. `pip` es el del
 entorno donde se generó el SBOM.
