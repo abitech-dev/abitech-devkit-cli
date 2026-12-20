@@ -147,9 +147,13 @@ class DiscoSimulado(Disco):
         pass
 
     def cambios(self) -> list[tuple[str, Path]]:
-        """Crear, cambiar o borrar por archivo, sin contar el fin de línea."""
+        """Crear, cambiar o borrar por archivo, sin contar el fin de línea.
+
+        Van por orden alfabético sin distinguir mayúsculas, igual en todo
+        sistema; ordenar `Path` las distingue en Linux y no en Windows.
+        """
         lista = []
-        for ruta, datos in sorted(self.escrituras.items()):
+        for ruta, datos in sorted(self.escrituras.items(), key=lambda par: orden_alfabetico(par[0])):
             if datos is None:
                 operacion = "borrar" if ruta.is_file() else None
             elif not ruta.is_file():
@@ -159,6 +163,11 @@ class DiscoSimulado(Disco):
             if operacion:
                 lista.append((operacion, ruta))
         return lista
+
+
+def orden_alfabetico(ruta: Path) -> tuple[str, str]:
+    texto = ruta.as_posix()
+    return texto.casefold(), texto
 
 
 def reemplazar(ruta: Path, llenar: Callable[[Path], object]) -> None:

@@ -220,6 +220,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Corregido
 
+- `plan`, `apply` y `save` listan los archivos en el mismo orden en
+  Windows, Linux y macOS, alfabético sin distinguir mayúsculas.
 - `check` antes del primer `apply` de un proyecto ya no dice que
   `devkit.lock` no corresponde a los packs instalados. Un proyecto sin
   huella aún no está desfasado. El resumen «N errores» cuenta también los
