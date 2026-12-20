@@ -1,141 +1,185 @@
-# Llevar devkit a un equipo
+# Para su equipo
 
-Para quien administra las reglas de los agentes de un equipo. Deja creado
-el repositorio de configuración, con la forma de tomar las reglas comunes,
-el modo de cada proyecto, quién aprueba los cambios y cómo se mantiene la
-versión.
+Para quien administra las reglas de los agentes de un equipo. Al terminar,
+el equipo tiene su repositorio de configuración en su servidor de git, con
+revisión por PR y la versión de devkit fijada.
 
-!!! note "Requisitos"
+Haga primero [Para usted, a mano](empezar-en-su-maquina.md) con el nombre
+del equipo, como `acme-devkit-config`. Esta guía suma solo lo del equipo.
 
-    - [uv](https://docs.astral.sh/uv/), git y una cuenta en el servidor de
-      git del equipo.
-    - Haber leído [Antes de adoptarlo](../explicacion/antes-de-adoptar.md) y
-      seguido [Primeros pasos](../tutoriales/primeros-pasos.md), que
-      recorre estos pasos en una carpeta de prueba.
+1. [Elegir la licencia y quién aprueba](#elegir-la-licencia-y-quién-aprueba)
+2. [Subir el repositorio al servidor del equipo](#subir-el-repositorio-al-servidor-del-equipo)
+3. [Declarar los proyectos del equipo](#declarar-los-proyectos-del-equipo)
+4. [Sumar a las personas](#sumar-a-las-personas)
+5. [Mantener la versión al día](#mantener-la-versión-al-día)
 
-Los ejemplos usan `acme`. Cambie `acme` por el nombre de su equipo, que
-`devkit` toma de la carpeta.
+<div class="dk-etapa" markdown>
 
-## 1. Crear el repositorio de configuración
+## Elegir la licencia y quién aprueba
 
-```bash
-uv tool install abitechdev-devkit --with abitechdev-devkit-pack
-devkit init ~/dev/acme-devkit-config
-```
+Al terminar este paso, el repositorio dirá quién aprueba cada cambio de
+reglas y, si hace falta, bajo qué licencia se comparte.
 
-`init` crea la carpeta con git, `devkit.toml`, la plantilla de proyecto,
-`requirements.txt`, la integración continua y el README, y la anota en la
-máquina como hace `join`. Luego:
+En la carpeta del repositorio de configuración, cree dos archivos:
 
-1. Agregue `LICENSE` con la licencia que elija el equipo y nómbrela en la
-   sección «Licencia» del README.
-2. Agregue `CODEOWNERS` con quien aprueba los cambios de las reglas.
-3. Haga el primer commit y súbalo a un repositorio privado del equipo.
-
-La integración continua busca secretos con Gitleaks y corre
-`devkit --central . check` en cada PR.
-
-## 2. Elegir cómo se toman las reglas comunes
-
-| Camino | Cuándo conviene | Cómo |
-| --- | --- | --- |
-| Usar el pack tal cual | las reglas del pack sirven como están | nada, porque `paquetes = ["estandar"]` ya viene en `devkit.toml` |
-| Reemplazar algunas reglas | unas pocas reglas no encajan, como el idioma | la misma ruta en `global/` del repositorio |
-| Quitar una regla de la base | una regla del pack sobra | `rutas` nombra los archivos que sí se instalan |
-| Publicar un pack propio | muchas reglas propias, o varios repositorios las comparten | un paquete de Python declarado antes de `estandar` en `paquetes` |
-| Sin pack | el equipo ya tiene sus reglas | `devkit init` sin pack instalado, según [Empezar sin el pack](empezar-sin-el-pack.md) |
-
-Qué impone cada pieza del pack figura en
-[Contenido del pack](../referencia/contenido-del-pack.md).
-
-### Reemplazar una regla
-
-Una regla en `global/` con la misma ruta que una del pack la reemplaza.
-Las demás reglas del pack siguen llegando, con sus actualizaciones.
-
-```text title="Estructura"
-acme-devkit-config/
-  global/rules/core/04-language-standards.md
-```
-
-`devkit plan global` muestra el cambio antes de aplicarlo.
-
-### Quitar una regla de la base
-
-En lugar de la carpeta, `rutas` nombra cada archivo que sí se instala. La
-regla que no figura deja de llegar a `~/.claude`:
-
-```toml title="devkit.toml (fragmento)"
-[global]
-rutas = [
-    "rules/core/00-core-philosophy.md",
-    "rules/core/03-git-commits.md",
-    "rules/tech",
-    "hooks",
-]
-```
-
-### Publicar un pack propio
-
-1. Cree el pack según [Crear un pack](crear-un-pack.md).
-2. Declárelo antes de `estandar`. El primero de la lista gana:
-
-    ```toml
-    paquetes = ["acme", "estandar"]
-    ```
-
-3. Fije su versión en `requirements.txt`, junto al motor, para que cada
-   persona lo instale con `uv tool install`.
-
-Con `paquetes = ["acme"]`, el equipo deja el pack `estandar` y trae toda
-su base del propio.
-
-## 3. Elegir el modo de cada proyecto
-
-| Modo | Cuándo conviene |
-| --- | --- |
-| `privado` | un proyecto de un cliente o ajeno, que no debe versionar las reglas del equipo |
-| `compartido` | un proyecto del equipo, donde quien lo clona sin `devkit` o la integración continua deben ver las mismas reglas |
-
-`devkit add` declara `privado` por defecto. El porqué de cada modo y cómo
-se cambia figuran en [Modos privado y compartido](../explicacion/modos.md).
-
-## 4. Sumar a las personas
-
-Cada persona sigue
-[Sumarse a un equipo y trabajar a diario](sumarse-a-un-equipo.md). Son
-cuatro comandos para la máquina y uno más por proyecto clonado.
-
-### Si ya usa Claude Code
-
-`devkit apply global` crea `~/.claude` si aún no existe. Si ya existe,
-reemplaza lo que hay bajo las `rutas` de `[global]`, como `rules/core` o
-`hooks`, y las claves de `settings.json` que nombra `claves_de_ajustes`.
-Mire antes qué cambia:
+- `CODEOWNERS`, con quien aprueba los cambios, por ejemplo
+  `* @acme/plataforma`. Cambie `acme/plataforma` por su equipo.
+- `LICENSE`, con la licencia que elija el equipo. En un repositorio
+  privado es opcional. Si lo crea, nombre la licencia también en la
+  sección «Licencia» del README.
 
 ```bash
-devkit plan global
+cd ~/dev/acme-devkit-config
+git status --short
 ```
 
-El plan nombra cada archivo que se borra y las claves de `settings.json`
-que cambian. `apply` copia todo eso, antes de escribir, a
-`~/.config/devkit/respaldos/<fecha>/global/`. Desde ahí recupere lo propio
-y llévelo a una carpeta que `devkit` no administra, como
-`~/.claude/rules/mias/`, según
-[Guardar sus preferencias personales](mis-preferencias.md).
+Debería ver:
 
-## 5. Mantener la versión al día
+```text
+?? CODEOWNERS
+?? LICENSE
+```
 
-Dependabot abre un PR en el repositorio de configuración cuando sale una
-versión nueva del motor o del pack. Revise su CHANGELOG, deje que la
-integración continua corra `check` y fusiónelo. Cada persona la recibe con
-los pasos de
-[Recibir una versión nueva](sumarse-a-un-equipo.md#5-recibir-una-versión-nueva).
+Haga el commit de los dos archivos.
+
+</div>
+
+<div class="dk-etapa" markdown>
+
+## Subir el repositorio al servidor del equipo
+
+Al terminar este paso, el repositorio estará en un remoto privado del
+equipo, con su integración continua.
+
+Cree antes el repositorio vacío en su servidor de git. Cambie la URL por la
+suya.
+
+```bash hl_lines="1"
+git remote add origin git@github.com:acme/acme-devkit-config.git
+git push -u origin main
+```
+
+Debería ver:
+
+```text
+branch 'main' set up to track 'origin/main'.
+```
+
+`devkit init` dejó en `.github/` la integración continua y Dependabot. La
+integración busca secretos con Gitleaks y corre `devkit --central . check`
+en cada PR.
+
+!!! note "Fuera de GitHub"
+
+    `.github/` solo funciona en GitHub. En otro servidor, como GitLab, pase
+    esas comprobaciones a su propia integración continua.
+
+</div>
+
+<div class="dk-etapa" markdown>
+
+## Declarar los proyectos del equipo
+
+Al terminar este paso, un proyecto que el equipo aún no tenía figurará en
+`devkit.toml`, propuesto en un PR.
+
+Este paso es para un proyecto que todavía no figura en `devkit.toml`. Si
+ya lo sumó en privado con la guía anterior, cambie su modo según
+[¿Cómo se cambia de modo?](../explicacion/modos.md#cómo-se-cambia-de-modo).
+
+Un proyecto del equipo suele ir en modo compartido, que versiona sus
+reglas. Uno de un cliente va en privado, el valor por defecto.
+[Privado o compartido](../explicacion/modos.md) explica cuál elegir.
+
+```bash hl_lines="1"
+devkit add ~/dev/mi-app --modo compartido
+devkit apply mi-app
+```
+
+Debería ver, por ejemplo en un proyecto Python:
+
+```text
+mi-app: detecta python.
+add: mi-app queda en ~/dev/acme-devkit-config/devkit.toml, con extends ["python-cli"].
+Su carpeta queda anotada en ~/.config/devkit/machine.toml.
+Luego `devkit apply mi-app` copia sus reglas y `devkit check mi-app` las valida.
+```
+
+`add` cambió `devkit.toml` y creó `projects/mi-app/` en el repositorio de
+configuración. Propóngalo en una rama:
+
+```bash
+cd ~/dev/acme-devkit-config
+git switch -c alta-mi-app
+git add -A
+git commit -m "chore(mi-app): declarar el proyecto"
+git push -u origin alta-mi-app
+```
+
+Abra el PR desde esa rama. Cuando se fusione, vuelva a la principal con
+`git switch main` y `git pull`.
+
+</div>
+
+<div class="dk-etapa" markdown>
+
+## Sumar a las personas
+
+Al terminar este paso, cada persona tendrá las reglas del equipo en su
+máquina.
+
+Envíe a cada persona la URL del repositorio y la guía
+[Sumarse a un equipo](sumarse-a-un-equipo.md). Son cuatro comandos para la
+máquina y dos más por proyecto.
+
+Cada persona debería ver, al terminar, en `devkit status`:
+
+```text
+mi-app (compartido): sin diferencias
+```
+
+</div>
+
+<div class="dk-etapa" markdown>
+
+## Mantener la versión al día
+
+Al terminar este paso, el equipo recibirá cada versión nueva solo después
+de revisarla.
+
+`devkit init` escribió `requirements.txt` con la versión del motor y del
+pack que usa el equipo. Cada persona instala esa versión.
+
+Dependabot abre un PR que sube las dos cuando sale una versión nueva.
+
+1. Revise el CHANGELOG de la versión.
+2. Espere a que la integración continua pase `check`.
+3. Fusione el PR.
+
+Cada persona la recibe con
+[Recibir una versión nueva](trabajar-a-diario.md#recibir-una-versión-nueva).
+
+</div>
+
+## Ajustar las reglas comunes
+
+El pack `estandar` llega tal cual. Para reemplazar o quitar una de sus
+reglas, vea
+[Contenido del pack](../referencia/contenido-del-pack.md#cómo-se-cambia-una-pieza).
+Para un estándar propio, [Crear un pack](crear-un-pack.md). Sin pack,
+[Empezar sin el pack](empezar-sin-el-pack.md).
 
 ## Problemas frecuentes
 
 | Síntoma | Causa y solución |
 | --- | --- |
+| `add` dice que el proyecto ya está declarado | `--modo` sirve solo al declararlo; cambie el modo en `devkit.toml` |
 | `init` termina con «no está vacía» | la carpeta ya tiene archivos; use una carpeta nueva |
 | `init` creó la organización con otro nombre | el nombre sale de la carpeta; borre la carpeta, su línea de `machine.toml`, y repita con el nombre correcto |
 | `check` falla en la integración continua y no en local | la versión de `requirements.txt` difiere de la instalada; `devkit doctor` da el comando que las iguala |
+
+## Siguiente paso
+
+- [Contenido del pack](../referencia/contenido-del-pack.md), para ajustar
+  las reglas comunes.
+- [Trabajar a diario](trabajar-a-diario.md), con el ciclo de cada día.
