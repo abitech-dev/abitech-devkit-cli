@@ -5,6 +5,12 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Corregido
+
+- La huella de una skill con varios archivos en `devkit.lock` es la misma
+  en Linux, macOS y Windows. Antes, un lock escrito en Windows fallaba en
+  la integración continua sobre Linux.
+
 ## [0.11.0] - 2026-12-20
 
 ### Añadido
