@@ -1,347 +1,341 @@
-# Primeros pasos
+# Probar en una carpeta aparte
 
-Este tutorial recorre el ciclo completo de `devkit` en una carpeta de
-prueba. Crea un repositorio de configuración con las reglas del pack
-`estandar`, suma un proyecto de Python, ve una regla rechazar un commit,
-guarda una edición hecha en el proyecto y reemplaza una regla del pack.
-No toca su `~/.claude` ni su configuración real.
+Para quien quiere evaluar devkit sin tocar su configuración. Al terminar,
+habrá creado un repositorio de configuración, sumado un proyecto y guardado un
+cambio, todo en una carpeta de prueba.
 
-!!! note "Antes de empezar"
+Para adoptarlo de verdad, vea [Con Claude Code](con-claude-code.md) o
+[Para usted, a mano](../guias/empezar-en-su-maquina.md).
 
-    - Requiere [uv](https://docs.astral.sh/uv/), git y `python` 3.11 o
-      superior en el PATH, porque los hooks del pack lo llaman.
-    - Cada paso trae sus comandos para Bash, que sirven en Linux, macOS,
-      WSL y Git Bash, y para PowerShell.
-    - `acme` y `mi-app` son nombres de ejemplo. En la prueba conviene
-      dejarlos así.
+1. [Instalar devkit](#instalar-devkit)
+2. [Preparar la carpeta de prueba](#preparar-la-carpeta-de-prueba)
+3. [Crear su repositorio de configuración](#crear-su-repositorio-de-configuración)
+4. [Sumar su proyecto](#sumar-su-proyecto)
+5. [Copiar las reglas al proyecto](#copiar-las-reglas-al-proyecto)
+6. [Mejorar una regla y guardarla](#mejorar-una-regla-y-guardarla)
 
-## 1. Instalar el motor y el pack
+<div class="dk-etapa" markdown>
+
+## Instalar devkit
+
+Al terminar este paso, tendrá el comando `devkit` y el pack `estandar`.
+
+El pack es un juego de reglas, skills y hooks ya escritos.
+
+--8<-- "requisitos.md"
 
 ```bash
-uv tool install abitechdev-devkit --with abitechdev-devkit-pack
+--8<-- "instalar.txt"
+devkit --version
 ```
 
-## 2. Abrir una carpeta de prueba
+Debería ver:
 
-`XDG_CONFIG_HOME` aparta el `machine.toml` de prueba del real:
+```text
+devkit 0.10.6
+```
+
+Si la terminal no encuentra `devkit`, corra `uv tool update-shell` y abra
+una terminal nueva.
+
+</div>
+
+<div class="dk-etapa" markdown>
+
+## Preparar la carpeta de prueba
+
+Al terminar este paso, tendrá la carpeta `prueba-devkit` con un proyecto de
+ejemplo, `mi-app`.
+
+La prueba guarda su propia configuración de devkit, así que no toca la suya.
 
 === "Bash"
 
     ```bash
     mkdir -p ~/prueba-devkit && cd ~/prueba-devkit
     export XDG_CONFIG_HOME=~/prueba-devkit/xdg
+    uv init --bare mi-app
+    git init -q mi-app
     ```
 
 === "PowerShell"
 
     ```powershell
-    New-Item -ItemType Directory -Force ~/prueba-devkit | Out-Null; cd ~/prueba-devkit
+    mkdir -Force ~/prueba-devkit | Out-Null; cd ~/prueba-devkit
     $env:XDG_CONFIG_HOME = "$HOME/prueba-devkit/xdg"
+    uv init --bare mi-app
+    git init -q mi-app
     ```
 
-## 3. Crear el repositorio de configuración
+Si va a usar uno de sus proyectos, omita las dos últimas líneas. En ese
+caso no verá la salida siguiente.
 
-```bash
+Debería ver:
+
+```text
+Initialized project `mi-app` at `~/prueba-devkit/mi-app`
+```
+
+Siga en esta misma terminal hasta el final.
+
+??? detalle "Qué hace cada comando"
+
+    - `XDG_CONFIG_HOME` lleva la configuración de devkit en esta máquina,
+      `machine.toml`, a la carpeta `xdg/` de la prueba.
+    - `uv init --bare` crea solo `mi-app/pyproject.toml`, el archivo del que
+      devkit deduce el stack.
+    - `git init` hace de `mi-app` un repositorio, porque devkit le instala un
+      hook de git.
+    - Si cierra la terminal, vuelva a la carpeta y repita las dos primeras
+      líneas.
+
+</div>
+
+<div class="dk-etapa" markdown>
+
+## Crear su repositorio de configuración
+
+Al terminar este paso, tendrá `acme-devkit-config`, su repositorio de
+configuración.
+
+Es un repositorio de git con sus reglas y la lista de sus proyectos.
+
+Cambie `acme` por el nombre de su empresa o equipo. devkit toma el nombre
+de la organización de la carpeta, `<nombre>-devkit-config`. Una línea
+resaltada lleva valores que puede cambiar por los suyos.
+
+```bash hl_lines="1"
 devkit init acme-devkit-config
+devkit doctor
 ```
 
-```text title="Salida"
-init: <carpeta>/acme-devkit-config lleva devkit.toml, la plantilla de proyecto, la CI y el README.
-Packs declarados en paquetes: estandar.
-Faltan la licencia, el primer commit y el remoto en GitHub.
-join: esta máquina usa <carpeta>/acme-devkit-config (en <carpeta>/xdg/devkit/machine.toml).
-Luego traiga la configuración con `devkit apply global` y `devkit apply <proyecto>`.
+`devkit doctor` muestra qué repositorio y qué configuración usa devkit.
+
+Debería ver:
+
+```text
+config   ~/prueba-devkit/acme-devkit-config ok
 ```
 
-El nombre de la carpeta da el de la organización, `acme`. `init` inicia
-git y anota el repositorio en `machine.toml`, como hace `join`.
+??? detalle "Qué se creó"
 
-| Archivo | Para qué |
-| --- | --- |
-| `devkit.toml` | las rutas de la base y el pack `estandar`, aún sin proyectos |
-| `projects/_plantilla/` | el `CLAUDE.md` de partida de cada proyecto |
-| `requirements.txt` | la versión del motor y del pack que usa el equipo |
-| `.github/` | la integración continua con `devkit --central . check` y Dependabot |
-| `README.md` | qué es el repositorio y cómo se suma una persona |
+    | Archivo | Para qué |
+    | --- | --- |
+    | `devkit.toml` | las reglas comunes y el pack `estandar`, aún sin proyectos |
+    | `projects/_plantilla/` | el `CLAUDE.md` de partida de cada proyecto |
+    | `requirements.txt` | la versión de devkit y del pack que usa el equipo |
+    | `.github/` | la integración continua, que valida las reglas en cada PR |
+    | `README.md` | qué es el repositorio y cómo se suma una persona |
 
-## 4. Traer las reglas comunes
+    `init` también inicia git y anota el repositorio en `machine.toml`.
 
-`devkit.toml` lleva la base a `~/.claude`. Para la prueba, `machine.toml`
-la desvía a `claude-global/`:
+</div>
 
-=== "Bash"
+<div class="dk-etapa" markdown>
+
+## Sumar su proyecto
+
+Al terminar este paso, `mi-app` figura en su repositorio de configuración
+con el perfil de su stack.
+
+Un perfil es la lista de reglas para un stack, como `python-cli`.
+
+=== "Proyecto de ejemplo"
 
     ```bash
-    mkdir claude-global
-    cat >> xdg/devkit/machine.toml <<'EOF'
-
-    [destinos]
-    global = "~/prueba-devkit/claude-global"
-    EOF
+    devkit add mi-app
     ```
 
-=== "PowerShell"
-
-    ```powershell
-    New-Item -ItemType Directory claude-global | Out-Null
-    Add-Content xdg/devkit/machine.toml @'
-
-    [destinos]
-    global = "~/prueba-devkit/claude-global"
-    '@
-    ```
-
-```bash
-devkit apply global --si
-```
-
-Muestra el plan, con cada archivo que crea, y termina con:
-
-```text title="Salida"
-global: 32 archivos aplicados; ajustes actualizados
-```
-
-`claude-global/` tiene ahora las reglas `core/` y `tech/`, los hooks, las
-skills y el `settings.json` del pack.
-
-## 5. Sumar un proyecto
-
-Un proyecto de Python con una función y su prueba:
-
-=== "Bash"
+=== "Uno de sus proyectos"
 
     ```bash
-    mkdir -p mi-app/tests && git -C mi-app init -q
-    printf '[project]\nname = "mi-app"\nversion = "0.1.0"\n' > mi-app/pyproject.toml
-    printf 'def saludar(nombre: str) -> str:\n    return f"Hola, {nombre}"\n' > mi-app/app.py
-    printf 'from app import saludar\n\n\ndef test_saludar() -> None:\n    assert saludar("Ana") == "Hola, Ana"\n' > mi-app/tests/test_app.py
+    devkit add <ruta de su proyecto>
     ```
 
-=== "PowerShell"
+    - devkit lo nombra como su carpeta. Donde dice `mi-app`, use ese nombre
+      en los comandos `devkit` y la ruta del proyecto en los demás.
+    - En modo privado, sus reglas quedan fuera del git del proyecto, en
+      `.git/info/exclude`.
+    - Si ya tiene `CLAUDE.md` o `.claude/`, `add` los guarda primero en su
+      repositorio de configuración.
 
-    ```powershell
-    New-Item -ItemType Directory -Force mi-app/tests | Out-Null; git -C mi-app init -q
-    Set-Content mi-app/pyproject.toml @'
-    [project]
-    name = "mi-app"
-    version = "0.1.0"
-    '@
-    Set-Content mi-app/app.py @'
-    def saludar(nombre: str) -> str:
-        return f"Hola, {nombre}"
-    '@
-    Set-Content mi-app/tests/test_app.py @'
-    from app import saludar
+Debería ver:
 
-
-    def test_saludar() -> None:
-        assert saludar("Ana") == "Hola, Ana"
-    '@
-    ```
-
-`detect` lee sus manifiestos y propone el perfil de su stack:
-
-```bash
-devkit detect mi-app
-```
-
-```text title="Salida"
+```text
 mi-app: detecta python.
-Entrada propuesta para devkit.toml:
-
-[proyectos.mi-app]
-modo = "privado"
-extends = ["python-cli"]
 ```
 
-`add` declara esa entrada en `devkit.toml`, copia la plantilla y anota la
-carpeta del proyecto en esta máquina:
+`devkit detect` muestra la misma propuesta sin escribir nada.
+
+</div>
+
+<div class="dk-etapa" markdown>
+
+## Copiar las reglas al proyecto
+
+Al terminar este paso, `mi-app` tiene las reglas de su stack y un hook que
+revisa sus commits.
+
+`plan` muestra qué escribiría `apply`, sin escribir. En su máquina real,
+`devkit apply global` copiaría estas reglas a `~/.claude`.
+
+Con `--si`, `apply` escribe sin preguntar.
 
 ```bash
-devkit add mi-app
-```
-
-```text title="Salida"
-mi-app: detecta python.
-add: mi-app queda en <carpeta>/acme-devkit-config/devkit.toml, con extends ["python-cli"].
-Su carpeta queda anotada en <carpeta>/xdg/devkit/machine.toml.
-Luego `devkit apply mi-app` copia sus reglas y `devkit check mi-app` las valida.
-```
-
-!!! tip "Con el agente"
-
-    En una sesión de Claude Code abierta en el proyecto, la skill
-    `adding-projects` hace este paso conversando. Basta con pedir
-    «agrega este proyecto a devkit».
-
-`status` muestra lo que falta copiar:
-
-```bash
+devkit plan global
+devkit apply mi-app --si
+devkit check mi-app
 devkit status mi-app
 ```
 
-```text title="Salida"
-mi-app (privado): 3 diferencias
-  solo en el repositorio: CLAUDE.md
-  solo en la biblioteca: rules/tech/python-testing.md
-  solo en la biblioteca: rules/tech/python.md
+Debería ver:
+
+```text
+mi-app (privado): sin diferencias
 ```
 
-`apply` muestra el plan y lo escribe:
+El aviso de `check` dice que la regla de pruebas no encuentra archivos de
+prueba. En un proyecto real desaparece.
+
+??? detalle "Salida completa"
+
+    ```text
+    global: 33 cambios
+      crear: hooks/check_comments.py
+      crear: hooks/check_commit_message.py
+      crear: hooks/check_config_drift.py
+      crear: hooks/format_edited_file.py
+      crear: rules/core/00-core-philosophy.md
+      crear: rules/core/01-naming-conventions.md
+      crear: rules/core/02-comment-standards.md
+      crear: rules/core/03-git-commits.md
+      crear: rules/core/04-language-standards.md
+      crear: rules/core/05-security-baseline.md
+      crear: rules/core/06-ai-instructions.md
+      crear: rules/core/07-design-principles.md
+      crear: rules/core/08-instruction-writing.md
+      crear: rules/tech/continuous-integration.md
+      crear: rules/tech/documentation.md
+      crear: rules/tech/readme.md
+      crear: rules/tech/repository.md
+      crear: rules/tech/testing.md
+      crear: settings.json
+      crear: skills/adding-projects/SKILL.md
+      crear: skills/choosing-delivery-strategy/SKILL.md
+      crear: skills/committing-changes/SKILL.md
+      crear: skills/configuring-ai-setup/scripts/check_hooks.py
+      crear: skills/configuring-ai-setup/scripts/check_rule_behavior.py
+      crear: skills/configuring-ai-setup/scripts/check_rule_loading.py
+      crear: skills/configuring-ai-setup/scripts/rule-cases.json
+      crear: skills/configuring-ai-setup/SKILL.md
+      crear: skills/preparing-repositories/scripts/check_readme.py
+      crear: skills/preparing-repositories/SKILL.md
+      crear: skills/preparing-repositories/templates.md
+      crear: skills/testing-changes/SKILL.md
+      crear: skills/writing-documentation/SKILL.md
+      crear: skills/writing-documentation/templates.md
+    mi-app: 7 cambios
+      crear: ~/prueba-devkit/acme-devkit-config/devkit.lock
+      crear: .claude/rules/tech/python-testing.md
+      crear: .claude/rules/tech/python.md
+      crear: .git/hooks/commit-msg
+      cambiar: .git/info/exclude
+      crear: CLAUDE.local.md
+      crear: CLAUDE.md
+    Respaldo de 1 archivo en ~/prueba-devkit/xdg/devkit/respaldos/20261219-163854.
+    mi-app: 1 archivo aplicado; biblioteca copiada (2 cambios); CLAUDE.local.md actualizado; excluido de git: /CLAUDE.md, /CLAUDE.local.md, /.claude/
+    mi-app: hook commit-msg instalado
+    mi-app:
+      AVISO  ~/prueba-devkit/mi-app/.claude/rules/tech/python-testing.md: ningún patrón coincide; carga cuando el proyecto tenga esos archivos. Si no la usa, quítela con menos = ["python-testing"] en devkit.toml
+      0 errores, 1 aviso
+    mi-app (privado): sin diferencias
+    ```
+
+### Ver una regla actuar
+
+`apply` instaló en `mi-app` un hook de git que revisa cada mensaje de
+commit.
 
 ```bash
-devkit apply mi-app --si
+git -C mi-app commit --allow-empty -m "cambios varios"
 ```
 
-```text title="Salida, últimas líneas"
-mi-app: 1 archivo aplicado; biblioteca copiada (2 cambios); CLAUDE.local.md actualizado; excluido de git: /CLAUDE.md, /CLAUDE.local.md, /.claude/
-mi-app: hook commit-msg instalado
-```
+Debería ver:
 
-`check` valida las reglas contra los archivos del proyecto:
-
-```bash
-devkit check mi-app
-```
-
-```text title="Salida"
-mi-app:
-  0 errores, 0 avisos
-```
-
-El proyecto es privado, así que sus reglas quedan fuera de su git.
-
-## 6. Ver una regla actuar
-
-`apply` instaló en `mi-app` un hook `commit-msg` de git que revisa cada
-mensaje con la regla `core/03`. Un commit con un mensaje libre no pasa:
-
-```bash
-git -C mi-app add -A
-git -C mi-app commit -m "cambios varios"
-```
-
-```text title="Salida"
+```text
 El mensaje incumple core/03-git-commits.md:
-  · el asunto no sigue «tipo(ámbito): descripción»
-Formato: <tipo>(<ámbito>): <descripción>, en minúsculas, máx. 50 caracteres, verbo imperativo y sin punto final.
 ```
 
-Con un mensaje que cumple la regla, el commit entra:
+Con un mensaje que cumple la regla, como `feat(app): crear el proyecto`, el
+commit entra.
 
-```bash
-git -C mi-app commit -m "feat(app): saludar por nombre"
-```
+El hook rige igual para una persona, para Claude Code o para otro agente.
 
-El hook corre en git, así que rige igual para una persona, para Claude
-Code o para cualquier otro agente que haga el commit.
+</div>
 
-## 7. Guardar una edición del proyecto
+<div class="dk-etapa" markdown>
 
-Una regla se corrige donde se nota el problema, en el proyecto. Aquí se
-suma una línea al `CLAUDE.md` de `mi-app`:
+## Mejorar una regla y guardarla
+
+Al terminar este paso, su cambio en `mi-app` queda guardado en el
+repositorio de configuración.
+
+Una regla se corrige donde se nota el problema, en el proyecto.
 
 === "Bash"
 
     ```bash
     echo "Las pruebas usan pytest." >> mi-app/CLAUDE.md
+    devkit status mi-app
+    devkit save mi-app --si
     ```
 
 === "PowerShell"
 
     ```powershell
     Add-Content mi-app/CLAUDE.md 'Las pruebas usan pytest.'
+    devkit status mi-app
+    devkit save mi-app --si
     ```
 
-```bash
-devkit status mi-app
-```
+Debería ver:
 
-```text title="Salida"
-mi-app (privado): 1 diferencia
-  distintos: CLAUDE.md
-```
-
-`save` lo guarda en el repositorio de configuración. Sin `--si`, muestra
-cada archivo y pregunta antes de escribir:
-
-```bash
-devkit save mi-app --si
-```
-
-```text title="Salida"
-mi-app: 1 cambio en <carpeta>/acme-devkit-config
-  cambiar: projects/mi-app/CLAUDE.md
+```text
 mi-app: 1 archivo guardado
 ```
 
-La línea queda en `acme-devkit-config/projects/mi-app/CLAUDE.md`, y otra
-máquina la recibe con `devkit apply mi-app`.
+`status` marca `distintos: CLAUDE.md` antes de guardar.
 
-## 8. Reemplazar una regla del pack
+En un uso real, siga con el commit y el push del repositorio de
+configuración. Otra máquina recibe el cambio con `git pull` en ese
+repositorio y `devkit apply mi-app`.
 
-Una regla en `global/` con la misma ruta que una del pack la reemplaza. Las
-demás siguen llegando del pack.
+</div>
+
+## Borrar la prueba
+
+Cuando termine, borre la carpeta y la variable de entorno.
 
 === "Bash"
 
     ```bash
-    mkdir -p acme-devkit-config/global/rules/core
-    cat > acme-devkit-config/global/rules/core/04-language-standards.md <<'EOF'
-    # 04. Idioma
-
-    Código, comentarios, commits y textos de interfaz se escriben en inglés.
-    EOF
+    cd ~ && rm -rf ~/prueba-devkit && unset XDG_CONFIG_HOME
     ```
 
 === "PowerShell"
 
     ```powershell
-    New-Item -ItemType Directory -Force acme-devkit-config/global/rules/core | Out-Null
-    $regla = "# 04. Idioma`n`nCódigo, comentarios, commits y textos de interfaz se escriben en inglés.`n"
-    [IO.File]::WriteAllText("$PWD/acme-devkit-config/global/rules/core/04-language-standards.md", $regla)
+    cd ~; Remove-Item -Recurse -Force ~/prueba-devkit; Remove-Item Env:XDG_CONFIG_HOME
     ```
 
-    `Set-Content -Encoding utf8` de Windows PowerShell 5.1 antepone una
-    marca BOM, y `check` deja de reconocer el título de la regla.
+Si no va a adoptar devkit, desinstálelo también:
 
 ```bash
-devkit plan global
+uv tool uninstall abitechdev-devkit
 ```
 
-```text title="Salida"
-global: 1 cambio
-  cambiar: rules/core/04-language-standards.md
-```
+## Siguiente paso
 
-`apply` copia esa regla, con respaldo de la anterior, y `status` confirma
-que todo quedó al día:
-
-```bash
-devkit apply global --si
-devkit status
-```
-
-```text title="Salida de status"
-global: sin diferencias
-mi-app (privado): sin diferencias
-```
-
-## 9. Hacer el primer commit
-
-```bash
-git -C acme-devkit-config add -A
-git -C acme-devkit-config commit -m "chore(config): crear la configuración"
-```
-
-El commit lleva también `devkit.lock`, con la huella de cada regla que
-adoptó el proyecto.
-
-## Qué sigue
-
-Para llevarlo a un equipo, siga
-[Llevar devkit a un equipo](../guias/adoptar-devkit.md); los términos de
-este recorrido están en [Conceptos](../explicacion/conceptos.md). La prueba
-se borra con `rm -rf ~/prueba-devkit` y `unset XDG_CONFIG_HOME` en Bash, o
-con `Remove-Item -Recurse -Force ~/prueba-devkit` y
-`Remove-Item Env:XDG_CONFIG_HOME` en PowerShell.
+- [Para usted, a mano](../guias/empezar-en-su-maquina.md), para adoptarlo
+  en su máquina real.
+- [Para su equipo](../guias/adoptar-devkit.md), para llevarlo a su equipo.
