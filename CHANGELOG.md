@@ -79,6 +79,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Cambiado
 
+- `add` avisa en una línea si el proyecto queda sin `CLAUDE.md` porque el
+  repositorio no tiene `projects/_plantilla/CLAUDE.md`.
 - `check` cuenta los tokens con 2,25 bytes por token, medidos con
   `claude -p`, y su tope sube de 20 000 a 31 000 tokens. Salvo lo que carga
   entre 69 750 y 70 000 bytes, cada archivo queda del mismo lado del tope.
