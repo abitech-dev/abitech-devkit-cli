@@ -85,6 +85,9 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   `claude-haiku-5-5` sin la configuración de usuario, más una muestra de un
   caso por regla con `claude-sonnet-5-5`. La salida por caso de las dos
   corridas queda versionada.
+- El sitio se publica con cada versión estable, desde `release.yml`. Un
+  push a `main` solo lo compila, y el sitio no enseña lo que PyPI aún no
+  trae.
 - `devkit test` no guarda las sesiones de `claude -p` en el historial.
 - `pull` se llama `save`, sin alias: en git, `pull` trae lo del remoto, y
   este verbo hace lo contrario. Como `apply`, `save` muestra cada archivo

@@ -46,7 +46,9 @@ Python 3.11 a 3.14, revisa el código con ruff y los tipos con mypy, busca
 secretos con Gitleaks, audita las dependencias con
 pip-audit, valida la base y la biblioteca del pack y construye las dos
 distribuciones con `twine check --strict`. El flujo de documentación compila
-el sitio con `mkdocs build --strict` y, en `main`, lo publica en GitHub Pages.
+el sitio con `mkdocs build --strict` en cada PR y en `main`. Lo publica en
+GitHub Pages solo con cada versión estable, desde `release.yml` o con
+«Run workflow».
 
 ## Cambiar el contenido del pack
 
