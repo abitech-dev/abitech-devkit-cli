@@ -1,7 +1,7 @@
 [project]
 name = "abitechdev-devkit-pack"
 version = "0.10.6"
-description = "Reglas, skills, hooks, perfiles y prácticas en español para agentes de IA, listos para devkit"
+description = "Reglas, skills y hooks base para devkit, con una biblioteca por stack (Laravel, Django, React, Vue y más)"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
