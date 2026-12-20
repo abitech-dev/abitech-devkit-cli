@@ -151,6 +151,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      actions: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -177,3 +178,12 @@ jobs:
           if [[ "$VERSION" =~ (a|b|rc)[0-9]+$ ]]; then previa=(--prerelease); fi
           gh release create "v$VERSION" dist/* sbom/* --target "$GITHUB_SHA" \
             --title "v$VERSION" --notes-file notas.md "${previa[@]}"
+
+      # Una versión previa no cambia el sitio, que describe la estable.
+      - name: Publicar el sitio de la versión
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.construir.outputs.numero }}
+        run: |
+          if [[ "$VERSION" =~ (a|b|rc)[0-9]+$ ]]; then echo "Versión previa; el sitio no cambia."; exit 0; fi
+          gh workflow run docs.yml --repo "$GITHUB_REPOSITORY" --ref main -f etiqueta="v$VERSION"

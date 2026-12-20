@@ -7,104 +7,81 @@
 
 <h1 align="center">DevKit CLI</h1>
 
-<p align="center">Sincroniza reglas, skills y hooks de agentes de IA entre un repositorio de configuración y cada proyecto</p>
+<p align="center">Un repositorio de git para las reglas, skills y hooks de sus agentes de IA; cada proyecto recibe solo las de su stack</p>
 
 <p align="center">
   <a href="https://pypi.org/project/abitechdev-devkit/"><img alt="Versión publicada" src="https://img.shields.io/pypi/v/abitechdev-devkit?style=flat&color=1c6ccc&label=versi%C3%B3n"></a>
   <a href="https://github.com/abitech-dev/abitech-devkit-cli/actions/workflows/ci.yml"><img alt="Integración continua" src="https://img.shields.io/github/actions/workflow/status/abitech-dev/abitech-devkit-cli/ci.yml?branch=main&style=flat&label=integraci%C3%B3n%20continua"></a>
-  <img alt="Python 3.11 a 3.14" src="https://img.shields.io/badge/python-3.11%20a%203.14-3776ab?style=flat&logo=python&logoColor=white">
   <a href="https://scorecard.dev/viewer/?uri=github.com/abitech-dev/abitech-devkit-cli"><img alt="OpenSSF Scorecard" src="https://img.shields.io/ossf-scorecard/github.com/abitech-dev/abitech-devkit-cli?style=flat&label=openssf%20scorecard"></a>
   <a href="https://github.com/abitech-dev/abitech-devkit-cli/blob/main/LICENSE"><img alt="Licencia Apache 2.0" src="https://img.shields.io/badge/licencia-Apache%202.0-2ea043?style=flat"></a>
 </p>
 
 <p align="center">
-  <a href="#inicio-rápido">Inicio rápido</a> &nbsp;|&nbsp;
+  <a href="https://abitech-dev.github.io/abitech-devkit-cli/">Sitio</a> &nbsp;|&nbsp;
+  <a href="#qué-instalar">Qué instalar</a> &nbsp;|&nbsp;
   <a href="#uso">Uso</a> &nbsp;|&nbsp;
-  <a href="#documentación">Documentación</a> &nbsp;|&nbsp;
   <a href="https://github.com/abitech-dev/abitech-devkit-cli/blob/main/README.en.md">English</a>
 </p>
 
+Deje de copiar su `CLAUDE.md` de un repositorio a otro. Un solo
+repositorio de git guarda las reglas, skills y hooks de sus agentes. Cada
+proyecto recibe solo las de su stack con `devkit apply`, `devkit status`
+muestra qué copia cambió y `devkit save` lleva a los demás lo que mejora en
+uno. Sirve a quien
+trabaja solo en varios proyectos, a un equipo y a quien trabaja con más de
+una organización. Está hecho para Claude Code; Codex, Cursor, Copilot y
+otros agentes reciben un `AGENTS.md` con el índice de reglas y las skills.
+
+Con diez proyectos y cuatro personas, cada regla copiada a mano cambia por
+su lado y nadie sabe cuál es la vigente. devkit deja una sola fuente, avisa
+de cada copia distinta y devuelve al repositorio la mejora hecha en un
+proyecto. Es una versión 0.x, en alfa, y está en español.
+
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/diagramas/flujo-dark.svg">
-  <img alt="devkit copia del repositorio de configuración a la carpeta global de cada agente y a cada proyecto, y trae de vuelta lo editado allí" src="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/diagramas/flujo.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/diagramas/capas-dark.svg">
+  <img alt="El repositorio de configuración, el pack y machine.toml entran al núcleo del motor, que reparte entre los adaptadores claude y agents-md; estos escriben en la carpeta global y en cada proyecto, y save devuelve lo editado al repositorio" src="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/diagramas/capas.svg">
 </picture>
-
-Un agente de IA solo carga lo que está en su carpeta, así que una regla
-enlazada desde fuera nunca llega. `devkit` copia a cada destino, la carpeta
-global del agente y cada proyecto, lo que le corresponde, y trae de vuelta lo
-que se editó allí.
-
-## Qué resuelve
-
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/destinos-dark.svg"><img alt="Destinos" src="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/destinos.svg" width="28"></picture><br><strong>Una fuente, varios destinos</strong><br>La carpeta global de cada agente y cada proyecto reciben solo lo suyo.
-    </td>
-    <td width="50%" valign="top">
-      <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/ida-y-vuelta-dark.svg"><img alt="Ida y vuelta" src="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/ida-y-vuelta.svg" width="28"></picture><br><strong>Ida y vuelta</strong><br><code>save</code> guarda lo editado en un proyecto y <code>status</code> muestra la diferencia antes.
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/organizaciones-dark.svg"><img alt="Organizaciones" src="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/organizaciones.svg" width="28"></picture><br><strong>Una configuración por organización</strong><br>Cada organización guarda la suya en un repositorio propio.
-    </td>
-    <td width="50%" valign="top">
-      <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/privado-dark.svg"><img alt="Privado o compartido" src="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/privado.svg" width="28"></picture><br><strong>Privado o compartido</strong><br>Un proyecto privado queda fuera de su git; uno compartido se versiona.
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/costo-dark.svg"><img alt="Costo de contexto" src="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/costo.svg" width="28"></picture><br><strong>Costo de contexto</strong><br><code>check</code> valida las reglas y mide los tokens que carga cada archivo.
-    </td>
-    <td width="50%" valign="top">
-      <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/agentes-dark.svg"><img alt="Agentes" src="https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/docs/iconos/agentes.svg" width="28"></picture><br><strong>Claude Code y AGENTS.md</strong><br>Un adaptador por formato; Codex, Cursor, Copilot y otros leen el <code>AGENTS.md</code> y las skills de <code>.agents/</code>.
-    </td>
-  </tr>
-</table>
 
 ## Resultados medidos
 
-Cada cifra tiene un dueño. El motor reparte desde una sola fuente 172
-copias de 41 reglas de la biblioteca entre 24 proyectos, y `apply` deja
-listo un proyecto en unos 2 s. El pack trae reglas con casos que cambian la
-respuesta del agente:
-
-| Respuestas que siguen la convención de la regla | Con la regla | Sin la regla |
+| Dueño | Cifra | Qué mide |
 | --- | --- | --- |
-| `claude-haiku-5-5`, 60 casos, 600 sesiones | **98 %** | 5 % |
-| `claude-sonnet-5-5`, un caso por regla, 252 sesiones | **94 %** | 18 % |
+| Motor | 172 copias de 41 reglas en 24 proyectos | lo que reparte una sola fuente en los proyectos de quienes mantienen devkit |
+| Pack | 293 de 300 respuestas con la regla; 16 de 300 sin ella | 60 casos de 42 reglas con `claude-haiku-5-5`; con `claude-sonnet-5-5`, 119 de 126 y 23 de 126 |
+| Claude Code y el pack | unos 8k tokens fijos y unos 16k al tocar un archivo | el contexto que ocupan las reglas; `devkit check` falla por encima de 31k |
 
-Claude Code carga las reglas por ruta, y `check` vigila ese presupuesto de
-contexto. Son unos 8k tokens fijos y unos 16k al tocar un archivo, con un
-tope de 31k.
+Medido el 2026-12-19, solo en Claude Code. El método, los límites y cómo
+reproducirlo figuran en [Resultados medidos](https://abitech-dev.github.io/abitech-devkit-cli/explicacion/resultados/).
 
-Medido en Claude Code el 2026-12-19, con casos de 42 de las 48 reglas de la
-biblioteca. El commit, el método, los límites y cómo reproducirlo figuran en
-[Resultados medidos](https://abitech-dev.github.io/abitech-devkit-cli/explicacion/resultados/).
+## Qué instalar
+
+El motor es el comando `devkit` y no trae ninguna regla. El pack
+`estandar` trae 14 reglas de base, 36 por tecnología, 12 prácticas y 11
+perfiles de stack, en español.
+
+| Opción | Para quién | Comando |
+| --- | --- | --- |
+| Motor y pack `estandar`, recomendada para empezar | personas y equipos que trabajan en español y quieren partir de reglas ya escritas | `uv tool install abitechdev-devkit --with abitechdev-devkit-pack` |
+| Motor y pack propio | equipos con su propio estándar o que trabajan en otro idioma | `uv tool install abitechdev-devkit --with <su-pack>` |
+| Solo el motor | quien ya tiene sus reglas y quiere escribir el repositorio a mano | `uv tool install abitechdev-devkit` |
+
+Requiere [uv](https://docs.astral.sh/uv/), git, `python` 3.11 o superior en
+el PATH y haber abierto Claude Code al menos una vez. Cada pieza del pack
+figura en [Contenido del pack](https://abitech-dev.github.io/abitech-devkit-cli/referencia/contenido-del-pack/).
 
 ## Inicio rápido
 
-Una organización nueva crea su repositorio de configuración, con las
-reglas comunes del pack `estandar`:
-
 ```bash
 uv tool install abitechdev-devkit --with abitechdev-devkit-pack
-devkit init ~/dev/acme-devkit-config
-devkit apply global
+devkit doctor
 ```
 
-Quien se suma a una organización que ya lo tiene clona su repositorio:
-
-```bash
-git clone <url del repositorio> acme-devkit-config
-uv tool install abitechdev-devkit --with-requirements acme-devkit-config/requirements.txt
-devkit join acme-devkit-config
-devkit apply global
-```
-
-El recorrido completo figura en el [tutorial](https://abitech-dev.github.io/abitech-devkit-cli/tutoriales/primera-organizacion/),
-y cómo llevarlo a un equipo, en la [guía de adopción](https://abitech-dev.github.io/abitech-devkit-cli/guias/adoptar-devkit/).
+`devkit doctor` muestra las rutas que usará en esta máquina y no escribe
+nada. El tutorial [Probar en una carpeta aparte](https://abitech-dev.github.io/abitech-devkit-cli/tutoriales/primeros-pasos/) recorre
+el ciclo completo en una carpeta de prueba, sin tocar su `~/.claude`.
+Quien se suma a un equipo que ya lo usa sigue
+[Sumarse a un equipo](https://abitech-dev.github.io/abitech-devkit-cli/guias/sumarse-a-un-equipo/), y quien lo lleva a
+su equipo, [Para su equipo](https://abitech-dev.github.io/abitech-devkit-cli/guias/adoptar-devkit/).
 
 ## Uso
 
@@ -180,8 +157,9 @@ versión del contrato con un mensaje que nombra el paquete.
 
 | Quiero… | Documento |
 | --- | --- |
-| Aprender a usarlo, con tutorial, guías y referencia | [Sitio de documentación](https://abitech-dev.github.io/abitech-devkit-cli/) |
-| Llevarlo a mi equipo u organización | [Adoptar devkit](https://abitech-dev.github.io/abitech-devkit-cli/guias/adoptar-devkit/) |
+| Decidir si adoptarlo | [Antes de adoptarlo](https://abitech-dev.github.io/abitech-devkit-cli/explicacion/antes-de-adoptar/) |
+| Conocer el significado de cada término | [Conceptos](https://abitech-dev.github.io/abitech-devkit-cli/explicacion/conceptos/) |
+| Entender de dónde sale cada regla y cómo viaja un cambio | [Cómo funciona](https://abitech-dev.github.io/abitech-devkit-cli/explicacion/arquitectura/) |
 | Usar la base y la biblioteca en español | [packages/pack](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/packages/pack/README.md) |
 | Saber por qué se publica así | [ADR 0002](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/docs/decisiones/0002-publicar-en-pypi.md) |
 | Ver los cambios por versión | [CHANGELOG.md](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/CHANGELOG.md) |

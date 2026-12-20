@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block extrahead %}
+  {% set titulo = page.meta.title if page and page.meta and page.meta.title else (page.title ~ " · " ~ config.site_name if page and page.title else config.site_name) %}
+  {% set descripcion = page.meta.description if page and page.meta and page.meta.description else config.site_description %}
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_PE">
+  <meta property="og:site_name" content="{{ config.site_name }}">
+  <meta property="og:title" content="{{ titulo }}">
+  <meta property="og:description" content="{{ descripcion }}">
+  {% if page and page.canonical_url %}
+  <meta property="og:url" content="{{ page.canonical_url }}">
+  {% endif %}
+  <meta property="og:image" content="{{ config.site_url }}imagenes/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="DevKit CLI. Deje de copiar su CLAUDE.md de un repositorio a otro.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ titulo }}">
+  <meta name="twitter:description" content="{{ descripcion }}">
+  <meta name="twitter:image" content="{{ config.site_url }}imagenes/social.png">
+  <link rel="apple-touch-icon" href="{{ 'imagenes/apple-touch-icon.png' | url }}">
+{% endblock %}

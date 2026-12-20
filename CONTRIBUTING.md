@@ -46,7 +46,9 @@ Python 3.11 a 3.14, revisa el código con ruff y los tipos con mypy, busca
 secretos con Gitleaks, audita las dependencias con
 pip-audit, valida la base y la biblioteca del pack y construye las dos
 distribuciones con `twine check --strict`. El flujo de documentación compila
-el sitio con `mkdocs build --strict` y, en `main`, lo publica en GitHub Pages.
+el sitio con `mkdocs build --strict` en cada PR y en `main`. Lo publica en
+GitHub Pages solo con cada versión estable, desde `release.yml` o con
+«Run workflow».
 
 ## Cambiar el contenido del pack
 
@@ -56,6 +58,28 @@ casos (`<regla>.cases.json`) se prueba con
 `uv run python packages/pack/scripts/check_library_cases.py --solo tech/<regla>`,
 que abre sesiones reales de Claude Code. El contenido no nombra clientes:
 los ejemplos usan `acme` y `contoso`.
+
+## Escribir la documentación
+
+El sitio vive en `docs/` y se sirve con
+`uvx --from mkdocs-material==9.8.2 mkdocs serve`. Un ejemplo que
+funciona usa nombres fijos, `acme` para la organización y `mi-app` para el
+proyecto, resaltados y con una frase que dice que se cambian. Un valor que
+solo conoce quien lee va como `<ruta de su proyecto>`. Cada salida que
+muestra una página se copia de una ejecución real. `docs/README.md` dice
+qué página es dueña de cada tema.
+
+## Con qué está hecho
+
+| Capa | Tecnología | Por qué |
+| --- | --- | --- |
+| Motor | Python 3.11 o superior, solo biblioteca estándar | ninguna dependencia que auditar (`dependencies = []`) |
+| Extensión | *entry points* `devkit.packs` y `devkit.adaptadores`, leídos con `importlib.metadata` | un pack o un adaptador se instala como paquete, sin tocar el motor |
+| Configuración | TOML (`devkit.toml`, `machine.toml`, `devkit.lock`) validado contra esquemas JSON Schema propios | se lee y se revisa en un PR |
+| Git | hook `commit-msg`, `.git/info/exclude`, `git worktree` y `gh` para `save --pr` | la norma se cumple en git, sea cual sea el agente |
+| Agentes | Claude Code (`~/.claude`, `.claude/`, reglas con `paths`) y el formato `AGENTS.md` con `.agents/` | un adaptador por formato |
+| Distribución | uv y PyPI; atestación PEP 740, procedencia SLSA y SBOM CycloneDX por versión | lo instalado se comprueba contra el repositorio, según [Verificar una versión](https://abitech-dev.github.io/abitech-devkit-cli/guias/verificar-una-version/) |
+| Pruebas | `unittest` en Python 3.11 a 3.14 sobre Linux, Windows y macOS | sin dependencias de desarrollo en el motor |
 
 ## Mensajes de commit
 
@@ -79,6 +103,9 @@ Una versión reúne los cambios de varios PR; no se publica una por PR.
 1. Un PR cambia `## [Sin publicar]` por la versión con su fecha, por ejemplo
    `## [0.2.0] - 2027-01-15`, deja arriba una sección `[Sin publicar]` vacía
    y sube `version` en `pyproject.toml` y `packages/pack/pyproject.toml`.
+   Si la versión cambia algún mensaje del comando, el mismo PR vuelve a
+   copiar las salidas de «Primeros pasos» y de la portada del sitio desde
+   una ejecución real.
 2. Unirlo es la aprobación. `release.yml` comprueba que los dos números
    coincidan, construye las distribuciones, genera el SBOM y firma la
    procedencia.

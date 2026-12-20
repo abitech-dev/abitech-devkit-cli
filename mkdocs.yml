@@ -1,9 +1,8 @@
 site_name: DevKit CLI
-site_description: Sincroniza reglas, skills y hooks de agentes de IA entre un repositorio de configuración y cada proyecto
+site_description: Un repositorio de git para las reglas, skills y hooks de sus agentes de IA; cada proyecto recibe solo las de su stack
 site_url: https://abitech-dev.github.io/abitech-devkit-cli/
 repo_url: https://github.com/abitech-dev/abitech-devkit-cli
 repo_name: abitech-dev/abitech-devkit-cli
-edit_uri: edit/main/docs/
 copyright: Copyright © 2026 ABItech Perú · Apache 2.0
 
 docs_dir: docs
@@ -16,6 +15,7 @@ exclude_docs: |
 
 theme:
   name: material
+  custom_dir: overrides
   language: es
   logo: imagenes/icono.svg
   favicon: imagenes/icono.svg
@@ -41,8 +41,11 @@ theme:
         name: Tema claro
   features:
     - content.code.copy
+    - content.tooltips
     - content.tabs.link
     - navigation.tabs
+    - navigation.indexes
+    - navigation.path
     - navigation.instant
     - navigation.tracking
     - navigation.top
@@ -59,12 +62,19 @@ extra:
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/abitech-dev/abitech-devkit-cli
-      name: Repositorio
+      name: Código en GitHub
     - icon: fontawesome/brands/python
       link: https://pypi.org/project/abitechdev-devkit/
-      name: PyPI
+      name: Paquete en PyPI
+    - icon: material/history
+      link: https://github.com/abitech-dev/abitech-devkit-cli/blob/main/CHANGELOG.md
+      name: Cambios de cada versión
+    - icon: material/bug-outline
+      link: https://github.com/abitech-dev/abitech-devkit-cli/issues
+      name: Informar un problema
 
 markdown_extensions:
+  - abbr
   - admonition
   - attr_list
   - md_in_html
@@ -81,7 +91,12 @@ markdown_extensions:
       emoji_generator: !!python/name:material.extensions.emoji.to_svg
   - pymdownx.highlight:
       anchor_linenums: true
+      pygments_lang_class: true
   - pymdownx.inlinehilite
+  - pymdownx.snippets:
+      base_path: [fragmentos]
+      auto_append: [glosario.md]
+      check_paths: true
   - pymdownx.superfences
   - pymdownx.tabbed:
       alternate_style: true
@@ -97,24 +112,37 @@ validation:
     unrecognized_links: warn
     anchors: warn
 
+not_in_nav: |
+  /agentes/instalar.md
+
 nav:
   - Inicio: index.md
-  - Tutorial:
-      - Crear un repositorio de configuración: tutoriales/primera-organizacion.md
-      - Repositorio de configuración a mano: tutoriales/repositorio-a-mano.md
-  - Guías:
-      - Adoptar devkit en una organización: guias/adoptar-devkit.md
-      - Guardar mis preferencias personales: guias/mis-preferencias.md
-      - Usar AGENTS.md con otros agentes: guias/usar-agents-md.md
-      - Crear un pack de contenido: guias/crear-un-pack.md
-      - Escribir un adaptador: guias/escribir-un-adaptador.md
-      - Verificar una versión: guias/verificar-una-version.md
+  - Empezar:
+      - tutoriales/index.md
+      - Con Claude Code: tutoriales/con-claude-code.md
+      - Para usted, a mano: guias/empezar-en-su-maquina.md
+      - Para su equipo: guias/adoptar-devkit.md
+      - Sumarse a un equipo: guias/sumarse-a-un-equipo.md
+      - Probar en una carpeta aparte: tutoriales/primeros-pasos.md
+  - Día a día:
+      - Trabajar a diario: guias/trabajar-a-diario.md
+      - Guardar sus preferencias: guias/mis-preferencias.md
+      - Varias organizaciones: guias/varias-organizaciones.md
+      - Usar AGENTS.md: guias/usar-agents-md.md
+  - Entender:
+      - Antes de adoptarlo: explicacion/antes-de-adoptar.md
+      - Conceptos: explicacion/conceptos.md
+      - Cómo funciona: explicacion/arquitectura.md
+      - Privado o compartido: explicacion/modos.md
+      - Resultados medidos: explicacion/resultados.md
   - Referencia:
       - Comandos: referencia/comandos.md
       - devkit.toml: referencia/devkit-toml.md
       - machine.toml: referencia/machine-toml.md
-      - Contratos de packs y adaptadores: referencia/contratos.md
-  - Explicación:
-      - Arquitectura: explicacion/arquitectura.md
-      - Modos privado y compartido: explicacion/modos.md
-      - Resultados medidos: explicacion/resultados.md
+      - Contenido del pack: referencia/contenido-del-pack.md
+  - Extender:
+      - Empezar sin el pack: guias/empezar-sin-el-pack.md
+      - Crear un pack: guias/crear-un-pack.md
+      - Escribir un adaptador: guias/escribir-un-adaptador.md
+      - Contratos: referencia/contratos.md
+      - Verificar una versión: guias/verificar-una-version.md

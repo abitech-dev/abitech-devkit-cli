@@ -1,7 +1,11 @@
 # machine.toml
 
-Las claves de `machine.toml`, el archivo con lo que cambia de una máquina
-a otra. Nunca se versiona en un repositorio de configuración.
+Para consultar las claves de `machine.toml`, el archivo con lo que cambia
+de una máquina a otra. Al terminar, sabrá qué guarda cada clave y en qué
+orden se busca el repositorio principal.
+
+`machine.toml` nunca se versiona en un repositorio de configuración. Lo
+escriben `join`, `init` y `add`.
 
 ## Ubicación
 
@@ -13,11 +17,11 @@ la base va al `destino` de `[global]` de `devkit.toml`.
 ## Ejemplo
 
 ```toml
-central = "~/dev/devkit-config"
+central = "~/dev/acme-devkit-config"
 espejos = ["//wsl.localhost/Ubuntu/home/persona/.claude"]
 
 [organizaciones]
-acme = "~/dev/acme-devkit-config"
+cliente = "~/dev/cliente-devkit-config"
 
 [destinos]
 global = "~/.claude"
@@ -28,9 +32,9 @@ mi-proyecto = "~/dev/mi-proyecto"
 
 | Clave | Tipo | Qué es |
 | --- | --- | --- |
-| `central` | ruta | repositorio de configuración principal de esta máquina; lo escribe `devkit join` |
-| `espejos` | lista de rutas | otras carpetas globales que reciben la misma base, como la de WSL |
-| `organizaciones` | tabla nombre → ruta | dónde está clonada cada organización además de la principal; la suma `devkit join`, y su nombre es el que pide `add --organizacion`; no puede repetir el de la principal |
+| `central` | ruta | repositorio de configuración principal de esta máquina; lo escribe `devkit join`. En el texto del sitio se dice «repositorio principal» |
+| `espejos` | lista de rutas | otras carpetas globales que reciben la misma base; desde Windows, la `~/.claude` de WSL recibe así las mismas reglas |
+| `organizaciones` | tabla nombre → ruta | dónde está cada organización además de la principal; la suma `devkit join`, y su nombre es el que pide `add --organizacion`. No puede repetir el de la principal. Ver [Varias organizaciones](../guias/varias-organizaciones.md) |
 | `destinos` | tabla nombre → ruta | carpeta de cada proyecto, que anota `devkit add`; `global` pisa el `destino` de `[global]` |
 
 ## Reglas
@@ -54,5 +58,5 @@ mi-proyecto = "~/dev/mi-proyecto"
 4. La carpeta actual y sus padres, hasta una cuyo `devkit.toml` tenga
    `[global]`.
 
-Una ruta de los pasos 1 a 3 que no es un repositorio de configuración con `[global]` es error, y
-no se sigue buscando.
+Una ruta de los pasos 1 a 3 que no es un repositorio de configuración con
+`[global]` es error, y no se sigue buscando.

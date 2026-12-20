@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 96 960 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="recorrido-title recorrido-desc" id="recorrido-root">
+        <title id="recorrido-title">El recorrido de un cambio en un equipo</title>
+        <desc id="recorrido-desc">Quien edita una regla la propone con devkit save --pr, la integración continua la revisa, se fusiona en main y el resto del equipo la recibe con git pull y devkit apply.</desc>
+        <defs>
+      <style>#recorrido-root { font-family: 'Inter', system-ui, sans-serif; color: #141b24; }
+      #recorrido-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#recorrido-root .diagram-container { overflow-x: visible; }
+}</style>
+          <marker id="recorrido-recorrido-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#515963"/></marker>
+          <marker id="recorrido-recorrido-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1c6ccc"/></marker>
+          <marker id="recorrido-recorrido-arrow-ambar" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#a06400"/></marker>
+        </defs>
+        <rect x="0" y="96" width="960" height="420" fill="#f9fafc"/>
+        <line x1="24" y1="120" x2="936" y2="120" stroke="#141b24" stroke-width="1" stroke-opacity="0.14"/>
+        <text x="40" y="140" fill="#515963" font-size="11" font-family="'JetBrains Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.08em">QUIEN EDITA</text>
+        <line x1="24" y1="232" x2="936" y2="232" stroke="#141b24" stroke-width="1" stroke-opacity="0.14"/>
+        <text x="40" y="252" fill="#515963" font-size="11" font-family="'JetBrains Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.08em">REPOSITORIO DE CONFIGURACIÓN</text>
+        <line x1="24" y1="344" x2="936" y2="344" stroke="#141b24" stroke-width="1" stroke-opacity="0.14"/>
+        <text x="40" y="364" fill="#515963" font-size="11" font-family="'JetBrains Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.08em">RESTO DEL EQUIPO</text>
+        <line x1="24" y1="456" x2="936" y2="456" stroke="#141b24" stroke-width="1" stroke-opacity="0.14"/>
+        <path d="M200,188 L224,188" fill="none" stroke="#515963" stroke-width="1.2" marker-end="url(#recorrido-recorrido-arrow)"/>
+        <path d="M384,188 L408,188" fill="none" stroke="#515963" stroke-width="1.2" marker-end="url(#recorrido-recorrido-arrow)"/>
+        <path d="M488,224 L488,264" fill="none" stroke="#a06400" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#recorrido-recorrido-arrow-ambar)"/>
+        <path d="M200,300 L408,300" fill="none" stroke="#515963" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#recorrido-recorrido-arrow)"/>
+        <rect x="258.0" y="275" width="92" height="16" rx="2" fill="#f9fafc"/>
+        <text x="304" y="287" fill="#515963" font-size="11" font-family="'JetBrains Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">DEPENDABOT</text>
+        <path d="M568,300 L592,300" fill="none" stroke="#515963" stroke-width="1.2" marker-end="url(#recorrido-recorrido-arrow)"/>
+        <path d="M752,300 L776,300" fill="none" stroke="#515963" stroke-width="1.2" marker-end="url(#recorrido-recorrido-arrow)"/>
+        <path d="M856,336 L856,376" fill="none" stroke="#515963" stroke-width="1.2" marker-end="url(#recorrido-recorrido-arrow)"/>
+        <path d="M776,412 L752,412" fill="none" stroke="#515963" stroke-width="1.2" marker-end="url(#recorrido-recorrido-arrow)"/>
+        <rect x="40" y="152" width="160" height="72" rx="6" fill="#f9fafc"/>
+        <rect x="40" y="152" width="160" height="72" rx="6" fill="#ffffff" stroke="#141b24" stroke-width="1"/>
+        <text x="120.0" y="184.0" fill="#141b24" font-size="16" font-family="'Inter', system-ui, sans-serif" text-anchor="middle" font-weight="600">Edita una regla</text>
+        <text x="120.0" y="204.0" fill="#515963" font-size="12" font-family="'JetBrains Mono', ui-monospace, monospace" text-anchor="middle">en su proyecto</text>
+        <rect x="224" y="152" width="160" height="72" rx="6" fill="#f9fafc"/>
+        <rect x="224" y="152" width="160" height="72" rx="6" fill="#ffffff" stroke="#141b24" stroke-width="1"/>
+        <text x="304.0" y="184.0" fill="#141b24" font-size="16" font-family="'Inter', system-ui, sans-serif" text-anchor="middle" font-weight="600">devkit status</text>
+        <text x="304.0" y="204.0" fill="#515963" font-size="12" font-family="'JetBrains Mono', ui-monospace, monospace" text-anchor="middle">marca la edición</text>
+        <rect x="408" y="152" width="160" height="72" rx="6" fill="#f9fafc"/>
+        <rect x="408" y="152" width="160" height="72" rx="6" fill="#fbbd1b" stroke="#a06400" stroke-width="1.4" fill-opacity="0.16"/>
+        <text x="488.0" y="184.0" fill="#141b24" font-size="16" font-family="'Inter', system-ui, sans-serif" text-anchor="middle" font-weight="600">devkit save --pr</text>
+        <text x="488.0" y="204.0" fill="#515963" font-size="12" font-family="'JetBrains Mono', ui-monospace, monospace" text-anchor="middle">rama nueva</text>
+        <rect x="40" y="264" width="160" height="72" rx="6" fill="#f9fafc"/>
+        <rect x="40" y="264" width="160" height="72" rx="6" fill="#141b24" stroke="#141b24" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>
+        <text x="120.0" y="296.0" fill="#141b24" font-size="16" font-family="'Inter', system-ui, sans-serif" text-anchor="middle" font-weight="600">Versión nueva</text>
+        <text x="120.0" y="316.0" fill="#515963" font-size="12" font-family="'JetBrains Mono', ui-monospace, monospace" text-anchor="middle">motor o pack</text>
+        <rect x="408" y="264" width="160" height="72" rx="6" fill="#f9fafc"/>
+        <rect x="408" y="264" width="160" height="72" rx="6" fill="#ffffff" stroke="#141b24" stroke-width="1"/>
+        <text x="488.0" y="296.0" fill="#141b24" font-size="16" font-family="'Inter', system-ui, sans-serif" text-anchor="middle" font-weight="600">Rama y PR</text>
+        <text x="488.0" y="316.0" fill="#515963" font-size="12" font-family="'JetBrains Mono', ui-monospace, monospace" text-anchor="middle">en el remoto</text>
+        <rect x="592" y="264" width="160" height="72" rx="6" fill="#f9fafc"/>
+        <rect x="592" y="264" width="160" height="72" rx="6" fill="#ffffff" stroke="#141b24" stroke-width="1"/>
+        <text x="672.0" y="286.0" fill="#141b24" font-size="16" font-family="'Inter', system-ui, sans-serif" text-anchor="middle" font-weight="600">Integración</text>
+        <text x="672.0" y="306.0" fill="#141b24" font-size="16" font-family="'Inter', system-ui, sans-serif" text-anchor="middle" font-weight="600">continua</text>
+        <text x="672.0" y="326.0" fill="#515963" font-size="12" font-family="'JetBrains Mono', ui-monospace, monospace" text-anchor="middle">Gitleaks y check</text>
+        <rect x="776" y="264" width="160" height="72" rx="6" fill="#f9fafc"/>
+        <rect x="776" y="264" width="160" height="72" rx="6" fill="#ffffff" stroke="#141b24" stroke-width="1"/>
+        <text x="856.0" y="296.0" fill="#141b24" font-size="16" font-family="'Inter', system-ui, sans-serif" text-anchor="middle" font-weight="600">Revisión</text>
+        <text x="856.0" y="316.0" fill="#515963" font-size="12" font-family="'JetBrains Mono', ui-monospace, monospace" text-anchor="middle">y fusión en main</text>
+        <rect x="776" y="376" width="160" height="72" rx="6" fill="#f9fafc"/>
+        <rect x="776" y="376" width="160" height="72" rx="6" fill="#ffffff" stroke="#141b24" stroke-width="1"/>
+        <text x="856.0" y="408.0" fill="#141b24" font-size="16" font-family="'Inter', system-ui, sans-serif" text-anchor="middle" font-weight="600">Aviso</text>
+        <text x="856.0" y="428.0" fill="#515963" font-size="12" font-family="'JetBrains Mono', ui-monospace, monospace" text-anchor="middle">al abrir sesión</text>
+        <rect x="592" y="376" width="160" height="72" rx="6" fill="#f9fafc"/>
+        <rect x="592" y="376" width="160" height="72" rx="6" fill="#1c6ccc" stroke="#1c6ccc" stroke-width="1.4" fill-opacity="0.08"/>
+        <text x="672.0" y="408.0" fill="#141b24" font-size="16" font-family="'Inter', system-ui, sans-serif" text-anchor="middle" font-weight="600">git pull y apply</text>
+        <text x="672.0" y="428.0" fill="#515963" font-size="12" font-family="'JetBrains Mono', ui-monospace, monospace" text-anchor="middle">proyectos al día</text>
+        <path d="M40,488 L76,488" fill="none" stroke="#a06400" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#recorrido-recorrido-arrow-ambar)"/>
+        <text x="88" y="492" fill="#515963" font-size="12" font-family="'Inter', system-ui, sans-serif">save --pr lleva la regla al repositorio</text>
+        <path d="M385.4,488 L421.4,488" fill="none" stroke="#515963" stroke-width="1.2" marker-end="url(#recorrido-recorrido-arrow)"/>
+        <text x="433.4" y="492" fill="#515963" font-size="12" font-family="'Inter', system-ui, sans-serif">paso siguiente</text>
+        <path d="M565.8,488 L601.8,488" fill="none" stroke="#515963" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#recorrido-recorrido-arrow)"/>
+        <text x="613.8" y="492" fill="#515963" font-size="12" font-family="'Inter', system-ui, sans-serif">una versión nueva sigue el mismo camino</text>
+      </svg>

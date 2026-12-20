@@ -1,0 +1,1 @@
+uv tool install abitechdev-devkit --with abitechdev-devkit-pack

@@ -7,6 +7,24 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Añadido
 
+- El sitio se ordena en seis pestañas, que son Inicio, Empezar, Día a
+  día, Entender, Referencia y Extender. Suma una portada nueva, una página
+  404 en español, metadatos para redes sociales y un glosario que se lee
+  al pasar el cursor sobre cada término.
+- «Empezar» ofrece cuatro caminos. Con Claude Code, la persona responde
+  unas preguntas y ve el plan antes de que se escriba nada. Los otros son
+  «Para usted, a mano», «Para su equipo» y «Sumarse a un equipo». Cada
+  guía va por pasos, con la salida que debería ver.
+- Páginas nuevas «Trabajar a diario», «Varias organizaciones»,
+  «Conceptos», «Antes de adoptarlo» y «Contenido del pack».
+- «Cómo funciona», antes «Arquitectura y orquestación», explica con dos
+  diagramas de dónde sale cada regla y qué recorrido hace un cambio.
+- Los dos tutoriales se unen en «Probar en una carpeta aparte», con pasos
+  para Bash y PowerShell y un commit que rechaza el hook. «Repositorio de
+  configuración a mano» pasa a la guía «Empezar sin el pack»; las
+  direcciones de los tutoriales anteriores dejan de existir.
+- Las dos distribuciones declaran en PyPI el sitio, la documentación,
+  las incidencias y el changelog, y el pack, sus clasificadores.
 - `--yes` y `-y` valen como `--si` en `apply` y `save`, y la pregunta
   `[s/N]` acepta también `y` y `yes`. La ayuda y los errores de uso de
   argparse salen en español: «uso», «argumentos», «opciones»,
@@ -49,7 +67,7 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   biblioteca y los perfiles de esa organización.
 - `--central` vale también después del verbo, como en
   `devkit status --central .`.
-- La guía «Guardar mis preferencias personales» dice dónde van las reglas,
+- La guía «Guardar sus preferencias personales» dice dónde van las reglas,
   skills, permisos y notas propias para que `apply` no los toque, qué
   carpetas son de devkit y cómo versionar una regla personal en una
   segunda organización sin que llegue a un proyecto compartido.
@@ -67,6 +85,9 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   `claude-haiku-5-5` sin la configuración de usuario, más una muestra de un
   caso por regla con `claude-sonnet-5-5`. La salida por caso de las dos
   corridas queda versionada.
+- El sitio se publica con cada versión estable, desde `release.yml`. Un
+  push a `main` solo lo compila, y el sitio no enseña lo que PyPI aún no
+  trae.
 - `devkit test` no guarda las sesiones de `claude -p` en el historial.
 - `pull` se llama `save`, sin alias: en git, `pull` trae lo del remoto, y
   este verbo hace lo contrario. Como `apply`, `save` muestra cada archivo

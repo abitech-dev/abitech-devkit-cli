@@ -11,6 +11,7 @@ from abitech_devkit import biblioteca, config, deteccion
 
 PACK = Path(__file__).resolve().parent.parent
 RAIZ = PACK / "src/abitech_devkit_pack"
+SITIO = PACK.parent.parent / "docs/referencia/contenido-del-pack.md"
 # Cada fila de la tabla «Contenido» del README y los archivos que cuenta.
 PIEZAS = {
     "global/rules/core": "global/rules/core/*.md",
@@ -104,6 +105,29 @@ class ReadmeTest(unittest.TestCase):
 
                     self.assertIsNotNone(fila)
                     self.assertEqual(len(list(RAIZ.glob(patron))), int(fila.group(1)) if fila else None)
+
+
+class PaginaDelSitioTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.texto = SITIO.read_text(encoding="utf-8")
+
+    def test_la_tabla_de_carpetas_cuenta_lo_que_trae_el_pack(self) -> None:
+        for carpeta, patron in PIEZAS.items():
+            with self.subTest(carpeta=carpeta):
+                fila = re.search(rf"^\| `{carpeta}` \| (\d+) ", self.texto, re.MULTILINE)
+
+                self.assertIsNotNone(fila)
+                self.assertEqual(len(list(RAIZ.glob(patron))), int(fila.group(1)) if fila else None)
+
+    def test_nombra_cada_regla_skill_y_perfil_del_pack(self) -> None:
+        patrones = ("global/rules/*/*.md", "library/tech/*/*.md", "library/practices/*/*.md",
+                    "global/hooks/*.py", "profiles/*.json")
+        piezas = [p for patron in patrones for p in RAIZ.glob(patron)]
+        nombres = [p.stem if p.suffix != ".py" else p.name for p in piezas]
+        nombres += [p.name for p in [*RAIZ.glob("global/skills/*"), *RAIZ.glob("library/skills/*")] if p.is_dir()]
+        faltan = [n for n in nombres if f"`{n}`" not in self.texto and f"/{n}`" not in self.texto]
+
+        self.assertEqual([], faltan)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # DevKit Pack
 
-Reglas, skills, hooks, perfiles y prácticas en español para agentes de IA, listos para devkit
+Reglas, skills y hooks base para devkit, con una biblioteca por stack (Laravel, Django, React, Vue y más)
 
 <p>
   <a href="https://pypi.org/project/abitechdev-devkit-pack/"><img alt="Versión publicada" src="https://img.shields.io/pypi/v/abitechdev-devkit-pack?style=flat&color=1c6ccc&label=versi%C3%B3n"></a>

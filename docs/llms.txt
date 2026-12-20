@@ -1,0 +1,19 @@
+# DevKit CLI
+
+> devkit guarda en un repositorio de git las reglas, skills y hooks de los agentes de IA y copia a cada proyecto solo las de su stack. Lo que se mejora en un proyecto vuelve al repositorio con `devkit save` y llega a los demás.
+
+La documentación está en español. Para instalarlo a pedido de una persona, siga las instrucciones para agentes.
+
+## Instalar
+
+- [Instrucciones para el agente](https://abitech-dev.github.io/abitech-devkit-cli/agentes/instalar/): entrevista a la persona, muestra el plan, instala devkit, prepara cada organización y suma sus proyectos, con confirmación antes de cada cambio.
+- [Para usted, a mano](https://abitech-dev.github.io/abitech-devkit-cli/guias/empezar-en-su-maquina/): los mismos pasos a mano.
+- [Probar en una carpeta aparte](https://abitech-dev.github.io/abitech-devkit-cli/tutoriales/primeros-pasos/): recorrido de evaluación sin tocar la configuración real.
+
+## Referencia
+
+- [Comandos](https://abitech-dev.github.io/abitech-devkit-cli/referencia/comandos/)
+- [devkit.toml](https://abitech-dev.github.io/abitech-devkit-cli/referencia/devkit-toml/)
+- [machine.toml](https://abitech-dev.github.io/abitech-devkit-cli/referencia/machine-toml/)
+- [Contenido del pack](https://abitech-dev.github.io/abitech-devkit-cli/referencia/contenido-del-pack/)
+- [Conceptos](https://abitech-dev.github.io/abitech-devkit-cli/explicacion/conceptos/)
