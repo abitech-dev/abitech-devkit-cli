@@ -1,46 +1,64 @@
-# Modos privado y compartido
+# Privado o compartido
 
-Cada proyecto elige si la configuración de sus agentes entra en su
-repositorio o queda solo en la máquina de quien lo trabaja. Esa elección
-es el `modo`.
+Para quien decide si las reglas de un proyecto entran en su git. Al
+terminar, sabrá qué modo elegir y cómo cambiarlo.
 
-## Las dos respuestas
+Cada proyecto elige su `modo` en `devkit.toml`. `devkit add` declara
+`privado` por defecto.
+
+## ¿Cuándo conviene cada uno?
+
+- Privado, para un proyecto ajeno o de un cliente que no adopta su
+  configuración. Las reglas quedan fuera del git del proyecto y las guarda
+  su repositorio de configuración.
+- Compartido, para un proyecto del equipo que versiona sus instrucciones.
+  Quien lo clona sin devkit ve las mismas reglas.
+- En los dos, el proyecto recibe las reglas que eligió de la biblioteca y
+  un `CLAUDE.local.md` que dice dónde se guarda su configuración.
+
+## ¿Qué cambia en el proyecto?
 
 | | Privado | Compartido |
 | --- | --- | --- |
-| Para qué | un proyecto ajeno o de un cliente que no adopta la configuración | un proyecto del equipo que versiona sus instrucciones |
 | `CLAUDE.md` y `.claude/` | fuera de git, en `.git/info/exclude` | versionados con el proyecto |
 | Base global | la carga el agente desde `~/.claude` | copiada en `.claude/rules/` |
-| `settings.local.json` | no | excluye las reglas globales repetidas (`claudeMdExcludes`); fuera de git, en `.git/info/exclude` |
+| `settings.local.json` | no | excluye las reglas globales repetidas (`claudeMdExcludes`); fuera de git |
 | Hooks y ajustes de la base | en `~/.claude` | copiados en `.claude/` con rutas del proyecto |
 
-En los dos, el proyecto recibe las reglas que eligió de la biblioteca y
-un `CLAUDE.local.md` que dice dónde se guarda su configuración.
+## ¿Por qué el compartido copia la base?
 
-## Por qué el compartido copia la base
+- Quien clona el proyecto sin devkit, o la integración continua, debe ver
+  las mismas reglas que el equipo.
+- Si la base viviera solo en `~/.claude`, el proyecto dependería de una
+  máquina.
+- Copiarla haría que el agente la cargue dos veces. `settings.local.json`
+  excluye la copia global, y cada regla carga una vez.
 
-Quien clona un proyecto compartido sin `devkit`, o lo revisa en la
-integración continua, debe ver las mismas reglas que el equipo. Si la
-base viviera solo en `~/.claude`, el proyecto dependería de una máquina.
+## ¿Qué no viaja al compartido?
 
-Copiarla crea un problema: el agente cargaría la base dos veces, desde
-`~/.claude` y desde el proyecto. `settings.local.json` excluye la copia
-global, de modo que cada regla carga una vez.
+- Las `rutas_personales` de `[global]`, que son skills o reglas de una
+  persona y se quedan en su `~/.claude`.
+- Los `plugins_personales`, que una persona habilita y el equipo no
+  necesita.
 
-## Lo que no viaja al compartido
+## ¿Cómo se cambia de modo?
 
-- Las `rutas_personales` de `[global]`: skills o reglas de una persona,
-  que se quedan en su `~/.claude`.
-- Los `plugins_personales`: plugins que una persona habilita y el equipo
-  no necesita.
+1. Cambie `modo` en la tabla del proyecto, dentro de `devkit.toml`.
+2. Revise con `devkit plan <proyecto>` qué archivos entran o salen.
+3. Aplique con `devkit apply <proyecto>`.
+4. Al pasar a compartido, confirme los archivos en un commit del proyecto.
 
-## Cambiar de modo
+??? detalle "Qué hace apply al cambiar de modo"
 
-El cambio se hace en `devkit.toml` y se aplica con `devkit apply
-<proyecto>`. `plan` muestra antes qué archivos entran o salen. Al pasar a
-compartido, `apply` quita de `.git/info/exclude` lo que ahora se versiona
-(`/CLAUDE.md`, `/.claude/` y, con `agents-md`, `/AGENTS.md` y `/.agents/`)
-y lo informa como «vuelve a git». Los archivos se confirman luego en un
-commit del proyecto. `/CLAUDE.local.md` sigue excluido en los dos modos, y
-`/.claude/settings.local.json`, que lleva rutas de la máquina, también en
-el compartido.
+    - Al pasar a compartido, `apply` quita de `.git/info/exclude` lo que
+      ahora se versiona. Son `/CLAUDE.md`, `/.claude/` y, con `agents-md`,
+      `/AGENTS.md` y `/.agents/`. Lo informa como «vuelve a git».
+    - `/CLAUDE.local.md` sigue excluido en los dos modos.
+    - `/.claude/settings.local.json` lleva rutas de la máquina y sigue
+      excluido también en el compartido.
+
+## Siguiente paso
+
+- [Para su equipo](../guias/adoptar-devkit.md#declarar-los-proyectos-del-equipo),
+  para declarar el modo de cada proyecto.
+- [Cómo funciona](arquitectura.md), con el recorrido de una regla.
