@@ -144,6 +144,28 @@ class InitTest(unittest.TestCase):
         self.assertIn("prefix: build(devkit)", dependabot)
         self.assertIn('patterns: ["abitechdev-devkit*"]', dependabot)
 
+    def test_el_readme_sigue_los_pasos_de_un_repositorio_en_uso(self) -> None:
+        self.devkit("init", str(self.repositorio))
+
+        readme = (self.repositorio / "README.md").read_text(encoding="utf-8")
+        secciones = re.findall(r"^## (.+)$", readme, re.MULTILINE)
+
+        self.assertEqual(["Inicio rápido", "Mantener las reglas al día", "Dar de alta un proyecto", "Reglas propias",
+                          "Uso", "Cómo funciona", "Documentación", "Estructura", "Contribuir", "Licencia"], secciones)
+        self.assertIn("1. Abra Claude Code una vez", readme)
+        self.assertIn("devkit save mi-proyecto --pr", readme)
+        self.assertNotIn("img.shields.io", readme)
+        self.assertRegex(readme.split("## Licencia")[1], r"Copyright © \d{4} acme\. Todos los derechos reservados\.")
+
+    def test_el_readme_no_da_por_creada_la_carpeta_global(self) -> None:
+        self.devkit("init", str(self.repositorio))
+
+        readme = (self.repositorio / "README.md").read_text(encoding="utf-8")
+        [linea] = [linea for linea in readme.splitlines() if linea.startswith("global/")]
+
+        self.assertFalse((self.repositorio / "global").exists())
+        self.assertIn("se crea al reemplazar", linea)
+
     def test_anota_el_repositorio_como_principal_de_la_maquina(self) -> None:
         codigo, _ = self.devkit("init", str(self.repositorio))
 

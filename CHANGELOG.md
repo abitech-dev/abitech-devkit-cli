@@ -85,6 +85,11 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   en uno que solo toca el README, sin guardar las credenciales del
   checkout. Dependabot agrupa las distribuciones de devkit con el prefijo
   `build(devkit)`.
+- El README que crea `init` sigue al de un repositorio en uso, con pasos
+  numerados, cómo mantener las reglas al día y cómo dar de alta un
+  proyecto con `save --pr`. Pierde la insignia de agentes, ya no da por
+  creada la carpeta `global/` y su sección «Licencia» declara los derechos
+  reservados de la organización.
 - `add` avisa en una línea si el proyecto queda sin `CLAUDE.md` porque el
   repositorio no tiene `projects/_plantilla/CLAUDE.md`.
 - `check` cuenta los tokens con 2,25 bytes por token, medidos con
