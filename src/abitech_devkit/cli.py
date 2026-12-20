@@ -580,10 +580,10 @@ def consejo_de_python(python: str, responde: bool, sistema: str) -> str:
         return ("Los hooks no correrán. Instale Python 3.11 o mayor o, si es el alias de Microsoft Store, "
                 "desactívelo en Configuración > Aplicaciones > Alias de ejecución de aplicaciones.")
     if responde:
-        arreglo = ("en Debian o Ubuntu corra `sudo apt install python-is-python3`" if sistema == "Linux"
-                   else "cree en una carpeta del PATH un enlace python que apunte a python3")
+        arreglo = ("En Debian o Ubuntu, instale python con `sudo apt install python-is-python3`" if sistema == "Linux"
+                   else "Cree en una carpeta del PATH un enlace python que apunte a python3")
         return (f"Los hooks de la máquina usan python3, pero los de un proyecto compartido llaman a python y no "
-                f"correrán. Para que corran, {arreglo}.")
+                f"correrán. {arreglo}.")
     paquetes_de_linux = " (`sudo apt install python3 python-is-python3`)" if sistema == "Linux" else ""
     return f"Los hooks no correrán. Instale Python 3.11 o mayor{paquetes_de_linux}."
 
