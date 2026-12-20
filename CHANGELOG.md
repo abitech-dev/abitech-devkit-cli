@@ -198,6 +198,11 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Corregido
 
+- `save --pr` tras `add` deja la copia local del repositorio de
+  configuración en su rama y sin los cambios que subió, así el `git pull`
+  tras fusionar el PR ya no se detiene. Lo que difiere de la rama queda y
+  se nombra. Sin `projects/_plantilla/`, `save --pr` ya no falla con una
+  traza al no hallar la carpeta del proyecto.
 - Los conteos concuerdan con el número: «1 archivo aplicado», «1
   diferencia», «1 cambio», «1 error». El hook `check_config_drift.py`
   reconoce «1 diferencia», y una prueba pasa la salida real de `status`

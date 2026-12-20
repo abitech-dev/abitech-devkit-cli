@@ -152,7 +152,10 @@ devkit save mi-app
   rama principal de `origin` y hace el commit.
 - Sube la rama `devkit/guardar-<proyecto>-<fecha>` y abre el PR con `gh`,
   si está instalado.
-- No toca la rama ni los archivos del repositorio en uso.
+- No cambia la rama del repositorio en uso. Si este tiene sin commit un
+  archivo igual al que subió la rama, como lo que escribieron `add` y
+  `apply`, lo devuelve a su último commit, para que el `git pull` tras
+  fusionar el PR no se detenga. Nombra los que difieren y los deja.
 - Si la tabla `[proyectos.<proyecto>]` de `devkit.toml` difiere de la de
   `origin`, como tras `devkit add`, la rama la lleva junto con la huella
   del proyecto en `devkit.lock`. Las tablas de otros proyectos no viajan.

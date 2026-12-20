@@ -106,18 +106,26 @@ Luego `devkit apply mi-app` copia sus reglas y `devkit check mi-app` las valida.
 ```
 
 `add` cambió `devkit.toml` y creó `projects/mi-app/` en el repositorio de
-configuración. Propóngalo en una rama:
+configuración. Propóngalo en un PR:
 
 ```bash
-cd ~/dev/acme-devkit-config
-git switch -c alta-mi-app
-git add -A
-git commit -m "chore(mi-app): declarar el proyecto"
-git push -u origin alta-mi-app
+devkit save mi-app --pr
 ```
 
-Abra el PR desde esa rama. Cuando se fusione, vuelva a la principal con
-`git switch main` y `git pull`.
+Debería ver:
+
+```text
+mi-app: 2 archivos guardados
+mi-app: 4 archivos en la rama devkit/guardar-mi-app-20261219-200558; abra el PR en el remoto
+acme-devkit-config queda sin esos cambios hasta el git pull que trae el PR fusionado.
+```
+
+La rama sale de la principal del remoto y lleva la tabla del proyecto, su
+huella en `devkit.lock` y `projects/mi-app/`. Con `gh` instalado, la
+segunda línea termina con el enlace del PR. Su copia del repositorio de
+configuración sigue en su rama y sin esos cambios, así que, hasta fusionar,
+devkit avisa que `machine.toml` anota un proyecto que no existe. Cuando se
+fusione, tráigalo con `git pull` en el repositorio de configuración.
 
 </div>
 
