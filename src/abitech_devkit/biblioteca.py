@@ -263,13 +263,19 @@ def adoptado(configuracion: dict[str, Any], etiqueta: str) -> dict[str, str]:
     return cast(dict[str, str], leer_toml(ruta).get("proyectos", {}).get(etiqueta, {}).get("biblioteca", {}))
 
 
-def escribir_bloqueo(configuracion: dict[str, Any], etiqueta: str) -> None:
-    """Huella de cada pieza de la biblioteca que el proyecto adoptó."""
+def escribir_bloqueo(configuracion: dict[str, Any], etiqueta: str, solo: Iterable[str] | None = None) -> None:
+    """Huella de cada pieza de la biblioteca que el proyecto adoptó. Con
+    `solo`, cambia la de esas piezas y deja las demás como estaban."""
     mapa = indice(configuracion["contexto"])
     huellas = {pieza: huella(list(suyos.values())) for pieza in piezas_de(configuracion, etiqueta)
                if (suyos := de_la_pieza(mapa, [pieza]))}
     ruta = ruta_del_bloqueo(configuracion, etiqueta)
     proyectos = leer_toml(ruta).get("proyectos", {})
+    if solo is not None:
+        previas = proyectos.get(etiqueta, {}).get("biblioteca", {})
+        elegidas = set(solo)
+        reunidas = {**previas, **{p: h for p, h in huellas.items() if p in elegidas}}
+        huellas = {p: reunidas[p] for p in [*huellas, *previas] if p in reunidas}
     proyectos[etiqueta] = {"biblioteca": huellas}
     escribir_toml(ruta, {"version": 1, "proyectos": dict(sorted(proyectos.items()))}, CABECERA_DEL_BLOQUEO)
 

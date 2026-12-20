@@ -159,6 +159,10 @@ devkit save mi-app
 - Si la tabla `[proyectos.<proyecto>]` de `devkit.toml` difiere de la de
   `origin`, como tras `devkit add`, la rama la lleva junto con la huella
   del proyecto en `devkit.lock`. Las tablas de otros proyectos no viajan.
+- Si guarda una pieza en la `library/` del repositorio, la rama lleva
+  también su huella en la entrada del proyecto en `devkit.lock`. Así el
+  `apply` tras fusionar no deja `devkit.lock` cambiado. Las demás piezas
+  conservan la huella que tenían, aunque la biblioteca vaya por delante.
 - Se detiene sin escribir si el guardado caería fuera de ese repositorio,
   como una pieza de un pack. No admite un repositorio dentro de WSL.
 

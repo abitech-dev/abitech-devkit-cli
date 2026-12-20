@@ -1,7 +1,8 @@
 """Guarda lo editado en una rama nueva y abre su PR (`devkit save --pr`).
 
 Trabaja en un worktree de la rama principal del remoto. La rama lleva también
-la tabla del proyecto y su huella, que salen de la copia del central en uso.
+la tabla del proyecto, que sale de la copia del central en uso, y la huella de
+lo que el proyecto adopta.
 """
 
 import io
@@ -72,6 +73,15 @@ def llevar_declaracion(origen: Path, copia: Path, etiqueta: str) -> bool:
     return True
 
 
+def piezas_guardadas(configuracion: dict[str, Any], etiqueta: str, copia: Path, cambiados: str) -> list[str]:
+    """Las piezas del proyecto con algún archivo entre `cambiados`, rutas
+    relativas a `copia` una por línea."""
+    rutas = {(copia / linea).resolve() for linea in cambiados.splitlines()}
+    mapa = biblioteca.indice(configuracion["contexto"])
+    return [pieza for pieza in biblioteca.piezas_de(configuracion, etiqueta, mapa)
+            if any(archivo.resolve() in rutas for archivo in biblioteca.de_la_pieza(mapa, [pieza]).values())]
+
+
 def retirar_de_la_central(repositorio: Path, commit: str, archivos: list[str]) -> tuple[list[str], list[str]]:
     """Devuelve al último commit cada archivo de la copia en uso igual al de la
     rama, así el `git pull` tras fusionar no se detiene. Devuelve los retirados
@@ -121,8 +131,13 @@ def proponer(configuracion: dict[str, Any], etiqueta: str, guardar: Callable[[di
             raise DevkitError(f"{etiqueta}: save --pr guarda solo dentro de {repositorio.as_posix()}, y esto "
                              f"caería fuera de ella: {', '.join(fuera)}. Use save sin --pr.")
         guardar(en_copia)
-        if llevar_declaracion(carpeta.parent.parent, carpetas[etiqueta].parent.parent, etiqueta):
+        declarada = llevar_declaracion(carpeta.parent.parent, carpetas[etiqueta].parent.parent, etiqueta)
+        git(copia, "add", "-A")
+        if declarada:
             biblioteca.escribir_bloqueo(en_copia, etiqueta)
+        elif guardadas := piezas_guardadas(en_copia, etiqueta, copia,
+                                             git(copia, "diff", "--cached", "--name-only")):
+            biblioteca.escribir_bloqueo(en_copia, etiqueta, guardadas)
         git(copia, "add", "-A")
         archivos = git(copia, "diff", "--cached", "--name-only").splitlines()
         if not archivos:

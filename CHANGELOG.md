@@ -216,6 +216,9 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Corregido
 
+- `save --pr` de una pieza de la `library/` del repositorio lleva en la
+  rama su huella nueva en `devkit.lock`, así el `apply` del proyecto tras
+  fusionar ya no deja el bloqueo cambiado sin commit.
 - `save --pr` tras `add` deja la copia local del repositorio de
   configuración en su rama y sin los cambios que subió, así el `git pull`
   tras fusionar el PR ya no se detiene. Lo que difiere de la rama queda y
