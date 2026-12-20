@@ -135,7 +135,7 @@ los 5 segundos.
 | Síntoma | Causa y solución |
 | --- | --- |
 | `save` se detiene con una regla del pack | la regla vive en el pack instalado; cópiela a `global/` o `library/` del repositorio de configuración |
-| `save --pr` dice que `origin` no dice cuál es su rama principal | el repositorio no se clonó con `git clone`; corra `git remote set-head origin --auto` en él |
+| `save --pr` dice que no se sabe cuál es la rama principal de `origin` | `origin` no tiene `main` ni `master` y el clon no registró su rama principal; corra el `git remote set-head origin <rama>` que da el mensaje, con la rama principal |
 
 ## Siguiente paso
 

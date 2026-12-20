@@ -220,6 +220,10 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Corregido
 
+- `save --pr` halla la rama principal aunque el remoto no la declare,
+  como uno creado con `git init --bare` que deja su HEAD en `master`. Usa
+  `origin/main`, `origin/master` o la rama que sigue la actual. Si no
+  halla ninguna, da el `git remote set-head origin <rama>` que la fija.
 - El hook `commit-msg` de git corre una copia del verificador junto a él,
   en `.git/hooks/devkit-commit-msg.py`. Reinstalar devkit con otro Python
   ya no hace fallar cada commit hasta el siguiente `apply`. `status` dice

@@ -115,6 +115,29 @@ class ProponerTest(unittest.TestCase):
         [rama] = ramas_remotas(self.origen)
         self.assertEqual(git(self.origen, "rev-parse", "main"), git(self.origen, "rev-parse", f"{rama}~1"))
 
+    def test_si_el_head_del_remoto_no_existe_usa_origin_main(self) -> None:
+        # `git init --bare` sin -b deja HEAD en una rama que nadie subió.
+        git(self.origen, "symbolic-ref", "HEAD", "refs/heads/master")
+        git(self.central, "remote", "set-head", "origin", "--delete")
+
+        self.proponer(guardar_con("editado\n"))
+
+        [rama] = ramas_remotas(self.origen)
+        self.assertEqual(git(self.origen, "rev-parse", "main"), git(self.origen, "rev-parse", f"{rama}~1"))
+
+    def test_sin_rama_principal_da_un_comando_que_la_fija(self) -> None:
+        git(self.origen, "symbolic-ref", "HEAD", "refs/heads/master")
+        git(self.central, "remote", "set-head", "origin", "--delete")
+        git(self.origen, "branch", "-m", "main", "estable")
+        git(self.central, "fetch", "-q", "--prune", "origin")
+        git(self.central, "branch", "-q", "--unset-upstream", "main")
+
+        with self.assertRaises(DevkitError) as error:
+            self.proponer(guardar_con("editado\n"))
+
+        self.assertIn("remote set-head origin estable`", str(error.exception))
+        self.assertNotIn("--auto", str(error.exception))
+
     def test_con_gh_abre_el_pr_de_la_rama(self) -> None:
         with mock.patch.object(propuesta.shutil, "which", return_value="gh"), \
              mock.patch.object(propuesta, "abrir_pr", return_value="https://example.com/pr/1") as abrir:
