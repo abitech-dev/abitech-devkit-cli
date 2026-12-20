@@ -235,11 +235,12 @@ prueba. En un proyecto real desaparece.
       crear: skills/testing-changes/SKILL.md
       crear: skills/writing-documentation/SKILL.md
       crear: skills/writing-documentation/templates.md
-    mi-app: 7 cambios
+    mi-app: 8 cambios
       crear: ~/prueba-devkit/acme-devkit-config/devkit.lock
       crear: .claude/rules/tech/python-testing.md
       crear: .claude/rules/tech/python.md
       crear: .git/hooks/commit-msg
+      crear: .git/hooks/devkit-commit-msg.py
       cambiar: .git/info/exclude
       crear: CLAUDE.local.md
       crear: CLAUDE.md
@@ -302,6 +303,8 @@ Una regla se corrige donde se nota el problema, en el proyecto.
 Debería ver:
 
 ```text
+mi-app: 1 cambio en ~/prueba-devkit/acme-devkit-config
+  cambiar: projects/mi-app/CLAUDE.md
 mi-app: 1 archivo guardado
 ```
 

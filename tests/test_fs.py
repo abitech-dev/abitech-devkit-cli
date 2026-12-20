@@ -37,6 +37,15 @@ class DiscoSimuladoTest(unittest.TestCase):
         self.assertEqual((False, [("borrar", self.raiz / "a.txt")]), (existe, disco.cambios()))
         self.assertTrue((self.raiz / "a.txt").exists())
 
+    def test_los_cambios_salen_en_el_mismo_orden_en_todo_sistema(self) -> None:
+        nombres = ["skill/scripts/x.py", "skill/SKILL.md", "skill/references.md", "B.md", "a.md"]
+        with fs.simulado() as disco:
+            for nombre in nombres:
+                fs.disco().escribir(self.raiz / nombre, b"x")
+
+        relativas = [ruta.relative_to(self.raiz).as_posix() for _, ruta in disco.cambios()]
+        self.assertEqual(["a.md", "B.md", "skill/references.md", "skill/scripts/x.py", "skill/SKILL.md"], relativas)
+
     def test_escribir_lo_mismo_o_cambiar_solo_el_fin_de_linea_no_es_cambio(self) -> None:
         (self.raiz / "crlf.txt").write_bytes(b"uno\r\ndos\r\n")
         with fs.simulado() as disco:

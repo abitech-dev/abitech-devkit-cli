@@ -55,7 +55,8 @@ Al terminar este paso, el repositorio estará en un remoto privado del
 equipo, con su integración continua.
 
 Cree antes el repositorio vacío en su servidor de git. Cambie la URL por la
-suya.
+suya. En un servidor propio, créelo con `git init --bare -b main`, así su
+rama principal es `main`.
 
 ```bash hl_lines="1"
 git remote add origin git@github.com:acme/acme-devkit-config.git

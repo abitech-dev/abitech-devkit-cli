@@ -220,6 +220,28 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Corregido
 
+- Si `gh` no puede abrir el PR, como cuando no tiene sesión, `save --pr`
+  ya no incrusta su error en la línea de la rama. Lo resume en una línea
+  propia que pide abrir el PR en el remoto.
+- `plan`, `apply` y `save` listan los archivos en el mismo orden en
+  Windows, Linux y macOS, alfabético sin distinguir mayúsculas.
+- `check` antes del primer `apply` de un proyecto ya no dice que
+  `devkit.lock` no corresponde a los packs instalados. Un proyecto sin
+  huella aún no está desfasado. El resumen «N errores» cuenta también los
+  errores de configuración que imprime antes.
+- `save --pr` halla la rama principal aunque el remoto no la declare,
+  como uno creado con `git init --bare` que deja su HEAD en `master`. Usa
+  `origin/main`, `origin/master` o la rama que sigue la actual. Si no
+  halla ninguna, da el `git remote set-head origin <rama>` que la fija.
+- El hook `commit-msg` de git corre una copia del verificador junto a él,
+  en `.git/hooks/devkit-commit-msg.py`. Reinstalar devkit con otro Python
+  ya no hace fallar cada commit hasta el siguiente `apply`. `status` dice
+  lo que `apply` cambiaría en el hook, como el plan.
+- En una máquina sin `python` y con `python3`, como Ubuntu sin
+  `python-is-python3`, `apply global` registra los hooks con `python3` y
+  `save global` los guarda con `python`. Un proyecto compartido conserva
+  `python`, y `doctor` avisa que sus hooks no correrán y cómo arreglarlo.
+  En Linux, `doctor` ya no habla del alias de Microsoft Store.
 - `save --pr` de una pieza de la `library/` del repositorio lleva en la
   rama su huella nueva en `devkit.lock`, así el `apply` del proyecto tras
   fusionar ya no deja el bloqueo cambiado sin commit.

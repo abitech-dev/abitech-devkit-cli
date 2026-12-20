@@ -192,7 +192,8 @@ Si además trabaja para otra organización, siga
 | Síntoma | Causa y solución |
 | --- | --- |
 | `apply mi-app` dice «no tiene destino en esta máquina» | falta anotar su carpeta; corra `devkit add` en ella |
-| `doctor` avisa que los hooks no correrán | falta `python` en el PATH, o responde el alias de Microsoft Store; instale Python y vuelva a abrir la terminal |
+| `doctor` avisa que los hooks no correrán | falta Python en el PATH o, en Windows, responde el alias de Microsoft Store; instale Python 3.11 o mayor y vuelva a abrir la terminal |
+| `doctor` avisa que los hooks de un proyecto compartido no correrán | la máquina tiene `python3` y no `python`, como Ubuntu sin `python-is-python3`. Los hooks de la máquina usan `python3`, pero el `settings.json` de un compartido lo usa todo el equipo y llama a `python`; en Debian o Ubuntu, `sudo apt install python-is-python3` |
 
 ## Siguiente paso
 

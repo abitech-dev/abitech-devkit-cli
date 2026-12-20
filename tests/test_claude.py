@@ -272,6 +272,52 @@ class EspejoGlobalTest(unittest.TestCase):
                          claude.ruta_para_hooks(Path("//wsl.localhost/Ubuntu/home/persona/.claude")))
 
 
+def solo_python3(programa: str) -> str | None:
+    """`shutil.which` de un Linux sin el paquete python-is-python3."""
+    return "/usr/bin/python3" if programa == "python3" else None
+
+
+class PythonDeLosHooksTest(unittest.TestCase):
+    """Donde solo existe `python3`, los hooks de la máquina lo usan."""
+
+    def setUp(self) -> None:
+        raiz = Path(tempfile.mkdtemp()).resolve()
+        self.central, self.home, self.proyecto = raiz / "central", raiz / "home", raiz / "proyecto"
+        self.home.mkdir()
+        escribir(self.central / "global/hooks/a.py", "print()\n")
+        self.guardados = {"hooks": {"Stop": [{"hooks": [
+            {"type": "command", "command": "python", "args": [f"{claude.MARCA_HOME}/hooks/a.py"]}]}]}}
+        config.escribir_json(self.central / "agents/claude/settings.json", self.guardados)
+        self.configuracion = {"global": {"destino": str(self.home), "rutas": ["hooks"], "claves_de_ajustes": ["hooks"]},
+                              "contexto": config.Contexto(self.central)}
+        sin_python = mock.patch("shutil.which", side_effect=solo_python3)
+        sin_python.start()
+        self.addCleanup(sin_python.stop)
+
+    def comando(self, ajustes: Path) -> str:
+        return str(config.leer_json(ajustes)["hooks"]["Stop"][0]["hooks"][0]["command"])
+
+    def test_el_global_usa_python3_y_queda_sin_diferencias(self) -> None:
+        with redirect_stdout(io.StringIO()):
+            claude.ejecutar("apply", "global", self.configuracion)
+            quedan = claude.ejecutar("status", "global", self.configuracion)
+
+        self.assertEqual("python3", self.comando(self.home / "settings.json"))
+        self.assertFalse(quedan)
+
+    def test_guardar_el_global_conserva_python_en_el_repositorio(self) -> None:
+        with redirect_stdout(io.StringIO()):
+            claude.ejecutar("apply", "global", self.configuracion)
+            claude.ejecutar("save", "global", self.configuracion)
+
+        self.assertEqual(self.guardados, config.leer_json(self.central / "agents/claude/settings.json"))
+
+    def test_un_compartido_conserva_python_para_todo_el_equipo(self) -> None:
+        claude.copiar_base(self.configuracion, self.proyecto)
+
+        self.assertEqual("python", self.comando(self.proyecto / ".claude/settings.json"))
+
+
 class AgentesActivosTest(unittest.TestCase):
     def test_sin_declarar_solo_claude(self) -> None:
         configuracion = {"global": {}, "proyectos": {"demo": {}}}

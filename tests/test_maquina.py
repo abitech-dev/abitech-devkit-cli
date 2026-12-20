@@ -21,6 +21,29 @@ def central_en(carpeta: Path, datos: dict | None = None) -> Path:
     return carpeta
 
 
+class PythonDeLosHooksTest(unittest.TestCase):
+    def test_prefiere_python_si_existe(self) -> None:
+        with mock.patch("shutil.which", return_value="/usr/bin/x"):
+            self.assertEqual("python", maquina.python_de_hooks())
+
+    def test_sin_python_usa_python3(self) -> None:
+        with mock.patch("shutil.which", side_effect=lambda p: "/usr/bin/python3" if p == "python3" else None):
+            self.assertEqual("python3", maquina.python_de_hooks())
+
+    def test_sin_ninguno_deja_python(self) -> None:
+        with mock.patch("shutil.which", return_value=None):
+            self.assertEqual("python", maquina.python_de_hooks())
+
+    def test_en_wsl_pregunta_a_la_distribucion(self) -> None:
+        maquina.python_de_wsl.cache_clear()
+        respuesta = mock.Mock(stdout="/usr/bin/python3\n")
+        with mock.patch("subprocess.run", return_value=respuesta) as correr:
+            python = maquina.python_de_hooks(Path("//wsl.localhost/Ubuntu/home/persona/.claude"))
+
+        self.assertEqual("python3", python)
+        self.assertEqual(["wsl.exe", "-d", "Ubuntu"], correr.call_args.args[0][:3])
+
+
 class LecturaTest(unittest.TestCase):
     def test_sin_archivo_no_hay_rutas_de_maquina(self) -> None:
         self.assertEqual({}, maquina.leer(Path(tempfile.mkdtemp()) / "machine.toml"))

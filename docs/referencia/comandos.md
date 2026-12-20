@@ -90,6 +90,8 @@ devkit status mi-app
   plan dice que cambian.
 - Si falta la carpeta de `[global]`, como `~/.claude` antes de abrir Claude
   Code, lista lo que `apply global` crearía.
+- En un proyecto informa también, en una línea `mi-app (git)`, lo que
+  `apply` cambiaría en el hook `commit-msg`, lo mismo que dice el plan.
 
 ## plan
 
@@ -128,6 +130,8 @@ devkit apply mi-app
 - En un proyecto instala además el hook `commit-msg` de git, si `[global]`
   declara `verificador_de_commits` y el repositorio o un pack traen ese
   script. Respeta un `commit-msg` propio y `core.hooksPath`.
+- El hook corre una copia del script, `.git/hooks/devkit-commit-msg.py`,
+  así reinstalar devkit con otro Python no lo rompe.
 
 ## save
 
@@ -195,6 +199,8 @@ devkit check mi-app
   si `apply` cambiaría, sumaría o quitaría en él la huella de una pieza que
   viene de un pack. Las piezas de `library/` del propio repositorio no
   cuentan, porque `save` las cambia antes de que cada proyecto las adopte.
+  Un proyecto sin entrada en `devkit.lock` aún no aplicó nada y tampoco
+  cuenta.
 - Ese error aparece tras subir la versión del pack en `requirements.txt`.
   Con esa versión instalada, corra `devkit apply` en cada proyecto que
   nombra y suba `devkit.lock` en el mismo PR. Así el `apply` de cada
@@ -203,7 +209,11 @@ devkit check mi-app
     ```text
     mi-app:
       ERROR  devkit.lock no corresponde a los packs instalados en tech/python.md. Con la versión de requirements.txt instalada, corra `devkit apply mi-app` y suba devkit.lock en el mismo PR que la versión.
+      1 error, 0 avisos
     ```
+
+- El resumen de cada proyecto cuenta también esos errores de
+  configuración.
 
 - Corre el `validar` de cada agente activo que lo declara. Sin objetivo o
   con `global`, corre además su `validar_base` en cada organización.
@@ -243,10 +253,14 @@ devkit doctor
 - Si el repositorio tiene `requirements.txt`, compara la versión de
   `abitechdev-devkit` que fija con la instalada. Si difieren, da el
   `uv tool install --force` que las iguala, sin contarlo como fallo.
-- Informa las versiones de `claude`, `uv` y del `python` del PATH, el que
-  llaman los hooks, sin exigirlas.
-- Si ese `python` falta o no responde a `--version`, como el alias de
+- Informa las versiones de `claude`, `uv` y del Python que llaman los
+  hooks, sin exigirlas. Es `python` o, si la máquina solo tiene `python3`,
+  este, que `apply global` pone en el `settings.json` de la máquina.
+- Si ese Python falta o no responde a `--version`, como el alias de
   Microsoft Store, avisa que los hooks no correrán.
+- Si es `python3`, avisa que los hooks de un proyecto compartido no
+  correrán. Su `settings.json` lo comparte el equipo y llama a `python`,
+  que en Debian o Ubuntu trae `sudo apt install python-is-python3`.
 
 ## join
 

@@ -110,7 +110,8 @@ class DoctorTest(unittest.TestCase):
         self.assertEqual("", self.linea("fijada"))
 
     def test_muestra_el_python_del_path(self) -> None:
-        with mock.patch.object(cli, "version_de", side_effect=lambda programa: (f"{programa} 9.9", True)):
+        with mock.patch.object(cli, "version_de", side_effect=lambda programa: (f"{programa} 9.9", True)), \
+                mock.patch.object(cli.maquina, "python_de_hooks", return_value="python"):
             linea = self.linea("hooks")
 
         self.assertEqual("hooks    python del PATH, python 9.9", linea)
@@ -120,12 +121,39 @@ class DoctorTest(unittest.TestCase):
         alias = "C:/WindowsApps/python.exe"
         fallida = subprocess.CompletedProcess([alias, "--version"], 9009, "", "")
         with mock.patch.object(cli.shutil, "which", return_value=alias), \
-                mock.patch.object(cli.subprocess, "run", return_value=fallida):
+                mock.patch.object(cli.subprocess, "run", return_value=fallida), \
+                mock.patch.object(cli.platform, "system", return_value="Windows"):
             _, lineas = self.doctor()
 
         posicion = lineas.index(f"hooks    python del PATH, {alias} no responde a --version (sale con 9009)")
         self.assertIn("Los hooks no correrán", lineas[posicion + 1])
         self.assertIn("alias de Microsoft Store", lineas[posicion + 1])
+
+    def doctor_en_linux(self, *, con_python3: bool) -> list[str]:
+        """`doctor` en un Linux sin `python` y, si se indica, con `python3`."""
+        def which(programa: str) -> str | None:
+            return "/usr/bin/python3" if programa == "python3" and con_python3 else None
+
+        responde = subprocess.CompletedProcess(["python3", "--version"], 0, "Python 3.14.0\n", "")
+        with mock.patch.object(cli.shutil, "which", side_effect=which), \
+                mock.patch.object(cli.subprocess, "run", return_value=responde), \
+                mock.patch.object(cli.platform, "system", return_value="Linux"):
+            return self.doctor()[1]
+
+    def test_en_linux_con_solo_python3_lo_usa_y_avisa_del_compartido(self) -> None:
+        lineas = self.doctor_en_linux(con_python3=True)
+
+        posicion = lineas.index("hooks    python3 del PATH, Python 3.14.0")
+        self.assertIn("proyecto compartido", lineas[posicion + 1])
+        self.assertIn("sudo apt install python-is-python3", lineas[posicion + 1])
+
+    def test_en_linux_sin_python_no_habla_de_microsoft_store(self) -> None:
+        lineas = self.doctor_en_linux(con_python3=False)
+
+        posicion = lineas.index("hooks    python del PATH, no instalado")
+        self.assertIn("Los hooks no correrán", lineas[posicion + 1])
+        self.assertIn("sudo apt install", lineas[posicion + 1])
+        self.assertNotIn("Microsoft Store", "\n".join(lineas))
 
     def test_no_escribe_nada(self) -> None:
         antes = sorted(p for p in self.central.rglob("*"))

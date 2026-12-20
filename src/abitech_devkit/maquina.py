@@ -4,15 +4,19 @@ Guarda el central, la carpeta de cada proyecto y los espejos de la base,
 para que los repositorios de configuración no lleven rutas de una máquina.
 """
 
+import functools
 import json
 import os
 import re
+import shutil
+import subprocess
 from collections.abc import Set as AbstractSet
 from pathlib import Path
 from typing import Any
 
 from abitech_devkit.errores import DevkitError, datos_de_toml, sin_bom
 from abitech_devkit.fs import escribir_atomico
+from abitech_devkit.git import es_de_wsl, partes_de_wsl
 
 VARIABLE_DEL_CENTRAL = "DEVKIT_CENTRAL"
 CLAVE_SIMPLE = re.compile(r"^[A-Za-z0-9_-]+$")
@@ -28,6 +32,28 @@ def leer(archivo: Path | None = None) -> dict[str, Any]:
     if not archivo.exists():
         return {}
     return datos_de_toml(archivo.read_text(encoding="utf-8"), archivo)
+
+
+def python_de_hooks(carpeta: Path | None = None) -> str:
+    """El intérprete de los hooks de la carpeta en esta máquina, o en su WSL.
+
+    Los hooks se guardan con `python`; un Linux sin python-is-python3 solo
+    trae `python3`, y entonces se usa ese.
+    """
+    if carpeta is not None and es_de_wsl(carpeta):
+        return python_de_wsl(partes_de_wsl(carpeta)[0])
+    return "python3" if not shutil.which("python") and shutil.which("python3") else "python"
+
+
+@functools.cache
+def python_de_wsl(distro: str) -> str:
+    try:
+        salida = subprocess.run(["wsl.exe", "-d", distro, "--exec", "sh", "-c",
+                                 "command -v python || command -v python3"],
+                                capture_output=True, text=True, check=False, timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return "python"
+    return "python3" if salida.stdout.strip().endswith("/python3") else "python"
 
 
 def expandir(texto: str) -> Path:

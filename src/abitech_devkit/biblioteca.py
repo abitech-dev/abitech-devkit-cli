@@ -282,11 +282,15 @@ def escribir_bloqueo(configuracion: dict[str, Any], etiqueta: str, solo: Iterabl
 
 def bloqueos_desfasados(configuracion: dict[str, Any]) -> list[str]:
     """Un error por proyecto cuyo `devkit.lock` difiere, en las piezas de un
-    pack, de lo que escribiría `apply` con los packs instalados."""
+    pack, de lo que escribiría `apply` con los packs instalados. Un proyecto
+    sin entrada en `devkit.lock` no aplicó aún y no cuenta."""
     errores = []
     for organizacion in config.cargadas(configuracion):
         mapa, propia = indice(organizacion["contexto"]), organizacion["contexto"].biblioteca
         for etiqueta in organizacion["proyectos"]:
+            # Sin huella, el proyecto aún no aplicó nada que pueda quedar atrás.
+            if etiqueta not in leer_toml(ruta_del_bloqueo(organizacion, etiqueta)).get("proyectos", {}):
+                continue
             try:
                 elegidas = piezas_de(organizacion, etiqueta, mapa)
             except DevkitError:

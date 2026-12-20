@@ -424,9 +424,22 @@ def estado(nombre: str, configuracion: dict[str, Any]) -> int:
         consultas = {r: hilos.submit(git.esta_atrasado, r) for r in repositorios_del_objetivo(configuracion, nombre)}
         diferencias = sincronizar("status", nombre, configuracion)
         atrasados = [repositorio for repositorio, consulta in consultas.items() if consulta.result()]
+    hooks = [hook_de_commits_pendiente(configuracion, etiqueta) for etiqueta in objetivos(configuracion, nombre)
+             if etiqueta != "global"]
     for repositorio in atrasados:
         print(f"{repositorio.name}: hay cambios en origin sin traer; corra `git -C {repositorio.as_posix()} pull`.")
-    return 1 if diferencias or atrasados else 0
+    return 1 if diferencias or atrasados or any(hooks) else 0
+
+
+def hook_de_commits_pendiente(configuracion: dict[str, Any], etiqueta: str) -> bool:
+    """Imprime lo que `apply` cambiaría en el hook de git del proyecto; dice si hay algo."""
+    destino = plan.destino_de(configuracion, etiqueta)
+    cambios = plan.hook_de_commits_pendiente(configuracion, etiqueta) if fs.disco().existe(destino) else []
+    if cambios:
+        print(f"{etiqueta} (git): {contar(len(cambios), 'diferencia')}")
+        for operacion, ruta in cambios:
+            print(f"  {operacion}: {plan.mostrada(ruta, destino)}")
+    return bool(cambios)
 
 
 def validar(configuracion: dict[str, Any], etiqueta: str, revisados: list[str]) -> bool:
@@ -441,6 +454,7 @@ def validar(configuracion: dict[str, Any], etiqueta: str, revisados: list[str]) 
     for error in errores:
         print(f"  ERROR  {error}")
     validadores = adaptadores.funciones(configuracion, etiqueta, "validar") if con_destino else []
+    configuracion = {**configuracion, "errores_de_configuracion": errores}
     # Corre cada agente aunque otro ya haya fallado.
     fallidos = [validador(configuracion, etiqueta) for validador in validadores]
     return bool(errores) or any(fallidos)
@@ -549,12 +563,29 @@ def doctor(indicada: str | None) -> int:
     for programa in ("git", "claude", "uv"):
         print(f"{programa:<8} {version_de(programa)[0]}")
     fallos += not shutil.which("git")
-    python_de_hooks, responde = version_de("python")
-    print(f"hooks    python del PATH, {python_de_hooks}")
-    if not responde:
-        print("         Los hooks no correrán. Instale Python 3.11 o mayor o, si es el alias de Microsoft Store, "
-              "desactívelo en Configuración > Aplicaciones > Alias de ejecución de aplicaciones.")
+    python = maquina.python_de_hooks()
+    version, responde = version_de(python)
+    print(f"hooks    {python} del PATH, {version}")
+    consejo = consejo_de_python(python, responde, platform.system())
+    if consejo:
+        print(f"         {consejo}")
     return 1 if fallos else 0
+
+
+def consejo_de_python(python: str, responde: bool, sistema: str) -> str:
+    """Qué hacer si los hooks no encuentran `python`; nada si lo encuentran."""
+    if responde and python == "python":
+        return ""
+    if sistema == "Windows":
+        return ("Los hooks no correrán. Instale Python 3.11 o mayor o, si es el alias de Microsoft Store, "
+                "desactívelo en Configuración > Aplicaciones > Alias de ejecución de aplicaciones.")
+    if responde:
+        arreglo = ("En Debian o Ubuntu, instale python con `sudo apt install python-is-python3`" if sistema == "Linux"
+                   else "Cree en una carpeta del PATH un enlace python que apunte a python3")
+        return (f"Los hooks de la máquina usan python3, pero los de un proyecto compartido llaman a python y no "
+                f"correrán. {arreglo}.")
+    paquetes_de_linux = " (`sudo apt install python3 python-is-python3`)" if sistema == "Linux" else ""
+    return f"Los hooks no correrán. Instale Python 3.11 o mayor{paquetes_de_linux}."
 
 
 def unirse(ruta: str) -> int:
