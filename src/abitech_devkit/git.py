@@ -44,9 +44,10 @@ def ruta_en_wsl(ruta: Path) -> str:
 
 def git_en(proyecto: Path, *argumentos: str, espera: float | None = None) -> subprocess.CompletedProcess[str]:
     # El git de Windows rechaza un repo de WSL por dueño distinto; corre dentro.
+    # Sin --exec, el shell de la distro leería los paréntesis y los % de git.
     if es_de_wsl(proyecto):
         distro, ruta = partes_de_wsl(proyecto)
-        comando, carpeta = ["wsl.exe", "-d", distro, "git", "-C", ruta, *argumentos], None
+        comando, carpeta = ["wsl.exe", "-d", distro, "--exec", "git", "-C", ruta, *argumentos], None
     else:
         comando, carpeta = ["git", *argumentos], proyecto
     # Sin terminal, git no debe quedarse esperando una clave.
@@ -130,7 +131,7 @@ def instalar_commit_msg(proyecto: Path, verificador: Path) -> str:
     escribir_texto(hook, texto)
     if es_de_wsl(proyecto):
         distro, ruta = partes_de_wsl(hook)
-        disco().ejecutar(["wsl.exe", "-d", distro, "chmod", "+x", ruta])
+        disco().ejecutar(["wsl.exe", "-d", distro, "--exec", "chmod", "+x", ruta])
     else:
         disco().hacer_ejecutable(hook)
     return "instalado"
