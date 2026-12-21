@@ -16,6 +16,10 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 - El resumen de `check` contaba 0 errores aunque `AGENTS.md` pasara del
   tope de Codex, porque `agents-md` lo informaba después del resumen.
 
+- En una máquina sin `python`, `apply global` también registra con
+  `python3` el hook escrito en forma de shell (`"command": "python x.py"`),
+  y `save` lo guarda de nuevo con `python`.
+
 ## [0.12.1] - 2026-12-21
 
 ### Corregido

@@ -313,6 +313,21 @@ class PythonDeLosHooksTest(unittest.TestCase):
 
         self.assertEqual(self.guardados, config.leer_json(self.central / "agents/claude/settings.json"))
 
+    def test_un_hook_en_forma_de_shell_tambien_usa_python3(self) -> None:
+        hook = self.guardados["hooks"]["Stop"][0]["hooks"][0]
+        hook["command"] = f"python {claude.MARCA_HOME}/hooks/a.py"
+        del hook["args"]
+        config.escribir_json(self.central / "agents/claude/settings.json", self.guardados)
+
+        with redirect_stdout(io.StringIO()):
+            claude.ejecutar("apply", "global", self.configuracion)
+            quedan = claude.ejecutar("status", "global", self.configuracion)
+            claude.ejecutar("save", "global", self.configuracion)
+
+        self.assertTrue(self.comando(self.home / "settings.json").startswith("python3 "))
+        self.assertFalse(quedan)
+        self.assertEqual(self.guardados, config.leer_json(self.central / "agents/claude/settings.json"))
+
     def test_un_compartido_conserva_python_para_todo_el_equipo(self) -> None:
         claude.copiar_base(self.configuracion, self.proyecto)
 
