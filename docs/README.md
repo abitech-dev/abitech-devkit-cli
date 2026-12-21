@@ -18,6 +18,7 @@ sitio publicado la ordena en las mismas seis pestañas.
 | Que mis reglas, skills y permisos propios sobrevivan a `apply` | [Guardar sus preferencias](guias/mis-preferencias.md) |
 | Trabajar para más de una organización | [Varias organizaciones](guias/varias-organizaciones.md) |
 | Que Codex, Cursor o Copilot lean las mismas reglas | [Usar AGENTS.md](guias/usar-agents-md.md) |
+| Que Claude Code consulte la base o los registros del proyecto | [Usar servidores MCP](guias/usar-servidores-mcp.md) |
 | Decidir si adoptarlo | [Antes de adoptarlo](explicacion/antes-de-adoptar.md) |
 | Conocer el significado de cada término | [Conceptos](explicacion/conceptos.md) |
 | Entender de dónde sale cada regla y cómo viaja un cambio | [Cómo funciona](explicacion/arquitectura.md) |

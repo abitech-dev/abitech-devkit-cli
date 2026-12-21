@@ -101,7 +101,7 @@ class RevisarConfiguracionTest(Biblioteca):
     def test_un_nombre_que_no_existe_en_la_biblioteca_es_error(self) -> None:
         errores = biblioteca.revisar(como_cargada(self.configuracion(extends=["laravel-base"], mas=["angular"])))
 
-        self.assertIn("demo: «angular» no es una regla ni una skill de la biblioteca", errores)
+        self.assertIn("demo: «angular» no es una regla, una skill ni un servidor MCP de la biblioteca", errores)
 
     def test_una_clave_desconocida_es_error(self) -> None:
         errores = biblioteca.revisar(como_cargada(self.configuracion(extends=["laravel-base"], perfil="react")))

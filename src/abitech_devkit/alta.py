@@ -24,10 +24,10 @@ def exigir_piezas(contexto: config.Contexto, perfil: str | None, mas: list[str])
     """El perfil y cada pieza de `mas` existen en alguna capa."""
     if perfil and perfil not in biblioteca.perfiles(contexto):
         raise DevkitError(f"El perfil «{perfil}» no existe en profiles/.")
-    mapa = biblioteca.indice(contexto)
+    mapa, servidores = biblioteca.indice(contexto), biblioteca.servidores(contexto)
     for pieza in mas:
-        if not biblioteca.es_regla(pieza, mapa) and not biblioteca.es_skill(pieza, mapa):
-            raise DevkitError(f"«{pieza}» no es una regla ni una skill de la biblioteca.")
+        if not biblioteca.es_regla(pieza, mapa) and not biblioteca.es_skill(pieza, mapa) and pieza not in servidores:
+            raise DevkitError(f"«{pieza}» no es una regla, una skill ni un servidor MCP de la biblioteca.")
 
 
 def exigir_entrada_aceptada(configuracion: dict[str, Any], nombre: str, entrada: dict[str, Any]) -> None:

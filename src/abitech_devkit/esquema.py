@@ -10,7 +10,7 @@ from functools import cache
 from importlib import resources
 from typing import Any, cast
 
-NOMBRES = ("devkit", "devkit-lock", "perfil", "catalogo")
+NOMBRES = ("devkit", "devkit-lock", "perfil", "catalogo", "mcp")
 ANOTACIONES = {"$schema", "$id", "title", "description"}
 # `propertyNames` lo aplica `biblioteca.rechazo_del_nombre`, no este módulo.
 PALABRAS = ANOTACIONES | {"type", "properties", "additionalProperties", "propertyNames", "required",

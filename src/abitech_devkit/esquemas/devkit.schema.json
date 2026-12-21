@@ -119,7 +119,7 @@
               "pattern": "^[a-z0-9-]+(/[a-z0-9-]+)*$"
             },
             "uniqueItems": true,
-            "description": "Reglas o skills de la biblioteca que se suman"
+            "description": "Reglas, skills o servidores MCP de la biblioteca que se suman"
           },
           "menos": {
             "type": "array",
@@ -128,7 +128,7 @@
               "pattern": "^[a-z0-9-]+(/[a-z0-9-]+)*$"
             },
             "uniqueItems": true,
-            "description": "Reglas o skills de los perfiles que se quitan"
+            "description": "Reglas, skills o servidores MCP de los perfiles que se quitan"
           },
           "muestras": {
             "type": "array",

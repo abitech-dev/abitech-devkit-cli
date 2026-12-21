@@ -277,7 +277,7 @@ class EjecucionTest(unittest.TestCase):
 
         self.assertEqual(1, codigo)
         self.assertIn("suelto (sin destino en esta máquina):", salida.getvalue())
-        self.assertIn("«nada» no es una regla ni una skill", salida.getvalue())
+        self.assertIn("«nada» no es una regla, una skill ni un servidor MCP", salida.getvalue())
 
     def llamadas_de_check(self, proyectos: int) -> tuple[int, int]:
         """Las veces que `check` revisa la organización y recorre una biblioteca."""
@@ -416,7 +416,7 @@ class EjecucionTest(unittest.TestCase):
                 mensaje = error_de(["--central", str(self.central), verbo, "demo",
                                     *(["--si"] if verbo == "apply" else [])])
 
-                self.assertIn("«tech/python» no es una regla ni una skill", mensaje)
+                self.assertIn("«tech/python» no es una regla, una skill ni un servidor MCP", mensaje)
         self.assertEqual([], list(proyecto.iterdir()))
 
     def test_el_resumen_de_check_cuenta_los_errores_de_configuracion(self) -> None:
@@ -427,7 +427,7 @@ class EjecucionTest(unittest.TestCase):
             codigo = cli.main(["--central", str(self.central), "check", "demo"])
 
         self.assertEqual(1, codigo)
-        self.assertIn("«tech/python» no es una regla ni una skill", salida.getvalue())
+        self.assertIn("«tech/python» no es una regla, una skill ni un servidor MCP", salida.getvalue())
         self.assertRegex(salida.getvalue(), r"\n  1 error, \d+ avisos?\n")
 
     def test_check_muestra_los_errores_que_no_son_de_un_proyecto(self) -> None:

@@ -88,6 +88,7 @@ copying the rest of the file.
 | `library/tech` | 36 rules per technology (backend, frontend, infra, packages and testing) with their cases |
 | `library/practices` | 12 branching, environment and release practices |
 | `library/skills` | 2 skills a project picks |
+| `library/mcp` | 1 MCP server a project picks, `laravel-boost` |
 | `profiles` | 11 profiles per stack, from `laravel-inertia-vue` to `typescript-package` |
 | `agents/claude` | Claude Code's own settings and subagent |
 

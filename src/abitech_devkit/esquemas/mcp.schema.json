@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/abitech-dev/abitech-devkit-cli/main/src/abitech_devkit/esquemas/mcp.schema.json",
+  "title": "Servidor MCP de library/mcp/",
+  "description": "Una entrada de mcpServers; los secretos van como ${VARIABLE}",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "type": {
+      "enum": [
+        "stdio",
+        "http",
+        "sse"
+      ]
+    },
+    "command": {
+      "type": "string",
+      "description": "El programa que arranca el servidor local"
+    },
+    "args": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "env": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "url": {
+      "type": "string",
+      "description": "La dirección de un servidor remoto"
+    },
+    "headers": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  }
+}
