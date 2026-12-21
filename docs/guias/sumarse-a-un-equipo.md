@@ -53,7 +53,7 @@ devkit --version
 Debería ver la versión que fija `requirements.txt`, por ejemplo:
 
 ```text
-devkit 0.12.1
+devkit 0.12.2
 ```
 
 Si la terminal no encuentra `devkit`, corra `uv tool update-shell` y abra
