@@ -14,8 +14,8 @@ cd abitech-devkit-cli
 uv sync
 uv run python -m unittest discover -s tests
 uv run python -m unittest discover -s packages/pack/tests
-uvx ruff@0.17.7 check
-uvx mypy@2.4.1
+uv run --no-project --with-requirements .github/requisitos/revision.txt ruff check
+uv run --with-requirements .github/requisitos/revision.txt mypy
 ```
 
 `uv sync` instala las dos distribuciones del espacio de trabajo en modo
@@ -25,7 +25,7 @@ El sitio de documentación sale de `docs/` y de `mkdocs.yml`. Se revisa en
 local con:
 
 ```bash
-uvx --from mkdocs-material==9.8.2 mkdocs serve --strict
+uv run --no-project --with-requirements docs/requirements.txt mkdocs serve --strict
 ```
 
 ## Antes de abrir el PR
@@ -72,7 +72,7 @@ los ejemplos usan `acme` y `contoso`.
 ## Escribir la documentación
 
 El sitio vive en `docs/` y se sirve con
-`uvx --from mkdocs-material==9.8.2 mkdocs serve`. Un ejemplo que
+`uv run --no-project --with-requirements docs/requirements.txt mkdocs serve`. Un ejemplo que
 funciona usa nombres fijos, `acme` para la organización y `mi-app` para el
 proyecto, resaltados y con una frase que dice que se cambian. Un valor que
 solo conoce quien lee va como `<ruta de su proyecto>`. Cada salida que
