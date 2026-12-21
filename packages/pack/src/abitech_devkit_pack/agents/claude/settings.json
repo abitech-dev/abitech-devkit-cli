@@ -94,6 +94,14 @@
               "{CLAUDE_HOME}/hooks/check_config_drift.py"
             ],
             "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "python",
+            "args": [
+              "{CLAUDE_HOME}/hooks/select_github_account.py"
+            ],
+            "timeout": 15
           }
         ]
       }

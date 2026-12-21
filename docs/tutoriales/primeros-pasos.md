@@ -200,12 +200,13 @@ prueba. En un proyecto real desaparece.
 ??? detalle "Salida completa"
 
     ```text
-    global: 34 cambios
+    global: 35 cambios
       crear: agents/auditing-instructions.md
       crear: hooks/check_comments.py
       crear: hooks/check_commit_message.py
       crear: hooks/check_config_drift.py
       crear: hooks/format_edited_file.py
+      crear: hooks/select_github_account.py
       crear: rules/core/00-core-philosophy.md
       crear: rules/core/01-naming-conventions.md
       crear: rules/core/02-comment-standards.md

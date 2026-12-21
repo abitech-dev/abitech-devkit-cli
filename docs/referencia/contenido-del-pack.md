@@ -17,7 +17,7 @@ pack.
 | --- | --- | --- |
 | `global/rules/core` | 9 | reglas de toda sesión |
 | `global/rules/tech` | 5 | reglas transversales de documentación, repositorio, integración continua y pruebas |
-| `global/hooks` | 4 | hooks de Claude Code y el verificador de commits |
+| `global/hooks` | 5 | hooks de Claude Code y el verificador de commits |
 | `global/skills` | 7 | skills de procedimiento de la base |
 | `library/tech` | 36 | reglas por tecnología, en cinco familias |
 | `library/practices` | 12 | prácticas de ramas, ambientes y publicación |
@@ -53,6 +53,7 @@ Llega a `~/.claude` con `devkit apply global` y vale en todo proyecto.
 | `check_comments.py` | tras cada edición del agente | avisa de comentarios nuevos que incumplen `core/02` |
 | `format_edited_file.py` | tras cada edición del agente | da formato al archivo con la herramienta del proyecto |
 | `check_config_drift.py` | al abrir sesión | avisa si la configuración difiere de la guardada o falta un `git pull` |
+| `select_github_account.py` | al abrir sesión | elige la cuenta de `gh` según el remoto del repositorio |
 
 Los permisos de `settings.json` piden confirmación antes de leer o editar
 `.env`, de un `git push` y de comandos destructivos como `rm -rf`,

@@ -68,7 +68,7 @@ folder.
 | `core/02` and the `check_comments.py` hook | comments without history, up to 80 characters per line and 2 consecutive lines | the same path; a project's own phrases go in `.claude/hooks/comment-phrases.txt` |
 | `core/00`, `01`, `05`, `06`, `07` and `08` | conduct, naming, security, where each piece goes, test-first design and how to write instructions | the same path, or out of `rutas` |
 | `rules/tech` | continuous integration, documentation, README, repository and testing | the same path, or out of `rutas` |
-| `format_edited_file.py` and `check_config_drift.py` hooks | formatting of the edited file and a drift notice when a session starts | an own `hooks` key in the configuration repository's `agents/claude/settings.json`, which replaces the pack's |
+| `format_edited_file.py`, `check_config_drift.py` and `select_github_account.py` hooks | formatting of the edited file, plus a drift notice and the `gh` account picked from the remote when a session starts | an own `hooks` key in the configuration repository's `agents/claude/settings.json`, which replaces the pack's |
 | `permissions` in `settings.json` | asks before destructive commands and before reading `.env`; denies reading private keys | an own `permissions` key in the configuration repository's `agents/claude/settings.json` |
 | Library by profile | the rules for each project's stack | `menos` and `mas` in the project, or an own profile in `profiles/` |
 | `check` review | warns about history, upper-case titles and prose over 80 characters in own rules | warnings only; the exit code does not change |
@@ -83,7 +83,7 @@ copying the rest of the file.
 | --- | --- |
 | `global/rules/core` | 9 rules for every session: conduct, naming, comments, commits, language, security, design and instructions |
 | `global/rules/tech` | 5 cross-cutting rules: continuous integration, documentation, README, repository and testing |
-| `global/hooks` | 4 hooks: comment and commit message checks, formatting of the edited file and a drift notice when a session starts |
+| `global/hooks` | 5 hooks that check comments and commit messages, format the edited file and, when a session starts, report drift and pick the `gh` account |
 | `global/skills` | 7 procedure skills, such as testing a change or preparing a repository |
 | `library/tech` | 36 rules per technology (backend, frontend, infra, packages and testing) with their cases |
 | `library/practices` | 12 branching, environment and release practices |
