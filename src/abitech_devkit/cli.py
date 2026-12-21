@@ -472,6 +472,10 @@ def validar(configuracion: dict[str, Any], etiqueta: str, revisados: list[str]) 
     errores = biblioteca.del_proyecto(revisados, etiqueta)
     con_destino = etiqueta not in configuracion["sin_destino"]
     configuracion = config.organizacion_de(configuracion, etiqueta)
+    if con_destino:
+        # Van antes de los validadores para que el resumen de cada uno los cuente.
+        for revisor in adaptadores.funciones(configuracion, etiqueta, "errores"):
+            errores += cast(list[str], revisor(configuracion, etiqueta))
     if not con_destino and not errores:
         return False
     print(f"{etiqueta}:" if con_destino else f"{etiqueta} (sin destino en esta máquina):")

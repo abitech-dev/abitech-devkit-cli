@@ -163,7 +163,8 @@ completo.
 | `CAPACIDADES` | `frozenset[str]` | lo que el agente sabe cargar, de la tabla siguiente |
 | `ejecutar(accion, etiqueta, configuracion) -> bool` | función | `accion` es el verbo `status`, `apply` o `save`; devuelve `True` si `status` halló diferencias |
 | `retirar(etiqueta, configuracion) -> None` | función, opcional | quita lo suyo cuando el destino deja de usar el agente |
-| `validar(configuracion, etiqueta) -> bool` | función, opcional | `check` la corre tras los errores de configuración de un proyecto con carpeta en la máquina, que le pasa en `configuracion["errores_de_configuracion"]` para que su resumen los cuente; devuelve `True` si halló errores |
+| `errores(configuracion, etiqueta) -> list[str]` | función, opcional | `check` la corre en un proyecto con carpeta en la máquina antes de todo `validar`; devuelve los errores del agente, que se imprimen con los de configuración |
+| `validar(configuracion, etiqueta) -> bool` | función, opcional | `check` la corre tras los errores de configuración y los de `errores` de un proyecto con carpeta en la máquina, que le pasa en `configuracion["errores_de_configuracion"]` para que su resumen los cuente; devuelve `True` si halló errores |
 | `validar_base(configuracion) -> bool` | función, opcional | `check` sin objetivo o con `global` la corre una vez por organización, también en la CI; valida su base y su biblioteca desde las capas y devuelve `True` si halló errores |
 | `probar(configuracion, etiqueta, opciones) -> bool` | función, opcional | `test` la corre con las opciones de la línea de comandos; devuelve `True` si falló un caso |
 

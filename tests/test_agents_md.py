@@ -1,8 +1,6 @@
-import io
 import subprocess
 import tempfile
 import unittest
-from contextlib import redirect_stdout
 from pathlib import Path
 from unittest import mock
 
@@ -71,18 +69,16 @@ class AgentsDelProyectoTest(Repositorio):
         self.assertIn("/.agents/", exclusion)
         self.assertFalse(agents_md.ejecutar("status", "demo", self.configuracion()))
 
-    def test_validar_acepta_un_agents_md_que_cabe(self) -> None:
-        self.assertFalse(agents_md.validar(self.configuracion(), "demo"))
+    def test_acepta_un_agents_md_que_cabe(self) -> None:
+        self.assertEqual([], agents_md.errores(self.configuracion(), "demo"))
 
-    def test_validar_rechaza_un_agents_md_que_codex_no_lee_entero(self) -> None:
+    def test_rechaza_un_agents_md_que_codex_no_lee_entero(self) -> None:
         escribir(self.raiz / "projects/demo/CLAUDE.md", "# Demo\n\n" + "x" * agents_md.TOPE_DE_CODEX)
-        salida = io.StringIO()
 
-        with redirect_stdout(salida):
-            fallo = agents_md.validar(self.configuracion(), "demo")
+        errores = agents_md.errores(self.configuracion(), "demo")
 
-        self.assertTrue(fallo)
-        self.assertIn("AGENTS.md pesa", salida.getvalue())
+        self.assertEqual(1, len(errores))
+        self.assertIn("AGENTS.md pesa", errores[0])
 
     def test_estado_avisa_si_el_agents_md_se_edito_a_mano(self) -> None:
         agents_md.ejecutar("apply", "demo", self.configuracion())
