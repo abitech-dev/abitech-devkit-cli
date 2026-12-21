@@ -1,3 +1,3 @@
 # Estilo y tipos; CONTRIBUTING.md corre los mismos con uv run.
-ruff==0.17.7
+ruff==0.17.8
 mypy==2.5.0
