@@ -24,6 +24,9 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   mostraban el error crudo de `git fetch`. Ahora dicen cómo agregarlo, con
   la ruta de Linux si el repositorio vive en WSL.
 
+- `check` terminaba con una traza si a `[global]` le faltaba `rutas` o
+  `destino`. Ahora informa la clave que falta y sale con 1.
+
 ## [0.12.1] - 2026-12-21
 
 ### Corregido

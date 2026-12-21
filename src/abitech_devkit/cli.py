@@ -28,6 +28,7 @@ from abitech_devkit import (
     biblioteca,
     config,
     deteccion,
+    esquema,
     fs,
     git,
     inicio,
@@ -850,6 +851,10 @@ def ejecutar_verbo(argumentos: argparse.Namespace) -> int:
             print("configuración:")
             for error in generales:
                 print(f"  ERROR  {error}")
+        # Sin las claves que exige [global], los agentes no tienen qué validar.
+        if any(clave not in organizacion["global"] for organizacion in config.cargadas(configuracion)
+               for clave in esquema.cargar("devkit")["properties"]["global"]["required"]):
+            return 1
         proyectos = [t for t in objetivos(configuracion, argumentos.objetivo) if t != "global"]
         proyectos += configuracion["sin_destino"] if argumentos.objetivo == "todo" else []
         # Valida todos; un generador cortaría en el primero que falla.

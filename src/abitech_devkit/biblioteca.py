@@ -202,7 +202,7 @@ def revisar_organizacion(configuracion: dict[str, Any]) -> list[str]:
     errores += esquema.validar(escrito, esquema.cargar("devkit"), str(archivo))
     errores += esquema.validar(reunido, esquema.cargar("catalogo"), "catálogo")
     errores += revisar_bloqueos(configuracion)
-    rutas = configuracion["global"]["rutas"]
+    rutas = configuracion["global"].get("rutas", [])
     errores += [f"global: la ruta personal «{r}» no está en rutas"
                 for r in configuracion["global"].get("rutas_personales", []) if r not in rutas]
     errores += [f"proyecto «{etiqueta}»: {rechazo}" for etiqueta in configuracion["proyectos"]
