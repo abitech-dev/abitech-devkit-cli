@@ -51,6 +51,15 @@ GitHub Pages con cada versión estable, desde `release.yml`. Una corrección
 de la documentación entre versiones se publica con «Run workflow» y la
 etiqueta vacía, que toma `main`.
 
+La CI instala sus herramientas desde `.github/requisitos/*.txt` y
+`docs/requirements.txt`, con hashes, y construye sin aislamiento para no
+descargar nada sin verificar. Cada `.txt` sale de su `.in`; tras cambiar uno,
+se regenera así y Dependabot sube las versiones después.
+
+```bash
+uv pip compile --universal --python-version 3.11 --generate-hashes --no-header revision.in -o revision.txt
+```
+
 ## Cambiar el contenido del pack
 
 Las reglas, skills, hooks y perfiles viven en
