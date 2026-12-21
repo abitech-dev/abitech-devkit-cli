@@ -1,6 +1,6 @@
 [project]
 name = "abitechdev-devkit"
-version = "0.12.0"
+version = "0.12.1"
 description = "Un repositorio de git para las reglas, skills y hooks de sus agentes de IA; cada proyecto recibe solo las de su stack"
 readme = "README.md"
 requires-python = ">=3.11"
