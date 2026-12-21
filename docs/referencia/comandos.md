@@ -133,6 +133,23 @@ devkit apply mi-app
 - El hook corre una copia del script, `.git/hooks/devkit-commit-msg.py`,
   así reinstalar devkit con otro Python no lo rompe.
 
+### apply --pr
+
+- No pregunta, porque el PR es la revisión. Pide un proyecto o `todo`;
+  omite los privados y la carpeta global, que no tienen PR.
+- Por cada proyecto compartido aplica en una copia aparte
+  (`git worktree`) sacada de la rama principal de `origin` y hace el
+  commit `chore(devkit): aplicar la configuración`.
+- Sube la rama `devkit/aplicar-<fecha>` y abre el PR con `gh`, si está
+  instalado, con la cuenta del alias SSH (`github-<cuenta>`) o del dueño
+  del remoto.
+- No cambia la rama ni los archivos de la carpeta del proyecto. Admite un
+  proyecto dentro de WSL.
+- Si `main` ya tiene la configuración, o una rama `devkit/aplicar-*`
+  pendiente propone el mismo contenido, no sube nada y lo dice.
+- `devkit.lock` y la versión guardada en el repositorio de configuración
+  cambian como en un `apply`.
+
 ## save
 
 Guarda en el repositorio de configuración lo editado en un destino.
@@ -155,7 +172,8 @@ devkit save mi-app
 - No pregunta. Guarda en una copia aparte (`git worktree`) sacada de la
   rama principal de `origin` y hace el commit.
 - Sube la rama `devkit/guardar-<proyecto>-<fecha>` y abre el PR con `gh`,
-  si está instalado.
+  si está instalado, con la cuenta de GitHub del remoto, igual que
+  `apply --pr`.
 - No cambia la rama del repositorio en uso. Si este tiene sin commit un
   archivo igual al que subió la rama, como lo que escribieron `add` y
   `apply`, lo devuelve a su último commit, para que el `git pull` tras
