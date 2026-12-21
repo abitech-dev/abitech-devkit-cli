@@ -143,12 +143,16 @@ def capa_de_la_clave(contexto: config.Contexto, clave: str) -> Path:
 
 
 def con_interprete(ajustes: dict[str, Any], antes: str, despues: str) -> dict[str, Any]:
-    """Cambia el comando `antes` de cada hook por `despues`; devuelve los ajustes."""
+    """Cambia el intérprete `antes` de cada hook por `despues`, sea el comando
+    entero o su primera palabra en la forma de shell; devuelve los ajustes."""
     for grupos in ajustes.get("hooks", {}).values():
         for grupo in grupos:
             for hook in grupo.get("hooks", []):
-                if hook.get("command") == antes:
+                comando = hook.get("command")
+                if comando == antes:
                     hook["command"] = despues
+                elif isinstance(comando, str) and comando.startswith(f"{antes} "):
+                    hook["command"] = despues + comando.removeprefix(antes)
     return ajustes
 
 
