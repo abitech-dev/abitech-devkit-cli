@@ -1,0 +1,4 @@
+# Construye y revisa las dos distribuciones sin aislamiento de build.
+build
+hatchling
+twine

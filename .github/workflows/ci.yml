@@ -15,8 +15,6 @@ permissions:
 
 env:
   GITLEAKS: 8.30.1
-  RUFF: 0.17.7
-  MYPY: 2.4.1
 
 jobs:
   seguridad:
@@ -44,10 +42,13 @@ jobs:
         with:
           python-version: "3.13"
 
+      # El motor y el pack no tienen dependencias; se auditan las de la CI.
       - name: Auditar dependencias (pip-audit)
         run: |
-          python -m pip install --quiet . ./packages/pack pip-audit
-          pip-audit --skip-editable
+          python -m pip install --quiet --require-hashes -r .github/requisitos/auditoria.txt
+          pip-audit --require-hashes --disable-pip -r .github/requisitos/auditoria.txt \
+            -r .github/requisitos/publicar.txt -r .github/requisitos/ruedas.txt -r .github/requisitos/revision.txt \
+            -r .github/requisitos/sbom.txt -r docs/requirements.txt
 
       - name: Buscar nombres privados
         if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
@@ -72,7 +73,7 @@ jobs:
           python-version: "3.13"
 
       - name: Instalar ruff y mypy
-        run: python -m pip install --quiet "ruff==$RUFF" "mypy==$MYPY"
+        run: python -m pip install --quiet --require-hashes -r .github/requisitos/revision.txt
 
       - name: Revisar el estilo (ruff)
         run: ruff check
@@ -99,7 +100,12 @@ jobs:
           python-version: ${{ matrix.python }}
 
       - name: Instalar
-        run: python -m pip install --quiet -e . -e ./packages/pack
+        shell: bash
+        run: |
+          python -m pip install --quiet --require-hashes -r .github/requisitos/ruedas.txt
+          python -m build --wheel --no-isolation --outdir dist .
+          python -m build --wheel --no-isolation --outdir dist packages/pack
+          python -m pip install --quiet --no-deps dist/*.whl
 
       - name: Pruebas del motor
         run: python -m unittest discover -s tests
@@ -125,7 +131,7 @@ jobs:
 
       - name: Construir y revisar
         run: |
-          python -m pip install --quiet build twine
-          python -m build --outdir dist .
-          python -m build --outdir dist packages/pack
+          python -m pip install --quiet --require-hashes -r .github/requisitos/publicar.txt
+          python -m build --no-isolation --outdir dist .
+          python -m build --no-isolation --outdir dist packages/pack
           twine check --strict dist/*

@@ -1,0 +1,2 @@
+# Audita las dependencias de lo instalado.
+pip-audit
