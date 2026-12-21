@@ -21,6 +21,7 @@ PIEZAS = {
     "library/tech": "library/tech/*/*.md",
     "library/practices": "library/practices/*/*.md",
     "library/skills": "library/skills/*/SKILL.md",
+    "library/mcp": "library/mcp/*.json",
     "profiles": "profiles/*.json",
 }
 
@@ -121,7 +122,7 @@ class PaginaDelSitioTest(unittest.TestCase):
 
     def test_nombra_cada_regla_skill_y_perfil_del_pack(self) -> None:
         patrones = ("global/rules/*/*.md", "library/tech/*/*.md", "library/practices/*/*.md",
-                    "global/hooks/*.py", "profiles/*.json")
+                    "global/hooks/*.py", "profiles/*.json", "library/mcp/*.json")
         piezas = [p for patron in patrones for p in RAIZ.glob(patron)]
         nombres = [p.stem if p.suffix != ".py" else p.name for p in piezas]
         nombres += [p.name for p in [*RAIZ.glob("global/skills/*"), *RAIZ.glob("library/skills/*")] if p.is_dir()]

@@ -15,6 +15,7 @@ from typing import Any
 from abitech_devkit import config, paquetes
 from abitech_devkit.adaptadores import validador_claude
 from abitech_devkit.biblioteca import (
+    SERVIDORES,
     adoptado,
     casos_de_la_biblioteca,
     de_la_pieza,
@@ -23,6 +24,7 @@ from abitech_devkit.biblioteca import (
     huella,
     indice,
     piezas_de,
+    servidores_de,
 )
 from abitech_devkit.config import escribir_json, leer_json
 from abitech_devkit.errores import DevkitError
@@ -68,6 +70,8 @@ INICIO_DEL_PUNTERO, FIN_DEL_PUNTERO = "<!-- devkit:inicio -->", "<!-- devkit:fin
 # Lo propio de Claude Code vive en agents/claude/ y no en global/.
 # Cada archivo sale de la primera capa que lo tiene.
 PROPIAS_DE_CLAUDE = ("agents", "settings.json")
+# Claude Code lee los servidores MCP del proyecto de este archivo.
+MCP = ".mcp.json"
 # El probador de casos que corre `test`; lo trae un pack.
 PROBADOR = "skills/configuring-ai-setup/scripts/check_rule_behavior.py"
 
@@ -453,6 +457,44 @@ def sincronizar_biblioteca(configuracion: dict[str, Any], etiqueta: str, proyect
     return [f"biblioteca copiada ({contar(total, 'cambio')})"] if total else []
 
 
+def sincronizar_mcp(configuracion: dict[str, Any], etiqueta: str, proyecto: Path, accion: str) -> list[str]:
+    """Estado o copia de los servidores MCP elegidos en `.mcp.json`.
+
+    Solo toca los servidores que eligió el proyecto según `devkit.lock`; los
+    demás son del proyecto. `save` no los guarda, porque viven en la biblioteca.
+    """
+    if accion == "save":
+        return []
+    elegidos = {nombre: {c: v for c, v in leer_json(archivo).items() if c != "$schema"}
+                for nombre, archivo in servidores_de(configuracion, etiqueta).items()}
+    previos = {clave.removeprefix(f"{SERVIDORES}/").removesuffix(".json")
+               for clave in adoptado(configuracion, etiqueta) if clave.startswith(f"{SERVIDORES}/")}
+    ruta = proyecto / MCP
+    escrito = leer_json(ruta) if disco().existe(ruta) else {}
+    actuales = escrito.get("mcpServers", {})
+    retirados = sorted((previos - elegidos.keys()) & actuales.keys())
+    if accion == "status":
+        return ([f"servidor MCP sin aplicar: {n}" for n in elegidos if n not in actuales]
+                + [f"servidor MCP distinto: {n}" for n in elegidos if n in actuales and actuales[n] != elegidos[n]]
+                + [f"servidor MCP retirado: {n}" for n in retirados])
+    privado = configuracion["proyectos"][etiqueta]["modo"] == "privado"
+    if privado and versionados(proyecto, [MCP]):
+        return [f"ATENCIÓN: {MCP} está versionado en un proyecto privado; sus servidores no se aplican"] \
+            if elegidos or retirados else []
+    quedan = {n: v for n, v in actuales.items() if n not in retirados} | elegidos
+    if quedan == actuales:
+        return []
+    cambios = len(retirados) + sum(1 for n, v in elegidos.items() if actuales.get(n) != v)
+    resto = {c: v for c, v in escrito.items() if c != "mcpServers"}
+    if quedan or resto:
+        escribir_json(ruta, {**resto, "mcpServers": quedan} if quedan else resto)
+    else:
+        disco().borrar(ruta)
+    if privado and quedan:
+        excluir_de_git(proyecto, [MCP])
+    return [f"servidores MCP ({contar(cambios, 'cambio')})"]
+
+
 def base_desfasada(configuracion: dict[str, Any], proyecto: Path) -> list[str]:
     """Copias de la base en un proyecto compartido que `apply` cambiaría."""
     contexto = configuracion["contexto"]
@@ -530,6 +572,7 @@ def ejecutar_en_destino(accion: str, etiqueta: str, configuracion: dict[str, Any
             lineas += linea_de_ajustes(configuracion, destino)
         else:
             lineas += sincronizar_biblioteca(configuracion, etiqueta, destino, "status")
+            lineas += sincronizar_mcp(configuracion, etiqueta, destino, "status")
         if etiqueta != "global" and configuracion["proyectos"][etiqueta]["modo"] == "compartido":
             lineas += base_desfasada(configuracion, destino)
         total = len(lineas)
@@ -552,6 +595,8 @@ def ejecutar_en_destino(accion: str, etiqueta: str, configuracion: dict[str, Any
         extra.append("ajustes actualizados")
     if etiqueta != "global":
         extra += sincronizar_biblioteca(configuracion, etiqueta, destino, accion)
+        # Antes del bloqueo nuevo, que olvida los servidores ya retirados.
+        extra += sincronizar_mcp(configuracion, etiqueta, destino, accion)
     if etiqueta != "global" and accion == "apply":
         escribir_eleccion(configuracion, etiqueta, destino)
         escribir_bloqueo(configuracion, etiqueta)

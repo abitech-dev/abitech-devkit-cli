@@ -1,0 +1,7 @@
+{
+  "command": "php",
+  "args": [
+    "artisan",
+    "boost:mcp"
+  ]
+}

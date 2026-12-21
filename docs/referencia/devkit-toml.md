@@ -73,8 +73,8 @@ Lo que recibe cada proyecto, por su nombre.
 | `modo` | `privado` o `compartido` | sí | si las reglas entran al git del proyecto, según [Privado o compartido](../explicacion/modos.md) |
 | `extends` | lista | no | perfiles de `profiles/` que hereda |
 | `practicas` | lista | no | prácticas de `library/practices/`, como `branching/trunk-based` |
-| `mas` | lista | no | reglas o skills de la biblioteca que se suman, por nombre, como `python` y no `tech/python` |
-| `menos` | lista | no | reglas o skills de los perfiles que se quitan |
+| `mas` | lista | no | reglas, skills o servidores MCP de la biblioteca que se suman, por nombre, como `python` y no `tech/python` |
+| `menos` | lista | no | reglas, skills o servidores MCP de los perfiles que se quitan |
 | `muestras` | lista de rutas | no | archivos del proyecto con los que `check` mide el costo de contexto |
 | `agentes` | lista | no | adaptadores del proyecto; sin declarar, los de `[global]` |
 
@@ -85,7 +85,7 @@ que detiene a todos los verbos.
 
 Lo que lleva un proyecto es la unión de sus perfiles, más `mas`, menos
 `menos`. Un nombre de `mas` que es a la vez regla y skill cuenta como
-regla. Un error en la configuración del objetivo detiene `status`, `plan`,
+regla, y uno que es skill y servidor MCP cuenta como skill. Un error en la configuración del objetivo detiene `status`, `plan`,
 `apply` y `save` antes de escribir, según [Comandos](comandos.md).
 
 ## Rutas
@@ -109,9 +109,15 @@ Un perfil es un JSON de `profiles/`, validado con
   "extends": ["laravel-base"],
   "reglas": ["laravel", "laravel-package"],
   "skills": ["testing-changes"],
-  "practicas": ["branching/github-flow"]
+  "practicas": ["branching/github-flow"],
+  "mcp": ["laravel-boost"]
 }
 ```
+
+`mcp` nombra servidores de `library/mcp/`, que `apply` escribe en
+`.mcp.json` del proyecto según [Usar servidores MCP](../guias/usar-servidores-mcp.md).
+Un servidor es un JSON validado con
+[`mcp.schema.json`](https://github.com/abitech-dev/abitech-devkit-cli/blob/main/src/abitech_devkit/esquemas/mcp.schema.json).
 
 ## devkit.lock
 

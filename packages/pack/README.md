@@ -88,6 +88,7 @@ copiar el resto del archivo.
 | `library/tech` | 36 reglas por tecnología (backend, frontend, infra, paquetes y pruebas) con sus casos |
 | `library/practices` | 12 prácticas de ramas, ambientes y publicación |
 | `library/skills` | 2 skills que un proyecto elige |
+| `library/mcp` | 1 servidor MCP que un proyecto elige, `laravel-boost` |
 | `profiles` | 11 perfiles por stack, de `laravel-inertia-vue` a `typescript-package` |
 | `agents/claude` | ajustes y subagente propios de Claude Code |
 

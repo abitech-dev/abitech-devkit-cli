@@ -22,6 +22,7 @@ pack.
 | `library/tech` | 36 | reglas por tecnología, en cinco familias |
 | `library/practices` | 12 | prácticas de ramas, ambientes y publicación |
 | `library/skills` | 2 | skills que un proyecto elige |
+| `library/mcp` | 1 | servidores MCP que un proyecto elige |
 | `profiles` | 11 | perfiles por stack |
 
 Una prueba del pack compara estos conteos con sus archivos.
@@ -92,6 +93,11 @@ ruta. Por ejemplo, `mas = ["http-client"]` suma la regla del cliente HTTP.
 
 Las skills que un proyecto elige son `creating-laravel-endpoints` y
 `resolving-qa-observations`.
+
+El servidor MCP que un proyecto elige es `laravel-boost`, que pide
+`laravel/boost` instalado en el proyecto. Ningún perfil lo trae, porque
+sin ese paquete el servidor no arranca; se suma con `mas`, según
+[Usar servidores MCP](../guias/usar-servidores-mcp.md).
 
 ## Perfiles
 

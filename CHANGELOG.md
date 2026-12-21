@@ -14,6 +14,12 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   y calla si no halla una cuenta iniciada o si `GH_TOKEN` ya existe.
 - El mismo hook recuerda esperar la CI con `gh pr checks --watch` o
   `gh run watch` en segundo plano, en lugar de bucles con `sleep`.
+- Servidores MCP en la biblioteca (`library/mcp/<nombre>.json`). Un perfil
+  los elige con `mcp` y un proyecto con `mas` y `menos`, y `apply` los
+  escribe en `.mcp.json` sin tocar los servidores propios del proyecto.
+  `check` rechaza un secreto escrito en lugar de `${VARIABLE}`.
+- El pack trae el servidor `laravel-boost`, para proyectos con
+  `laravel/boost` instalado. Guía «Usar servidores MCP».
 
 ## [0.11.1] - 2026-12-20
 
