@@ -20,6 +20,15 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   `check` rechaza un secreto escrito en lugar de `${VARIABLE}`.
 - El pack trae el servidor `laravel-boost`, para proyectos con
   `laravel/boost` instalado. Guía «Usar servidores MCP».
+- `devkit apply --pr` lleva la configuración a cada proyecto compartido en
+  un PR propio, sin tocar su carpeta de trabajo. Admite proyectos dentro de
+  WSL y no sube una rama igual a otra que sigue pendiente.
+- `save --pr` y `apply --pr` abren el PR con la cuenta de `gh` del remoto,
+  por su alias SSH o su dueño.
+
+### Corregido
+
+- `save --pr` borra la carpeta temporal que contenía su copia de trabajo.
 
 ## [0.11.1] - 2026-12-20
 

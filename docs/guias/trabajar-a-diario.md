@@ -132,12 +132,41 @@ los 5 segundos.
 
 </div>
 
+<div class="dk-etapa" markdown>
+
+## Llevar la versión nueva a los proyectos compartidos
+
+Al terminar este paso, cada proyecto compartido tendrá un PR con la
+configuración nueva, y su carpeta de trabajo seguirá igual.
+
+Un proyecto compartido versiona sus reglas en su propio git, así que cada
+cambio de la base pide un commit en cada uno. `apply --pr` los prepara
+todos:
+
+```bash
+devkit apply todo --pr
+```
+
+Debería ver una línea por proyecto:
+
+```text
+mi-api: 44 archivos en la rama devkit/aplicar-20261221-120416; abra el PR en el remoto
+mi-app: privado; sus reglas no entran a git, así que no hay PR que abrir.
+```
+
+Con `gh` instalado, la línea termina con el enlace del PR, abierto con la
+cuenta de GitHub que corresponde al remoto del proyecto. Si una rama
+pendiente ya propone lo mismo, `apply --pr` no sube otra y pide fusionar
+ese PR.
+
+</div>
+
 ## Problemas frecuentes
 
 | Síntoma | Causa y solución |
 | --- | --- |
 | `save` se detiene con una regla del pack | la regla vive en el pack instalado; cópiela a `global/` o `library/` del repositorio de configuración |
-| `save --pr` dice que `gh` no pudo abrir el PR | `gh` está instalado sin sesión o sin permiso en el remoto; la rama ya se subió, así que abra el PR en el remoto. `gh auth login` deja abrirlo la próxima vez |
+| `save --pr` o `apply --pr` dice que `gh` no pudo abrir el PR | `gh` está instalado sin sesión o sin permiso en el remoto; la rama ya se subió, así que abra el PR en el remoto. `gh auth login` deja abrirlo la próxima vez |
 | `save --pr` dice que no se sabe cuál es la rama principal de `origin` | `origin` no tiene `main` ni `master` y el clon no registró su rama principal; corra el `git remote set-head origin <rama>` que da el mensaje, con la rama principal |
 
 ## Siguiente paso

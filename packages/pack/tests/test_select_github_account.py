@@ -10,6 +10,8 @@ from pathlib import Path
 from typing import Any
 from unittest import mock
 
+from abitech_devkit import propuesta
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src/abitech_devkit_pack/global/hooks"))
 import select_github_account
 
@@ -45,6 +47,15 @@ class CandidatasTest(unittest.TestCase):
 
     def test_descarta_un_nombre_que_no_es_de_cuenta(self) -> None:
         self.assertEqual([], select_github_account.candidatas("git@github.com:$(rm -rf ~)/app.git"))
+
+
+class MismoCriterioQueElMotorTest(unittest.TestCase):
+    def test_elige_las_mismas_cuentas_que_apply_y_save_con_pr(self) -> None:
+        for remoto in ("git@github-acme-dev:AcmeOrg/app.git", "https://github.com/acme/app.git",
+                       "ssh://git@github.com/acme/app", "git@gitlab.com:acme/app.git",
+                       "git@github.com:$(rm -rf ~)/app.git", "git@github-acme:acme/app.git"):
+            with self.subTest(remoto=remoto):
+                self.assertEqual(select_github_account.candidatas(remoto), propuesta.cuentas_candidatas(remoto))
 
 
 class CuentaTest(unittest.TestCase):

@@ -5,6 +5,7 @@ una copia y el repositorio central guarda la versión de cada uno.
 """
 
 import argparse
+import functools
 import itertools
 import json
 import os
@@ -184,6 +185,9 @@ def construir_parser() -> argparse.ArgumentParser:
                                           help="escribe sin preguntar")
     subs["save"].opciones.add_argument("--pr", action="store_true",
                                        help="guarda en una rama nueva sacada de main y abre su PR")
+    subs["apply"].opciones.add_argument("--pr", action="store_true",
+                                        help="aplica cada proyecto compartido en una rama nueva de su "
+                                             "repositorio y abre su PR")
     subs["test"].argumentos.add_argument("objetivo", help="proyecto, o . para el de la carpeta actual")
     subs["test"].argumentos.add_argument("opciones", nargs=argparse.REMAINDER, help="se pasan al probador")
     subs["join"].argumentos.add_argument("ruta", help="carpeta donde clonó el repositorio de configuración")
@@ -322,6 +326,26 @@ def confirmar(sin_preguntar: bool, accion: str) -> bool:
         return True
     print("Nada escrito.")
     return False
+
+
+def aplicar_con_pr(nombre: str, configuracion: dict[str, Any]) -> int:
+    """Abre un PR por proyecto compartido del objetivo; el PR es la confirmación."""
+    if nombre == "global":
+        raise DevkitError("apply --pr pide un proyecto o todo; la carpeta global no tiene PR.")
+    fallidos = 0
+    for etiqueta in objetivos(configuracion, nombre):
+        if etiqueta == "global":
+            continue
+        suya = config.organizacion_de(configuracion, etiqueta)
+        if suya["proyectos"][etiqueta]["modo"] != "compartido":
+            print(f"{etiqueta}: privado; sus reglas no entran a git, así que no hay PR que abrir.")
+            continue
+        try:
+            propuesta.proponer_aplicacion(suya, etiqueta, functools.partial(plan.aplicar, etiqueta=etiqueta))
+        except DevkitError as error:
+            print(f"{etiqueta}: {error}")
+            fallidos += 1
+    return 1 if fallidos else 0
 
 
 def respaldar(configuracion: dict[str, Any], planes: dict[str, list[plan.Cambio]]) -> None:
@@ -835,6 +859,8 @@ def ejecutar_verbo(argumentos: argparse.Namespace) -> int:
     if verbo == "plan":
         return planificar(argumentos.objetivo, configuracion)
     if verbo == "apply":
+        if argumentos.pr:
+            return aplicar_con_pr(argumentos.objetivo, configuracion)
         return aplicar(argumentos.objetivo, configuracion, argumentos.si)
     if argumentos.pr:
         if argumentos.objetivo in ("todo", "global"):
