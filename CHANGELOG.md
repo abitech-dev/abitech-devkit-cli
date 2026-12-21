@@ -5,6 +5,12 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Corregido
+
+- `apply --pr` y `save --pr` fallaban en todo proyecto de WSL, porque el
+  shell de la distribución leía los paréntesis y los `%` de las órdenes de
+  git. Ahora git corre en WSL sin pasar por el shell.
+
 ## [0.12.0] - 2026-12-21
 
 ### Añadido

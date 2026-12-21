@@ -3,6 +3,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from abitech_devkit import git
 
@@ -25,6 +26,14 @@ class RutasDeWslTest(unittest.TestCase):
 
     def test_traduce_la_ruta_de_windows(self) -> None:
         self.assertEqual("/mnt/c/dev/x/hook.py", git.ruta_en_wsl(Path("C:/dev/x/hook.py")))
+
+    def test_git_de_wsl_no_pasa_por_el_shell(self) -> None:
+        repositorio_de_wsl = Path("//wsl.localhost/Ubuntu/home/persona/projects/demo")
+        with mock.patch.object(git.subprocess, "run") as correr:
+            git.git_en(repositorio_de_wsl, "for-each-ref", "--format=%(refname)")
+
+        self.assertEqual(["wsl.exe", "-d", "Ubuntu", "--exec", "git", "-C", "/home/persona/projects/demo",
+                          "for-each-ref", "--format=%(refname)"], correr.call_args.args[0])
 
 
 class HookCommitMsgTest(unittest.TestCase):
