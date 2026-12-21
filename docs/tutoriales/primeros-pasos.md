@@ -32,7 +32,7 @@ devkit --version
 Debería ver:
 
 ```text
-devkit 0.11.1
+devkit 0.12.0
 ```
 
 Si la terminal no encuentra `devkit`, corra `uv tool update-shell` y abra
