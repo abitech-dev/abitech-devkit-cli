@@ -5,6 +5,17 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Añadido
+
+- Función opcional `errores(configuracion, etiqueta)` en el contrato de
+  adaptadores. `check` imprime lo que devuelve junto con los errores de
+  configuración, antes de cada `validar`.
+
+### Corregido
+
+- El resumen de `check` contaba 0 errores aunque `AGENTS.md` pasara del
+  tope de Codex, porque `agents-md` lo informaba después del resumen.
+
 ## [0.12.1] - 2026-12-21
 
 ### Corregido

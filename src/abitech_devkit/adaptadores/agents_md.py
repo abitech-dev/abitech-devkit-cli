@@ -91,13 +91,12 @@ def agents_md_proyecto(configuracion: dict[str, Any], etiqueta: str) -> str:
     return cast(str, plan_proyecto(configuracion, etiqueta)[destino / "AGENTS.md"])
 
 
-def validar(configuracion: dict[str, Any], etiqueta: str) -> bool:
+def errores(configuracion: dict[str, Any], etiqueta: str) -> list[str]:
     """El `AGENTS.md` del proyecto cabe entero en lo que Codex lee."""
     tamano = len(agents_md_proyecto(configuracion, etiqueta).encode("utf-8"))
     if tamano <= TOPE_DE_CODEX:
-        return False
-    print(f"  ERROR  AGENTS.md pesa {tamano} bytes y Codex lee hasta {TOPE_DE_CODEX}; recorte CLAUDE.md o las reglas.")
-    return True
+        return []
+    return [f"AGENTS.md pesa {tamano} bytes y Codex lee hasta {TOPE_DE_CODEX}; recorte CLAUDE.md o las reglas."]
 
 
 def deseado(origen: Path | str) -> bytes:

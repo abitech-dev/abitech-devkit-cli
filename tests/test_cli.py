@@ -363,6 +363,21 @@ class EjecucionTest(unittest.TestCase):
         self.assertEqual(1, codigo)
         validador.validar.assert_called_once()
 
+    def test_check_suma_al_resumen_los_errores_de_otro_agente(self) -> None:
+        self.con_dos_agentes()
+        validador = mock.Mock(spec=["validar"], validar=mock.Mock(return_value=False))
+        revisor = mock.Mock(spec=["errores"], errores=mock.Mock(return_value=["AGENTS.md pesa de más"]))
+        modulos = {"claude": validador, "agents-md": revisor}
+        salida = io.StringIO()
+
+        with mock.patch.object(adaptadores, "modulo", side_effect=modulos.__getitem__), redirect_stdout(salida):
+            codigo = cli.main(["--central", str(self.central), "check", "demo"])
+
+        self.assertEqual(1, codigo)
+        self.assertIn("  ERROR  AGENTS.md pesa de más", salida.getvalue())
+        recibida = validador.validar.call_args.args[0]
+        self.assertEqual(["AGENTS.md pesa de más"], recibida["errores_de_configuracion"])
+
     def test_test_prueba_con_cada_agente_activo_que_sabe_probar(self) -> None:
         self.con_dos_agentes()
         probador = mock.Mock(spec=["probar"], probar=mock.Mock(return_value=False))
