@@ -344,6 +344,26 @@ class EjecucionTest(unittest.TestCase):
         self.assertIn("proyectos.suelto.destino es de una máquina; va en machine.toml", salida.getvalue())
         self.assertIn("global.espejos es de una máquina; va en machine.toml", salida.getvalue())
 
+    def check_con_global(self, tabla: dict) -> tuple[int, str]:
+        escribir_central(self.central, {
+            "global": tabla, "proyectos": {"demo": {"modo": "privado", "destino": tempfile.mkdtemp()}}})
+        salida = io.StringIO()
+        with redirect_stdout(salida):
+            codigo = cli.main(["--central", str(self.central), "check"])
+        return codigo, salida.getvalue()
+
+    def test_check_sin_rutas_en_global_lo_informa_sin_traza(self) -> None:
+        codigo, salida = self.check_con_global({"destino": str(Path(tempfile.mkdtemp()))})
+
+        self.assertEqual(1, codigo)
+        self.assertIn("falta «rutas»", salida)
+
+    def test_check_sin_destino_en_global_lo_informa_sin_traza(self) -> None:
+        codigo, salida = self.check_con_global({"rutas": []})
+
+        self.assertEqual(1, codigo)
+        self.assertIn("falta «destino»", salida)
+
     def con_dos_agentes(self) -> None:
         """`demo` con destino, servido por `claude` y `agents-md`."""
         escribir_central(self.central, {
