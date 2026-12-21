@@ -133,14 +133,13 @@ En pocas palabras:
 | --- | --- |
 | Proyectos declarados en la máquina del autor | 24, en 3 organizaciones |
 | Copias de reglas de la biblioteca que reparte una sola fuente | 172 copias de 41 reglas; la más repetida va en 11 proyectos |
-| `apply global` en una máquina nueva | 32 archivos en 1,2 s |
+| `apply global` en una máquina nueva | 34 archivos en 1,2 s |
 | `apply` de un proyecto Laravel, Inertia y Vue | 11 archivos en unos 2 s |
 | `status` de ese proyecto | sin diferencias, en 1 s |
 
 Los conteos salen de `medir_motor.py` sobre la configuración del autor.
 Los tiempos salen del proyecto de ejemplo, en Windows. En una máquina
-nueva, `apply global` escribe 32 archivos. Las guías muestran 33 porque su
-ejemplo borra además una regla vieja.
+nueva, `apply global` escribe 34 archivos.
 
 ## ¿Qué límites tienen las cifras?
 

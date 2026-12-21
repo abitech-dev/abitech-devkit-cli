@@ -96,7 +96,7 @@ devkit apply global
 Debería ver el plan, una pregunta y, tras responder `s`:
 
 ```text
-global: 33 archivos aplicados; ajustes actualizados
+global: 34 archivos aplicados; ajustes actualizados
 ```
 
 Si ya usa Claude Code, revise antes el plan. Sus reglas propias van donde

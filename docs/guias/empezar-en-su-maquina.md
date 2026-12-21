@@ -79,7 +79,7 @@ devkit plan global
 Con un `~/.claude` que ya tiene reglas suyas, el plan se ve así:
 
 ```text
-global: 34 cambios
+global: 35 cambios
   crear: hooks/check_comments.py
   ...
   cambiar: rules/core/03-git-commits.md
@@ -126,10 +126,10 @@ Responda `s`.
 Debería ver:
 
 ```text
-global: 33 archivos aplicados; ajustes actualizados
+global: 34 archivos aplicados; ajustes actualizados
 ```
 
-El plan contaba `settings.json` entre sus 34 cambios. El resumen lo informa
+El plan contaba `settings.json` entre sus 35 cambios. El resumen lo informa
 aparte, como «ajustes actualizados».
 
 Lo que cambia o borra queda antes en

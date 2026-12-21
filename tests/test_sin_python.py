@@ -74,7 +74,7 @@ class HooksSinPythonTest(unittest.TestCase):
     def test_apply_global_registra_cada_hook_con_python3(self) -> None:
         hooks = self.aplicar_global()
 
-        self.assertEqual(4, len(hooks))
+        self.assertEqual(len(list(VERIFICADOR_DEL_PACK.parent.glob("*.py"))), len(hooks))
         self.assertEqual({"python3"}, {hook["command"] for hook in hooks})
 
     def test_cada_hook_registrado_corre_con_python3(self) -> None:
@@ -91,6 +91,7 @@ class HooksSinPythonTest(unittest.TestCase):
         self.assertEqual(0, salida("check_comments.py", escritura))
         self.assertEqual(0, salida("format_edited_file.py", escritura))
         self.assertEqual(0, salida("check_config_drift.py", {"cwd": str(self.raiz)}))
+        self.assertEqual(0, salida("select_github_account.py", {"cwd": str(self.raiz)}))
 
     def test_el_hook_commit_msg_de_git_usa_python3(self) -> None:
         proyecto = self.raiz / "proyecto"

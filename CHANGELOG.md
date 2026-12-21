@@ -5,6 +5,16 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Añadido
+
+- Hook `select_github_account.py` del pack. Al abrir una sesión en un
+  repositorio de GitHub elige la cuenta de `gh` por el alias SSH
+  (`github-<cuenta>`) o el dueño del remoto, y los comandos Bash ya no
+  anteponen `GH_TOKEN`. Guarda la orden que pide el token, nunca el token,
+  y calla si no halla una cuenta iniciada o si `GH_TOKEN` ya existe.
+- El mismo hook recuerda esperar la CI con `gh pr checks --watch` o
+  `gh run watch` en segundo plano, en lugar de bucles con `sleep`.
+
 ## [0.11.1] - 2026-12-20
 
 ### Corregido
