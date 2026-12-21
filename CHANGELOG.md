@@ -5,6 +5,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+## [0.12.1] - 2026-12-21
+
 ### Corregido
 
 - `apply --pr` y `save --pr` fallaban en todo proyecto de WSL, porque el
@@ -767,7 +769,8 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 - El hook `commit-msg` y el `AGENTS.md` generados llevan la marca de
   `devkit`; los de la versión anterior se reconocen y se actualizan.
 
-[Sin publicar]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.12.0...HEAD
+[Sin publicar]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.12.1...HEAD
+[0.12.1]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.11.1...v0.12.0
 [0.11.1]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/abitech-dev/abitech-devkit-cli/compare/v0.10.6...v0.11.0
