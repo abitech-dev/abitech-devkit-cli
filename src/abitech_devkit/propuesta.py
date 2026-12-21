@@ -154,6 +154,10 @@ def nombre_libre(repositorio: Path, nombre: str) -> str:
 def rama_nueva(repositorio: Path, nombre: str) -> Iterator[Rama]:
     """Un worktree en una rama nueva sacada de la principal del remoto; al
     salir se borra, y la rama también salvo que tenga un commit sin subir."""
+    if git_en(repositorio, "remote", "get-url", "origin").returncode != 0:
+        raise DevkitError(f"{repositorio}: no tiene el remoto origin, así que no hay dónde abrir el PR. "
+                          f"Agréguelo con `git -C {para_git(repositorio, repositorio)} remote add origin <url>` "
+                          "y suba la rama principal.")
     git(repositorio, "fetch", "-q", "origin")
     base = rama_principal(repositorio)
     nombre = nombre_libre(repositorio, nombre)

@@ -125,6 +125,16 @@ class ProponerTest(unittest.TestCase):
         [rama] = ramas_remotas(self.origen)
         self.assertEqual(git(self.origen, "rev-parse", "main"), git(self.origen, "rev-parse", f"{rama}~1"))
 
+    def test_sin_remoto_origin_dice_como_agregarlo(self) -> None:
+        git(self.central, "remote", "remove", "origin")
+
+        with self.assertRaises(DevkitError) as error:
+            self.proponer(guardar_con("editado\n"))
+
+        self.assertIn("no tiene el remoto origin", str(error.exception))
+        self.assertIn("remote add origin", str(error.exception))
+        self.assertEqual("trabajo", git(self.central, "branch", "--show-current"))
+
     def test_sin_rama_principal_da_un_comando_que_la_fija(self) -> None:
         git(self.origen, "symbolic-ref", "HEAD", "refs/heads/master")
         git(self.central, "remote", "set-head", "origin", "--delete")

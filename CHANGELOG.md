@@ -20,6 +20,10 @@ y [Semantic Versioning](https://semver.org/lang/es/).
   `python3` el hook escrito en forma de shell (`"command": "python x.py"`),
   y `save` lo guarda de nuevo con `python`.
 
+- `apply --pr` y `save --pr` en un repositorio sin el remoto `origin`
+  mostraban el error crudo de `git fetch`. Ahora dicen cómo agregarlo, con
+  la ruta de Linux si el repositorio vive en WSL.
+
 ## [0.12.1] - 2026-12-21
 
 ### Corregido
