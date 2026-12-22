@@ -60,7 +60,7 @@ su API, con versiones que no rompen sin aviso y procedencia verificable.
 7. **Archivos del repositorio.** `LICENSE`, `README` (instalación, uso
    mínimo y estado), `CHANGELOG`, `CONTRIBUTING`, `SECURITY` con canal
    privado y `CODE_OF_CONDUCT` si es abierto.
-8. **Pruebas** según `tech/python-testing.md`; la red se reemplaza en el
+8. **Pruebas** con la regla de pruebas de Python; la red se reemplaza en el
    borde (`urllib` con un doble), nunca se llama al proveedor real.
 
 ## Relación con `tech/django`

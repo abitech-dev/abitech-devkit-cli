@@ -51,4 +51,4 @@ tipados; el servidor decide, la pantalla asiste y muestra cada motivo.
 6. **Fechas.** Se muestran en la zona del negocio con el formato del
    proyecto; un `Date` del servidor no se reinterpreta como hora local.
 7. **Puertas.** `ng build` sin errores ni advertencias nuevas y las
-   pruebas de `tech/angular-testing.md` verdes antes de entregar.
+   pruebas de Angular verdes antes de entregar.

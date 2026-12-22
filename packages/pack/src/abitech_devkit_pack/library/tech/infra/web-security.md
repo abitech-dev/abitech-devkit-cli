@@ -37,7 +37,7 @@ assets.
 1. **Un sitio para las cabeceras.** La configuración del servidor
    (Caddyfile, nginx o `_headers` del hosting) las declara todas; la
    página no las repite. La excepción es la CSP en `<meta>` que genera
-   el framework (`tech/astro.md`).
+   el framework, como hace Astro.
 2. **CSP de partida.** `default-src 'self'; object-src 'none';
    base-uri 'self'; form-action 'self'; frame-ancestors 'none';
    upgrade-insecure-requests`, más `script-src` y `style-src` con sus
