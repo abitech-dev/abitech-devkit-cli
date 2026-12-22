@@ -56,7 +56,7 @@ CAPACIDADES = frozenset({"reglas_por_ruta", "skills", "hooks", "subagentes"})
 DESTINOS_DE_LA_BIBLIOTECA = {"tech": "rules/tech", "practices": "rules/practices", "skills": "skills"}
 RUTAS_DE_PROYECTO = ["CLAUDE.md", ".claude"]
 # Se genera en cada `apply` desde la elección; no se guarda.
-ELECCION = ".claude/rules/project/choices.md"
+ELECCION = f".claude/{validador_claude.ELECCION}"
 EXCLUIDAS_DE_GIT = ["CLAUDE.md", "CLAUDE.local.md", ".claude/"]
 # Ajustes de la base que un proyecto compartido lleva para su equipo.
 AJUSTES_DE_LA_BASE = ("enabledPlugins", "extraKnownMarketplaces")
@@ -384,8 +384,9 @@ def escribir_eleccion(configuracion: dict[str, Any], etiqueta: str, proyecto: Pa
             disco().borrar(ruta)
         return
     lineas = ["# Elección del proyecto", "",
-              "Generado desde el repositorio de configuración de la organización; no se edita aquí.", "",
-              f"- Prácticas: {', '.join(practicas)}", ""]
+              "Generado desde el repositorio de configuración de la organización;",
+              "no se edita aquí.", "", "Prácticas elegidas:", "",
+              *[f"- {practica}" for practica in practicas], ""]
     escribir_texto(ruta, "\n".join(lineas))
 
 

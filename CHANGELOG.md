@@ -5,6 +5,12 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Corregido
+
+- `check` ya no avisa de que `rules/project/choices.md` va sin `paths`:
+  la elección de prácticas carga al abrir la sesión a propósito. `apply`
+  la escribe con líneas de hasta 80 caracteres y una práctica por línea.
+
 ## [0.12.2] - 2026-12-21
 
 ### Añadido
