@@ -6,7 +6,7 @@ from pathlib import Path
 from test_config import Repositorios
 
 from abitech_devkit import biblioteca, config
-from abitech_devkit.adaptadores import claude
+from abitech_devkit.adaptadores import claude, validador_claude
 from abitech_devkit.errores import DevkitError
 
 
@@ -208,6 +208,18 @@ class EleccionVisibleYBloqueoTest(Biblioteca):
         texto = (self.proyecto / ".claude/rules/project/choices.md").read_text(encoding="utf-8")
         for ajeno in ("devkit.toml", "abitech-devkit-config"):
             self.assertNotIn(ajeno, texto)
+
+    def test_la_eleccion_generada_pasa_el_validador_sin_avisos(self) -> None:
+        escribir(self.biblioteca / "practices/environments/local-uat-prod.md", "ambientes")
+        escribir(self.biblioteca / "practices/release/tag.md", "etiqueta")
+        practicas = ["branching/trunk-based", "environments/local-uat-prod", "release/tag"]
+        self.aplicar(self.configuracion(practicas=practicas))
+
+        informe = validador_claude.validar_proyecto(self.proyecto, {}, home=self.raiz / "home")
+
+        self.assertEqual([], [aviso for aviso in informe.avisos if "choices.md" in aviso])
+        texto = (self.proyecto / ".claude/rules/project/choices.md").read_text(encoding="utf-8")
+        self.assertEqual([], [linea for linea in texto.splitlines() if len(linea) > 80])
 
     def test_un_perfil_sin_practicas_no_genera_eleccion(self) -> None:
         escribir(self.proyecto / ".claude/rules/project/choices.md", "vieja")

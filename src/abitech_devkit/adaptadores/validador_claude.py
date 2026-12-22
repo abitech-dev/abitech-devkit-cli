@@ -39,6 +39,8 @@ VARIABLE_DEL_PROYECTO = "${CLAUDE_PROJECT_DIR}"
 
 # Un pack recibe la ruta de la regla como en la base y su texto.
 Revision = Callable[[str, str], list[str]]
+# Las prácticas elegidas, que la IA ve en toda sesión; la escribe apply.
+ELECCION = "rules/project/choices.md"
 
 
 @dataclass
@@ -181,8 +183,9 @@ def validar_regla(informe: Informe, archivo: Path, relativa: str, archivos: list
         if clave not in ("paths", "__roto__"):
             informe.avisos.append(f"{nombre}: campo «{clave}» ignorado; en una regla solo se lee paths")
     patrones = patrones_de(campos)
-    # Solo core/ de la base va sin paths y carga al abrir la sesión.
-    if not patrones and not (de_la_base and relativa.startswith("rules/core/")):
+    # Sin paths solo van core/ de la base y la elección, que cargan al abrir.
+    abre_la_sesion = (de_la_base and relativa.startswith("rules/core/")) or relativa == ELECCION
+    if not patrones and not abre_la_sesion:
         informe.avisos.append(f"{nombre}: sin paths, se carga en todas las sesiones")
     if "**/*" in patrones:
         informe.avisos.append(f"{nombre}: «**/*» solo retrasa la carga al primer archivo leído")

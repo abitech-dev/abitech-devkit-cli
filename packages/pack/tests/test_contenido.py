@@ -32,6 +32,28 @@ class CatalogoTest(unittest.TestCase):
 
         self.assertEqual([], biblioteca.revisar(configuracion))
 
+    def test_una_regla_solo_cita_las_que_viajan_con_ella(self) -> None:
+        catalogo = config.leer_json(RAIZ / "library/catalog.json")
+        base = {f"tech/{r.stem}" for r in (RAIZ / "global/rules/tech").glob("*.md")}
+
+        def requeridas(identificador: str) -> set[str]:
+            pendientes, vistas = [identificador], set()
+            while pendientes:
+                for requisito in catalogo.get(pendientes.pop(), {}).get("requiere", []):
+                    if requisito not in vistas:
+                        vistas.add(requisito)
+                        pendientes.append(requisito)
+            return vistas
+
+        rotas = []
+        for regla in sorted((RAIZ / "library/tech").glob("*/*.md")):
+            identificador = f"tech/{regla.stem}"
+            viajan = {identificador} | base | requeridas(identificador)
+            citadas = re.findall(r"`(tech/[a-z0-9-]+)\.md`", regla.read_text(encoding="utf-8"))
+            rotas += [f"{identificador} cita {c}" for c in citadas if c not in viajan]
+
+        self.assertEqual([], rotas)
+
     def test_dos_estrategias_de_ramas_chocan(self) -> None:
         catalogo = config.leer_json(RAIZ / "library/catalog.json")
 

@@ -5,6 +5,17 @@ y [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Corregido
+
+- `check` ya no avisa de que `rules/project/choices.md` va sin `paths`:
+  la elección de prácticas carga al abrir la sesión a propósito. `apply`
+  la escribe con líneas de hasta 80 caracteres y una práctica por línea.
+
+- `web-security`, `performance`, `python-package` y `angular` citaban una
+  regla que no siempre viaja con ellas, y `check` lo marcaba como error en
+  el proyecto. Una prueba del pack exige que cada regla cite solo la base
+  o lo que requiere.
+
 ## [0.12.2] - 2026-12-21
 
 ### Añadido

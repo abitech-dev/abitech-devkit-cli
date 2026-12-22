@@ -29,7 +29,7 @@ en el de gama baja; manda el p75 de las personas reales.
 | CLS | ≤ 0,1 |
 
 - Se mide por separado en móvil y en escritorio, con CrUX o con la
-  biblioteca `web-vitals` enviando a la analítica (`tech/analytics.md`).
+  biblioteca `web-vitals` enviando a la analítica del proyecto.
 - En laboratorio rige la fila «Rendimiento web» de `tech/testing.md`;
   allí TBT sustituye a INP, que necesita una interacción real.
 
